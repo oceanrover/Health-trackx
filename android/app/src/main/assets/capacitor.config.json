@@ -1,0 +1,13 @@
+{
+	"appId": "com.aetherhealth.app",
+	"appName": "Aether Health",
+	"webDir": "dist",
+	"backgroundColor": "#000000",
+	"android": {
+		"allowMixedContent": false,
+		"backgroundColor": "#000000"
+	},
+	"server": {
+		"androidScheme": "https"
+	}
+}
