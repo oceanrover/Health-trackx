@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Dashboard — Aether Health</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3caadb1d51fe26f8===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mesh-navy': '#0A1024',
+        'mesh-teal': '#093B4A',
+        'mesh-violet': '#2B1554',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'glass-surface': '#1E163B',
+        'on-glass-surface': '#F3EEFF',
+        'light-primary': '#005770',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#007190',
+        'light-on-primary-container': '#CAEDFF',
+        'light-secondary': '#66568A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D6C3FE',
+        'light-on-secondary-container': '#5D4E81',
+        'light-tertiary': '#744500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#925C13',
+        'light-on-tertiary-container': '#FFE3C9',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FEF7FF',
+        'light-on-background': '#211142',
+        'light-surface': '#FEF7FF',
+        'light-surface-dim': '#E2D3FF',
+        'light-surface-bright': '#FEF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F1FF',
+        'light-surface-container': '#F4EAFF',
+        'light-surface-container-high': '#EFE3FF',
+        'light-surface-container-highest': '#EADDFF',
+        'light-on-surface': '#211142',
+        'light-surface-variant': '#DAE4EA',
+        'light-on-surface-variant': '#3F484D',
+        'light-outline': '#6F787E',
+        'light-outline-variant': '#BEC8CE',
+        'light-inverse-surface': '#362858',
+        'light-inverse-on-surface': '#F6EDFF',
+        'light-inverse-primary': '#80D1F3',
+        'dark-primary': '#80D1F3',
+        'dark-on-primary': '#003545',
+        'dark-primary-container': '#007190',
+        'dark-on-primary-container': '#CAEDFF',
+        'dark-secondary': '#D0BDF8',
+        'dark-on-secondary': '#362858',
+        'dark-secondary-container': '#504173',
+        'dark-on-secondary-container': '#C2AFEA',
+        'dark-tertiary': '#FEB969',
+        'dark-on-tertiary': '#482900',
+        'dark-tertiary-container': '#925C13',
+        'dark-on-tertiary-container': '#FFE3C9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#19083A',
+        'dark-on-background': '#EADDFF',
+        'dark-surface': '#19083A',
+        'dark-surface-dim': '#19083A',
+        'dark-surface-bright': '#3F3162',
+        'dark-surface-container-lowest': '#130235',
+        'dark-surface-container-low': '#211142',
+        'dark-surface-container': '#251646',
+        'dark-surface-container-high': '#302151',
+        'dark-surface-container-highest': '#3B2C5D',
+        'dark-on-surface': '#EADDFF',
+        'dark-surface-variant': '#3F484D',
+        'dark-on-surface-variant': '#BEC8CE',
+        'dark-outline': '#899297',
+        'dark-outline-variant': '#3F484D',
+        'dark-inverse-surface': '#EADDFF',
+        'dark-inverse-on-surface': '#362858',
+        'dark-inverse-primary': '#006783',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        '2xl': '36px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'dock-clearance': '112px',
+      },
+      fontFamily: {
+        'display': ['"Quicksand"', 'sans-serif'],
+        'headline': ['"Quicksand"', 'sans-serif'],
+        'title': ['"Quicksand"', 'sans-serif'],
+        'body': ['"Varela Round"', 'sans-serif'],
+        'label': ['"Varela Round"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'pebble-tap': '140ms',
+        'card-enter': '280ms',
+        'ring-fill': '500ms',
+      },
+      transitionDelay: {
+        'pebble-tap': '0ms',
+        'card-enter': '0ms',
+        'ring-fill': '60ms',
+      },
+      transitionTimingFunction: {
+        'pebble-tap': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'card-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'ring-fill': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&amp;family=Source+Code+Pro:wght@500;600&amp;family=Varela+Round&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-mesh-navy text-dark-on-surface antialiased">
+  <div class="min-h-screen w-full max-w-[390px] mx-auto relative flex flex-col px-xl pt-2xl pb-dock-clearance" style="background-image: radial-gradient(circle at 12% 14%, rgba(9, 59, 74, 0.85) 0%, transparent 48%), radial-gradient(circle at 88% 24%, rgba(43, 21, 84, 0.9) 0%, transparent 54%), radial-gradient(circle at 50% 82%, rgba(0, 113, 144, 0.35) 0%, transparent 55%), linear-gradient(165deg, #0A1024 0%, #19083A 100%);">
+
+    <!-- Top App Header -->
+    <header class="flex items-center justify-between mb-2xl">
+      <div>
+        <p class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">Wednesday, Dec 9</p>
+        <h1 class="font-headline text-headline-lg-mobile text-dark-on-surface" data-design-text-token="headline-lg-mobile">Good morning, Maya</h1>
+      </div>
+      <a href="../profile-goals/ProfileGoals.html" aria-label="Open Profile and Goals" class="w-11 h-11 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:bg-white/15 active:scale-95 transition-transform duration-pebble-tap ease-pebble-tap">
+        <span class="font-title text-title-md text-dark-primary" data-design-text-token="title-md">ML</span>
+      </a>
+    </header>
+
+    <main class="flex flex-col gap-lg">
+      <!-- Daily Readiness Ring Pebble Card -->
+      <section aria-label="Daily readiness">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-2xl bg-white/[0.08] backdrop-blur-xl border border-white/15 p-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_18px_40px_rgba(6,8,24,0.48)]">
+          <div class="flex items-center justify-between gap-lg">
+            <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+              <svg class="w-32 h-32 -rotate-90" viewBox="0 0 128 128" aria-hidden="true">
+                <defs>
+                  <linearGradient id="readinessGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#80D1F3"></stop>
+                    <stop offset="100%" stop-color="#D0BDF8"></stop>
+                  </linearGradient>
+                </defs>
+                <circle cx="64" cy="64" r="52" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="11"></circle>
+                <circle cx="64" cy="64" r="52" fill="none" stroke="url(#readinessGrad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="39.2"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="font-display text-display-lg-mobile text-dark-on-surface tabular-nums" data-design-text-token="display-lg-mobile">88</span>
+                <span class="font-label text-label-sm text-dark-primary" data-design-text-token="label-sm">Readiness</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-sm flex-1 min-w-0">
+              <div class="inline-flex items-center gap-xs self-start rounded-full bg-success/15 border border-success/30 px-md py-xs">
+                <span class="material-symbols-outlined text-[15px] text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                <span class="font-label text-label-sm text-success" data-design-text-token="label-sm">Optimal</span>
+              </div>
+              <p class="font-body text-body-md text-dark-on-surface text-pretty" data-design-text-token="body-md">
+                Recovered and ready for moderate to high strain today.
+              </p>
+              <div class="flex items-center gap-md pt-xs">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">HRV</span>
+                  <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">64 ms</span>
+                </div>
+                <div class="w-px h-6 bg-white/15" aria-hidden="true"></div>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Resting HR</span>
+                  <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">54 bpm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Quick-Log Pebble Buttons Grid -->
+      <section aria-label="Quick log">
+        <div class="flex items-center justify-between mb-sm px-xs">
+          <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Quick log</h2>
+          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Tap to update</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-md items-stretch">
+          <!-- Water (+250ml) Pebble -->
+          <button type="button" id="btn-log-water" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full text-left rounded-2xl bg-white/[0.09] backdrop-blur-xl border border-white/15 p-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_12px_28px_rgba(6,8,24,0.4)] hover:bg-white/[0.13] active:scale-95 transition-transform duration-pebble-tap ease-pebble-tap flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between w-full">
+              <span class="w-10 h-10 rounded-full bg-dark-primary/20 border border-dark-primary/30 flex items-center justify-center text-dark-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">water_drop</span>
+              </span>
+              <span class="rounded-full bg-dark-primary/20 border border-dark-primary/30 px-sm py-xs font-mono text-mono-sm text-dark-primary tabular-nums" data-design-text-token="mono-sm">+250 ml</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Water</p>
+              <p id="water-value" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,750 / 2,500 ml</p>
+            </div>
+          </button>
+
+          <!-- Steps Pebble -->
+          <button type="button" id="btn-log-steps" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full text-left rounded-2xl bg-white/[0.09] backdrop-blur-xl border border-white/15 p-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_12px_28px_rgba(6,8,24,0.4)] hover:bg-white/[0.13] active:scale-95 transition-transform duration-pebble-tap ease-pebble-tap flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between w-full">
+              <span class="w-10 h-10 rounded-full bg-dark-secondary/20 border border-dark-secondary/30 flex items-center justify-center text-dark-secondary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">footprint</span>
+              </span>
+              <span class="rounded-full bg-white/10 border border-white/15 px-sm py-xs font-mono text-mono-sm text-dark-secondary tabular-nums" data-design-text-token="mono-sm">+500</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Steps</p>
+              <p id="steps-value" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">8,420 / 10,000</p>
+            </div>
+          </button>
+
+          <!-- Sleep Hours Pebble -->
+          <button type="button" id="btn-log-sleep" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full text-left rounded-2xl bg-white/[0.09] backdrop-blur-xl border border-white/15 p-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_12px_28px_rgba(6,8,24,0.4)] hover:bg-white/[0.13] active:scale-95 transition-transform duration-pebble-tap ease-pebble-tap flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between w-full">
+              <span class="w-10 h-10 rounded-full bg-dark-secondary/20 border border-dark-secondary/30 flex items-center justify-center text-dark-secondary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bedtime</span>
+              </span>
+              <span class="rounded-full bg-white/10 border border-white/15 px-sm py-xs font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">+30m</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Sleep</p>
+              <p id="sleep-value" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">7h 42m / 8h</p>
+            </div>
+          </button>
+
+          <!-- Workout Pebble -->
+          <a href="../activity-workout-log/ActivityWorkoutLog.html" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full text-left rounded-2xl bg-white/[0.09] backdrop-blur-xl border border-white/15 p-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_12px_28px_rgba(6,8,24,0.4)] hover:bg-white/[0.13] active:scale-95 transition-transform duration-pebble-tap ease-pebble-tap flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between w-full">
+              <span class="w-10 h-10 rounded-full bg-dark-tertiary/20 border border-dark-tertiary/30 flex items-center justify-center text-dark-tertiary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fitness_center</span>
+              </span>
+              <span class="rounded-full bg-dark-tertiary/20 border border-dark-tertiary/30 px-sm py-xs font-mono text-mono-sm text-dark-tertiary tabular-nums" data-design-text-token="mono-sm">Log</span>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Workout</p>
+              <p class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">45 min active</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Compact Weekly Trend Card -->
+      <section aria-label="Weekly trend">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-2xl bg-white/[0.08] backdrop-blur-xl border border-white/15 p-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_36px_rgba(6,8,24,0.45)]">
+          <header class="flex items-center justify-between mb-lg">
+            <div>
+              <h2 class="font-title text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Weekly trend</h2>
+              <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Daily readiness &amp; strain balance</p>
+            </div>
+            <span class="rounded-full bg-success/15 border border-success/30 px-md py-xs font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">+6%</span>
+          </header>
+
+          <div class="grid grid-cols-7 gap-sm items-end h-24 pt-sm">
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <div class="w-full max-w-[20px] h-[58%] rounded-full bg-white/20 border border-white/15"></div>
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">T</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <div class="w-full max-w-[20px] h-[66%] rounded-full bg-white/20 border border-white/15"></div>
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">F</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <div class="w-full max-w-[20px] h-[74%] rounded-full bg-white/25 border border-white/15"></div>
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">S</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <div class="w-full max-w-[20px] h-[62%] rounded-full bg-white/20 border border-white/15"></div>
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">S</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <div class="w-full max-w-[20px] h-[79%] rounded-full bg-dark-secondary/60 border border-white/20"></div>
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">M</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <div class="w-full max-w-[20px] h-[84%] rounded-full bg-dark-primary/70 border border-white/25"></div>
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">T</span>
+            </div>
+            <div class="flex flex-col items-center gap-xs h-full justify-end">
+              <div class="w-full max-w-[20px] h-[92%] rounded-full bg-dark-primary border border-white/40 shadow-[0_0_14px_rgba(128,209,243,0.45)]"></div>
+              <span class="font-label text-label-sm text-dark-primary" data-design-text-token="label-sm">W</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Floating Pebble Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40 rounded-full bg-white/[0.12] backdrop-blur-2xl border border-white/20 p-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_16px_40px_rgba(6,8,24,0.55)]">
+      <ul class="grid grid-cols-4 gap-xs items-center">
+        <li>
+          <a href="../home-dashboard/HomeDashboard.html" aria-current="page" class="flex flex-col items-center justify-center py-sm rounded-full bg-dark-primary text-dark-on-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="../activity-workout-log/ActivityWorkoutLog.html" class="flex flex-col items-center justify-center py-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-white/10 transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_run</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Activity</span>
+          </a>
+        </li>
+        <li>
+          <a href="../health-insights/HealthInsights.html" class="flex flex-col items-center justify-center py-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-white/10 transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitoring</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Insights</span>
+          </a>
+        </li>
+        <li>
+          <a href="../profile-goals/ProfileGoals.html" class="flex flex-col items-center justify-center py-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-white/10 transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      let waterMl = 1750;
+      let stepsCount = 8420;
+      let sleepMins = 462;
+
+      const waterEl = document.getElementById('water-value');
+      const stepsEl = document.getElementById('steps-value');
+      const sleepEl = document.getElementById('sleep-value');
+
+      document.getElementById('btn-log-water').addEventListener('click', function () {
+        waterMl += 250;
+        waterEl.textContent = waterMl.toLocaleString() + ' / 2,500 ml';
+      });
+
+      document.getElementById('btn-log-steps').addEventListener('click', function () {
+        stepsCount += 500;
+        stepsEl.textContent = stepsCount.toLocaleString() + ' / 10,000';
+      });
+
+      document.getElementById('btn-log-sleep').addEventListener('click', function () {
+        sleepMins += 30;
+        const hrs = Math.floor(sleepMins / 60);
+        const mins = sleepMins % 60;
+        sleepEl.textContent = hrs + 'h ' + String(mins).padStart(2, '0') + 'm / 8h';
+      });
+    })();
+  </script>
+
+
+</body></html>

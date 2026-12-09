@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activity &amp; Workout Log — Aether Health</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3caadb1d51fe26f8===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mesh-navy': '#0A1024',
+        'mesh-teal': '#093B4A',
+        'mesh-violet': '#2B1554',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'glass-surface': '#1E163B',
+        'on-glass-surface': '#F3EEFF',
+        'light-primary': '#005770',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#007190',
+        'light-on-primary-container': '#CAEDFF',
+        'light-secondary': '#66568A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D6C3FE',
+        'light-on-secondary-container': '#5D4E81',
+        'light-tertiary': '#744500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#925C13',
+        'light-on-tertiary-container': '#FFE3C9',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FEF7FF',
+        'light-on-background': '#211142',
+        'light-surface': '#FEF7FF',
+        'light-surface-dim': '#E2D3FF',
+        'light-surface-bright': '#FEF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F1FF',
+        'light-surface-container': '#F4EAFF',
+        'light-surface-container-high': '#EFE3FF',
+        'light-surface-container-highest': '#EADDFF',
+        'light-on-surface': '#211142',
+        'light-surface-variant': '#DAE4EA',
+        'light-on-surface-variant': '#3F484D',
+        'light-outline': '#6F787E',
+        'light-outline-variant': '#BEC8CE',
+        'light-inverse-surface': '#362858',
+        'light-inverse-on-surface': '#F6EDFF',
+        'light-inverse-primary': '#80D1F3',
+        'dark-primary': '#80D1F3',
+        'dark-on-primary': '#003545',
+        'dark-primary-container': '#007190',
+        'dark-on-primary-container': '#CAEDFF',
+        'dark-secondary': '#D0BDF8',
+        'dark-on-secondary': '#362858',
+        'dark-secondary-container': '#504173',
+        'dark-on-secondary-container': '#C2AFEA',
+        'dark-tertiary': '#FEB969',
+        'dark-on-tertiary': '#482900',
+        'dark-tertiary-container': '#925C13',
+        'dark-on-tertiary-container': '#FFE3C9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#19083A',
+        'dark-on-background': '#EADDFF',
+        'dark-surface': '#19083A',
+        'dark-surface-dim': '#19083A',
+        'dark-surface-bright': '#3F3162',
+        'dark-surface-container-lowest': '#130235',
+        'dark-surface-container-low': '#211142',
+        'dark-surface-container': '#251646',
+        'dark-surface-container-high': '#302151',
+        'dark-surface-container-highest': '#3B2C5D',
+        'dark-on-surface': '#EADDFF',
+        'dark-surface-variant': '#3F484D',
+        'dark-on-surface-variant': '#BEC8CE',
+        'dark-outline': '#899297',
+        'dark-outline-variant': '#3F484D',
+        'dark-inverse-surface': '#EADDFF',
+        'dark-inverse-on-surface': '#362858',
+        'dark-inverse-primary': '#006783',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        '2xl': '36px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'dock-clearance': '112px',
+      },
+      fontFamily: {
+        'display': ['"Quicksand"', 'sans-serif'],
+        'headline': ['"Quicksand"', 'sans-serif'],
+        'title': ['"Quicksand"', 'sans-serif'],
+        'body': ['"Varela Round"', 'sans-serif'],
+        'label': ['"Varela Round"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'pebble-tap': '140ms',
+        'card-enter': '280ms',
+        'ring-fill': '500ms',
+      },
+      transitionDelay: {
+        'pebble-tap': '0ms',
+        'card-enter': '0ms',
+        'ring-fill': '60ms',
+      },
+      transitionTimingFunction: {
+        'pebble-tap': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'card-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'ring-fill': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&amp;family=Source+Code+Pro:wght@500;600&amp;family=Varela+Round&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-mesh-navy text-dark-on-surface antialiased">
+  <div class="min-h-screen w-full max-w-[390px] mx-auto relative flex flex-col px-xl pt-2xl pb-dock-clearance" style="background-image: radial-gradient(circle at 12% 14%, rgba(9, 59, 74, 0.85) 0%, transparent 48%), radial-gradient(circle at 88% 24%, rgba(43, 21, 84, 0.9) 0%, transparent 54%), radial-gradient(circle at 50% 82%, rgba(0, 113, 144, 0.35) 0%, transparent 55%), linear-gradient(165deg, #0A1024 0%, #19083A 100%);">
+
+    <!-- Top App Header (Matches Shell) -->
+    <header class="flex items-center justify-between mb-2xl">
+      <div>
+        <p class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">Wednesday, Dec 9</p>
+        <h1 class="font-headline text-headline-lg-mobile text-dark-on-surface" data-design-text-token="headline-lg-mobile">Activity &amp; Log</h1>
+      </div>
+      <a href="../profile-goals/ProfileGoals.html" aria-label="Open Profile and Goals" class="w-11 h-11 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:bg-white/15 active:scale-95 transition-transform duration-pebble-tap ease-pebble-tap">
+        <span class="font-title text-title-md text-dark-primary" data-design-text-token="title-md">ML</span>
+      </a>
+    </header>
+
+    <main class="flex flex-col gap-xl">
+      <!-- Habit Streaks in Stacked Frosted Glass Pills -->
+      <section aria-label="Habit streaks">
+        <div class="flex items-center justify-between mb-sm px-xs">
+          <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Habit streaks</h2>
+          <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">3 active</span>
+        </div>
+
+        <ul data-component-id="list-leading-icon" data-component-type="list" data-component-variant="with-leading-icon" class="flex flex-col gap-sm">
+          <li class="flex items-center justify-between rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/15 px-lg py-md shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+            <div class="flex items-center gap-md">
+              <span class="w-9 h-9 rounded-full bg-success/15 border border-success/30 flex items-center justify-center text-success">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+              </span>
+              <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Hydration 2.5L goal</span>
+            </div>
+            <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">12 days</span>
+          </li>
+
+          <li class="flex items-center justify-between rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/15 px-lg py-md shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+            <div class="flex items-center gap-md">
+              <span class="w-9 h-9 rounded-full bg-dark-secondary/20 border border-dark-secondary/30 flex items-center justify-center text-dark-secondary">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bedtime</span>
+              </span>
+              <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Consistent bedtime</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-secondary tabular-nums" data-design-text-token="mono-sm">6 days</span>
+          </li>
+
+          <li class="flex items-center justify-between rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/15 px-lg py-md shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+            <div class="flex items-center gap-md">
+              <span class="w-9 h-9 rounded-full bg-dark-primary/20 border border-dark-primary/30 flex items-center justify-center text-dark-primary">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+              </span>
+              <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Zone 2 movement</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-primary tabular-nums" data-design-text-token="mono-sm">4 days</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Logged Workouts in Stacked Frosted Glass Pills -->
+      <section aria-label="Logged workouts">
+        <div class="flex items-center justify-between mb-sm px-xs">
+          <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Logged workouts</h2>
+          <span id="workout-count" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4 this week</span>
+        </div>
+
+        <ul id="workout-list" data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="flex flex-col gap-md">
+          <li class="flex items-center justify-between rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/15 px-lg py-md shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_24px_rgba(6,8,24,0.35)]">
+            <div class="flex items-center gap-md">
+              <span class="w-11 h-11 rounded-full bg-dark-primary/20 border border-dark-primary/30 flex items-center justify-center text-dark-primary shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_run</span>
+              </span>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Morning Tempo Run</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">Today · 5.4 km · 28 min</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-primary tabular-nums shrink-0" data-design-text-token="mono-sm">310 kcal</span>
+          </li>
+
+          <li class="flex items-center justify-between rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/15 px-lg py-md shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_24px_rgba(6,8,24,0.35)]">
+            <div class="flex items-center gap-md">
+              <span class="w-11 h-11 rounded-full bg-dark-secondary/20 border border-dark-secondary/30 flex items-center justify-center text-dark-secondary shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">self_improvement</span>
+              </span>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Evening Mobility Flow</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">Yesterday · 17 min</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-secondary tabular-nums shrink-0" data-design-text-token="mono-sm">75 kcal</span>
+          </li>
+
+          <li class="flex items-center justify-between rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/15 px-lg py-md shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_24px_rgba(6,8,24,0.35)]">
+            <div class="flex items-center gap-md">
+              <span class="w-11 h-11 rounded-full bg-dark-tertiary/20 border border-dark-tertiary/30 flex items-center justify-center text-dark-tertiary shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fitness_center</span>
+              </span>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Kettlebell Strength</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">Mon · 38 min</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-tertiary tabular-nums shrink-0" data-design-text-token="mono-sm">285 kcal</span>
+          </li>
+
+          <li class="flex items-center justify-between rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/15 px-lg py-md shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_24px_rgba(6,8,24,0.35)]">
+            <div class="flex items-center gap-md">
+              <span class="w-11 h-11 rounded-full bg-dark-primary/20 border border-dark-primary/30 flex items-center justify-center text-dark-primary shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_bike</span>
+              </span>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Indoor Spin Ride</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">Sun · 42 min</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-primary tabular-nums shrink-0" data-design-text-token="mono-sm">360 kcal</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Floating + Tactile Circular Action Button -->
+    <div class="fixed bottom-24 right-5 z-40">
+      <button id="fab-add-workout" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Log new workout" class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-dark-primary text-dark-on-primary border border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_12px_30px_rgba(0,113,144,0.55)] hover:brightness-110 active:scale-95 transition-transform duration-pebble-tap ease-pebble-tap">
+        <span class="material-symbols-outlined text-[28px]" aria-hidden="true">add</span>
+      </button>
+    </div>
+
+    <!-- Floating Pebble Navigation Bar (Matches Shell) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40 rounded-full bg-white/[0.12] backdrop-blur-2xl border border-white/20 p-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_16px_40px_rgba(6,8,24,0.55)]">
+      <ul class="grid grid-cols-4 gap-xs items-center">
+        <li>
+          <a href="../home-dashboard/HomeDashboard.html" class="flex flex-col items-center justify-center py-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-white/10 transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="../activity-workout-log/ActivityWorkoutLog.html" aria-current="page" class="flex flex-col items-center justify-center py-sm rounded-full bg-dark-primary text-dark-on-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">directions_run</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Activity</span>
+          </a>
+        </li>
+        <li>
+          <a href="../health-insights/HealthInsights.html" class="flex flex-col items-center justify-center py-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-white/10 transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitoring</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Insights</span>
+          </a>
+        </li>
+        <li>
+          <a href="../profile-goals/ProfileGoals.html" class="flex flex-col items-center justify-center py-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-white/10 transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      let count = 4;
+      const list = document.getElementById('workout-list');
+      const countEl = document.getElementById('workout-count');
+      document.getElementById('fab-add-workout').addEventListener('click', function () {
+        count += 1;
+        countEl.textContent = count + ' this week';
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/15 px-lg py-md shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_24px_rgba(6,8,24,0.35)]';
+        li.innerHTML = '<div class="flex items-center gap-md"><span class="w-11 h-11 rounded-full bg-success/20 border border-success/30 flex items-center justify-center text-success shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_walk</span></span><div class="flex flex-col"><span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Afternoon Brisk Walk</span><span class="font-body text-body-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">Just now &middot; 20 min</span></div></div><span class="font-mono text-mono-sm text-success tabular-nums shrink-0" data-design-text-token="mono-sm">95 kcal</span>';
+        list.prepend(li);
+      });
+    })();
+  </script>
+
+
+</body></html>

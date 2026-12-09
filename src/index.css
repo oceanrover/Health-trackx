@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --color-oneui-bg: #000000;
+  --color-oneui-surface: #17171A;
+  --color-oneui-surface-elevated: #222227;
+  --color-oneui-surface-hover: #2A2A30;
+  --color-oneui-blue: #0381FE;
+  --color-oneui-blue-soft: #3E91FF;
+  --color-oneui-aqua: #32B5F9;
+  --color-oneui-green: #25C77A;
+  --color-oneui-purple: #8B7CFF;
+  --color-oneui-coral: #FF7A45;
+
+  --color-success: #25C77A;
+  --color-on-success: #022C1A;
+
+  --color-dark-primary: #3E91FF;
+  --color-dark-on-primary: #FFFFFF;
+  --color-dark-secondary: #8B7CFF;
+  --color-dark-tertiary: #FF7A45;
+  --color-dark-on-surface: #FAFAFC;
+  --color-dark-on-surface-variant: #9898A2;
+
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-title: "Plus Jakarta Sans", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-label: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #000000;
+    color: #FAFAFC;
+    font-family: "DM Sans", sans-serif;
+    min-height: 100%;
+  }
+
+  .oneui-canvas {
+    background-color: #000000;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(3, 129, 254, 0.08) 0%, transparent 70%);
+  }
+
+  .pebble-spring {
+    transition:
+      transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      filter 160ms ease;
+    will-change: transform;
+  }
+
+  .pebble-spring:active {
+    transform: scale(0.94);
+  }
+
+  .oneui-card {
+    background-color: #17171A;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    transition:
+      transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 160ms ease;
+  }
+
+  .oneui-card:active {
+    transform: scale(0.94);
+  }
+
+  .oneui-card-interactive {
+    background-color: #17171A;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    transition:
+      transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 160ms ease;
+    will-change: transform;
+  }
+
+  .oneui-card-interactive:hover {
+    background-color: #202025;
+  }
+
+  .oneui-card-interactive:active {
+    transform: scale(0.94);
+  }
+
+  .oneui-dock {
+    background-color: rgba(25, 25, 29, 0.92);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+  }
+
+  .material-symbols-rounded,
+  .material-symbols-outlined {
+    font-family: "Material Symbols Rounded";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pebble-spring,
+    .oneui-card,
+    .oneui-card-interactive,
+    * {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
