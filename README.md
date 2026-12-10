@@ -1,14 +1,14 @@
 # Aether Health
 
-[![Download Android APK](https://img.shields.io/badge/Download-Android%20APK-0381FE?style=for-the-badge&logo=android&logoColor=white)](https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/Aether-Health-debug.apk)
-[![Latest Release](https://img.shields.io/badge/GitHub-Releases-17171A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest)
-[![Build APK](https://img.shields.io/badge/GitHub-Actions-25C77A?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/YOUR_USERNAME/YOUR_REPO/actions)
+[![Download Android APK](https://img.shields.io/badge/Download-Android%20APK-0381FE?style=for-the-badge&logo=android&logoColor=white)](https://github.com/oceanrover/Health-trackx/releases/latest/download/Aether-Health-debug.apk)
+[![Latest Release](https://img.shields.io/badge/GitHub-Releases-17171A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/oceanrover/Health-trackx/releases/latest)
+[![Build APK](https://img.shields.io/badge/GitHub-Actions-25C77A?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/oceanrover/Health-trackx/actions)
 
 ## Download Android APK
 
-- **Direct Download:** [Aether-Health-debug.apk](https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/Aether-Health-debug.apk)
-- **All Releases:** [GitHub Releases](https://github.com/YOUR_USERNAME/YOUR_REPO/releases)
-- **Build Artifacts:** [GitHub Actions](https://github.com/YOUR_USERNAME/YOUR_REPO/actions)
+- **Direct Download:** [Aether-Health-debug.apk](https://github.com/oceanrover/Health-trackx/releases/latest/download/Aether-Health-debug.apk)
+- **All Releases:** [GitHub Releases](https://github.com/oceanrover/Health-trackx/releases)
+- **Build Artifacts:** [GitHub Actions](https://github.com/oceanrover/Health-trackx/actions)
 
 > **How to install:** Tap **Aether-Health-debug.apk** above on your Android phone, open the downloaded file, and allow **Install unknown apps** if prompted.  
 > *(Once the first GitHub Actions build finishes on `main`, the download links above automatically point to your repository's latest release APK.)*
