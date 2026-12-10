@@ -9,7 +9,9 @@ import React, {
 } from 'react';
 import { type User } from 'firebase/auth';
 import {
+  consumeGoogleRedirectResult,
   fetchCloudSnapshot,
+  formatFirestoreErrorMessage,
   saveWeightEntryToCloud,
   signInWithGoogle,
   signOutGoogle,
@@ -118,6 +120,8 @@ interface HealthContextValue {
   streakDays: number;
   authUser: AuthUserSummary | null;
   authReady: boolean;
+  guestModeAccepted: boolean;
+  continueWithoutGoogle: () => void;
   cloudSyncing: boolean;
   cloudError: string | null;
   lastCloudSyncAt: string | null;
@@ -352,6 +356,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [guestModeAccepted, setGuestModeAccepted] = useState(false);
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
   const [lastCloudSyncAt, setLastCloudSyncAt] = useState<string | null>(null);
@@ -367,6 +372,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   const lastGpsCoordRef = useRef<{ lat: number; lon: number } | null>(null);
   const liveWorkoutRef = useRef<LiveWorkoutSession | null>(null);
   liveWorkoutRef.current = liveWorkout;
+  const hydratedCloudUidRef = useRef<string | null>(null);
 
   // Hydrate offline storage (@capacitor/preferences + IndexedDB + localStorage)
   useEffect(() => {
@@ -409,8 +415,11 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Subscribe to Google Auth state
+  // Subscribe to Google Auth state and consume any pending web redirect result
   useEffect(() => {
+    void consumeGoogleRedirectResult().then((res) => {
+      if (res.error) setCloudError(res.error);
+    });
     const unsub = subscribeToGoogleAuth((user) => {
       setFirebaseUser(user);
       setAuthReady(true);
@@ -1214,7 +1223,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const performCloudSync = useCallback(
-    async (user: User): Promise<{ ok: boolean; error?: string }> => {
+    async (user: User, overrideProfile?: UserProfile): Promise<{ ok: boolean; error?: string }> => {
       if (!user.emailVerified) {
         const msg = 'Google email is unverified; cloud sync skipped.';
         setCloudError(msg);
@@ -1224,6 +1233,97 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       setCloudError(null);
       try {
         const snapshot = await fetchCloudSnapshot(user);
+        let activeProfile = overrideProfile ?? profile;
+        let activeTargets = targets;
+        let activeTheme = settings.theme;
+        let activeAccent = settings.accent;
+        let activeCardStyle = settings.cardStyle;
+
+        if (snapshot.account) {
+          const acc = snapshot.account;
+          const cloudName =
+            typeof acc.displayName === 'string' && acc.displayName.trim()
+              ? acc.displayName.trim()
+              : activeProfile.name;
+          const { firstName, initials } = computeInitials(cloudName);
+          const restoredProfile: UserProfile = {
+            ...activeProfile,
+            name: activeProfile.name === DEFAULT_PROFILE.name ? cloudName : activeProfile.name,
+            firstName:
+              activeProfile.name === DEFAULT_PROFILE.name ? firstName : activeProfile.firstName,
+            initials:
+              activeProfile.name === DEFAULT_PROFILE.name ? initials : activeProfile.initials,
+            photoDataUrl: activeProfile.photoDataUrl ?? user.photoURL ?? null,
+            heightCm:
+              !hasCompletedSetup && typeof acc.heightCm === 'number'
+                ? acc.heightCm
+                : activeProfile.heightCm,
+            weightKg:
+              !hasCompletedSetup && typeof acc.weightKg === 'number'
+                ? acc.weightKg
+                : activeProfile.weightKg,
+            age:
+              !hasCompletedSetup && typeof acc.age === 'number' ? acc.age : activeProfile.age,
+            gender:
+              !hasCompletedSetup &&
+              (acc.gender === 'female' ||
+                acc.gender === 'male' ||
+                acc.gender === 'other' ||
+                acc.gender === 'prefer_not_to_say')
+                ? acc.gender
+                : activeProfile.gender,
+          };
+          activeProfile = restoredProfile;
+          setProfile(restoredProfile);
+
+          if (!hasCompletedSetup) {
+            const restoredTargets: DailyTargets = {
+              steps: typeof acc.stepGoal === 'number' ? acc.stepGoal : activeTargets.steps,
+              waterMl: typeof acc.waterGoalMl === 'number' ? acc.waterGoalMl : activeTargets.waterMl,
+              sleepHrs:
+                typeof acc.sleepGoalHrs === 'number' ? acc.sleepGoalHrs : activeTargets.sleepHrs,
+              calories:
+                typeof acc.calorieGoal === 'number' ? acc.calorieGoal : activeTargets.calories,
+              proteinG:
+                typeof acc.proteinGoalG === 'number' ? acc.proteinGoalG : activeTargets.proteinG,
+            };
+            activeTargets = restoredTargets;
+            setTargets(restoredTargets);
+
+            if (
+              acc.theme === 'amoled' ||
+              acc.theme === 'dark' ||
+              acc.theme === 'light'
+            ) {
+              activeTheme = acc.theme;
+            }
+            if (
+              acc.accent === 'blue' ||
+              acc.accent === 'green' ||
+              acc.accent === 'purple' ||
+              acc.accent === 'coral' ||
+              acc.accent === 'teal' ||
+              acc.accent === 'amber'
+            ) {
+              activeAccent = acc.accent;
+            }
+            if (
+              acc.cardStyle === 'pillowy' ||
+              acc.cardStyle === 'balanced' ||
+              acc.cardStyle === 'compact'
+            ) {
+              activeCardStyle = acc.cardStyle;
+            }
+            setSettings((prev) => ({
+              ...prev,
+              theme: activeTheme,
+              accent: activeAccent,
+              cardStyle: activeCardStyle,
+            }));
+            setHasCompletedSetup(true);
+          }
+        }
+
         if (snapshot.logs && Object.keys(snapshot.logs).length > 0) {
           setDays((prev) => {
             const next = { ...prev };
@@ -1260,14 +1360,56 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
           });
         }
 
-        const todayLog = days[todayDateKey];
-        await syncUserAccountToCloud(user, profile, targets, {
-          theme: settings.theme,
-          accent: settings.accent,
-          cardStyle: settings.cardStyle,
+        const localToday = days[todayDateKey];
+        const remoteToday = snapshot.logs?.[todayDateKey];
+        const mergedTodayLog = localToday
+          ? {
+              ...localToday,
+              stepsCount: Math.max(
+                localToday.stepsCount,
+                typeof remoteToday?.stepsCount === 'number' ? remoteToday.stepsCount : 0
+              ),
+              waterMl: Math.max(
+                localToday.waterMl,
+                typeof remoteToday?.waterMl === 'number' ? remoteToday.waterMl : 0
+              ),
+              sleepMins: Math.max(
+                localToday.sleepMins,
+                typeof remoteToday?.sleepMins === 'number' ? remoteToday.sleepMins : 0
+              ),
+              calories: Math.max(
+                localToday.calories,
+                typeof remoteToday?.calories === 'number' ? remoteToday.calories : 0
+              ),
+              proteinG: Math.max(
+                localToday.proteinG,
+                typeof remoteToday?.proteinG === 'number' ? remoteToday.proteinG : 0
+              ),
+              sensorDistanceKm: Math.max(
+                localToday.sensorDistanceKm,
+                typeof remoteToday?.sensorDistanceKm === 'number'
+                  ? remoteToday.sensorDistanceKm
+                  : 0
+              ),
+              heartRateBpm:
+                localToday.heartRateBpm ??
+                (typeof remoteToday?.heartRateBpm === 'number' ? remoteToday.heartRateBpm : null),
+              hrvMs:
+                localToday.hrvMs ??
+                (typeof remoteToday?.hrvMs === 'number' ? remoteToday.hrvMs : null),
+              spo2Pct:
+                localToday.spo2Pct ??
+                (typeof remoteToday?.spo2Pct === 'number' ? remoteToday.spo2Pct : null),
+            }
+          : null;
+
+        await syncUserAccountToCloud(user, activeProfile, activeTargets, {
+          theme: activeTheme,
+          accent: activeAccent,
+          cardStyle: activeCardStyle,
         });
-        if (todayLog) {
-          await syncDailyLogToCloud(user, todayLog);
+        if (mergedTodayLog) {
+          await syncDailyLogToCloud(user, mergedTodayLog);
         }
 
         setLastCloudSyncAt(
@@ -1275,41 +1417,71 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         );
         return { ok: true };
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Cloud sync failed.';
+        const msg = formatFirestoreErrorMessage(err);
         setCloudError(msg);
         return { ok: false, error: msg };
       } finally {
         setCloudSyncing(false);
       }
     },
-    [days, profile, targets, settings.theme, settings.accent, settings.cardStyle, todayDateKey]
+    [
+      days,
+      hasCompletedSetup,
+      profile,
+      targets,
+      settings.theme,
+      settings.accent,
+      settings.cardStyle,
+      todayDateKey,
+    ]
   );
 
   const signInGoogle = useCallback(async () => {
     setCloudError(null);
     const res = await signInWithGoogle();
+    if (res.redirected) {
+      return { ok: true };
+    }
     if (!res.user) {
       if (res.error) setCloudError(res.error);
       return { ok: false, error: res.error };
     }
+
+    let nextProfile = profile;
     if (res.user.displayName && profile.name === DEFAULT_PROFILE.name) {
       const { firstName, initials } = computeInitials(res.user.displayName);
-      setProfile((prev) => ({
-        ...prev,
-        name: res.user?.displayName || prev.name,
+      nextProfile = {
+        ...profile,
+        name: res.user.displayName,
         firstName,
         initials,
-        photoDataUrl: prev.photoDataUrl ?? res.user?.photoURL ?? null,
-      }));
+        photoDataUrl: profile.photoDataUrl ?? res.user.photoURL ?? null,
+      };
+      setProfile(nextProfile);
+    } else if (res.user.photoURL && !profile.photoDataUrl) {
+      nextProfile = {
+        ...profile,
+        photoDataUrl: res.user.photoURL,
+      };
+      setProfile(nextProfile);
     }
-    await performCloudSync(res.user);
+
+    hydratedCloudUidRef.current = res.user.uid;
+    void performCloudSync(res.user, nextProfile);
     return { ok: true };
-  }, [performCloudSync, profile.name]);
+  }, [performCloudSync, profile]);
 
   const signOutAccount = useCallback(async () => {
+    hydratedCloudUidRef.current = null;
     await signOutGoogle();
+    setGuestModeAccepted(false);
     setCloudError(null);
     setLastCloudSyncAt(null);
+  }, []);
+
+  const continueWithoutGoogle = useCallback(() => {
+    setCloudError(null);
+    setGuestModeAccepted(true);
   }, []);
 
   const syncNowToCloud = useCallback(async () => {
@@ -1319,9 +1491,30 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     return performCloudSync(firebaseUser);
   }, [firebaseUser, performCloudSync]);
 
+  // Initial cloud snapshot pull after hydration when Google session already exists (or after redirect)
+  useEffect(() => {
+    if (!isHydrated || !authReady || !firebaseUser) return;
+    if (hydratedCloudUidRef.current === firebaseUser.uid) return;
+    hydratedCloudUidRef.current = firebaseUser.uid;
+    let nextProfile = profile;
+    if (firebaseUser.displayName && profile.name === DEFAULT_PROFILE.name) {
+      const { firstName, initials } = computeInitials(firebaseUser.displayName);
+      nextProfile = {
+        ...profile,
+        name: firebaseUser.displayName,
+        firstName,
+        initials,
+        photoDataUrl: profile.photoDataUrl ?? firebaseUser.photoURL ?? null,
+      };
+      setProfile(nextProfile);
+    }
+    void performCloudSync(firebaseUser, nextProfile);
+  }, [isHydrated, authReady, firebaseUser, profile, performCloudSync]);
+
   // Debounced automatic cloud sync when signed in
   useEffect(() => {
     if (!isHydrated || !firebaseUser?.emailVerified || !settings.autoCloudSync) return;
+    if (hydratedCloudUidRef.current !== firebaseUser.uid) return;
     const timer = window.setTimeout(() => {
       const todayLog = days[todayDateKey];
       void syncUserAccountToCloud(firebaseUser, profile, targets, {
@@ -1337,7 +1530,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
           setCloudError(null);
         })
         .catch((err) => {
-          setCloudError(err instanceof Error ? err.message : 'Auto-sync unavailable');
+          setCloudError(formatFirestoreErrorMessage(err));
         });
     }, 2800);
     return () => window.clearTimeout(timer);
@@ -1571,6 +1764,8 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       streakDays,
       authUser,
       authReady,
+      guestModeAccepted,
+      continueWithoutGoogle,
       cloudSyncing,
       cloudError,
       lastCloudSyncAt,
@@ -1648,6 +1843,8 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       streakDays,
       authUser,
       authReady,
+      guestModeAccepted,
+      continueWithoutGoogle,
       cloudSyncing,
       cloudError,
       lastCloudSyncAt,

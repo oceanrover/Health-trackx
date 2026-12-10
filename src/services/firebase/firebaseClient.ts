@@ -1,9 +1,13 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -27,6 +31,19 @@ import type {
   UserProfile,
   WeightEntry,
 } from '../../types/health';
+
+interface GoogleAuthNativePlugin {
+  signIn(opts: { serverClientId: string }): Promise<{
+    cancelled?: boolean;
+    idToken?: string;
+    id?: string;
+    displayName?: string;
+    photoUrl?: string;
+  }>;
+  signOut(): Promise<void>;
+}
+
+const GoogleAuthNative = registerPlugin<GoogleAuthNativePlugin>('GoogleAuthNative');
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -84,6 +101,26 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
+export function formatFirestoreErrorMessage(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err ?? '');
+  if (!raw) return 'Cloud sync unavailable right now.';
+  try {
+    const parsed = JSON.parse(raw) as Partial<FirestoreErrorInfo>;
+    if (parsed && typeof parsed.error === 'string') {
+      if (parsed.error.toLowerCase().includes('offline')) {
+        return 'Device is offline. Local data is saved and will sync once online.';
+      }
+      if (parsed.error.toLowerCase().includes('permission')) {
+        return 'Firestore permission denied for this account.';
+      }
+      return parsed.error;
+    }
+  } catch {
+    // Plain error message
+  }
+  return raw;
+}
+
 async function testConnection() {
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
@@ -101,13 +138,92 @@ export function subscribeToGoogleAuth(
   return onAuthStateChanged(auth, callback);
 }
 
-export async function signInWithGoogle(): Promise<{
+export async function consumeGoogleRedirectResult(): Promise<{
   user: User | null;
   error?: string;
 }> {
+  if (Capacitor.isNativePlatform()) {
+    return { user: null };
+  }
   try {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
+    const result = await getRedirectResult(auth);
+    return { user: result?.user ?? null };
+  } catch (error) {
+    return {
+      user: null,
+      error: mapFirebaseAuthError(error),
+    };
+  }
+}
+
+function mapFirebaseAuthError(error: unknown): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: string }).code)
+      : '';
+  const msg = error instanceof Error ? error.message : String(error ?? '');
+
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return 'Google sign-in was cancelled.';
+  }
+  if (code === 'auth/unauthorized-domain') {
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+    return `Domain "${host}" is not authorized in Firebase Auth settings.`;
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Network error while connecting to Google. Check your internet connection.';
+  }
+  if (code === 'auth/popup-blocked') {
+    return 'Browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
+  }
+  if (code === 'auth/operation-not-supported-in-this-environment') {
+    return 'Google Sign-In popup is blocked by this browser environment.';
+  }
+  if (code === 'NO_CREDENTIAL' || msg.includes('NO_CREDENTIAL')) {
+    return 'No Google account credential available on this phone, or your APK SHA-1 fingerprint is not yet added in Firebase Console.';
+  }
+  return msg || 'Google Sign-In failed.';
+}
+
+export async function signInWithGoogle(): Promise<{
+  user: User | null;
+  redirected?: boolean;
+  error?: string;
+}> {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const serverClientId = firebaseConfig.oAuthClientId;
+      if (!serverClientId) {
+        return {
+          user: null,
+          error: 'Missing Google OAuth Client ID in Firebase configuration.',
+        };
+      }
+      const nativeResult = await GoogleAuthNative.signIn({ serverClientId });
+      if (nativeResult.cancelled) {
+        return { user: null, error: 'Google sign-in was cancelled.' };
+      }
+      if (!nativeResult.idToken) {
+        return {
+          user: null,
+          error: 'Google did not return an ID token. Please try again.',
+        };
+      }
+      const credential = GoogleAuthProvider.credential(nativeResult.idToken);
+      const userCred = await signInWithCredential(auth, credential);
+      return { user: userCred.user };
+    } catch (error) {
+      return {
+        user: null,
+        error: mapFirebaseAuthError(error),
+      };
+    }
+  }
+
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  try {
     const credential = await signInWithPopup(auth, provider);
     return { user: credential.user };
   } catch (error) {
@@ -115,28 +231,33 @@ export async function signInWithGoogle(): Promise<{
       typeof error === 'object' && error !== null && 'code' in error
         ? String((error as { code?: string }).code)
         : '';
-    if (code === 'auth/popup-closed-by-user') {
-      return { user: null, error: 'Google sign-in popup was closed.' };
-    }
+
+    const isTopWindow = typeof window !== 'undefined' && window.self === window.top;
     if (
-      code === 'auth/operation-not-supported-in-this-environment' ||
-      code === 'auth/popup-blocked'
+      isTopWindow &&
+      (code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment')
     ) {
-      return {
-        user: null,
-        error:
-          'Google Sign-In popup is unavailable in this embedded WebView. Open in Chrome/web browser to sync across devices.',
-      };
+      try {
+        await signInWithRedirect(auth, provider);
+        return { user: null, redirected: true };
+      } catch (redirectError) {
+        return { user: null, error: mapFirebaseAuthError(redirectError) };
+      }
     }
+
     return {
       user: null,
-      error: error instanceof Error ? error.message : 'Google Sign-In failed.',
+      error: mapFirebaseAuthError(error),
     };
   }
 }
 
 export async function signOutGoogle(): Promise<void> {
   await signOut(auth);
+  if (Capacitor.isNativePlatform()) {
+    await GoogleAuthNative.signOut().catch(() => {});
+  }
 }
 
 export async function syncUserAccountToCloud(

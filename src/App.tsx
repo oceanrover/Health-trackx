@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AppShell } from './components/AppShell';
 import { ConfettiBurst } from './components/ConfettiBurst';
 import { DetailSheets } from './components/DetailSheets';
+import { GoogleStartupScreen } from './components/GoogleStartupScreen';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { StartupSplash } from './components/StartupSplash';
 import { UndoToast } from './components/UndoToast';
@@ -55,16 +56,26 @@ class AppErrorBoundary extends Component<
 }
 
 function AppRoot() {
-  const { activeTab, hasCompletedSetup, isHydrated } = useHealth();
+  const {
+    activeTab,
+    hasCompletedSetup,
+    isHydrated,
+    authUser,
+    authReady,
+    guestModeAccepted,
+  } = useHealth();
   const [showSplash, setShowSplash] = useState(true);
-  const autoCheckEnabled = !showSplash && isHydrated && hasCompletedSetup;
+  const autoCheckEnabled =
+    !showSplash && isHydrated && authReady && hasCompletedSetup && (Boolean(authUser) || guestModeAccepted);
 
   return (
     <AppUpdaterProvider autoCheckEnabled={autoCheckEnabled}>
-      {showSplash || !isHydrated ? (
+      {showSplash || !isHydrated || !authReady ? (
         <AnimatePresence mode="wait">
           <StartupSplash key="startup-splash" onComplete={() => setShowSplash(false)} />
         </AnimatePresence>
+      ) : !authUser && !guestModeAccepted ? (
+        <GoogleStartupScreen />
       ) : !hasCompletedSetup ? (
         <OnboardingFlow />
       ) : (
