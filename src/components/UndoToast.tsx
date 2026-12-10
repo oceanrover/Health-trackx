@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useHealth } from '../context/HealthContext';
+import { useHealth } from '../hooks/useHealth';
 
 export function UndoToast() {
   const { undoToast, triggerUndo, dismissUndo } = useHealth();
@@ -27,7 +27,7 @@ export function UndoToast() {
               >
                 check_circle
               </span>
-              <span className="font-body text-[13px] text-[#FAFAFC] truncate">
+              <span className="font-body text-[13px] oneui-text-primary truncate">
                 {undoToast.message}
               </span>
             </div>
@@ -36,7 +36,8 @@ export function UndoToast() {
               <button
                 type="button"
                 onClick={triggerUndo}
-                className="pebble-spring rounded-full bg-[#0381FE] text-white px-3.5 py-1.5 font-label text-[12px] font-semibold hover:bg-[#1A8EFF] focus-visible:outline-2 focus-visible:outline-[#3E91FF]"
+                className="pebble-spring rounded-full text-white px-3.5 py-1.5 font-label text-[12px] font-semibold"
+                style={{ backgroundColor: 'var(--accent-primary)' }}
               >
                 Undo
               </button>
@@ -44,7 +45,7 @@ export function UndoToast() {
                 type="button"
                 onClick={dismissUndo}
                 aria-label="Dismiss notification"
-                className="pebble-spring w-8 h-8 rounded-full flex items-center justify-center text-[#9898A2] hover:text-[#FAFAFC] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#0381FE]"
+                className="pebble-spring w-8 h-8 rounded-full flex items-center justify-center oneui-text-secondary hover:oneui-text-primary"
               >
                 <span className="material-symbols-rounded text-[16px]" aria-hidden="true">
                   close

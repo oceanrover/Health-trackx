@@ -1,0 +1,1085 @@
+import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useHealth } from '../hooks/useHealth';
+import {
+  calculateBmi,
+  calculateStepDistanceKm,
+  formatDistance,
+  formatSleepMinutes,
+  formatWater,
+  formatWeight,
+  generateHealthCsv,
+} from '../utils/healthMath';
+
+const BADGE_CATALOG = [
+  {
+    id: 'steps_first_5k',
+    title: 'First 5,000 Steps',
+    desc: 'Reach 5,000 real hardware steps in a day',
+    icon: 'directions_walk',
+    color: '#25C77A',
+  },
+  {
+    id: 'steps_goal',
+    title: 'Daily Step Goal',
+    desc: 'Complete 100% of your daily step target',
+    icon: 'military_tech',
+    color: '#0381FE',
+  },
+  {
+    id: 'water_goal',
+    title: 'Hydration Master',
+    desc: 'Hit your full daily water goal',
+    icon: 'water_drop',
+    color: '#32B5F9',
+  },
+  {
+    id: 'sleep_goal',
+    title: 'Restorative Night',
+    desc: 'Log sleep meeting your nightly goal',
+    icon: 'bedtime',
+    color: '#8B7CFF',
+  },
+  {
+    id: 'workout_first',
+    title: 'First Session',
+    desc: 'Complete and save a workout session',
+    icon: 'fitness_center',
+    color: '#FF7A45',
+  },
+  {
+    id: 'streak_3',
+    title: '3-Day Active Streak',
+    desc: 'Stay active 3 days in a row',
+    icon: 'local_fire_department',
+    color: '#FACC15',
+  },
+];
+
+const MEAL_PRESETS = [
+  { label: 'Protein Shake', kcal: 190, protein: 28 },
+  { label: 'Chicken & Rice Bowl', kcal: 540, protein: 42 },
+  { label: 'Greek Yogurt & Oats', kcal: 280, protein: 22 },
+  { label: 'Eggs & Wholegrain Toast', kcal: 360, protein: 21 },
+];
+
+function StatusPill({ status }: { status: string }) {
+  const granted = status === 'granted' || status === 'running';
+  const denied = status === 'denied';
+  return (
+    <span
+      className="px-2.5 py-1 rounded-full font-label text-[11px] font-semibold"
+      style={{
+        backgroundColor: granted
+          ? 'color-mix(in srgb, #25C77A 18%, transparent)'
+          : denied
+          ? 'color-mix(in srgb, #EF4444 18%, transparent)'
+          : 'var(--bg-elevated)',
+        color: granted ? '#25C77A' : denied ? '#EF4444' : 'var(--text-secondary)',
+      }}
+    >
+      {granted
+        ? 'Granted'
+        : denied
+        ? 'Denied'
+        : status === 'unavailable'
+        ? 'Unavailable'
+        : status === 'not_connected'
+        ? 'Not Connected'
+        : 'Prompt'}
+    </span>
+  );
+}
+
+export function DetailSheets() {
+  const {
+    activeSheet,
+    setActiveSheet,
+    currentDay,
+    weekDays,
+    monthDays,
+    profile,
+    targets,
+    settings,
+    weightHistory,
+    unlockedBadges,
+    bestStepsDay,
+    streakDays,
+    permissionMatrix,
+    logWater,
+    logFuel,
+    logSleep,
+    addWeightEntry,
+    connectHealthConnect,
+    syncHealthConnect,
+    enableMotionSensors,
+    openAppSettings,
+    updateNotifications,
+  } = useHealth();
+
+  const [stepsRange, setStepsRange] = useState<'week' | 'month'>('week');
+  const [reportRange, setReportRange] = useState<'week' | 'month'>('week');
+  const [customWater, setCustomWater] = useState<number>(300);
+  const [manualSleepHrs, setManualSleepHrs] = useState<number>(7.5);
+  const [bedLabel, setBedLabel] = useState<string>('11:00 PM');
+  const [wakeLabel, setWakeLabel] = useState<string>('6:30 AM');
+  const [customMealKcal, setCustomMealKcal] = useState<string>('400');
+  const [customMealProtein, setCustomMealProtein] = useState<string>('25');
+  const [newWeightInput, setNewWeightInput] = useState<string>(() =>
+    settings.units.weight === 'lb'
+      ? (profile.weightKg * 2.20462).toFixed(1)
+      : profile.weightKg.toFixed(1)
+  );
+  const [hcFeedback, setHcFeedback] = useState<string | null>(null);
+
+  const bmi = useMemo(
+    () => calculateBmi(profile.weightKg, profile.heightCm),
+    [profile.weightKg, profile.heightCm]
+  );
+
+  const titleMap: Record<Exclude<typeof activeSheet, null>, string> = {
+    steps: 'Steps & Activity Trends',
+    sleep: 'Sleep & Bedtime Consistency',
+    heart_body: 'Heart, SpO2 & Body Metrics',
+    water: 'Hydration & Custom Intake',
+    nutrition: 'Nutrition & Protein',
+    achievements: 'Achievements & Streaks',
+    reports: 'Health Reports & CSV Export',
+    permissions: 'Permissions & Background Status',
+  };
+
+  const handleExportCsv = () => {
+    const csv = generateHealthCsv(
+      monthDays,
+      profile.heightCm,
+      profile.weightKg,
+      profile.age,
+      profile.gender
+    );
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `aether-health-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const reportDays = reportRange === 'week' ? weekDays : monthDays;
+  const totalReportSteps = reportDays.reduce((s, d) => s + d.stepsCount, 0);
+  const totalReportDist = reportDays.reduce(
+    (s, d) =>
+      s +
+      Math.max(
+        d.sensorDistanceKm,
+        calculateStepDistanceKm(d.stepsCount, profile.heightCm, profile.gender)
+      ),
+    0
+  );
+  const sleepLoggedDays = reportDays.filter((d) => d.sleepMins > 0);
+  const avgReportSleepMins =
+    sleepLoggedDays.length > 0
+      ? Math.round(
+          sleepLoggedDays.reduce((s, d) => s + d.sleepMins, 0) /
+            sleepLoggedDays.length
+        )
+      : 0;
+  const totalWorkoutsCount = reportDays.reduce((s, d) => s + d.workouts.length, 0);
+
+  return (
+    <AnimatePresence>
+      {activeSheet && (
+        <motion.div
+          key="detail-sheet-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={() => setActiveSheet(null)}
+          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 backdrop-blur-sm p-0 md:p-4"
+        >
+          <motion.div
+            key={`sheet-${activeSheet}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={titleMap[activeSheet]}
+            initial={{ y: '100%', opacity: 0.7 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: '100%', opacity: 0.6 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[460px] md:max-w-lg max-h-[88vh] overflow-y-auto rounded-t-[30px] md:rounded-[30px] oneui-card p-5 md:p-6 shadow-2xl"
+          >
+            <div
+              className="w-10 h-1 rounded-full oneui-subsurface mx-auto mb-3 md:hidden"
+              aria-hidden="true"
+            />
+
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div>
+                <p className="font-label text-[11px] oneui-text-secondary">
+                  {currentDay.fullDateLabel}
+                </p>
+                <h2 className="font-headline text-[20px] font-bold oneui-text-primary">
+                  {titleMap[activeSheet]}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveSheet(null)}
+                aria-label="Close detail sheet"
+                className="pebble-spring w-10 h-10 rounded-full oneui-subsurface flex items-center justify-center oneui-text-primary shrink-0"
+              >
+                <span className="material-symbols-rounded text-[20px]">close</span>
+              </button>
+            </div>
+
+            {/* 1. STEPS DETAIL SHEET */}
+            {activeSheet === 'steps' && (
+              <div className="flex flex-col gap-4">
+                <div className="rounded-[22px] oneui-subsurface p-4 flex items-center justify-between">
+                  <div>
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Best Day (30d)
+                    </span>
+                    <p className="font-mono text-[18px] font-bold text-[#25C77A] tabular-nums">
+                      {bestStepsDay
+                        ? `${bestStepsDay.stepsCount.toLocaleString()} steps`
+                        : 'No step history yet'}
+                    </p>
+                    {bestStepsDay && (
+                      <p className="font-label text-[11px] oneui-text-secondary">
+                        {bestStepsDay.fullDateLabel}
+                      </p>
+                    )}
+                  </div>
+                  <span className="material-symbols-rounded text-[28px] text-[#25C77A]">
+                    emoji_events
+                  </span>
+                </div>
+
+                {/* Hourly Chart */}
+                <div>
+                  <h3 className="font-title text-[14px] font-bold oneui-text-primary mb-2">
+                    Hourly Activity (24h)
+                  </h3>
+                  <div className="rounded-[20px] oneui-subsurface p-3.5">
+                    {(() => {
+                      const hours = Array.from({ length: 24 }, (_, h) => ({
+                        hour: h,
+                        steps: currentDay.hourlySteps[String(h)] ?? 0,
+                      }));
+                      const maxHr = Math.max(100, ...hours.map((x) => x.steps));
+                      return (
+                        <div className="grid grid-cols-12 gap-1 items-end h-20">
+                          {hours
+                            .filter((_, idx) => idx % 2 === 0)
+                            .map((bucket, idx) => {
+                              const combined =
+                                bucket.steps + (hours[idx * 2 + 1]?.steps ?? 0);
+                              const pct = Math.max(
+                                4,
+                                Math.round((combined / (maxHr * 1.4)) * 100)
+                              );
+                              return (
+                                <div
+                                  key={bucket.hour}
+                                  className="flex flex-col items-center gap-1 h-full justify-end"
+                                  title={`${bucket.hour}:00 - ${combined} steps`}
+                                >
+                                  <div
+                                    className="w-full rounded-t-md"
+                                    style={{
+                                      height: `${Math.min(100, pct)}%`,
+                                      backgroundColor:
+                                        combined > 0
+                                          ? 'var(--accent-primary)'
+                                          : 'var(--border-hairline)',
+                                    }}
+                                  />
+                                  <span className="font-mono text-[9px] oneui-text-secondary">
+                                    {bucket.hour}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
+
+                {/* Weekly / Monthly Chart Toggle */}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-title text-[14px] font-bold oneui-text-primary">
+                      {stepsRange === 'week' ? 'Weekly Steps (7d)' : 'Monthly Steps (30d)'}
+                    </h3>
+                    <div className="flex rounded-full oneui-subsurface p-0.5">
+                      {(['week', 'month'] as const).map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          onClick={() => setStepsRange(r)}
+                          className={`px-3 py-1 rounded-full font-label text-[11px] font-semibold capitalize ${
+                            stepsRange === r ? 'text-white' : 'oneui-text-secondary'
+                          }`}
+                          style={
+                            stepsRange === r
+                              ? { backgroundColor: 'var(--accent-primary)' }
+                              : undefined
+                          }
+                        >
+                          {r}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-[20px] oneui-subsurface p-3.5">
+                    {(() => {
+                      const list = stepsRange === 'week' ? weekDays : monthDays;
+                      const maxVal = Math.max(
+                        targets.steps,
+                        ...list.map((d) => d.stepsCount)
+                      );
+                      return (
+                        <div className="flex items-end gap-1 h-28">
+                          {list.map((d) => {
+                            const hPct = Math.max(
+                              4,
+                              Math.round((d.stepsCount / maxVal) * 100)
+                            );
+                            return (
+                              <div
+                                key={d.dateKey}
+                                className="flex-1 flex flex-col items-center gap-1 h-full justify-end"
+                                title={`${d.dateKey}: ${d.stepsCount} steps`}
+                              >
+                                <div
+                                  className="w-full rounded-t-md"
+                                  style={{
+                                    height: `${hPct}%`,
+                                    backgroundColor:
+                                      d.stepsCount >= targets.steps
+                                        ? '#25C77A'
+                                        : 'var(--accent-primary)',
+                                  }}
+                                />
+                                {stepsRange === 'week' && (
+                                  <span className="font-label text-[10px] oneui-text-secondary">
+                                    {d.dayLetter}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 2. SLEEP DETAIL SHEET */}
+            {activeSheet === 'sleep' && (
+              <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-[20px] oneui-subsurface p-3.5">
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Duration
+                    </span>
+                    <p className="font-mono text-[20px] font-bold oneui-text-primary tabular-nums mt-0.5">
+                      {currentDay.sleepMins > 0
+                        ? formatSleepMinutes(currentDay.sleepMins)
+                        : 'No data'}
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary mt-0.5">
+                      Goal {targets.sleepHrs.toFixed(1)} hrs
+                    </p>
+                  </div>
+
+                  <div className="rounded-[20px] oneui-subsurface p-3.5">
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Bedtime Consistency
+                    </span>
+                    <p className="font-title text-[15px] font-bold oneui-text-primary mt-1">
+                      {currentDay.bedtimeLabel && currentDay.wakeLabel
+                        ? `${currentDay.bedtimeLabel} – ${currentDay.wakeLabel}`
+                        : 'Awaiting overnight screen off'}
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary mt-0.5">
+                      {currentDay.sleepSource === 'health_connect'
+                        ? 'Source: Health Connect'
+                        : currentDay.sleepSource === 'screen_usage'
+                        ? 'Source: Screen off usage'
+                        : 'Log manually below'}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Weekly Sleep Chart */}
+                <div className="rounded-[20px] oneui-subsurface p-4">
+                  <p className="font-label text-[12px] font-semibold oneui-text-secondary mb-3">
+                    7-Day Sleep Trend
+                  </p>
+                  <div className="grid grid-cols-7 gap-2 items-end h-24">
+                    {weekDays.map((d) => {
+                      const pct = Math.max(
+                        5,
+                        Math.min(100, Math.round((d.sleepMins / (targets.sleepHrs * 60)) * 100))
+                      );
+                      return (
+                        <div
+                          key={d.dateKey}
+                          className="flex flex-col items-center gap-1 h-full justify-end"
+                        >
+                          <div className="w-full max-w-[24px] h-16 rounded-full oneui-card flex items-end overflow-hidden p-0.5">
+                            <div
+                              className="w-full rounded-full bg-[#8B7CFF]"
+                              style={{ height: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="font-label text-[10px] oneui-text-secondary">
+                            {d.dayLetter}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Manual Sleep Adjust + Smart Bedtime Reminder */}
+                <div className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-label text-[13px] font-semibold oneui-text-primary">
+                      Log or correct sleep duration
+                    </span>
+                    <span className="font-mono text-[14px] font-bold text-[#8B7CFF] tabular-nums">
+                      {manualSleepHrs.toFixed(1)} hrs
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={3}
+                    max={12}
+                    step={0.5}
+                    value={manualSleepHrs}
+                    onChange={(e) => setManualSleepHrs(Number(e.target.value))}
+                    className="w-full accent-[#8B7CFF]"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={bedLabel}
+                      onChange={(e) => setBedLabel(e.target.value)}
+                      placeholder="Bedtime"
+                      className="rounded-[14px] oneui-card px-3 py-2 font-body text-[13px] oneui-text-primary"
+                    />
+                    <input
+                      type="text"
+                      value={wakeLabel}
+                      onChange={(e) => setWakeLabel(e.target.value)}
+                      placeholder="Wake time"
+                      className="rounded-[14px] oneui-card px-3 py-2 font-body text-[13px] oneui-text-primary"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      logSleep(Math.round(manualSleepHrs * 60), bedLabel, wakeLabel)
+                    }
+                    className="pebble-spring min-h-[44px] rounded-full bg-[#8B7CFF] text-white font-label text-[13px] font-semibold"
+                  >
+                    Save Sleep Entry
+                  </button>
+                </div>
+
+                <div className="rounded-[20px] oneui-subsurface p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Smart Bedtime Reminder
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Notify nightly at {settings.notifications.bedtimeTime}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateNotifications({
+                        bedtimeEnabled: !settings.notifications.bedtimeEnabled,
+                      })
+                    }
+                    className="pebble-spring px-4 py-2 rounded-full font-label text-[12px] font-semibold text-white"
+                    style={{
+                      backgroundColor: settings.notifications.bedtimeEnabled
+                        ? '#25C77A'
+                        : 'var(--accent-primary)',
+                    }}
+                  >
+                    {settings.notifications.bedtimeEnabled ? 'On' : 'Enable'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* 3. HEART & BODY SHEET */}
+            {activeSheet === 'heart_body' && (
+              <div className="flex flex-col gap-4">
+                <div className="rounded-[22px] oneui-subsurface p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-title text-[15px] font-bold oneui-text-primary">
+                        Wearable Vitals (Health Connect)
+                      </h3>
+                      <p className="font-label text-[11px] oneui-text-secondary">
+                        {currentDay.wearableDeviceName
+                          ? `Synced from ${currentDay.wearableDeviceName}`
+                          : 'No device connected — values are never invented'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const res = await connectHealthConnect();
+                        if (!res.opened) {
+                          const sync = await syncHealthConnect();
+                          setHcFeedback(
+                            sync.message ||
+                              res.error ||
+                              'Connect a band or smartwatch in Health Connect.'
+                          );
+                        }
+                      }}
+                      className="pebble-spring px-3.5 py-2 rounded-full text-white font-label text-[12px] font-semibold bg-[#FF5A79] shrink-0"
+                    >
+                      Connect
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="rounded-[16px] oneui-card p-3">
+                      <span className="font-label text-[10px] oneui-text-secondary">
+                        Heart Rate
+                      </span>
+                      <p className="font-mono text-[16px] font-bold oneui-text-primary tabular-nums mt-0.5">
+                        {currentDay.heartRateBpm !== null
+                          ? `${currentDay.heartRateBpm} bpm`
+                          : '--'}
+                      </p>
+                    </div>
+                    <div className="rounded-[16px] oneui-card p-3">
+                      <span className="font-label text-[10px] oneui-text-secondary">
+                        HRV
+                      </span>
+                      <p className="font-mono text-[16px] font-bold oneui-text-primary tabular-nums mt-0.5">
+                        {currentDay.hrvMs !== null ? `${currentDay.hrvMs} ms` : '--'}
+                      </p>
+                    </div>
+                    <div className="rounded-[16px] oneui-card p-3">
+                      <span className="font-label text-[10px] oneui-text-secondary">
+                        SpO2
+                      </span>
+                      <p className="font-mono text-[16px] font-bold oneui-text-primary tabular-nums mt-0.5">
+                        {currentDay.spo2Pct !== null
+                          ? `${currentDay.spo2Pct}%`
+                          : '--'}
+                      </p>
+                    </div>
+                  </div>
+                  {hcFeedback && (
+                    <p className="font-body text-[12px] oneui-text-secondary">
+                      {hcFeedback}
+                    </p>
+                  )}
+                </div>
+
+                {/* BMI Calculator */}
+                <div className="rounded-[22px] oneui-subsurface p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Body Mass Index (BMI)
+                    </span>
+                    <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums">
+                      {bmi.value}{' '}
+                      <span className="font-title text-[13px] font-semibold text-[#25C77A]">
+                        {bmi.category}
+                      </span>
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Based on {profile.heightCm} cm ·{' '}
+                      {formatWeight(profile.weightKg, settings.units.weight)}
+                    </p>
+                  </div>
+                  <span className="material-symbols-rounded text-[28px] text-[#32B5F9]">
+                    monitor_weight
+                  </span>
+                </div>
+
+                {/* Weight Log & Chart */}
+                <div className="rounded-[22px] oneui-subsurface p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-title text-[14px] font-bold oneui-text-primary">
+                      Weight Log
+                    </h3>
+                    <span className="font-mono text-[12px] oneui-text-secondary">
+                      Current: {formatWeight(profile.weightKg, settings.units.weight)}
+                    </span>
+                  </div>
+
+                  {weightHistory.length >= 2 && (
+                    <svg viewBox="0 0 260 72" className="w-full h-18">
+                      {(() => {
+                        const pts = weightHistory.slice(-12);
+                        const minW = Math.min(...pts.map((p) => p.weightKg)) - 1;
+                        const maxW = Math.max(...pts.map((p) => p.weightKg)) + 1;
+                        const span = Math.max(2, maxW - minW);
+                        const coords = pts
+                          .map((p, idx) => {
+                            const x = (idx / Math.max(1, pts.length - 1)) * 244 + 8;
+                            const y = 62 - ((p.weightKg - minW) / span) * 50;
+                            return `${x},${y}`;
+                          })
+                          .join(' ');
+                        return (
+                          <polyline
+                            fill="none"
+                            stroke="var(--accent-primary)"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            points={coords}
+                          />
+                        );
+                      })()}
+                    </svg>
+                  )}
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const val = Number(newWeightInput);
+                      if (!Number.isFinite(val) || val <= 0) return;
+                      const kg = settings.units.weight === 'lb' ? val / 2.20462 : val;
+                      addWeightEntry(kg);
+                    }}
+                    className="flex gap-2"
+                  >
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={newWeightInput}
+                      onChange={(e) => setNewWeightInput(e.target.value)}
+                      className="flex-1 rounded-[16px] oneui-card px-3.5 py-2.5 font-mono text-[14px] oneui-text-primary focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="pebble-spring px-4 rounded-full text-white font-label text-[12px] font-semibold"
+                      style={{ backgroundColor: 'var(--accent-primary)' }}
+                    >
+                      Log ({settings.units.weight})
+                    </button>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* 4. WATER SHEET */}
+            {activeSheet === 'water' && (
+              <div className="flex flex-col gap-4">
+                <div className="rounded-[22px] oneui-subsurface p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-mono text-[22px] font-bold text-[#32B5F9] tabular-nums">
+                      {formatWater(currentDay.waterMl, settings.units.water)}
+                    </span>
+                    <span className="font-label text-[12px] oneui-text-secondary">
+                      Goal {formatWater(targets.waterMl, settings.units.water)}
+                    </span>
+                  </div>
+                  <div className="w-full h-2.5 rounded-full oneui-card overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#32B5F9] transition-all duration-300"
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          Math.round((currentDay.waterMl / targets.waterMl) * 100)
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  {[150, 250, 500].map((ml) => (
+                    <button
+                      key={ml}
+                      type="button"
+                      onClick={() => logWater(ml)}
+                      className="pebble-spring min-h-[46px] rounded-[18px] oneui-subsurface font-mono text-[13px] font-semibold oneui-text-primary"
+                    >
+                      +{formatWater(ml, settings.units.water)}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-label text-[12px] oneui-text-secondary">
+                      Custom amount (ml)
+                    </span>
+                    <span className="font-mono text-[15px] font-bold oneui-text-primary tabular-nums">
+                      {customWater} ml
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={50}
+                    max={1000}
+                    step={25}
+                    value={customWater}
+                    onChange={(e) => setCustomWater(Number(e.target.value))}
+                    className="w-full accent-[#32B5F9]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => logWater(customWater)}
+                    className="pebble-spring min-h-[46px] rounded-full bg-[#0284C7] text-white font-label text-[13px] font-semibold"
+                  >
+                    Add Custom Water
+                  </button>
+                </div>
+
+                <div className="rounded-[20px] oneui-subsurface p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Water Reminders
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Every {settings.notifications.waterIntervalHours} hours via Android notifications
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateNotifications({
+                        waterEnabled: !settings.notifications.waterEnabled,
+                      })
+                    }
+                    className="pebble-spring px-4 py-2 rounded-full font-label text-[12px] font-semibold text-white"
+                    style={{
+                      backgroundColor: settings.notifications.waterEnabled
+                        ? '#25C77A'
+                        : 'var(--accent-primary)',
+                    }}
+                  >
+                    {settings.notifications.waterEnabled ? 'On' : 'Enable'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* 5. NUTRITION SHEET */}
+            {activeSheet === 'nutrition' && (
+              <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-[20px] oneui-subsurface p-3.5">
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Calories Logged
+                    </span>
+                    <p className="font-mono text-[19px] font-bold text-[#FF7A45] tabular-nums mt-0.5">
+                      {currentDay.calories.toLocaleString()} kcal
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Goal {targets.calories.toLocaleString()} kcal
+                    </p>
+                  </div>
+                  <div className="rounded-[20px] oneui-subsurface p-3.5">
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Protein Logged
+                    </span>
+                    <p className="font-mono text-[19px] font-bold text-[#25C77A] tabular-nums mt-0.5">
+                      {currentDay.proteinG} g
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Goal {targets.proteinG} g
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {MEAL_PRESETS.map((m) => (
+                    <button
+                      key={m.label}
+                      type="button"
+                      onClick={() => logFuel(m.kcal, m.protein)}
+                      className="pebble-spring rounded-[18px] oneui-subsurface p-3 text-left"
+                    >
+                      <p className="font-title text-[13px] font-semibold oneui-text-primary truncate">
+                        {m.label}
+                      </p>
+                      <p className="font-mono text-[11px] oneui-text-secondary mt-0.5 tabular-nums">
+                        +{m.kcal} kcal · +{m.protein}g P
+                      </p>
+                    </button>
+                  ))}
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    logFuel(Number(customMealKcal) || 0, Number(customMealProtein) || 0);
+                  }}
+                  className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-3"
+                >
+                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                    Custom Meal Entry
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="flex flex-col gap-1">
+                      <span className="font-label text-[11px] oneui-text-secondary">
+                        Calories (kcal)
+                      </span>
+                      <input
+                        type="number"
+                        value={customMealKcal}
+                        onChange={(e) => setCustomMealKcal(e.target.value)}
+                        className="rounded-[14px] oneui-card px-3 py-2 font-mono text-[14px] oneui-text-primary"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="font-label text-[11px] oneui-text-secondary">
+                        Protein (g)
+                      </span>
+                      <input
+                        type="number"
+                        value={customMealProtein}
+                        onChange={(e) => setCustomMealProtein(e.target.value)}
+                        className="rounded-[14px] oneui-card px-3 py-2 font-mono text-[14px] oneui-text-primary"
+                      />
+                    </label>
+                  </div>
+                  <button
+                    type="submit"
+                    className="pebble-spring min-h-[44px] rounded-full bg-[#FF7A45] text-white font-label text-[13px] font-semibold"
+                  >
+                    Log Meal
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* 6. ACHIEVEMENTS SHEET */}
+            {activeSheet === 'achievements' && (
+              <div className="flex flex-col gap-3.5">
+                <div className="rounded-[20px] oneui-subsurface p-4 flex items-center justify-between">
+                  <div>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Active Streak
+                    </p>
+                    <p className="font-mono text-[22px] font-bold text-[#FACC15] tabular-nums">
+                      {streakDays} days
+                    </p>
+                  </div>
+                  <p className="font-label text-[12px] oneui-text-secondary">
+                    Confetti celebrates each unlocked milestone
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {BADGE_CATALOG.map((b) => {
+                    const earned = unlockedBadges.includes(b.id);
+                    return (
+                      <div
+                        key={b.id}
+                        className={`rounded-[20px] oneui-subsurface p-3.5 flex flex-col gap-1.5 border ${
+                          earned ? 'border-white/15' : 'border-transparent opacity-60'
+                        }`}
+                      >
+                        <span
+                          className="w-9 h-9 rounded-full flex items-center justify-center"
+                          style={{
+                            backgroundColor: earned
+                              ? `color-mix(in srgb, ${b.color} 22%, transparent)`
+                              : 'var(--bg-card)',
+                          }}
+                        >
+                          <span
+                            className="material-symbols-rounded text-[19px]"
+                            style={{ color: earned ? b.color : 'var(--text-secondary)' }}
+                          >
+                            {b.icon}
+                          </span>
+                        </span>
+                        <p className="font-title text-[13px] font-bold oneui-text-primary">
+                          {b.title}
+                        </p>
+                        <p className="font-body text-[11px] oneui-text-secondary leading-snug">
+                          {b.desc}
+                        </p>
+                        <span
+                          className="font-label text-[10px] font-semibold mt-auto"
+                          style={{ color: earned ? '#25C77A' : 'var(--text-secondary)' }}
+                        >
+                          {earned ? 'Unlocked' : 'Locked'}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 7. REPORTS & CSV EXPORT SHEET */}
+            {activeSheet === 'reports' && (
+              <div className="flex flex-col gap-4">
+                <div className="flex rounded-full oneui-subsurface p-1">
+                  {(['week', 'month'] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setReportRange(r)}
+                      className={`flex-1 py-2 rounded-full font-label text-[12px] font-semibold ${
+                        reportRange === r ? 'text-white' : 'oneui-text-secondary'
+                      }`}
+                      style={
+                        reportRange === r
+                          ? { backgroundColor: 'var(--accent-primary)' }
+                          : undefined
+                      }
+                    >
+                      {r === 'week' ? 'Weekly (7 Days)' : 'Monthly (30 Days)'}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-[20px] oneui-subsurface p-3.5">
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Total Steps
+                    </span>
+                    <p className="font-mono text-[19px] font-bold oneui-text-primary tabular-nums">
+                      {totalReportSteps.toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="rounded-[20px] oneui-subsurface p-3.5">
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Total Distance
+                    </span>
+                    <p className="font-mono text-[19px] font-bold oneui-text-primary tabular-nums">
+                      {formatDistance(totalReportDist, settings.units.distance)}
+                    </p>
+                  </div>
+                  <div className="rounded-[20px] oneui-subsurface p-3.5">
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Avg Sleep
+                    </span>
+                    <p className="font-mono text-[19px] font-bold oneui-text-primary tabular-nums">
+                      {avgReportSleepMins > 0
+                        ? formatSleepMinutes(avgReportSleepMins)
+                        : '--'}
+                    </p>
+                  </div>
+                  <div className="rounded-[20px] oneui-subsurface p-3.5">
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Workouts Completed
+                    </span>
+                    <p className="font-mono text-[19px] font-bold oneui-text-primary tabular-nums">
+                      {totalWorkoutsCount}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  className="pebble-spring min-h-[48px] rounded-full text-white font-label text-[13px] font-semibold flex items-center justify-center gap-2"
+                  style={{ backgroundColor: 'var(--accent-primary)' }}
+                >
+                  <span className="material-symbols-rounded text-[19px]">download</span>
+                  <span>Export Full 30-Day CSV</span>
+                </button>
+              </div>
+            )}
+
+            {/* 8. PERMISSIONS STATUS SHEET */}
+            {activeSheet === 'permissions' && (
+              <div className="flex flex-col gap-3">
+                <div className="rounded-[22px] oneui-subsurface divide-y oneui-divider overflow-hidden">
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                        Activity Recognition (Steps)
+                      </p>
+                      <p className="font-label text-[11px] oneui-text-secondary">
+                        Android TYPE_STEP_COUNTER hardware sensor
+                      </p>
+                    </div>
+                    <StatusPill status={permissionMatrix.activityRecognition} />
+                  </div>
+
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                        GPS Location
+                      </p>
+                      <p className="font-label text-[11px] oneui-text-secondary">
+                        Walk, Run, and Cycle distance &amp; pace
+                      </p>
+                    </div>
+                    <StatusPill status={permissionMatrix.location} />
+                  </div>
+
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                        Notifications
+                      </p>
+                      <p className="font-label text-[11px] oneui-text-secondary">
+                        Step service &amp; hydration / bedtime alerts
+                      </p>
+                    </div>
+                    <StatusPill status={permissionMatrix.notifications} />
+                  </div>
+
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                        Health Connect
+                      </p>
+                      <p className="font-label text-[11px] oneui-text-secondary">
+                        Reads HR, HRV, SpO2 &amp; sleep from wearables
+                      </p>
+                    </div>
+                    <StatusPill status={permissionMatrix.healthConnect} />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void enableMotionSensors()}
+                    className="pebble-spring min-h-[46px] rounded-full text-white font-label text-[12px] font-semibold"
+                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                  >
+                    Request Sensor Access
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void openAppSettings()}
+                    className="pebble-spring min-h-[46px] rounded-full oneui-subsurface oneui-text-primary font-label text-[12px] font-semibold"
+                  >
+                    Android Settings
+                  </button>
+                </div>
+              </div>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

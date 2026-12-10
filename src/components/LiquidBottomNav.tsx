@@ -1,261 +1,181 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { useHealth } from '../hooks/useHealth';
+import { triggerLightHaptic } from '../services/sensors/sensorBridge';
 import type { AppTab } from '../types/health';
 
-export interface NavItem {
-  id: AppTab;
-  label: string;
-  icon: string;
-}
+const NAV_ITEMS: { id: AppTab; label: string; icon: string }[] = [
+  { id: 'home', label: 'Home', icon: 'home' },
+  { id: 'activity', label: 'Activity', icon: 'directions_run' },
+  { id: 'insights', label: 'Insights', icon: 'analytics' },
+  { id: 'profile', label: 'Profile', icon: 'person' },
+];
 
-interface LiquidBottomNavProps {
-  items: NavItem[];
-  activeTab: AppTab;
-  onSelectTab: (tab: AppTab) => void;
-}
-
-export function LiquidBottomNav({ items, activeTab, onSelectTab }: LiquidBottomNavProps) {
+export function LiquidBottomNav() {
+  const { activeTab, setActiveTab } = useHealth();
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const activeIndex = Math.max(
-    0,
-    items.findIndex((item) => item.id === activeTab)
-  );
+  const pointerDownRef = useRef(false);
+  const didSwipeRef = useRef(false);
+  const startXRef = useRef(0);
+  const startIndexRef = useRef(0);
 
+  const [dragFraction, setDragFraction] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [dragProgress, setDragProgress] = useState<number>(activeIndex);
-  const [velocityStretch, setVelocityStretch] = useState(0);
-  const [travelStretch, setTravelStretch] = useState(0);
 
-  const pointerStartXRef = useRef(0);
-  const pointerIdRef = useRef<number | null>(null);
-  const lastXRef = useRef(0);
-  const lastTimeRef = useRef(0);
-  const velocityRef = useRef(0);
-  const didDragRef = useRef(false);
-  const prevIndexRef = useRef(activeIndex);
-  const travelTimerRef = useRef<number | null>(null);
+  const activeIndex = NAV_ITEMS.findIndex((i) => i.id === activeTab);
+  const displayIndex = dragFraction ?? activeIndex;
 
-  useEffect(() => {
-    if (!isDragging) {
-      const distance = Math.abs(activeIndex - prevIndexRef.current);
-      if (distance > 0) {
-        setTravelStretch(Math.min(0.26, distance * 0.1));
-        if (travelTimerRef.current) window.clearTimeout(travelTimerRef.current);
-        travelTimerRef.current = window.setTimeout(() => {
-          setTravelStretch(0);
-        }, 200);
-      }
-      prevIndexRef.current = activeIndex;
-      setDragProgress(activeIndex);
+  const selectTabWithHaptic = (tab: AppTab) => {
+    if (tab !== activeTab) {
+      void triggerLightHaptic();
+      setActiveTab(tab);
     }
-  }, [activeIndex, isDragging]);
+  };
 
-  useEffect(() => {
-    return () => {
-      if (travelTimerRef.current) window.clearTimeout(travelTimerRef.current);
-    };
-  }, []);
-
-  const getProgressFromClientX = (clientX: number) => {
-    const track = trackRef.current;
-    if (!track) return activeIndex;
-    const rect = track.getBoundingClientRect();
-    const slotWidth = rect.width / items.length;
-    const rawProgress = (clientX - rect.left - slotWidth / 2) / slotWidth;
-    return Math.max(0, Math.min(items.length - 1, rawProgress));
+  const resolveFractionFromClientX = (clientX: number) => {
+    const el = trackRef.current;
+    if (!el) return activeIndex;
+    const rect = el.getBoundingClientRect();
+    const stepWidth = rect.width / NAV_ITEMS.length;
+    const rawIndex = (clientX - rect.left) / stepWidth - 0.5;
+    return Math.max(0, Math.min(NAV_ITEMS.length - 1, rawIndex));
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    pointerStartXRef.current = e.clientX;
-    pointerIdRef.current = e.pointerId;
-    lastXRef.current = e.clientX;
-    lastTimeRef.current = performance.now();
-    velocityRef.current = 0;
-    didDragRef.current = false;
-
-    setIsDragging(true);
-    setVelocityStretch(0);
+    pointerDownRef.current = true;
+    didSwipeRef.current = false;
+    startXRef.current = e.clientX;
+    startIndexRef.current = activeIndex;
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    const deltaX = e.clientX - pointerStartXRef.current;
-
-    if (!didDragRef.current && Math.abs(deltaX) > 6) {
-      didDragRef.current = true;
-      const track = trackRef.current;
-      if (track && pointerIdRef.current !== null && !track.hasPointerCapture(pointerIdRef.current)) {
-        track.setPointerCapture(pointerIdRef.current);
+    if (!pointerDownRef.current) return;
+    const deltaX = Math.abs(e.clientX - startXRef.current);
+    if (deltaX > 10) {
+      if (!didSwipeRef.current) {
+        didSwipeRef.current = true;
+        setIsDragging(true);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore on synthetic events
+        }
+      }
+      const nextFrac = resolveFractionFromClientX(e.clientX);
+      setDragFraction(nextFrac);
+      const nearest = Math.round(nextFrac);
+      if (NAV_ITEMS[nearest] && NAV_ITEMS[nearest].id !== activeTab) {
+        void triggerLightHaptic();
+        setActiveTab(NAV_ITEMS[nearest].id);
       }
     }
-
-    if (!didDragRef.current) return;
-
-    const nextProgress = getProgressFromClientX(e.clientX);
-
-    const now = performance.now();
-    const dt = Math.max(8, now - lastTimeRef.current);
-    const instantVel = (e.clientX - lastXRef.current) / dt;
-    velocityRef.current = velocityRef.current * 0.6 + instantVel * 0.4;
-    lastXRef.current = e.clientX;
-    lastTimeRef.current = now;
-
-    const stretch = Math.min(0.28, Math.abs(velocityRef.current) * 0.22);
-    setVelocityStretch(stretch);
-    setDragProgress(nextProgress);
   };
 
-  const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    const track = trackRef.current;
-    if (track && track.hasPointerCapture(e.pointerId)) {
-      track.releasePointerCapture(e.pointerId);
+  const finishGesture = (clientX?: number) => {
+    if (!pointerDownRef.current) return;
+    if (didSwipeRef.current && typeof clientX === 'number') {
+      const snapped = Math.round(resolveFractionFromClientX(clientX));
+      if (NAV_ITEMS[snapped]) {
+        selectTabWithHaptic(NAV_ITEMS[snapped].id);
+      }
     }
-
+    pointerDownRef.current = false;
+    didSwipeRef.current = false;
     setIsDragging(false);
-    setVelocityStretch(0);
-    pointerIdRef.current = null;
-
-    if (didDragRef.current) {
-      const flickBias =
-        Math.abs(velocityRef.current) > 0.35 ? Math.sign(velocityRef.current) * 0.38 : 0;
-      const targetIndex = Math.max(
-        0,
-        Math.min(items.length - 1, Math.round(dragProgress + flickBias))
-      );
-      setDragProgress(targetIndex);
-      const targetTab = items[targetIndex]?.id;
-      if (targetTab && targetTab !== activeTab) {
-        onSelectTab(targetTab);
-      }
-    }
+    setDragFraction(null);
   };
 
-  const previewIndex = isDragging ? Math.round(dragProgress) : activeIndex;
-  const activeStretch = isDragging ? velocityStretch : travelStretch;
-  const scaleX = 1 + activeStretch;
-  const scaleY = 1 - activeStretch * 0.28;
+  const pillScaleX = isDragging ? 1.12 : 1;
+  const pillScaleY = isDragging ? 0.92 : 1;
 
   return (
-    <nav
-      aria-label="Primary navigation"
-      className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[358px] z-40 rounded-full oneui-dock p-1.5 select-none"
-    >
-      <svg className="sr-only" aria-hidden="true">
-        <defs>
-          <filter id="aether-liquid-goo">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
-            <feColorMatrix
-              in="blur"
-              mode="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
-              result="goo"
-            />
-            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-          </filter>
-        </defs>
-      </svg>
-
-      <div
-        ref={trackRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={finishDrag}
-        className="relative grid grid-cols-4 items-center touch-none"
+    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[406px] md:hidden z-40">
+      <nav
+        aria-label="Primary navigation"
+        className="oneui-dock rounded-[34px] p-1.5 select-none touch-pan-y"
       >
-        {/* One UI Blue Liquid Gooey Aura */}
         <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none overflow-hidden rounded-full"
-          style={{ filter: 'url(#aether-liquid-goo)' }}
+          ref={trackRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={(e) => finishGesture(e.clientX)}
+          onPointerCancel={() => finishGesture()}
+          className="relative grid grid-cols-4 items-center"
         >
+          {/* Spring / Bouncy Sliding Active Pill */}
           <motion.div
+            aria-hidden="true"
             animate={{
-              left: `${(dragProgress / items.length) * 100}%`,
-              scaleX: 0.92 + activeStretch * 0.65,
-              scaleY: 0.88,
-            }}
-            transition={{
-              type: 'spring',
-              stiffness: 240,
-              damping: 22,
-              mass: 0.9,
-            }}
-            style={{ width: `${100 / items.length}%` }}
-            className="absolute top-0 bottom-0 rounded-full bg-[#0381FE]/55"
-          />
-
-          <motion.div
-            animate={{
-              left: `${(dragProgress / items.length) * 100}%`,
-              scaleX: scaleX * 0.98,
-              scaleY,
+              x: `${displayIndex * 100}%`,
+              scaleX: pillScaleX,
+              scaleY: pillScaleY,
             }}
             transition={
               isDragging
-                ? { type: 'spring', stiffness: 700, damping: 38, mass: 0.4 }
-                : { type: 'spring', stiffness: 380, damping: 24, mass: 0.7 }
+                ? { type: 'spring', stiffness: 700, damping: 38, mass: 0.5 }
+                : { type: 'spring', stiffness: 420, damping: 21, mass: 0.85 }
             }
-            style={{ width: `${100 / items.length}%` }}
-            className="absolute top-0 bottom-0 rounded-full bg-[#0381FE]"
-          />
-        </div>
-
-        {/* Crisp One UI Active Pill */}
-        <motion.div
-          aria-hidden="true"
-          animate={{
-            left: `${(dragProgress / items.length) * 100}%`,
-            scaleX,
-            scaleY,
-          }}
-          transition={
-            isDragging
-              ? { type: 'spring', stiffness: 700, damping: 38, mass: 0.4 }
-              : { type: 'spring', stiffness: 380, damping: 24, mass: 0.7 }
-          }
-          style={{ width: `${100 / items.length}%` }}
-          className="absolute top-0 bottom-0 rounded-full pointer-events-none bg-gradient-to-b from-[#2B96FF] to-[#0381FE] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_18px_rgba(3,129,254,0.45)]"
-        />
-
-        {/* Tab Buttons */}
-        {items.map((item, idx) => {
-          const isHighlighted = previewIndex === idx;
-          const isCurrent = activeTab === item.id;
-
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                if (didDragRef.current) return;
-                onSelectTab(item.id);
+            className="absolute inset-y-0 left-0 w-1/4 p-0.5 pointer-events-none"
+          >
+            <motion.div
+              key={activeTab}
+              initial={{ scaleX: 0.86, scaleY: 0.94 }}
+              animate={{ scaleX: [0.86, 1.07, 1], scaleY: [0.94, 1.03, 1] }}
+              transition={{ duration: 0.38, ease: [0.34, 1.56, 0.64, 1] }}
+              className="w-full h-full rounded-[26px]"
+              style={{
+                backgroundColor: 'var(--accent-primary)',
+                boxShadow: '0 8px 20px var(--accent-glow)',
               }}
-              aria-current={isCurrent ? 'page' : undefined}
-              className={`pebble-spring relative z-10 w-full min-h-[46px] flex flex-col items-center justify-center py-1.5 rounded-full focus-visible:outline-2 focus-visible:outline-[#3E91FF] ${
-                isHighlighted
-                  ? 'text-white'
-                  : 'text-[#9898A2] hover:text-[#FAFAFC]'
-              }`}
-            >
-              <span
-                className="material-symbols-rounded text-[21px] transition-transform duration-150"
-                style={{
-                  fontVariationSettings: isHighlighted ? "'FILL' 1" : "'FILL' 0",
+            />
+          </motion.div>
+
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => {
+                  if (!didSwipeRef.current) {
+                    selectTabWithHaptic(item.id);
+                  }
                 }}
-                aria-hidden="true"
+                className={`relative z-10 flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[54px] rounded-[26px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] ${
+                  isActive
+                    ? 'text-white'
+                    : 'oneui-text-secondary hover:oneui-text-primary'
+                }`}
               >
-                {item.icon}
-              </span>
-              <span className="font-label text-[11px] leading-[14px] tracking-[0.2px] whitespace-nowrap font-medium">
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </nav>
+                <motion.span
+                  animate={
+                    isActive
+                      ? { scale: [1, 1.28, 1.05], y: -1 }
+                      : { scale: 1, y: 0 }
+                  }
+                  transition={{
+                    type: 'spring',
+                    stiffness: 460,
+                    damping: 17,
+                    mass: 0.7,
+                  }}
+                  className="material-symbols-rounded text-[22px]"
+                  style={{
+                    fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0",
+                  }}
+                  aria-hidden="true"
+                >
+                  {item.icon}
+                </motion.span>
+                <span className="font-label text-[10px] leading-none font-semibold tracking-wide">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
   );
 }

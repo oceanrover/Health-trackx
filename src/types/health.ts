@@ -1,11 +1,23 @@
 export type AppTab = 'home' | 'activity' | 'insights' | 'profile';
 
+export type DetailSheetType =
+  | 'steps'
+  | 'sleep'
+  | 'heart_body'
+  | 'water'
+  | 'nutrition'
+  | 'achievements'
+  | 'reports'
+  | 'permissions'
+  | null;
+
 export type AccentTone = 'primary' | 'secondary' | 'tertiary' | 'success';
 
 export type StepSource =
   | 'hardware_step_counter'
   | 'hardware_accelerometer'
   | 'web_motion'
+  | 'health_connect'
   | 'none';
 
 export type SensorPermissionState =
@@ -15,6 +27,25 @@ export type SensorPermissionState =
   | 'unavailable'
   | 'denied';
 
+export type ThemeMode = 'amoled' | 'dark' | 'light';
+export type AccentTheme = 'blue' | 'green' | 'purple' | 'coral';
+
+export type GenderOption = 'female' | 'male' | 'other' | 'prefer_not_to_say';
+
+export interface UnitPreferences {
+  distance: 'km' | 'mi';
+  weight: 'kg' | 'lb';
+  water: 'ml' | 'oz';
+}
+
+export interface NotificationSettings {
+  waterEnabled: boolean;
+  waterIntervalHours: number;
+  bedtimeEnabled: boolean;
+  bedtimeTime: string; // HH:mm
+  inactivityEnabled: boolean;
+}
+
 export interface DailyTargets {
   steps: number;
   waterMl: number;
@@ -23,18 +54,29 @@ export interface DailyTargets {
   proteinG: number;
 }
 
+export type WorkoutType = 'walk' | 'run' | 'cycle' | 'gym' | 'yoga';
+
 export interface WorkoutEntry {
   id: string;
   dateKey: string;
+  type: WorkoutType;
   title: string;
   timeLabel: string;
   durationMin: number;
   distanceKm?: number;
+  paceMinPerKm?: number;
   calories?: number;
   stepsCount?: number;
   icon: string;
   tone: AccentTone;
-  source: 'sensor' | 'manual';
+  source: 'gps_sensor' | 'manual';
+}
+
+export interface WeightEntry {
+  id: string;
+  dateKey: string;
+  weightKg: number;
+  timestampMs: number;
 }
 
 export interface DailyLog {
@@ -45,12 +87,18 @@ export interface DailyLog {
   fullDateLabel: string;
   waterMl: number;
   stepsCount: number;
+  hourlySteps: Record<string, number>;
   sleepMins: number;
+  sleepSource: 'screen_usage' | 'health_connect' | 'manual' | 'none';
+  bedtimeLabel?: string;
+  wakeLabel?: string;
   calories: number;
   proteinG: number;
+  heartRateBpm: number | null;
   hrvMs: number | null;
-  restingHr: number | null;
-  lastHrMeasuredAt: string | null;
+  spo2Pct: number | null;
+  wearableDeviceName: string | null;
+  lastWearableSyncAt: string | null;
   sensorActiveSeconds: number;
   sensorDistanceKm: number;
   stepSource: StepSource;
@@ -66,23 +114,58 @@ export interface UserProfile {
   name: string;
   firstName: string;
   initials: string;
-  device: string;
+  photoDataUrl: string | null;
+  heightCm: number;
+  weightKg: number;
+  age: number;
+  gender: GenderOption;
+}
+
+export interface AppSettings {
+  units: UnitPreferences;
+  theme: ThemeMode;
+  accent: AccentTheme;
+  notifications: NotificationSettings;
+  backgroundStepService: boolean;
 }
 
 export interface PersistedHealthData {
   hasCompletedSetup: boolean;
   profile: UserProfile;
   targets: DailyTargets;
+  settings: AppSettings;
   days: Record<string, DailyLog>;
+  weightHistory: WeightEntry[];
+  unlockedBadges: string[];
 }
 
 export interface LiveWorkoutSession {
   active: boolean;
-  activityType: 'walk' | 'run' | 'cycle';
+  paused: boolean;
+  activityType: WorkoutType;
   startedAtMs: number;
+  accumulatedMs: number;
   elapsedSeconds: number;
   distanceKm: number;
   stepsDelta: number;
+  paceMinPerKm: number | null;
   gpsActive: boolean;
   gpsError: string | null;
+}
+
+export interface DeviceBatterySnapshot {
+  model: string;
+  manufacturer: string;
+  operatingSystem: string;
+  osVersion: string;
+  batteryLevelPct: number | null;
+  isCharging: boolean | null;
+}
+
+export interface PermissionMatrix {
+  activityRecognition: 'granted' | 'denied' | 'prompt' | 'unavailable';
+  location: 'granted' | 'denied' | 'prompt' | 'unavailable';
+  notifications: 'granted' | 'denied' | 'prompt' | 'unavailable';
+  healthConnect: 'granted' | 'not_connected' | 'unavailable';
+  backgroundServiceRunning: boolean;
 }

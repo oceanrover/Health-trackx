@@ -27,21 +27,20 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
       role="status"
       aria-label="Starting Aether Health"
     >
-      {/* Subtle One UI radial aura */}
       <motion.div
         initial={{ opacity: 0, scale: 0.7 }}
-        animate={{ opacity: [0, 0.65, 0.35], scale: [0.7, 1.12, 1] }}
+        animate={{ opacity: [0, 0.72, 0.4], scale: [0.7, 1.14, 1] }}
         transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute w-72 h-72 rounded-full bg-[#0381FE]/18 blur-3xl pointer-events-none"
+        className="absolute w-72 h-72 rounded-full blur-3xl pointer-events-none"
+        style={{ backgroundColor: 'var(--accent-glow)' }}
         aria-hidden="true"
       />
 
-      {/* Animated Concentric Ring + Pulse Emblem */}
       <div className="relative w-36 h-36 flex items-center justify-center mb-7">
         <svg className="w-36 h-36 -rotate-90" viewBox="0 0 132 132" aria-hidden="true">
           <defs>
             <linearGradient id="oneUiSplashRing" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#0381FE" />
+              <stop offset="0%" stopColor="var(--accent-primary)" />
               <stop offset="55%" stopColor="#32B5F9" />
               <stop offset="100%" stopColor="#25C77A" />
             </linearGradient>
@@ -51,7 +50,7 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
             cy="66"
             r={OUTER_RADIUS}
             fill="none"
-            stroke="rgba(255,255,255,0.06)"
+            stroke="var(--border-hairline)"
             strokeWidth="6"
           />
           <motion.circle
@@ -64,22 +63,22 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
             strokeLinecap="round"
             strokeDasharray={OUTER_CIRCUMFERENCE}
             initial={{ strokeDashoffset: OUTER_CIRCUMFERENCE }}
-            animate={{ strokeDashoffset: OUTER_CIRCUMFERENCE * 0.14 }}
-            transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}
+            animate={{ strokeDashoffset: OUTER_CIRCUMFERENCE * 0.12 }}
+            transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+            style={{ filter: 'drop-shadow(0 0 10px var(--accent-glow))' }}
           />
         </svg>
 
-        {/* Central One UI Squircle Emblem with Animated ECG Trace */}
         <motion.div
-          initial={{ scale: 0.72, opacity: 0 }}
-          animate={{ scale: [0.72, 1.06, 1], opacity: 1 }}
+          initial={{ scale: 0.68, opacity: 0 }}
+          animate={{ scale: [0.68, 1.08, 1], opacity: 1 }}
           transition={{ duration: 0.65, ease: [0.34, 1.56, 0.64, 1], delay: 0.08 }}
-          className="absolute w-20 h-20 rounded-[26px] bg-[#17171A] border border-white/[0.08] shadow-[0_14px_34px_rgba(3,129,254,0.28)] flex items-center justify-center"
+          className="absolute w-20 h-20 rounded-[26px] oneui-card flex items-center justify-center"
         >
           <svg className="w-11 h-11" viewBox="0 0 44 44" fill="none" aria-hidden="true">
             <motion.path
               d="M5 24H13L17 14L22 31L27 18L31 24H39"
-              stroke="#3E91FF"
+              stroke="var(--accent-soft)"
               strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -91,34 +90,35 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
         </motion.div>
       </div>
 
-      {/* Brand Wordmark & Sensor Tagline Reveal */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
         className="text-center"
       >
-        <h1 className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.4px] text-[#FAFAFC]">
+        <h1 className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.4px] oneui-text-primary">
           Aether Health
         </h1>
-        <p className="font-label text-[13px] leading-[18px] text-[#9898A2] mt-1.5">
-          Hardware sensor wellness
+        <p className="font-label text-[13px] leading-[18px] oneui-text-secondary mt-1.5">
+          Real sensor wellness
         </p>
       </motion.div>
 
-      {/* Subtle Progress Sweep */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.45, duration: 0.3 }}
-        className="mt-8 w-28 h-1 rounded-full bg-white/[0.08] overflow-hidden"
+        className="mt-8 w-28 h-1 rounded-full oneui-subsurface overflow-hidden"
         aria-hidden="true"
       >
         <motion.div
           initial={{ x: '-100%' }}
           animate={{ x: '0%' }}
           transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.45 }}
-          className="h-full w-full rounded-full bg-gradient-to-r from-[#0381FE] to-[#25C77A]"
+          className="h-full w-full rounded-full"
+          style={{
+            background: 'linear-gradient(90deg, var(--accent-primary), #25C77A)',
+          }}
         />
       </motion.div>
     </motion.div>
