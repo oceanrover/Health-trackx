@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useHealth } from '../context/HealthContext';
 import type { DailyTargets } from '../types/health';
 
 const DEVICE_OPTIONS = [
-  { id: 'Galaxy Watch 7', label: 'Galaxy Watch 7', icon: 'watch' },
-  { id: 'Pixel Watch 3', label: 'Pixel Watch 3', icon: 'watch_wake' },
-  { id: 'Oura Ring', label: 'Oura Ring', icon: 'circle' },
-  { id: 'Phone Sensors', label: 'Phone Only', icon: 'smartphone' },
+  { id: 'Phone Sensors', label: 'Phone Sensors', icon: 'smartphone' },
+  { id: 'Phone + Camera PPG', label: 'Phone + Optical HR', icon: 'camera' },
+  { id: 'Wear OS Watch', label: 'Wear OS / Galaxy', icon: 'watch' },
+  { id: 'External Sensor', label: 'External Tracker', icon: 'sensors' },
 ];
 
 const FOCUS_PRESETS: {
@@ -48,28 +48,24 @@ const FOCUS_PRESETS: {
   },
 ];
 
-const SETUP_RING_RADIUS = 54;
-const SETUP_RING_CIRCUMFERENCE = 2 * Math.PI * SETUP_RING_RADIUS;
-
 export function OnboardingFlow() {
-  const { profile, targets, completeSetup } = useHealth();
+  const {
+    profile,
+    targets,
+    completeSetup,
+    sensorCapabilities,
+    sensorStatus,
+    enableMotionSensors,
+  } = useHealth();
 
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [name, setName] = useState(profile.name);
-  const [device, setDevice] = useState(profile.device);
+  const [device, setDevice] = useState(profile.device || 'Phone Sensors');
   const [selectedFocus, setSelectedFocus] = useState<string>('balanced');
   const [steps, setSteps] = useState(targets.steps);
   const [waterMl, setWaterMl] = useState(targets.waterMl);
   const [sleepHrs, setSleepHrs] = useState(targets.sleepHrs);
-  const [calibrated, setCalibrated] = useState(false);
-
-  useEffect(() => {
-    if (step === 2) {
-      setCalibrated(false);
-      const timer = window.setTimeout(() => setCalibrated(true), 120);
-      return () => window.clearTimeout(timer);
-    }
-  }, [step]);
+  const [sensorFeedback, setSensorFeedback] = useState<string | null>(null);
 
   const handleSelectFocus = (preset: (typeof FOCUS_PRESETS)[number]) => {
     setSelectedFocus(preset.id);
@@ -85,15 +81,28 @@ export function OnboardingFlow() {
     sleepHrs,
   });
 
+  const handleEnableSensors = async () => {
+    const result = await enableMotionSensors();
+    if (result === 'listening') {
+      setSensorFeedback('Hardware motion sensors active and listening.');
+    } else if (result === 'denied') {
+      setSensorFeedback('Permission denied. You can enable activity permissions in device settings.');
+    } else if (result === 'unavailable') {
+      setSensorFeedback('No hardware step/motion sensor detected on this browser.');
+    } else {
+      setSensorFeedback('Tap again when prompted by your device to allow motion access.');
+    }
+  };
+
   const handleFinish = () => {
     completeSetup(name, device, buildTargets());
   };
 
   const handleSkip = () => {
-    completeSetup(profile.name, profile.device, targets);
+    completeSetup(name, device, targets);
   };
 
-  const ringOffset = calibrated ? SETUP_RING_CIRCUMFERENCE * 0.12 : SETUP_RING_CIRCUMFERENCE;
+  const displayFirstName = name.trim().split(/\s+/)[0] || 'there';
 
   return (
     <div className="min-h-screen w-full oneui-canvas text-[#FAFAFC] flex flex-col justify-between px-4 py-6 md:px-8 md:py-10">
@@ -139,7 +148,6 @@ export function OnboardingFlow() {
               transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-col gap-5"
             >
-              {/* Animated One UI Welcome Emblem */}
               <div className="flex flex-col items-center text-center gap-3 mb-1">
                 <div className="relative w-24 h-24 flex items-center justify-center">
                   <motion.div
@@ -160,43 +168,42 @@ export function OnboardingFlow() {
                       style={{ fontVariationSettings: "'FILL' 1" }}
                       aria-hidden="true"
                     >
-                      favorite
+                      sensors
                     </span>
                   </div>
                 </div>
 
                 <div>
                   <p className="font-label text-[12px] font-medium text-[#3E91FF]">
-                    First-time setup
+                    Real sensor setup
                   </p>
                   <h1 className="font-headline text-[28px] md:text-[34px] leading-[34px] md:leading-[40px] font-bold text-[#FAFAFC] [text-wrap:balance] mt-1">
-                    Personalize your daily rhythm
+                    Connect your phone sensors
                   </h1>
                   <p className="font-body text-[14px] leading-[20px] text-[#9898A2] mt-1.5 max-w-sm mx-auto">
-                    Set up your profile and wearable source so readiness and goals fit your day.
+                    Steps, distance, and pulse are measured from real device hardware—never fake sample numbers.
                   </p>
                 </div>
               </div>
 
-              {/* Profile & Device One UI Card */}
               <div className="rounded-[26px] oneui-card p-5 md:p-6 flex flex-col gap-4">
                 <label className="flex flex-col gap-1.5">
                   <span className="font-label text-[12px] text-[#9898A2]">
-                    Your name
+                    Your name (optional)
                   </span>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={32}
-                    placeholder="Maya Lin"
+                    placeholder="Enter your name"
                     className="w-full rounded-[18px] bg-[#222227] border border-white/[0.06] px-4 py-3 font-body text-[15px] text-[#FAFAFC] placeholder:text-[#9898A2]/60 focus:outline-none focus:border-[#0381FE]"
                   />
                 </label>
 
                 <div className="flex flex-col gap-2">
                   <span className="font-label text-[12px] text-[#9898A2]">
-                    Primary tracker
+                    Measurement mode
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     {DEVICE_OPTIONS.map((item) => {
@@ -247,11 +254,10 @@ export function OnboardingFlow() {
                   Daily targets
                 </p>
                 <h1 className="font-headline text-[26px] md:text-[32px] leading-[32px] font-bold text-[#FAFAFC] [text-wrap:balance] mt-1">
-                  Choose your baseline
+                  Set your daily goals
                 </h1>
               </div>
 
-              {/* Grouped Focus Presets */}
               <div className="rounded-[26px] bg-[#17171A] border border-white/[0.06] divide-y divide-white/[0.07] overflow-hidden">
                 {FOCUS_PRESETS.map((preset) => {
                   const active = selectedFocus === preset.id;
@@ -299,11 +305,10 @@ export function OnboardingFlow() {
                 })}
               </div>
 
-              {/* Fine-tune Grouped Steppers */}
               <div className="rounded-[26px] bg-[#17171A] border border-white/[0.06] divide-y divide-white/[0.07] overflow-hidden">
                 <div className="px-5 py-3.5 flex items-center justify-between">
                   <div>
-                    <span className="font-label text-[12px] text-[#9898A2]">Steps</span>
+                    <span className="font-label text-[12px] text-[#9898A2]">Steps goal</span>
                     <p className="font-mono text-[14px] font-semibold text-[#25C77A] tabular-nums">
                       {steps.toLocaleString()} / day
                     </p>
@@ -334,7 +339,7 @@ export function OnboardingFlow() {
 
                 <div className="px-5 py-3.5 flex items-center justify-between">
                   <div>
-                    <span className="font-label text-[12px] text-[#9898A2]">Water</span>
+                    <span className="font-label text-[12px] text-[#9898A2]">Water goal</span>
                     <p className="font-mono text-[14px] font-semibold text-[#32B5F9] tabular-nums">
                       {waterMl.toLocaleString()} ml
                     </p>
@@ -365,7 +370,7 @@ export function OnboardingFlow() {
 
                 <div className="px-5 py-3.5 flex items-center justify-between">
                   <div>
-                    <span className="font-label text-[12px] text-[#9898A2]">Sleep</span>
+                    <span className="font-label text-[12px] text-[#9898A2]">Sleep goal</span>
                     <p className="font-mono text-[14px] font-semibold text-[#8B7CFF] tabular-nums">
                       {sleepHrs.toFixed(1)} hrs
                     </p>
@@ -412,7 +417,7 @@ export function OnboardingFlow() {
                   onClick={() => setStep(2)}
                   className="pebble-spring flex-1 min-h-[52px] rounded-full bg-[#0381FE] text-white px-6 font-label text-[14px] font-semibold shadow-[0_10px_26px_rgba(3,129,254,0.35)] hover:bg-[#1A8EFF]"
                 >
-                  Calibrate Readiness
+                  Verify Sensors
                 </button>
               </div>
             </motion.section>
@@ -427,74 +432,70 @@ export function OnboardingFlow() {
               transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-col items-center text-center gap-5"
             >
-              {/* Animated Ring Calibration */}
-              <div className="relative w-36 h-36 flex items-center justify-center">
-                <svg className="w-36 h-36 -rotate-90" viewBox="0 0 132 132" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="oneUiSetupGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#0381FE" />
-                      <stop offset="100%" stopColor="#25C77A" />
-                    </linearGradient>
-                  </defs>
-                  <circle
-                    cx="66"
-                    cy="66"
-                    r={SETUP_RING_RADIUS}
-                    fill="none"
-                    stroke="rgba(255,255,255,0.08)"
-                    strokeWidth="11"
-                  />
-                  <circle
-                    cx="66"
-                    cy="66"
-                    r={SETUP_RING_RADIUS}
-                    fill="none"
-                    stroke="url(#oneUiSetupGrad)"
-                    strokeWidth="11"
-                    strokeLinecap="round"
-                    strokeDasharray={SETUP_RING_CIRCUMFERENCE}
-                    strokeDashoffset={ringOffset}
-                    className="transition-[stroke-dashoffset] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-display text-[36px] font-bold text-[#FAFAFC] tabular-nums">
-                    88
-                  </span>
-                  <span className="font-label text-[11px] text-[#3E91FF]">Ready</span>
-                </div>
-              </div>
-
               <div>
-                <h1 className="font-headline text-[28px] md:text-[34px] leading-[34px] font-bold text-[#FAFAFC] [text-wrap:balance]">
-                  You&apos;re all set, {(name.trim().split(/\s+/)[0] || 'Maya')}
+                <p className="font-label text-[12px] font-medium text-[#3E91FF]">
+                  Hardware check
+                </p>
+                <h1 className="font-headline text-[28px] md:text-[34px] leading-[34px] font-bold text-[#FAFAFC] [text-wrap:balance] mt-1">
+                  Ready to measure, {displayFirstName}
                 </h1>
                 <p className="font-body text-[14px] leading-[20px] text-[#9898A2] mt-1.5 max-w-sm mx-auto">
-                  Synced with {device}. Tap any card on your dashboard to log water, steps, sleep,
-                  or workouts in one tap.
+                  Enable device motion permissions so steps and active minutes track automatically from hardware sensors.
                 </p>
               </div>
 
-              <div className="w-full rounded-[26px] oneui-card p-4 grid grid-cols-3 gap-2 text-center">
-                <div>
-                  <p className="font-label text-[11px] text-[#9898A2]">Steps</p>
-                  <p className="font-mono text-[14px] font-semibold text-[#25C77A] tabular-nums mt-0.5">
-                    {steps.toLocaleString()}
-                  </p>
+              {/* Real Device Sensor Capabilities List */}
+              <div className="w-full rounded-[26px] bg-[#17171A] border border-white/[0.06] divide-y divide-white/[0.07] text-left overflow-hidden">
+                <div className="px-5 py-3.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="material-symbols-rounded text-[20px] text-[#25C77A]" aria-hidden="true">
+                      footprint
+                    </span>
+                    <span className="font-body text-[14px] text-[#FAFAFC]">Step &amp; Motion Sensor</span>
+                  </div>
+                  <span className="font-mono text-[12px] text-[#9898A2]">
+                    {sensorStatus === 'listening'
+                      ? 'Active'
+                      : sensorStatus === 'unavailable'
+                      ? 'Not detected'
+                      : 'Permission needed'}
+                  </span>
                 </div>
-                <div className="border-x border-white/[0.08]">
-                  <p className="font-label text-[11px] text-[#9898A2]">Water</p>
-                  <p className="font-mono text-[14px] font-semibold text-[#32B5F9] tabular-nums mt-0.5">
-                    {waterMl.toLocaleString()} ml
-                  </p>
+                <div className="px-5 py-3.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="material-symbols-rounded text-[20px] text-[#3E91FF]" aria-hidden="true">
+                      camera
+                    </span>
+                    <span className="font-body text-[14px] text-[#FAFAFC]">Optical Camera PPG</span>
+                  </div>
+                  <span className="font-mono text-[12px] text-[#9898A2]">
+                    {sensorCapabilities.hasCamera ? 'Available' : 'Unavailable'}
+                  </span>
                 </div>
-                <div>
-                  <p className="font-label text-[11px] text-[#9898A2]">Sleep</p>
-                  <p className="font-mono text-[14px] font-semibold text-[#8B7CFF] tabular-nums mt-0.5">
-                    {sleepHrs.toFixed(1)}h
-                  </p>
+                <div className="px-5 py-3.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="material-symbols-rounded text-[20px] text-[#FF7A45]" aria-hidden="true">
+                      location_on
+                    </span>
+                    <span className="font-body text-[14px] text-[#FAFAFC]">GPS Distance Tracker</span>
+                  </div>
+                  <span className="font-mono text-[12px] text-[#9898A2]">
+                    {sensorCapabilities.hasGeolocation ? 'Available' : 'Unavailable'}
+                  </span>
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={handleEnableSensors}
+                className="pebble-spring w-full min-h-[48px] rounded-full bg-[#222227] border border-white/[0.08] text-[#3E91FF] px-5 font-label text-[13px] font-semibold hover:bg-[#2A2A31]"
+              >
+                {sensorStatus === 'listening' ? 'Motion Sensors Active' : 'Enable Motion Sensors'}
+              </button>
+
+              {sensorFeedback && (
+                <p className="font-body text-[12px] text-[#9898A2] -mt-2">{sensorFeedback}</p>
+              )}
 
               <div className="w-full flex items-center gap-3 pt-1">
                 <button
@@ -519,7 +520,7 @@ export function OnboardingFlow() {
 
       <footer className="w-full max-w-[430px] md:max-w-xl mx-auto text-center">
         <p className="font-label text-[11px] text-[#9898A2]/75">
-          All daily logs and targets save privately on your device
+          All sensor measurements and logs stay private on your device
         </p>
       </footer>
     </div>

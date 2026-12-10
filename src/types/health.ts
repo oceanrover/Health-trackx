@@ -2,6 +2,19 @@ export type AppTab = 'home' | 'activity' | 'insights' | 'profile';
 
 export type AccentTone = 'primary' | 'secondary' | 'tertiary' | 'success';
 
+export type StepSource =
+  | 'hardware_step_counter'
+  | 'hardware_accelerometer'
+  | 'web_motion'
+  | 'none';
+
+export type SensorPermissionState =
+  | 'idle'
+  | 'needs_permission'
+  | 'listening'
+  | 'unavailable'
+  | 'denied';
+
 export interface DailyTargets {
   steps: number;
   waterMl: number;
@@ -17,10 +30,11 @@ export interface WorkoutEntry {
   timeLabel: string;
   durationMin: number;
   distanceKm?: number;
-  calories: number;
+  calories?: number;
+  stepsCount?: number;
   icon: string;
   tone: AccentTone;
-  isCustom?: boolean;
+  source: 'sensor' | 'manual';
 }
 
 export interface DailyLog {
@@ -34,11 +48,12 @@ export interface DailyLog {
   sleepMins: number;
   calories: number;
   proteinG: number;
-  hrvMs: number;
-  restingHr: number;
-  baseActiveMins: number;
-  baseReadiness: number;
-  strainLabel: string;
+  hrvMs: number | null;
+  restingHr: number | null;
+  lastHrMeasuredAt: string | null;
+  sensorActiveSeconds: number;
+  sensorDistanceKm: number;
+  stepSource: StepSource;
   workouts: WorkoutEntry[];
 }
 
@@ -59,4 +74,15 @@ export interface PersistedHealthData {
   profile: UserProfile;
   targets: DailyTargets;
   days: Record<string, DailyLog>;
+}
+
+export interface LiveWorkoutSession {
+  active: boolean;
+  activityType: 'walk' | 'run' | 'cycle';
+  startedAtMs: number;
+  elapsedSeconds: number;
+  distanceKm: number;
+  stepsDelta: number;
+  gpsActive: boolean;
+  gpsError: string | null;
 }

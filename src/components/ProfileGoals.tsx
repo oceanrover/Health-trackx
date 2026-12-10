@@ -2,7 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { useHealth } from '../context/HealthContext';
 
 export function ProfileGoals() {
-  const { profile, targets, saveTargets, resetDemoData, reopenSetup } = useHealth();
+  const {
+    profile,
+    targets,
+    saveTargets,
+    resetTodayLogs,
+    reopenSetup,
+    sensorCapabilities,
+    sensorStatus,
+    stepSource,
+    enableMotionSensors,
+  } = useHealth();
 
   const [steps, setSteps] = useState(targets.steps);
   const [waterMl, setWaterMl] = useState(targets.waterMl);
@@ -26,41 +36,81 @@ export function ProfileGoals() {
     window.setTimeout(() => setSavedNotice(false), 1600);
   };
 
+  const motionLabel =
+    sensorStatus === 'listening'
+      ? stepSource === 'hardware_step_counter'
+        ? 'Hardware step counter active'
+        : 'Accelerometer motion active'
+      : sensorStatus === 'needs_permission'
+      ? 'Permission required'
+      : sensorStatus === 'denied'
+      ? 'Permission denied'
+      : 'Not detected on device';
+
   return (
     <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start">
-      {/* One UI Profile Summary Card */}
-      <section aria-label="User profile" className="lg:col-span-5">
-        <article className="rounded-[26px] oneui-card p-5 md:p-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-14 h-14 rounded-full bg-[#0381FE]/20 border border-[#0381FE]/40 flex items-center justify-center shrink-0">
-              <span className="font-headline text-[20px] font-bold text-[#3E91FF]">
-                {profile.initials}
-              </span>
+      {/* Left Column: Profile & Hardware Sensor Diagnostics */}
+      <div className="flex flex-col gap-4 lg:col-span-5">
+        <section aria-label="User profile">
+          <article className="rounded-[26px] oneui-card p-5 md:p-6 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-14 h-14 rounded-full bg-[#0381FE]/20 border border-[#0381FE]/40 flex items-center justify-center shrink-0">
+                <span className="font-headline text-[20px] font-bold text-[#3E91FF]">
+                  {profile.initials}
+                </span>
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-title text-[18px] leading-[24px] font-semibold text-[#FAFAFC] truncate">
+                  {profile.name || 'Aether Profile'}
+                </h2>
+                <p className="font-body text-[12px] leading-[16px] text-[#9898A2] truncate">
+                  {profile.device} · Local device storage
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h2 className="font-title text-[18px] leading-[24px] font-semibold text-[#FAFAFC] truncate">
-                {profile.name}
-              </h2>
-              <p className="font-body text-[12px] leading-[16px] text-[#9898A2] truncate">
-                {profile.device} · 4m ago
-              </p>
-            </div>
+          </article>
+        </section>
+
+        <section aria-label="Hardware sensors status">
+          <div className="flex items-center justify-between mb-2.5 px-2">
+            <h2 className="font-headline text-[16px] font-bold text-[#FAFAFC]">
+              Hardware sensors
+            </h2>
+            {sensorStatus !== 'listening' && (
+              <button
+                type="button"
+                onClick={() => enableMotionSensors()}
+                className="pebble-spring font-label text-[12px] font-semibold text-[#3E91FF]"
+              >
+                Check permissions
+              </button>
+            )}
           </div>
 
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#25C77A]/15 px-3 py-1 font-label text-[11px] leading-[14px] font-medium text-[#25C77A] shrink-0">
-            <span
-              className="material-symbols-rounded text-[13px]"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-              aria-hidden="true"
-            >
-              verified
-            </span>
-            <span>Active</span>
-          </span>
-        </article>
-      </section>
+          <div className="rounded-[26px] bg-[#17171A] border border-white/[0.06] divide-y divide-white/[0.07] overflow-hidden">
+            <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+              <span className="font-body text-[13px] text-[#FAFAFC]">Step &amp; Motion</span>
+              <span className="font-mono text-[12px] text-[#9898A2] text-right">
+                {motionLabel}
+              </span>
+            </div>
+            <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+              <span className="font-body text-[13px] text-[#FAFAFC]">Optical Camera PPG</span>
+              <span className="font-mono text-[12px] text-[#9898A2]">
+                {sensorCapabilities.hasCamera ? 'Ready' : 'Unavailable'}
+              </span>
+            </div>
+            <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+              <span className="font-body text-[13px] text-[#FAFAFC]">GPS Distance</span>
+              <span className="font-mono text-[12px] text-[#9898A2]">
+                {sensorCapabilities.hasGeolocation ? 'Ready' : 'Unavailable'}
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
 
-      {/* One UI Grouped Daily Targets Card */}
+      {/* Right Column: One UI Grouped Daily Targets Card */}
       <section aria-label="Editable daily targets" className="flex flex-col gap-3 lg:col-span-7">
         <h2 className="font-headline text-[18px] leading-[24px] font-bold text-[#FAFAFC] px-2">
           Daily targets
@@ -204,10 +254,10 @@ export function ProfileGoals() {
           <div className="flex items-center justify-center gap-4">
             <button
               type="button"
-              onClick={resetDemoData}
+              onClick={resetTodayLogs}
               className="pebble-spring py-2 px-4 font-label text-[12px] text-[#9898A2] hover:text-[#FAFAFC] rounded-full focus-visible:outline-2 focus-visible:outline-[#0381FE]"
             >
-              Reset today&apos;s logs
+              Clear manual logs
             </button>
             <button
               type="button"

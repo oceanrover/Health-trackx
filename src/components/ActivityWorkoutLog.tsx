@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TODAY_DATE_KEY, useHealth } from '../context/HealthContext';
+import { useHealth } from '../context/HealthContext';
 import type { AccentTone } from '../types/health';
 
 interface ActivityWorkoutLogProps {
@@ -23,16 +23,21 @@ const TONE_TEXT_CLASSES: Record<AccentTone, string> = {
 export function ActivityWorkoutLog({ onOpenWorkoutModal }: ActivityWorkoutLogProps) {
   const {
     currentDay,
+    todayDateKey,
     selectedDateKey,
     weekWorkouts,
     targets,
     hydrationStreakDays,
+    sleepStreakDays,
+    activeStreakDays,
+    liveSession,
+    stopSensorWorkout,
     removeWorkout,
   } = useHealth();
 
   const [scope, setScope] = useState<'week' | 'day'>('week');
 
-  const isTodaySelected = selectedDateKey === TODAY_DATE_KEY;
+  const isTodaySelected = selectedDateKey === todayDateKey;
   const effectiveScope = isTodaySelected ? scope : 'day';
   const displayedWorkouts = effectiveScope === 'week' ? weekWorkouts : currentDay.workouts;
 
@@ -41,35 +46,61 @@ export function ActivityWorkoutLog({ onOpenWorkoutModal }: ActivityWorkoutLogPro
       id: 'h-hydration',
       label: `Hydration ${(targets.waterMl / 1000).toFixed(1)}L goal`,
       days: hydrationStreakDays,
-      icon: 'local_fire_department',
-      tone: 'success' as AccentTone,
+      icon: 'water_drop',
+      tone: 'primary' as AccentTone,
     },
     {
-      id: 'h-bedtime',
-      label: 'Consistent bedtime',
-      days: 6,
+      id: 'h-sleep',
+      label: `Sleep ${targets.sleepHrs.toFixed(1)}h goal`,
+      days: sleepStreakDays,
       icon: 'bedtime',
       tone: 'secondary' as AccentTone,
     },
     {
-      id: 'h-zone2',
-      label: 'Zone 2 movement',
-      days: 4,
-      icon: 'bolt',
-      tone: 'primary' as AccentTone,
+      id: 'h-active',
+      label: 'Daily movement goal',
+      days: activeStreakDays,
+      icon: 'footprint',
+      tone: 'success' as AccentTone,
     },
   ];
 
+  const activeStreaksCount = habitStreaks.filter((h) => h.days > 0).length;
+
   return (
     <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start">
+      {/* Live Sensor Banner when recording */}
+      {liveSession.active && (
+        <section aria-label="Live sensor session" className="lg:col-span-12">
+          <div className="rounded-[26px] bg-[#17171A] border border-[#FF7A45]/40 p-4 md:p-5 flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-label text-[12px] font-semibold text-[#FF7A45]">
+                Live {liveSession.activityType} sensor recording
+              </p>
+              <p className="font-mono text-[14px] text-[#FAFAFC] tabular-nums mt-0.5">
+                {Math.floor(liveSession.elapsedSeconds / 60)}m {liveSession.elapsedSeconds % 60}s ·{' '}
+                {liveSession.distanceKm.toFixed(2)} km · {liveSession.stepsDelta.toLocaleString()} steps
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={stopSensorWorkout}
+              className="pebble-spring shrink-0 rounded-full bg-[#FF7A45] text-white px-4 py-2 font-label text-[12px] font-semibold"
+            >
+              Stop &amp; Save
+            </button>
+          </div>
+        </section>
+      )}
+
       {/* One UI Grouped Habit Streaks Card */}
       <section aria-label="Habit streaks" className="lg:col-span-5">
         <div className="flex items-center justify-between mb-2.5 px-2">
           <h2 className="font-headline text-[18px] leading-[24px] font-bold text-[#FAFAFC]">
-            Habit streaks
+            Goal streaks
           </h2>
           <span className="font-mono text-[12px] leading-[16px] font-semibold text-[#25C77A] tabular-nums">
-            {habitStreaks.length} active
+            {activeStreaksCount} active
           </span>
         </div>
 
@@ -77,7 +108,7 @@ export function ActivityWorkoutLog({ onOpenWorkoutModal }: ActivityWorkoutLogPro
           {habitStreaks.map((habit) => (
             <li
               key={habit.id}
-              className="pebble-spring flex items-center justify-between px-4 py-3.5 hover:bg-[#1E1E23]"
+              className="flex items-center justify-between px-4 py-3.5"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span
@@ -96,20 +127,22 @@ export function ActivityWorkoutLog({ onOpenWorkoutModal }: ActivityWorkoutLogPro
                 </span>
               </div>
               <span
-                className={`font-mono text-[12px] leading-[16px] font-semibold tabular-nums shrink-0 ml-3 ${TONE_TEXT_CLASSES[habit.tone]}`}
+                className={`font-mono text-[12px] leading-[16px] font-semibold tabular-nums shrink-0 ml-3 ${
+                  habit.days > 0 ? TONE_TEXT_CLASSES[habit.tone] : 'text-[#9898A2]'
+                }`}
               >
-                {habit.days} days
+                {habit.days} {habit.days === 1 ? 'day' : 'days'}
               </span>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* One UI Grouped Logged Workouts Card */}
-      <section aria-label="Logged workouts" className="lg:col-span-7">
+      {/* One UI Grouped Recorded Sessions Card */}
+      <section aria-label="Recorded workouts" className="lg:col-span-7">
         <div className="flex items-center justify-between mb-2.5 px-2 gap-3">
           <h2 className="font-headline text-[18px] leading-[24px] font-bold text-[#FAFAFC]">
-            Logged workouts
+            Recorded sessions
           </h2>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -146,18 +179,18 @@ export function ActivityWorkoutLog({ onOpenWorkoutModal }: ActivityWorkoutLogPro
         </div>
 
         {displayedWorkouts.length === 0 ? (
-          <article className="rounded-[26px] oneui-card p-6 text-center flex flex-col items-center gap-3">
+          <article className="rounded-[26px] bg-[#17171A] border border-white/[0.06] p-6 text-center flex flex-col items-center gap-3">
             <span className="w-12 h-12 rounded-full bg-[#0381FE]/15 flex items-center justify-center text-[#3E91FF]">
               <span className="material-symbols-rounded text-[24px]" aria-hidden="true">
-                self_improvement
+                sensors
               </span>
             </span>
             <div>
               <h3 className="font-title text-[16px] font-semibold text-[#FAFAFC]">
-                No workouts logged for {currentDay.dayShort}
+                No sessions recorded {effectiveScope === 'week' ? 'this week' : `for ${currentDay.dayShort}`}
               </h3>
               <p className="font-body text-[13px] text-[#9898A2] mt-1">
-                Rest days support readiness, or add a movement session below.
+                Start a live GPS + motion session or record an indoor non-sensor session.
               </p>
             </div>
             <button
@@ -168,7 +201,7 @@ export function ActivityWorkoutLog({ onOpenWorkoutModal }: ActivityWorkoutLogPro
               <span className="material-symbols-rounded text-[18px]" aria-hidden="true">
                 add
               </span>
-              <span>Log workout</span>
+              <span>Track or log session</span>
             </button>
           </article>
         ) : (
@@ -176,7 +209,7 @@ export function ActivityWorkoutLog({ onOpenWorkoutModal }: ActivityWorkoutLogPro
             {displayedWorkouts.map((workout) => (
               <li
                 key={workout.id}
-                className="pebble-spring flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#1E1E23]"
+                className="flex items-center justify-between gap-3 px-4 py-3.5"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span
@@ -192,16 +225,16 @@ export function ActivityWorkoutLog({ onOpenWorkoutModal }: ActivityWorkoutLogPro
                     </span>
                     <span className="font-body text-[12px] leading-[16px] text-[#9898A2] tabular-nums truncate">
                       {workout.timeLabel}
-                      {workout.distanceKm ? ` · ${workout.distanceKm} km` : ''} · {workout.durationMin} min
+                      {workout.distanceKm ? ` · ${workout.distanceKm} km` : ''}
+                      {workout.stepsCount ? ` · ${workout.stepsCount.toLocaleString()} steps` : ''} ·{' '}
+                      {workout.durationMin} min
                     </span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span
-                    className={`font-mono text-[12px] leading-[16px] font-semibold tabular-nums ${TONE_TEXT_CLASSES[workout.tone]}`}
-                  >
-                    {workout.calories} kcal
+                  <span className="font-label text-[11px] text-[#9898A2] whitespace-nowrap">
+                    {workout.source === 'sensor' ? 'Sensor' : 'Manual'}
                   </span>
                   <button
                     type="button"
@@ -225,7 +258,7 @@ export function ActivityWorkoutLog({ onOpenWorkoutModal }: ActivityWorkoutLogPro
         <button
           type="button"
           onClick={onOpenWorkoutModal}
-          aria-label="Log new workout"
+          aria-label="Track or log session"
           className="pebble-spring inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#0381FE] text-white shadow-[0_10px_28px_rgba(3,129,254,0.45)] hover:bg-[#1A8EFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E91FF]"
         >
           <span className="material-symbols-rounded text-[28px]" aria-hidden="true">

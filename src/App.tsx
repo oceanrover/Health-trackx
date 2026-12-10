@@ -8,19 +8,23 @@ import { LogFuelModal } from './components/LogFuelModal';
 import { LogWorkoutModal } from './components/LogWorkoutModal';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { ProfileGoals } from './components/ProfileGoals';
+import { StartupSplash } from './components/StartupSplash';
 import { UndoToast } from './components/UndoToast';
 import { HealthProvider, useHealth } from './context/HealthContext';
 import type { AppTab } from './types/health';
 
 function AetherApp() {
   const { hasCompletedSetup } = useHealth();
+  const [showSplash, setShowSplash] = useState(true);
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [workoutModalOpen, setWorkoutModalOpen] = useState(false);
   const [fuelModalOpen, setFuelModalOpen] = useState(false);
 
   return (
     <AnimatePresence mode="wait">
-      {!hasCompletedSetup ? (
+      {showSplash ? (
+        <StartupSplash key="startup-splash" onComplete={() => setShowSplash(false)} />
+      ) : !hasCompletedSetup ? (
         <motion.div
           key="onboarding"
           initial={{ opacity: 0 }}

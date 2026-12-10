@@ -94,7 +94,7 @@ jobs:
           files: |
             release-artifacts/Aether-Health-debug.apk
 
-      - name: Update README APK download link with repository URL
+      - name: Update README APK section with latest build & repository URL
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         continue-on-error: true
         run: |

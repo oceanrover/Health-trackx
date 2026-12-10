@@ -1,5 +1,5 @@
 import React from 'react';
-import { TODAY_DATE_KEY, useHealth } from '../context/HealthContext';
+import { useHealth } from '../context/HealthContext';
 import type { AppTab } from '../types/health';
 import { LiquidBottomNav, type NavItem } from './LiquidBottomNav';
 
@@ -23,13 +23,22 @@ export function AppShell({
   onOpenWorkoutModal,
   children,
 }: AppShellProps) {
-  const { profile, currentDay, allDays, selectedDateKey, setSelectedDateKey } = useHealth();
+  const {
+    profile,
+    currentDay,
+    allDays,
+    todayDateKey,
+    selectedDateKey,
+    setSelectedDateKey,
+  } = useHealth();
+
+  const greetingName = profile.name ? `, ${profile.firstName}` : '';
 
   const screenTitles: Record<AppTab, { kicker: string; title: string }> = {
-    home: { kicker: currentDay.fullDateLabel, title: `Good morning, ${profile.firstName}` },
-    activity: { kicker: currentDay.fullDateLabel, title: 'Activity & Log' },
+    home: { kicker: currentDay.fullDateLabel, title: `Welcome${greetingName}` },
+    activity: { kicker: currentDay.fullDateLabel, title: 'Activity & Sensors' },
     insights: { kicker: currentDay.fullDateLabel, title: 'Health Insights' },
-    profile: { kicker: 'Personal targets', title: 'Profile & Goals' },
+    profile: { kicker: 'Sensors & targets', title: 'Profile & Goals' },
   };
 
   const { kicker, title } = screenTitles[activeTab];
@@ -80,21 +89,21 @@ export function AppShell({
             className="pebble-spring inline-flex items-center justify-center gap-2 rounded-full bg-[#0381FE] text-white px-5 py-2.5 font-label text-sm font-semibold whitespace-nowrap shrink-0 hover:bg-[#1A8EFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E91FF]"
           >
             <span className="material-symbols-rounded text-[18px]" aria-hidden="true">
-              add
+              sensors
             </span>
-            <span>Log Workout</span>
+            <span>Track Session</span>
           </button>
         </div>
       </header>
 
       {/* Main Content Container */}
       <div className="w-full max-w-[430px] md:max-w-6xl mx-auto flex-1 flex flex-col px-4 md:px-8 pt-8 md:pt-8 pb-32 md:pb-14">
-        {/* One UI Viewing Header (Generous top margin & crisp title hierarchy) */}
+        {/* One UI Viewing Header */}
         <div className="flex items-end justify-between mb-5 md:mb-7 px-1">
           <div>
             <p className="font-label text-[13px] leading-4 text-[#9898A2] mb-1">
               {kicker}
-              {activeTab !== 'profile' && selectedDateKey === TODAY_DATE_KEY ? ' · Today' : ''}
+              {activeTab !== 'profile' && selectedDateKey === todayDateKey ? ' · Today' : ''}
             </p>
             <h1 className="font-headline text-[30px] md:text-[34px] leading-[36px] md:leading-[40px] tracking-[-0.4px] font-bold text-[#FAFAFC] [text-wrap:balance]">
               {title}
@@ -117,7 +126,7 @@ export function AppShell({
           </button>
         </div>
 
-        {/* One UI 7-Day Date Selector Strip */}
+        {/* One UI 7-Day Real Calendar Date Selector Strip */}
         {activeTab !== 'profile' && (
           <div
             role="tablist"
@@ -126,7 +135,7 @@ export function AppShell({
           >
             {allDays.map((day) => {
               const isSelected = day.dateKey === selectedDateKey;
-              const isToday = day.dateKey === TODAY_DATE_KEY;
+              const isToday = day.dateKey === todayDateKey;
               return (
                 <button
                   key={day.dateKey}
