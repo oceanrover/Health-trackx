@@ -83,12 +83,26 @@ jobs:
           path: release-artifacts/Aether-Health-debug.apk
           retention-days: 30
 
-      - name: Publish APK to GitHub Release (on tag push or manual run)
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+      - name: Publish APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }}
-          name: Aether Health Android ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || (github.event_name == 'workflow_dispatch' && format('v1.0.{0}', github.run_number) || 'latest') }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && format('Aether Health Android {0}', github.ref_name) || (github.event_name == 'workflow_dispatch' && format('Aether Health Android v1.0.{0}', github.run_number) || 'Aether Health Android (Latest)') }}
           generate_release_notes: true
+          make_latest: true
           files: |
             release-artifacts/Aether-Health-debug.apk
+
+      - name: Update README APK download link with repository URL
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        continue-on-error: true
+        run: |
+          if grep -q "YOUR_USERNAME/YOUR_REPO" README.md; then
+            sed -i "s|YOUR_USERNAME/YOUR_REPO|${{ github.repository }}|g" README.md
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "docs: update README APK download links [skip ci]"
+            git push
+          fi

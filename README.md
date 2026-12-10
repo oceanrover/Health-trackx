@@ -1,12 +1,27 @@
 # Aether Health
 
+[![Download Android APK](https://img.shields.io/badge/Download-Android%20APK-0381FE?style=for-the-badge&logo=android&logoColor=white)](https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/Aether-Health-debug.apk)
+[![Latest Release](https://img.shields.io/badge/GitHub-Releases-17171A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest)
+[![Build APK](https://img.shields.io/badge/GitHub-Actions-25C77A?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/YOUR_USERNAME/YOUR_REPO/actions)
+
+## Download Android APK
+
+- **Direct Download:** [Aether-Health-debug.apk](https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/Aether-Health-debug.apk)
+- **All Releases:** [GitHub Releases](https://github.com/YOUR_USERNAME/YOUR_REPO/releases)
+- **Build Artifacts:** [GitHub Actions](https://github.com/YOUR_USERNAME/YOUR_REPO/actions)
+
+> **How to install:** Tap **Aether-Health-debug.apk** above on your Android phone, open the downloaded file, and allow **Install unknown apps** if prompted.  
+> *(Once the first GitHub Actions build finishes on `main`, the download links above automatically point to your repository's latest release APK.)*
+
+---
+
 One UI Dark wellness tracker with animated first-time setup, liquid-swipe bottom navigation, 1-tap quick logging, date-keyed persistent history, and Undo support.
 
-## Building & Uploading the Android APK on GitHub
+## Automated Android APK Builds
 
-This repository is preconfigured with **Capacitor** (`capacitor.config.json`) and a **GitHub Actions** workflow (`.github/workflows/android-apk.yml`) that automatically builds `Aether-Health-debug.apk` and uploads it to GitHub.
+This repository is preconfigured with **Capacitor** (`capacitor.config.json`) and a **GitHub Actions** workflow (`.github/workflows/android-apk.yml`) that automatically builds `Aether-Health-debug.apk`, uploads it as a workflow artifact, and publishes it to **GitHub Releases** on every push to `main`/`master`, tag push (`v*`), or manual workflow run.
 
-### 1. Push to GitHub
+### Push to GitHub
 
 ```bash
 git init
@@ -17,15 +32,10 @@ git remote add origin https://github.com/<your-username>/<your-repo>.git
 git push -u origin main
 ```
 
-### 2. Download or Release the APK
-
-- **Automatic Artifact**: Every push to `main`/`master` runs the **Build & Upload Android APK** workflow and uploads `Aether-Health-APK` under the **Actions** tab.
-- **GitHub Release**: Tag a release (`git tag v1.0.0 && git push origin v1.0.0`) or click **Run workflow** under **Actions → Build & Upload Android APK** to automatically attach `Aether-Health-debug.apk` to a GitHub Release.
-
-### Building Locally (with Android Studio / JDK 17)
+### Build Locally (with Android Studio & JDK 21)
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm run build:android
 cd android && ./gradlew assembleDebug
 ```
