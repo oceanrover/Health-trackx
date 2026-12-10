@@ -1,14 +1,36 @@
 apply plugin: 'com.android.application'
 
+def resolvedVersionCode = project.hasProperty('versionCode')
+    ? project.property('versionCode').toString().toInteger()
+    : (System.getenv('VERSION_CODE') ? System.getenv('VERSION_CODE').toInteger() : 1)
+def resolvedVersionName = project.hasProperty('versionName')
+    ? project.property('versionName').toString()
+    : (System.getenv('VERSION_NAME') ?: "1.0.0")
+def resolvedKeystorePath = project.hasProperty('keystoreFile')
+    ? project.property('keystoreFile').toString()
+    : (System.getenv('KEYSTORE_FILE') ?: 'release.keystore')
+def resolvedKeystoreFile = file(resolvedKeystorePath)
+def hasReleaseKeystore = resolvedKeystoreFile.exists()
+
 android {
     namespace "com.aetherhealth.app"
     compileSdk rootProject.ext.compileSdkVersion
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile resolvedKeystoreFile
+                storePassword(project.hasProperty('keystorePassword') ? project.property('keystorePassword').toString() : (System.getenv('KEYSTORE_PASSWORD') ?: ''))
+                keyAlias(project.hasProperty('keyAlias') ? project.property('keyAlias').toString() : (System.getenv('KEY_ALIAS') ?: ''))
+                keyPassword(project.hasProperty('keyPassword') ? project.property('keyPassword').toString() : (System.getenv('KEY_PASSWORD') ?: ''))
+            }
+        }
+    }
     defaultConfig {
         applicationId "com.aetherhealth.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "2.1.0"
+        versionCode resolvedVersionCode
+        versionName resolvedVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -18,6 +40,9 @@ android {
     }
     buildTypes {
         release {
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

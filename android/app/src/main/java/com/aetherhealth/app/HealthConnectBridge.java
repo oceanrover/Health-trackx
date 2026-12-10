@@ -306,7 +306,7 @@ public final class HealthConnectBridge {
                     public void onResult(ReadRecordsResponse<ActiveCaloriesBurnedRecord> response) {
                         double kcal = 0;
                         for (ActiveCaloriesBurnedRecord rec : response.getRecords()) {
-                            kcal += rec.getEnergy().getInKilocalories();
+                            kcal += rec.getEnergy().getInCalories() / 1000.0;
                         }
                         if (kcal > 0) {
                             hcActiveKcal[0] = (int) Math.round(kcal);
@@ -336,7 +336,7 @@ public final class HealthConnectBridge {
                         List<WeightRecord> records = response.getRecords();
                         if (!records.isEmpty()) {
                             WeightRecord last = records.get(records.size() - 1);
-                            hcWeightKg[0] = Math.round(last.getWeight().getInKilograms() * 10.0) / 10.0;
+                            hcWeightKg[0] = Math.round((last.getWeight().getInGrams() / 1000.0) * 10.0) / 10.0;
                         }
                         latch.countDown();
                     }
@@ -400,7 +400,7 @@ public final class HealthConnectBridge {
             ).build();
             Executor executor = Executors.newSingleThreadExecutor();
             hc.insertRecords(
-                Collections.singletonList(record),
+                Collections.<android.health.connect.datatypes.Record>singletonList(record),
                 executor,
                 new OutcomeReceiver<InsertRecordsResponse, HealthConnectException>() {
                     @Override
@@ -438,11 +438,11 @@ public final class HealthConnectBridge {
             WeightRecord record = new WeightRecord.Builder(
                 meta,
                 Instant.now(),
-                Mass.fromKilograms(weightKg)
+                Mass.fromGrams(weightKg * 1000.0)
             ).build();
             Executor executor = Executors.newSingleThreadExecutor();
             hc.insertRecords(
-                Collections.singletonList(record),
+                Collections.<android.health.connect.datatypes.Record>singletonList(record),
                 executor,
                 new OutcomeReceiver<InsertRecordsResponse, HealthConnectException>() {
                     @Override

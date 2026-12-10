@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { RevealOnScroll } from '../components/RevealOnScroll';
+import { useAppUpdater } from '../hooks/useAppUpdater';
 import { useHealth } from '../hooks/useHealth';
 import type {
   AccentTheme,
@@ -96,6 +97,12 @@ export function SettingsScreen() {
   const [dataMessage, setDataMessage] = useState<string | null>(null);
   const [hcMessage, setHcMessage] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
+  const {
+    currentVersion,
+    checking: checkingUpdate,
+    statusMessage: updateStatusMessage,
+    checkNow,
+  } = useAppUpdater();
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1071,18 +1078,47 @@ export function SettingsScreen() {
 
       {/* 8. ABOUT & PRIVACY */}
       <SectionTitle title="About" />
-      <section className="oneui-card p-4 flex flex-col gap-1">
-        <div className="flex items-center justify-between">
-          <span className="font-title text-[14px] font-bold oneui-text-primary">
-            Aether Health
-          </span>
-          <span className="font-mono text-[12px] oneui-text-secondary">v2.1.0</span>
+      <section className="oneui-card divide-y oneui-divider overflow-hidden">
+        <div className="p-4 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between">
+            <span className="font-title text-[14px] font-bold oneui-text-primary">
+              Aether Health
+            </span>
+            <span className="font-mono text-[12px] oneui-text-secondary">
+              v{currentVersion}
+            </span>
+          </div>
+          <p className="font-body text-[12px] oneui-text-secondary leading-relaxed">
+            All steps, GPS routes, sleep estimates, body logs, and Google Health Connect
+            vitals stay offline-first on your device, with optional verified Google Sign-In
+            sync to Firestore. Zero fabricated numbers.
+          </p>
         </div>
-        <p className="font-body text-[12px] oneui-text-secondary leading-relaxed">
-          All steps, GPS routes, sleep estimates, body logs, and Google Health Connect
-          vitals stay offline-first on your device, with optional verified Google Sign-In
-          sync to Firestore. Zero fabricated numbers.
-        </p>
+
+        <div className="px-4 py-3.5 flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                App Updates
+              </p>
+              <p className="font-label text-[11px] oneui-text-secondary">
+                {updateStatusMessage || 'Checks GitHub Releases (oceanrover/Health-trackx)'}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={checkingUpdate}
+              onClick={() => void checkNow({ force: true, silent: false })}
+              className="pebble-spring px-3.5 py-2 rounded-full text-white font-label text-[12px] font-semibold flex items-center gap-1.5 shrink-0 disabled:opacity-60"
+              style={{ backgroundColor: 'var(--accent-primary)' }}
+            >
+              <span className="material-symbols-rounded text-[16px]">
+                {checkingUpdate ? 'sync' : 'system_update'}
+              </span>
+              <span>{checkingUpdate ? 'Checking...' : 'Check for updates'}</span>
+            </button>
+          </div>
+        </div>
       </section>
     </div>
   );

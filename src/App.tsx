@@ -6,6 +6,8 @@ import { DetailSheets } from './components/DetailSheets';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { StartupSplash } from './components/StartupSplash';
 import { UndoToast } from './components/UndoToast';
+import { UpdateBottomSheet } from './components/UpdateBottomSheet';
+import { AppUpdaterProvider } from './hooks/useAppUpdater';
 import { HealthProvider, useHealth } from './hooks/useHealth';
 import { ActivityScreen } from './screens/ActivityScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -55,74 +57,74 @@ class AppErrorBoundary extends Component<
 function AppRoot() {
   const { activeTab, hasCompletedSetup, isHydrated } = useHealth();
   const [showSplash, setShowSplash] = useState(true);
-
-  if (showSplash || !isHydrated) {
-    return (
-      <AnimatePresence mode="wait">
-        <StartupSplash key="startup-splash" onComplete={() => setShowSplash(false)} />
-      </AnimatePresence>
-    );
-  }
-
-  if (!hasCompletedSetup) {
-    return <OnboardingFlow />;
-  }
+  const autoCheckEnabled = !showSplash && isHydrated && hasCompletedSetup;
 
   return (
-    <>
-      <AppShell>
+    <AppUpdaterProvider autoCheckEnabled={autoCheckEnabled}>
+      {showSplash || !isHydrated ? (
         <AnimatePresence mode="wait">
-          {activeTab === 'home' && (
-            <motion.div
-              key="tab-home"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-            >
-              <HomeScreen />
-            </motion.div>
-          )}
-          {activeTab === 'activity' && (
-            <motion.div
-              key="tab-activity"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-            >
-              <ActivityScreen />
-            </motion.div>
-          )}
-          {activeTab === 'insights' && (
-            <motion.div
-              key="tab-insights"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-            >
-              <InsightsScreen />
-            </motion.div>
-          )}
-          {activeTab === 'profile' && (
-            <motion.div
-              key="tab-profile"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-            >
-              <SettingsScreen />
-            </motion.div>
-          )}
+          <StartupSplash key="startup-splash" onComplete={() => setShowSplash(false)} />
         </AnimatePresence>
-      </AppShell>
+      ) : !hasCompletedSetup ? (
+        <OnboardingFlow />
+      ) : (
+        <>
+          <AppShell>
+            <AnimatePresence mode="wait">
+              {activeTab === 'home' && (
+                <motion.div
+                  key="tab-home"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <HomeScreen />
+                </motion.div>
+              )}
+              {activeTab === 'activity' && (
+                <motion.div
+                  key="tab-activity"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <ActivityScreen />
+                </motion.div>
+              )}
+              {activeTab === 'insights' && (
+                <motion.div
+                  key="tab-insights"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <InsightsScreen />
+                </motion.div>
+              )}
+              {activeTab === 'profile' && (
+                <motion.div
+                  key="tab-profile"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <SettingsScreen />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </AppShell>
 
-      <DetailSheets />
-      <ConfettiBurst />
-      <UndoToast />
-    </>
+          <DetailSheets />
+          <UpdateBottomSheet />
+          <ConfettiBurst />
+          <UndoToast />
+        </>
+      )}
+    </AppUpdaterProvider>
   );
 }
 
