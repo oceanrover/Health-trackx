@@ -42,7 +42,7 @@ jobs:
           fi
           if [ -n "$SDKMANAGER" ]; then
             (yes || true) | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
-            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+            (yes || true) | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
           else
             echo "::warning::sdkmanager not found; relying on preinstalled SDK and Gradle auto-download"
           fi
@@ -66,8 +66,10 @@ jobs:
             npm install --legacy-peer-deps
           fi
 
-      - name: Build web bundle
-        run: npm run build
+      - name: Type-check & build web bundle
+        run: |
+          npm run lint
+          npm run build
 
       - name: Initialize or sync Capacitor Android project
         run: |
@@ -87,15 +89,30 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           mkdir -p release-artifacts
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > android/app/release.keystore
+          USE_RELEASE_SIGNING=false
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            if printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > android/app/release.keystore 2>/dev/null; then
+              if keytool -list -keystore android/app/release.keystore -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+                USE_RELEASE_SIGNING=true
+              else
+                echo "::warning::Release keystore validation failed (check KEYSTORE_PASSWORD / KEY_ALIAS / KEYSTORE_BASE64); falling back to debug-signed APK"
+                rm -f android/app/release.keystore
+              fi
+            else
+              echo "::warning::Failed to base64-decode KEYSTORE_BASE64; falling back to debug-signed APK"
+              rm -f android/app/release.keystore
+            fi
+          else
+            echo "::warning::One or more release signing secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) are missing; falling back to debug-signed APK"
+          fi
+
+          if [ "$USE_RELEASE_SIGNING" = "true" ]; then
             (cd android && ./gradlew assembleRelease --no-daemon --stacktrace \
               -PversionCode="$VERSION_CODE" \
               -PversionName="$APP_VERSION" \
               -PkeystoreFile=release.keystore)
             cp android/app/build/outputs/apk/release/app-release.apk release-artifacts/Aether-Health.apk
           else
-            echo "::warning::KEYSTORE_BASE64 secret is not configured; falling back to debug-signed APK"
             (cd android && ./gradlew assembleDebug --no-daemon --stacktrace \
               -PversionCode="$VERSION_CODE" \
               -PversionName="$APP_VERSION")
