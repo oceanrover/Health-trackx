@@ -20,6 +20,7 @@ import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.IBinder;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -58,33 +59,49 @@ public class StepCounterService extends Service implements SensorEventListener {
     @Override
     public void onCreate() {
         super.onCreate();
-        createNotificationChannel();
-        sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
-        if (sensorManager != null) {
-            stepCounterSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
-            accelerometerSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-        }
-        registerScreenReceiver();
+        try {
+            createNotificationChannel();
+            sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+            if (sensorManager != null) {
+                stepCounterSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
+                accelerometerSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+            }
+            registerScreenReceiver();
+        } catch (Throwable ignored) {}
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        isRunning = true;
-        getPrefs().edit().putBoolean(KEY_BG_ENABLED, true).apply();
+        boolean activityGranted =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
+                == PackageManager.PERMISSION_GRANTED;
 
-        int currentSteps = getStoredStepsToday(this);
-        Notification notification = buildNotification(currentSteps);
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH);
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE);
-        } else {
-            startForeground(NOTIFICATION_ID, notification);
+        if (!activityGranted) {
+            isRunning = false;
+            stopSelf();
+            return START_NOT_STICKY;
         }
 
-        registerStepListeners();
-        return START_STICKY;
+        try {
+            int currentSteps = getStoredStepsToday(this);
+            Notification notification = buildNotification(currentSteps);
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH);
+            } else {
+                startForeground(NOTIFICATION_ID, notification);
+            }
+
+            isRunning = true;
+            getPrefs().edit().putBoolean(KEY_BG_ENABLED, true).apply();
+            registerStepListeners();
+            return START_STICKY;
+        } catch (Throwable t) {
+            isRunning = false;
+            stopSelf();
+            return START_NOT_STICKY;
+        }
     }
 
     private void registerStepListeners() {
@@ -93,7 +110,8 @@ public class StepCounterService extends Service implements SensorEventListener {
 
         boolean activityGranted =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
-            checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED;
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
+                == PackageManager.PERMISSION_GRANTED;
 
         if (stepCounterSensor != null && activityGranted) {
             sensorManager.registerListener(this, stepCounterSensor, SensorManager.SENSOR_DELAY_UI);
@@ -103,6 +121,7 @@ public class StepCounterService extends Service implements SensorEventListener {
     }
 
     private void registerScreenReceiver() {
+        if (screenReceiver != null) return;
         screenReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
@@ -118,7 +137,6 @@ public class StepCounterService extends Service implements SensorEventListener {
                     if (offMs > 0L) {
                         long durationMins = (now - offMs) / 60000L;
                         getPrefs().edit().remove(KEY_SCREEN_OFF_MS).apply();
-                        // Overnight or long uninterrupted phone stillness (>= 90 mins)
                         if (durationMins >= 90 && durationMins <= 900) {
                             Calendar offCal = Calendar.getInstance();
                             offCal.setTimeInMillis(offMs);
@@ -136,11 +154,13 @@ public class StepCounterService extends Service implements SensorEventListener {
                 }
             }
         };
-        IntentFilter filter = new IntentFilter();
-        filter.addAction(Intent.ACTION_SCREEN_OFF);
-        filter.addAction(Intent.ACTION_SCREEN_ON);
-        filter.addAction(Intent.ACTION_USER_PRESENT);
-        registerReceiver(screenReceiver, filter);
+        try {
+            IntentFilter filter = new IntentFilter();
+            filter.addAction(Intent.ACTION_SCREEN_OFF);
+            filter.addAction(Intent.ACTION_SCREEN_ON);
+            filter.addAction(Intent.ACTION_USER_PRESENT);
+            ContextCompat.registerReceiver(this, screenReceiver, filter, ContextCompat.RECEIVER_EXPORTED);
+        } catch (Throwable ignored) {}
     }
 
     private void saveSleepEstimate(long startMs, long endMs, int durationMins) {
@@ -215,10 +235,12 @@ public class StepCounterService extends Service implements SensorEventListener {
     }
 
     private void updateNotification(int stepsToday) {
-        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (manager != null) {
-            manager.notify(NOTIFICATION_ID, buildNotification(stepsToday));
-        }
+        try {
+            NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null) {
+                manager.notify(NOTIFICATION_ID, buildNotification(stepsToday));
+            }
+        } catch (Throwable ignored) {}
     }
 
     private Notification buildNotification(int stepsToday) {
@@ -232,7 +254,7 @@ public class StepCounterService extends Service implements SensorEventListener {
         return new NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Aether Health · Step Tracking")
             .setContentText(String.format(Locale.US, "%,d steps measured today", stepsToday))
-            .setSmallIcon(android.R.drawable.ic_menu_compass)
+            .setSmallIcon(R.drawable.ic_stat_steps)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -329,11 +351,13 @@ public class StepCounterService extends Service implements SensorEventListener {
     }
 
     private void emitBroadcast(int stepsToday, String source) {
-        Intent update = new Intent(ACTION_STEP_UPDATE);
-        update.setPackage(getPackageName());
-        update.putExtra(EXTRA_STEPS_TODAY, stepsToday);
-        update.putExtra(EXTRA_SOURCE, source);
-        sendBroadcast(update);
+        try {
+            Intent update = new Intent(ACTION_STEP_UPDATE);
+            update.setPackage(getPackageName());
+            update.putExtra(EXTRA_STEPS_TODAY, stepsToday);
+            update.putExtra(EXTRA_SOURCE, source);
+            sendBroadcast(update);
+        } catch (Throwable ignored) {}
     }
 
     @Override
@@ -342,14 +366,15 @@ public class StepCounterService extends Service implements SensorEventListener {
     @Override
     public void onDestroy() {
         isRunning = false;
-        if (sensorManager != null) {
-            sensorManager.unregisterListener(this);
-        }
-        if (screenReceiver != null) {
-            try {
+        try {
+            if (sensorManager != null) {
+                sensorManager.unregisterListener(this);
+            }
+            if (screenReceiver != null) {
                 unregisterReceiver(screenReceiver);
-            } catch (Exception ignored) {}
-        }
+                screenReceiver = null;
+            }
+        } catch (Throwable ignored) {}
         super.onDestroy();
     }
 

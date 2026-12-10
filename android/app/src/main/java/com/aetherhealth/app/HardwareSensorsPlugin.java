@@ -11,44 +11,23 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
-import android.health.connect.HealthConnectException;
-import android.health.connect.HealthConnectManager;
-import android.health.connect.ReadRecordsRequestUsingFilters;
-import android.health.connect.ReadRecordsResponse;
-import android.health.connect.TimeInstantRangeFilter;
-import android.health.connect.datatypes.HeartRateRecord;
-import android.health.connect.datatypes.HeartRateVariabilityRmssdRecord;
-import android.health.connect.datatypes.OxygenSaturationRecord;
-import android.health.connect.datatypes.SleepSessionRecord;
-import android.health.connect.datatypes.StepsRecord;
 import android.net.Uri;
 import android.os.Build;
-import android.os.OutcomeReceiver;
 import android.provider.Settings;
-import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
-import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 import org.json.JSONObject;
 
 @CapacitorPlugin(
     name = "HardwareSensors",
     permissions = {
-        @Permission(alias = "activity", strings = { Manifest.permission.ACTIVITY_RECOGNITION }),
-        @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS })
+        @Permission(alias = "activity", strings = { Manifest.permission.ACTIVITY_RECOGNITION })
     }
 )
 public class HardwareSensorsPlugin extends Plugin implements SensorEventListener {
@@ -66,16 +45,21 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
 
     @Override
     public void load() {
-        Context context = getContext();
-        sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
-        if (sensorManager != null) {
-            stepCounterSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
-            accelerometerSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-        }
-        registerServiceReceiver();
+        try {
+            Context context = getContext();
+            if (context != null) {
+                sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
+                if (sensorManager != null) {
+                    stepCounterSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
+                    accelerometerSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+                }
+                registerServiceReceiver();
+            }
+        } catch (Throwable ignored) {}
     }
 
     private void registerServiceReceiver() {
+        if (serviceStepReceiver != null || getContext() == null) return;
         serviceStepReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
@@ -89,12 +73,15 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
                 notifyListeners("stepUpdate", payload);
             }
         };
-        IntentFilter filter = new IntentFilter(StepCounterService.ACTION_STEP_UPDATE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            getContext().registerReceiver(serviceStepReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            getContext().registerReceiver(serviceStepReceiver, filter);
-        }
+        try {
+            IntentFilter filter = new IntentFilter(StepCounterService.ACTION_STEP_UPDATE);
+            ContextCompat.registerReceiver(
+                getContext(),
+                serviceStepReceiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            );
+        } catch (Throwable ignored) {}
     }
 
     private boolean isActivityGranted() {
@@ -117,19 +104,25 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
     }
 
     private boolean isHealthConnectAvailable() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            return getContext().getSystemService(HealthConnectManager.class) != null;
-        }
         try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                Class<?> bridge = Class.forName("com.aetherhealth.app.HealthConnectBridge");
+                Object ok = bridge.getMethod("isAvailable", Context.class).invoke(null, getContext());
+                return Boolean.TRUE.equals(ok);
+            }
             getContext().getPackageManager().getPackageInfo("com.google.android.apps.healthdata", 0);
             return true;
-        } catch (Exception e) {
+        } catch (Throwable e) {
             return false;
         }
     }
 
     private boolean hasHealthPermission(String permission) {
-        return ContextCompat.checkSelfPermission(getContext(), permission) == PackageManager.PERMISSION_GRANTED;
+        try {
+            return ContextCompat.checkSelfPermission(getContext(), permission) == PackageManager.PERMISSION_GRANTED;
+        } catch (Throwable e) {
+            return false;
+        }
     }
 
     private boolean isAnyHealthVitalGranted() {
@@ -142,21 +135,25 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
 
     @PluginMethod
     public void getCapabilities(PluginCall call) {
-        String today = StepCounterService.getTodayKey();
-        JSObject result = new JSObject();
-        result.put("isNative", true);
-        result.put("hasStepCounter", stepCounterSensor != null);
-        result.put("hasAccelerometer", accelerometerSensor != null);
-        result.put("activityPermissionGranted", isActivityGranted());
-        result.put("notificationsPermissionGranted", isNotificationGranted());
-        result.put("locationPermissionGranted", isLocationGranted());
-        result.put("backgroundServiceRunning", StepCounterService.isRunning);
-        result.put("storedStepsToday", StepCounterService.getStoredStepsToday(getContext()));
-        result.put("hourlySteps", StepCounterService.getHourlyStepsJson(getContext(), today));
-        result.put("sleepEstimate", StepCounterService.getSleepEstimateJson(getContext(), today));
-        result.put("healthConnectAvailable", isHealthConnectAvailable());
-        result.put("healthConnectPermissionsGranted", isAnyHealthVitalGranted());
-        call.resolve(result);
+        try {
+            String today = StepCounterService.getTodayKey();
+            JSObject result = new JSObject();
+            result.put("isNative", true);
+            result.put("hasStepCounter", stepCounterSensor != null);
+            result.put("hasAccelerometer", accelerometerSensor != null);
+            result.put("activityPermissionGranted", isActivityGranted());
+            result.put("notificationsPermissionGranted", isNotificationGranted());
+            result.put("locationPermissionGranted", isLocationGranted());
+            result.put("backgroundServiceRunning", StepCounterService.isRunning);
+            result.put("storedStepsToday", StepCounterService.getStoredStepsToday(getContext()));
+            result.put("hourlySteps", StepCounterService.getHourlyStepsJson(getContext(), today));
+            result.put("sleepEstimate", StepCounterService.getSleepEstimateJson(getContext(), today));
+            result.put("healthConnectAvailable", isHealthConnectAvailable());
+            result.put("healthConnectPermissionsGranted", isAnyHealthVitalGranted());
+            call.resolve(result);
+        } catch (Throwable t) {
+            call.reject("Unable to read sensor capabilities", new Exception(t));
+        }
     }
 
     @PluginMethod
@@ -180,24 +177,31 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
     @PluginMethod
     public void startSensors(PluginCall call) {
         if (sensorManager == null) {
-            call.reject("SensorManager unavailable");
+            JSObject result = new JSObject();
+            result.put("started", false);
+            result.put("source", "none");
+            result.put("stepsToday", StepCounterService.getStoredStepsToday(getContext()));
+            result.put("hourlySteps", StepCounterService.getHourlyStepsJson(getContext(), StepCounterService.getTodayKey()));
+            call.resolve(result);
             return;
         }
         String activeSource = "none";
-        if (!isForegroundListening) {
-            if (stepCounterSensor != null && isActivityGranted()) {
-                sensorManager.registerListener(this, stepCounterSensor, SensorManager.SENSOR_DELAY_UI);
-                activeSource = "hardware_step_counter";
-            } else if (accelerometerSensor != null) {
-                sensorManager.registerListener(this, accelerometerSensor, SensorManager.SENSOR_DELAY_GAME);
-                activeSource = "hardware_accelerometer";
+        try {
+            if (!isForegroundListening) {
+                if (stepCounterSensor != null && isActivityGranted()) {
+                    sensorManager.registerListener(this, stepCounterSensor, SensorManager.SENSOR_DELAY_UI);
+                    activeSource = "hardware_step_counter";
+                } else if (accelerometerSensor != null) {
+                    sensorManager.registerListener(this, accelerometerSensor, SensorManager.SENSOR_DELAY_GAME);
+                    activeSource = "hardware_accelerometer";
+                }
+                isForegroundListening = !"none".equals(activeSource);
+            } else {
+                activeSource = stepCounterSensor != null && isActivityGranted()
+                    ? "hardware_step_counter"
+                    : "hardware_accelerometer";
             }
-            isForegroundListening = !"none".equals(activeSource);
-        } else {
-            activeSource = stepCounterSensor != null && isActivityGranted()
-                ? "hardware_step_counter"
-                : "hardware_accelerometer";
-        }
+        } catch (Throwable ignored) {}
 
         JSObject result = new JSObject();
         result.put("started", isForegroundListening);
@@ -209,10 +213,12 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
 
     @PluginMethod
     public void stopSensors(PluginCall call) {
-        if (sensorManager != null && isForegroundListening) {
-            sensorManager.unregisterListener(this);
-            isForegroundListening = false;
-        }
+        try {
+            if (sensorManager != null && isForegroundListening) {
+                sensorManager.unregisterListener(this);
+                isForegroundListening = false;
+            }
+        } catch (Throwable ignored) {}
         JSObject result = new JSObject();
         result.put("stopped", true);
         call.resolve(result);
@@ -221,22 +227,32 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
     @PluginMethod
     public void startBackgroundStepService(PluginCall call) {
         if (!isActivityGranted()) {
-            call.reject("ACTIVITY_RECOGNITION permission is required before starting background step tracking.");
+            JSObject result = new JSObject();
+            result.put("running", false);
+            call.resolve(result);
             return;
         }
-        Intent serviceIntent = new Intent(getContext(), StepCounterService.class);
-        ContextCompat.startForegroundService(getContext(), serviceIntent);
-        JSObject result = new JSObject();
-        result.put("running", true);
-        call.resolve(result);
+        try {
+            Intent serviceIntent = new Intent(getContext(), StepCounterService.class);
+            ContextCompat.startForegroundService(getContext(), serviceIntent);
+            JSObject result = new JSObject();
+            result.put("running", true);
+            call.resolve(result);
+        } catch (Throwable t) {
+            JSObject result = new JSObject();
+            result.put("running", false);
+            call.resolve(result);
+        }
     }
 
     @PluginMethod
     public void stopBackgroundStepService(PluginCall call) {
-        SharedPreferences prefs = getContext().getSharedPreferences(StepCounterService.PREFS_NAME, Context.MODE_PRIVATE);
-        prefs.edit().putBoolean("bg_service_enabled", false).apply();
-        Intent serviceIntent = new Intent(getContext(), StepCounterService.class);
-        getContext().stopService(serviceIntent);
+        try {
+            SharedPreferences prefs = getContext().getSharedPreferences(StepCounterService.PREFS_NAME, Context.MODE_PRIVATE);
+            prefs.edit().putBoolean("bg_service_enabled", false).apply();
+            Intent serviceIntent = new Intent(getContext(), StepCounterService.class);
+            getContext().stopService(serviceIntent);
+        } catch (Throwable ignored) {}
         JSObject result = new JSObject();
         result.put("running", false);
         call.resolve(result);
@@ -244,10 +260,12 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
 
     @PluginMethod
     public void openAppSettings(PluginCall call) {
-        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-        intent.setData(Uri.fromParts("package", getContext().getPackageName(), null));
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        getContext().startActivity(intent);
+        try {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            intent.setData(Uri.fromParts("package", getContext().getPackageName(), null));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+        } catch (Throwable ignored) {}
         call.resolve();
     }
 
@@ -270,7 +288,7 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
             JSObject res = new JSObject();
             res.put("opened", true);
             call.resolve(res);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             JSObject res = new JSObject();
             res.put("opened", false);
             res.put("error", "Health Connect app is not installed on this device.");
@@ -280,223 +298,38 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
 
     @PluginMethod
     public void readHealthConnectSummary(PluginCall call) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            JSObject res = new JSObject();
-            res.put("available", isHealthConnectAvailable());
-            res.put("connected", false);
-            res.put("message", "Requires Android 14+ Health Connect or Health Connect companion app.");
-            call.resolve(res);
-            return;
-        }
-        readHealthConnectApi34(call);
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    private void readHealthConnectApi34(PluginCall call) {
-        HealthConnectManager hc = getContext().getSystemService(HealthConnectManager.class);
-        if (hc == null) {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                JSObject res = new JSObject();
+                res.put("available", isHealthConnectAvailable());
+                res.put("connected", false);
+                res.put("message", "Requires Android 14+ Health Connect.");
+                call.resolve(res);
+                return;
+            }
+            Class<?> bridge = Class.forName("com.aetherhealth.app.HealthConnectBridge");
+            bridge.getMethod("readSummary", Context.class, PluginCall.class).invoke(null, getContext(), call);
+        } catch (Throwable t) {
             JSObject res = new JSObject();
             res.put("available", false);
             res.put("connected", false);
+            res.put("message", "Health Connect unavailable on this device.");
             call.resolve(res);
-            return;
         }
-
-        boolean permHr = hasHealthPermission("android.permission.health.READ_HEART_RATE");
-        boolean permHrv = hasHealthPermission("android.permission.health.READ_HEART_RATE_VARIABILITY");
-        boolean permSpo2 = hasHealthPermission("android.permission.health.READ_OXYGEN_SATURATION");
-        boolean permSleep = hasHealthPermission("android.permission.health.READ_SLEEP");
-        boolean permSteps = hasHealthPermission("android.permission.health.READ_STEPS");
-
-        if (!permHr && !permHrv && !permSpo2 && !permSleep && !permSteps) {
-            JSObject res = new JSObject();
-            res.put("available", true);
-            res.put("connected", false);
-            res.put("permissionGranted", false);
-            call.resolve(res);
-            return;
-        }
-
-        Executor executor = Executors.newFixedThreadPool(4);
-        Instant end = Instant.now();
-        Instant start = end.minus(24, ChronoUnit.HOURS);
-        TimeInstantRangeFilter filter = new TimeInstantRangeFilter.Builder()
-            .setStartTime(start)
-            .setEndTime(end)
-            .build();
-
-        executor.execute(() -> {
-            final Integer[] latestHr = { null };
-            final Integer[] latestHrv = { null };
-            final Integer[] latestSpo2 = { null };
-            final Integer[] hcSleepMins = { null };
-            final Integer[] hcSteps = { null };
-            final String[] deviceOrigin = { null };
-
-            int taskCount = (permHr ? 1 : 0) + (permHrv ? 1 : 0) + (permSpo2 ? 1 : 0) + (permSleep ? 1 : 0) + (permSteps ? 1 : 0);
-            CountDownLatch latch = new CountDownLatch(taskCount);
-
-            if (permHr) {
-                ReadRecordsRequestUsingFilters<HeartRateRecord> req =
-                    new ReadRecordsRequestUsingFilters.Builder<>(HeartRateRecord.class)
-                        .setTimeRangeFilter(filter)
-                        .build();
-                hc.readRecords(req, executor, new OutcomeReceiver<ReadRecordsResponse<HeartRateRecord>, HealthConnectException>() {
-                    @Override
-                    public void onResult(ReadRecordsResponse<HeartRateRecord> response) {
-                        List<HeartRateRecord> records = response.getRecords();
-                        if (!records.isEmpty()) {
-                            HeartRateRecord last = records.get(records.size() - 1);
-                            deviceOrigin[0] = last.getMetadata().getDataOrigin().getPackageName();
-                            if (!last.getSamples().isEmpty()) {
-                                HeartRateRecord.HeartRateSample sample = last.getSamples().get(last.getSamples().size() - 1);
-                                latestHr[0] = (int) sample.getBeatsPerMinute();
-                            }
-                        }
-                        latch.countDown();
-                    }
-
-                    @Override
-                    public void onError(HealthConnectException e) {
-                        latch.countDown();
-                    }
-                });
-            }
-
-            if (permHrv) {
-                ReadRecordsRequestUsingFilters<HeartRateVariabilityRmssdRecord> req =
-                    new ReadRecordsRequestUsingFilters.Builder<>(HeartRateVariabilityRmssdRecord.class)
-                        .setTimeRangeFilter(filter)
-                        .build();
-                hc.readRecords(req, executor, new OutcomeReceiver<ReadRecordsResponse<HeartRateVariabilityRmssdRecord>, HealthConnectException>() {
-                    @Override
-                    public void onResult(ReadRecordsResponse<HeartRateVariabilityRmssdRecord> response) {
-                        List<HeartRateVariabilityRmssdRecord> records = response.getRecords();
-                        if (!records.isEmpty()) {
-                            HeartRateVariabilityRmssdRecord last = records.get(records.size() - 1);
-                            latestHrv[0] = (int) Math.round(last.getHeartRateVariabilityMillis());
-                            if (deviceOrigin[0] == null) {
-                                deviceOrigin[0] = last.getMetadata().getDataOrigin().getPackageName();
-                            }
-                        }
-                        latch.countDown();
-                    }
-
-                    @Override
-                    public void onError(HealthConnectException e) {
-                        latch.countDown();
-                    }
-                });
-            }
-
-            if (permSpo2) {
-                ReadRecordsRequestUsingFilters<OxygenSaturationRecord> req =
-                    new ReadRecordsRequestUsingFilters.Builder<>(OxygenSaturationRecord.class)
-                        .setTimeRangeFilter(filter)
-                        .build();
-                hc.readRecords(req, executor, new OutcomeReceiver<ReadRecordsResponse<OxygenSaturationRecord>, HealthConnectException>() {
-                    @Override
-                    public void onResult(ReadRecordsResponse<OxygenSaturationRecord> response) {
-                        List<OxygenSaturationRecord> records = response.getRecords();
-                        if (!records.isEmpty()) {
-                            OxygenSaturationRecord last = records.get(records.size() - 1);
-                            latestSpo2[0] = (int) Math.round(last.getPercentage().getValue());
-                            if (deviceOrigin[0] == null) {
-                                deviceOrigin[0] = last.getMetadata().getDataOrigin().getPackageName();
-                            }
-                        }
-                        latch.countDown();
-                    }
-
-                    @Override
-                    public void onError(HealthConnectException e) {
-                        latch.countDown();
-                    }
-                });
-            }
-
-            if (permSleep) {
-                ReadRecordsRequestUsingFilters<SleepSessionRecord> req =
-                    new ReadRecordsRequestUsingFilters.Builder<>(SleepSessionRecord.class)
-                        .setTimeRangeFilter(filter)
-                        .build();
-                hc.readRecords(req, executor, new OutcomeReceiver<ReadRecordsResponse<SleepSessionRecord>, HealthConnectException>() {
-                    @Override
-                    public void onResult(ReadRecordsResponse<SleepSessionRecord> response) {
-                        long totalMins = 0;
-                        for (SleepSessionRecord rec : response.getRecords()) {
-                            totalMins += ChronoUnit.MINUTES.between(rec.getStartTime(), rec.getEndTime());
-                        }
-                        if (totalMins > 0) {
-                            hcSleepMins[0] = (int) totalMins;
-                        }
-                        latch.countDown();
-                    }
-
-                    @Override
-                    public void onError(HealthConnectException e) {
-                        latch.countDown();
-                    }
-                });
-            }
-
-            if (permSteps) {
-                ReadRecordsRequestUsingFilters<StepsRecord> req =
-                    new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class)
-                        .setTimeRangeFilter(filter)
-                        .build();
-                hc.readRecords(req, executor, new OutcomeReceiver<ReadRecordsResponse<StepsRecord>, HealthConnectException>() {
-                    @Override
-                    public void onResult(ReadRecordsResponse<StepsRecord> response) {
-                        long totalSteps = 0;
-                        for (StepsRecord rec : response.getRecords()) {
-                            totalSteps += rec.getCount();
-                        }
-                        if (totalSteps > 0) {
-                            hcSteps[0] = (int) totalSteps;
-                        }
-                        latch.countDown();
-                    }
-
-                    @Override
-                    public void onError(HealthConnectException e) {
-                        latch.countDown();
-                    }
-                });
-            }
-
-            try {
-                latch.await(4, TimeUnit.SECONDS);
-            } catch (InterruptedException ignored) {}
-
-            boolean hasAnyRecord = latestHr[0] != null || latestHrv[0] != null ||
-                latestSpo2[0] != null || hcSleepMins[0] != null || hcSteps[0] != null;
-
-            JSObject res = new JSObject();
-            res.put("available", true);
-            res.put("permissionGranted", true);
-            res.put("connected", hasAnyRecord);
-            if (latestHr[0] != null) res.put("heartRateBpm", latestHr[0]);
-            if (latestHrv[0] != null) res.put("hrvMs", latestHrv[0]);
-            if (latestSpo2[0] != null) res.put("spo2Pct", latestSpo2[0]);
-            if (hcSleepMins[0] != null) res.put("sleepMins", hcSleepMins[0]);
-            if (hcSteps[0] != null) res.put("stepsCount", hcSteps[0]);
-            if (deviceOrigin[0] != null) res.put("sourcePackage", deviceOrigin[0]);
-            call.resolve(res);
-        });
     }
 
     @Override
     protected void handleOnDestroy() {
-        if (sensorManager != null && isForegroundListening) {
-            sensorManager.unregisterListener(this);
-            isForegroundListening = false;
-        }
-        if (serviceStepReceiver != null) {
-            try {
+        try {
+            if (sensorManager != null && isForegroundListening) {
+                sensorManager.unregisterListener(this);
+                isForegroundListening = false;
+            }
+            if (serviceStepReceiver != null && getContext() != null) {
                 getContext().unregisterReceiver(serviceStepReceiver);
-            } catch (Exception ignored) {}
-        }
+                serviceStepReceiver = null;
+            }
+        } catch (Throwable ignored) {}
         super.handleOnDestroy();
     }
 
