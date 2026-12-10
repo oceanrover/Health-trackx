@@ -4,14 +4,23 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.health.connect.HealthConnectException;
 import android.health.connect.HealthConnectManager;
+import android.health.connect.InsertRecordsResponse;
 import android.health.connect.ReadRecordsRequestUsingFilters;
 import android.health.connect.ReadRecordsResponse;
 import android.health.connect.TimeInstantRangeFilter;
+import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
+import android.health.connect.datatypes.DistanceRecord;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.HeartRateVariabilityRmssdRecord;
+import android.health.connect.datatypes.HydrationRecord;
+import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.OxygenSaturationRecord;
+import android.health.connect.datatypes.RestingHeartRateRecord;
 import android.health.connect.datatypes.SleepSessionRecord;
 import android.health.connect.datatypes.StepsRecord;
+import android.health.connect.datatypes.WeightRecord;
+import android.health.connect.datatypes.units.Mass;
+import android.health.connect.datatypes.units.Volume;
 import android.os.Build;
 import android.os.OutcomeReceiver;
 import androidx.annotation.RequiresApi;
@@ -20,6 +29,7 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.PluginCall;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
@@ -54,12 +64,27 @@ public final class HealthConnectBridge {
         }
 
         boolean permHr = hasPerm(context, "android.permission.health.READ_HEART_RATE");
+        boolean permRestingHr = hasPerm(context, "android.permission.health.READ_RESTING_HEART_RATE");
         boolean permHrv = hasPerm(context, "android.permission.health.READ_HEART_RATE_VARIABILITY");
         boolean permSpo2 = hasPerm(context, "android.permission.health.READ_OXYGEN_SATURATION");
         boolean permSleep = hasPerm(context, "android.permission.health.READ_SLEEP");
         boolean permSteps = hasPerm(context, "android.permission.health.READ_STEPS");
+        boolean permDist = hasPerm(context, "android.permission.health.READ_DISTANCE");
+        boolean permCal = hasPerm(context, "android.permission.health.READ_ACTIVE_CALORIES_BURNED");
+        boolean permWeight = hasPerm(context, "android.permission.health.READ_WEIGHT");
 
-        if (!permHr && !permHrv && !permSpo2 && !permSleep && !permSteps) {
+        int taskCount =
+            (permHr ? 1 : 0) +
+            (permRestingHr ? 1 : 0) +
+            (permHrv ? 1 : 0) +
+            (permSpo2 ? 1 : 0) +
+            (permSleep ? 1 : 0) +
+            (permSteps ? 1 : 0) +
+            (permDist ? 1 : 0) +
+            (permCal ? 1 : 0) +
+            (permWeight ? 1 : 0);
+
+        if (taskCount == 0) {
             JSObject res = new JSObject();
             res.put("available", true);
             res.put("connected", false);
@@ -78,18 +103,16 @@ public final class HealthConnectBridge {
 
         executor.execute(() -> {
             final Integer[] latestHr = { null };
+            final Integer[] latestRestingHr = { null };
             final Integer[] latestHrv = { null };
             final Integer[] latestSpo2 = { null };
             final Integer[] hcSleepMins = { null };
             final Integer[] hcSteps = { null };
+            final Double[] hcDistKm = { null };
+            final Integer[] hcActiveKcal = { null };
+            final Double[] hcWeightKg = { null };
             final String[] deviceOrigin = { null };
 
-            int taskCount =
-                (permHr ? 1 : 0) +
-                (permHrv ? 1 : 0) +
-                (permSpo2 ? 1 : 0) +
-                (permSleep ? 1 : 0) +
-                (permSteps ? 1 : 0);
             CountDownLatch latch = new CountDownLatch(taskCount);
 
             if (permHr) {
@@ -108,6 +131,32 @@ public final class HealthConnectBridge {
                                 HeartRateRecord.HeartRateSample sample =
                                     last.getSamples().get(last.getSamples().size() - 1);
                                 latestHr[0] = (int) sample.getBeatsPerMinute();
+                            }
+                        }
+                        latch.countDown();
+                    }
+
+                    @Override
+                    public void onError(HealthConnectException e) {
+                        latch.countDown();
+                    }
+                });
+            }
+
+            if (permRestingHr) {
+                ReadRecordsRequestUsingFilters<RestingHeartRateRecord> req =
+                    new ReadRecordsRequestUsingFilters.Builder<>(RestingHeartRateRecord.class)
+                        .setTimeRangeFilter(filter)
+                        .build();
+                hc.readRecords(req, executor, new OutcomeReceiver<ReadRecordsResponse<RestingHeartRateRecord>, HealthConnectException>() {
+                    @Override
+                    public void onResult(ReadRecordsResponse<RestingHeartRateRecord> response) {
+                        List<RestingHeartRateRecord> records = response.getRecords();
+                        if (!records.isEmpty()) {
+                            RestingHeartRateRecord last = records.get(records.size() - 1);
+                            latestRestingHr[0] = (int) last.getBeatsPerMinute();
+                            if (deviceOrigin[0] == null) {
+                                deviceOrigin[0] = last.getMetadata().getDataOrigin().getPackageName();
                             }
                         }
                         latch.countDown();
@@ -222,28 +271,199 @@ public final class HealthConnectBridge {
                 });
             }
 
+            if (permDist) {
+                ReadRecordsRequestUsingFilters<DistanceRecord> req =
+                    new ReadRecordsRequestUsingFilters.Builder<>(DistanceRecord.class)
+                        .setTimeRangeFilter(filter)
+                        .build();
+                hc.readRecords(req, executor, new OutcomeReceiver<ReadRecordsResponse<DistanceRecord>, HealthConnectException>() {
+                    @Override
+                    public void onResult(ReadRecordsResponse<DistanceRecord> response) {
+                        double meters = 0;
+                        for (DistanceRecord rec : response.getRecords()) {
+                            meters += rec.getDistance().getInMeters();
+                        }
+                        if (meters > 0) {
+                            hcDistKm[0] = Math.round((meters / 1000.0) * 100.0) / 100.0;
+                        }
+                        latch.countDown();
+                    }
+
+                    @Override
+                    public void onError(HealthConnectException e) {
+                        latch.countDown();
+                    }
+                });
+            }
+
+            if (permCal) {
+                ReadRecordsRequestUsingFilters<ActiveCaloriesBurnedRecord> req =
+                    new ReadRecordsRequestUsingFilters.Builder<>(ActiveCaloriesBurnedRecord.class)
+                        .setTimeRangeFilter(filter)
+                        .build();
+                hc.readRecords(req, executor, new OutcomeReceiver<ReadRecordsResponse<ActiveCaloriesBurnedRecord>, HealthConnectException>() {
+                    @Override
+                    public void onResult(ReadRecordsResponse<ActiveCaloriesBurnedRecord> response) {
+                        double kcal = 0;
+                        for (ActiveCaloriesBurnedRecord rec : response.getRecords()) {
+                            kcal += rec.getEnergy().getInKilocalories();
+                        }
+                        if (kcal > 0) {
+                            hcActiveKcal[0] = (int) Math.round(kcal);
+                        }
+                        latch.countDown();
+                    }
+
+                    @Override
+                    public void onError(HealthConnectException e) {
+                        latch.countDown();
+                    }
+                });
+            }
+
+            if (permWeight) {
+                TimeInstantRangeFilter weightFilter = new TimeInstantRangeFilter.Builder()
+                    .setStartTime(end.minus(30, ChronoUnit.DAYS))
+                    .setEndTime(end)
+                    .build();
+                ReadRecordsRequestUsingFilters<WeightRecord> req =
+                    new ReadRecordsRequestUsingFilters.Builder<>(WeightRecord.class)
+                        .setTimeRangeFilter(weightFilter)
+                        .build();
+                hc.readRecords(req, executor, new OutcomeReceiver<ReadRecordsResponse<WeightRecord>, HealthConnectException>() {
+                    @Override
+                    public void onResult(ReadRecordsResponse<WeightRecord> response) {
+                        List<WeightRecord> records = response.getRecords();
+                        if (!records.isEmpty()) {
+                            WeightRecord last = records.get(records.size() - 1);
+                            hcWeightKg[0] = Math.round(last.getWeight().getInKilograms() * 10.0) / 10.0;
+                        }
+                        latch.countDown();
+                    }
+
+                    @Override
+                    public void onError(HealthConnectException e) {
+                        latch.countDown();
+                    }
+                });
+            }
+
             try {
                 latch.await(4, TimeUnit.SECONDS);
             } catch (InterruptedException ignored) {}
 
             boolean hasAnyRecord =
                 latestHr[0] != null ||
+                latestRestingHr[0] != null ||
                 latestHrv[0] != null ||
                 latestSpo2[0] != null ||
                 hcSleepMins[0] != null ||
-                hcSteps[0] != null;
+                hcSteps[0] != null ||
+                hcDistKm[0] != null ||
+                hcActiveKcal[0] != null ||
+                hcWeightKg[0] != null;
 
             JSObject res = new JSObject();
             res.put("available", true);
             res.put("permissionGranted", true);
             res.put("connected", hasAnyRecord);
             if (latestHr[0] != null) res.put("heartRateBpm", latestHr[0]);
+            if (latestRestingHr[0] != null) res.put("restingHeartRateBpm", latestRestingHr[0]);
             if (latestHrv[0] != null) res.put("hrvMs", latestHrv[0]);
             if (latestSpo2[0] != null) res.put("spo2Pct", latestSpo2[0]);
             if (hcSleepMins[0] != null) res.put("sleepMins", hcSleepMins[0]);
             if (hcSteps[0] != null) res.put("stepsCount", hcSteps[0]);
+            if (hcDistKm[0] != null) res.put("distanceKm", hcDistKm[0]);
+            if (hcActiveKcal[0] != null) res.put("activeCaloriesKcal", hcActiveKcal[0]);
+            if (hcWeightKg[0] != null) res.put("weightKg", hcWeightKg[0]);
             if (deviceOrigin[0] != null) res.put("sourcePackage", deviceOrigin[0]);
             call.resolve(res);
         });
+    }
+
+    public static void writeHydration(Context context, double ml, PluginCall call) {
+        try {
+            HealthConnectManager hc = context.getSystemService(HealthConnectManager.class);
+            if (hc == null || !hasPerm(context, "android.permission.health.WRITE_HYDRATION")) {
+                JSObject res = new JSObject();
+                res.put("written", false);
+                call.resolve(res);
+                return;
+            }
+            Instant now = Instant.now();
+            Metadata meta = new Metadata.Builder().build();
+            HydrationRecord record = new HydrationRecord.Builder(
+                meta,
+                now.minus(1, ChronoUnit.MINUTES),
+                now,
+                Volume.fromLiters(ml / 1000.0)
+            ).build();
+            Executor executor = Executors.newSingleThreadExecutor();
+            hc.insertRecords(
+                Collections.singletonList(record),
+                executor,
+                new OutcomeReceiver<InsertRecordsResponse, HealthConnectException>() {
+                    @Override
+                    public void onResult(InsertRecordsResponse response) {
+                        JSObject res = new JSObject();
+                        res.put("written", true);
+                        call.resolve(res);
+                    }
+
+                    @Override
+                    public void onError(HealthConnectException e) {
+                        JSObject res = new JSObject();
+                        res.put("written", false);
+                        call.resolve(res);
+                    }
+                }
+            );
+        } catch (Throwable t) {
+            JSObject res = new JSObject();
+            res.put("written", false);
+            call.resolve(res);
+        }
+    }
+
+    public static void writeWeight(Context context, double weightKg, PluginCall call) {
+        try {
+            HealthConnectManager hc = context.getSystemService(HealthConnectManager.class);
+            if (hc == null || !hasPerm(context, "android.permission.health.WRITE_WEIGHT")) {
+                JSObject res = new JSObject();
+                res.put("written", false);
+                call.resolve(res);
+                return;
+            }
+            Metadata meta = new Metadata.Builder().build();
+            WeightRecord record = new WeightRecord.Builder(
+                meta,
+                Instant.now(),
+                Mass.fromKilograms(weightKg)
+            ).build();
+            Executor executor = Executors.newSingleThreadExecutor();
+            hc.insertRecords(
+                Collections.singletonList(record),
+                executor,
+                new OutcomeReceiver<InsertRecordsResponse, HealthConnectException>() {
+                    @Override
+                    public void onResult(InsertRecordsResponse response) {
+                        JSObject res = new JSObject();
+                        res.put("written", true);
+                        call.resolve(res);
+                    }
+
+                    @Override
+                    public void onError(HealthConnectException e) {
+                        JSObject res = new JSObject();
+                        res.put("written", false);
+                        call.resolve(res);
+                    }
+                }
+            );
+        } catch (Throwable t) {
+            JSObject res = new JSObject();
+            res.put("written", false);
+            call.resolve(res);
+        }
     }
 }

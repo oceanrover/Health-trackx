@@ -127,10 +127,14 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
 
     private boolean isAnyHealthVitalGranted() {
         return hasHealthPermission("android.permission.health.READ_HEART_RATE") ||
+            hasHealthPermission("android.permission.health.READ_RESTING_HEART_RATE") ||
             hasHealthPermission("android.permission.health.READ_HEART_RATE_VARIABILITY") ||
             hasHealthPermission("android.permission.health.READ_OXYGEN_SATURATION") ||
             hasHealthPermission("android.permission.health.READ_SLEEP") ||
-            hasHealthPermission("android.permission.health.READ_STEPS");
+            hasHealthPermission("android.permission.health.READ_STEPS") ||
+            hasHealthPermission("android.permission.health.READ_DISTANCE") ||
+            hasHealthPermission("android.permission.health.READ_ACTIVE_CALORIES_BURNED") ||
+            hasHealthPermission("android.permission.health.READ_WEIGHT");
     }
 
     @PluginMethod
@@ -314,6 +318,46 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
             res.put("available", false);
             res.put("connected", false);
             res.put("message", "Health Connect unavailable on this device.");
+            call.resolve(res);
+        }
+    }
+
+    @PluginMethod
+    public void writeHealthConnectHydration(PluginCall call) {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                JSObject res = new JSObject();
+                res.put("written", false);
+                call.resolve(res);
+                return;
+            }
+            double ml = call.getDouble("ml", 250.0);
+            Class<?> bridge = Class.forName("com.aetherhealth.app.HealthConnectBridge");
+            bridge.getMethod("writeHydration", Context.class, double.class, PluginCall.class)
+                .invoke(null, getContext(), ml, call);
+        } catch (Throwable t) {
+            JSObject res = new JSObject();
+            res.put("written", false);
+            call.resolve(res);
+        }
+    }
+
+    @PluginMethod
+    public void writeHealthConnectWeight(PluginCall call) {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                JSObject res = new JSObject();
+                res.put("written", false);
+                call.resolve(res);
+                return;
+            }
+            double weightKg = call.getDouble("weightKg", 68.0);
+            Class<?> bridge = Class.forName("com.aetherhealth.app.HealthConnectBridge");
+            bridge.getMethod("writeWeight", Context.class, double.class, PluginCall.class)
+                .invoke(null, getContext(), weightKg, call);
+        } catch (Throwable t) {
+            JSObject res = new JSObject();
+            res.put("written", false);
             call.resolve(res);
         }
     }

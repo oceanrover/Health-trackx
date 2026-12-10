@@ -91,6 +91,33 @@ function StatusPill({ status }: { status: string }) {
   );
 }
 
+import type {
+  AccentTheme,
+  CardStyleMode,
+  FontScaleMode,
+} from '../types/health';
+
+const SHEET_ACCENTS: { id: AccentTheme; label: string; hex: string }[] = [
+  { id: 'blue', label: 'Blue', hex: '#0381FE' },
+  { id: 'green', label: 'Green', hex: '#12B76A' },
+  { id: 'purple', label: 'Purple', hex: '#7C5CFF' },
+  { id: 'coral', label: 'Coral', hex: '#F56630' },
+  { id: 'teal', label: 'Teal', hex: '#0D9488' },
+  { id: 'amber', label: 'Amber', hex: '#D97706' },
+];
+
+const CARD_STYLE_OPTIONS: { id: CardStyleMode; label: string }[] = [
+  { id: 'pillowy', label: 'Pillowy' },
+  { id: 'balanced', label: 'Balanced' },
+  { id: 'compact', label: 'Compact' },
+];
+
+const FONT_SCALE_OPTIONS: { id: FontScaleMode; label: string }[] = [
+  { id: 'compact', label: 'Compact' },
+  { id: 'standard', label: 'Standard' },
+  { id: 'large', label: 'Large' },
+];
+
 export function DetailSheets() {
   const {
     activeSheet,
@@ -115,6 +142,15 @@ export function DetailSheets() {
     enableMotionSensors,
     openAppSettings,
     updateNotifications,
+    updateAccent,
+    updateCardStyle,
+    updateFontScale,
+    toggleAmbientGlow,
+    updateQuickWaterMl,
+    updateWeekStart,
+    toggleHomeCard,
+    moveHomeCard,
+    resetHomeLayout,
   } = useHealth();
 
   const [stepsRange, setStepsRange] = useState<'week' | 'month'>('week');
@@ -146,6 +182,8 @@ export function DetailSheets() {
     achievements: 'Achievements & Streaks',
     reports: 'Health Reports & CSV Export',
     permissions: 'Permissions & Background Status',
+    google_health: 'Google Health Connect',
+    customize_home: 'Customize Home & Appearance',
   };
 
   const handleExportCsv = () => {
@@ -561,7 +599,7 @@ export function DetailSheets() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div className="rounded-[16px] oneui-card p-3">
                       <span className="font-label text-[10px] oneui-text-secondary">
                         Heart Rate
@@ -569,6 +607,16 @@ export function DetailSheets() {
                       <p className="font-mono text-[16px] font-bold oneui-text-primary tabular-nums mt-0.5">
                         {currentDay.heartRateBpm !== null
                           ? `${currentDay.heartRateBpm} bpm`
+                          : '--'}
+                      </p>
+                    </div>
+                    <div className="rounded-[16px] oneui-card p-3">
+                      <span className="font-label text-[10px] oneui-text-secondary">
+                        Resting HR
+                      </span>
+                      <p className="font-mono text-[16px] font-bold oneui-text-primary tabular-nums mt-0.5">
+                        {currentDay.restingHeartRateBpm != null
+                          ? `${currentDay.restingHeartRateBpm} bpm`
                           : '--'}
                       </p>
                     </div>
@@ -1074,6 +1122,349 @@ export function DetailSheets() {
                   >
                     Android Settings
                   </button>
+                </div>
+              </div>
+            )}
+
+            {/* 9. GOOGLE HEALTH CONNECT SHEET */}
+            {activeSheet === 'google_health' && (
+              <div className="flex flex-col gap-4">
+                <div className="rounded-[22px] oneui-subsurface p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-title text-[15px] font-bold oneui-text-primary">
+                      {currentDay.wearableDeviceName || 'Google Health Connect'}
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary mt-0.5">
+                      {currentDay.lastWearableSyncAt
+                        ? `Last synced at ${currentDay.lastWearableSyncAt}`
+                        : 'Reads & writes Android Health Connect records (API 34+)'}
+                    </p>
+                  </div>
+                  <StatusPill status={permissionMatrix.healthConnect} />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-[18px] oneui-subsurface p-3">
+                    <span className="font-label text-[10px] oneui-text-secondary">
+                      Steps &amp; Distance (Read)
+                    </span>
+                    <p className="font-mono text-[15px] font-bold oneui-text-primary tabular-nums mt-0.5">
+                      {currentDay.stepsCount.toLocaleString()} ·{' '}
+                      {formatDistance(currentDay.sensorDistanceKm, settings.units.distance)}
+                    </p>
+                  </div>
+                  <div className="rounded-[18px] oneui-subsurface p-3">
+                    <span className="font-label text-[10px] oneui-text-secondary">
+                      Active Burn (Read)
+                    </span>
+                    <p className="font-mono text-[15px] font-bold oneui-text-primary tabular-nums mt-0.5">
+                      {currentDay.hcActiveCaloriesKcal != null
+                        ? `${currentDay.hcActiveCaloriesKcal} kcal`
+                        : '--'}
+                    </p>
+                  </div>
+                  <div className="rounded-[18px] oneui-subsurface p-3">
+                    <span className="font-label text-[10px] oneui-text-secondary">
+                      Resting &amp; Live HR (Read)
+                    </span>
+                    <p className="font-mono text-[15px] font-bold oneui-text-primary tabular-nums mt-0.5">
+                      {currentDay.restingHeartRateBpm ?? '--'} /{' '}
+                      {currentDay.heartRateBpm ?? '--'} bpm
+                    </p>
+                  </div>
+                  <div className="rounded-[18px] oneui-subsurface p-3">
+                    <span className="font-label text-[10px] oneui-text-secondary">
+                      HRV &amp; SpO2 (Read)
+                    </span>
+                    <p className="font-mono text-[15px] font-bold oneui-text-primary tabular-nums mt-0.5">
+                      {currentDay.hrvMs != null ? `${currentDay.hrvMs} ms` : '--'} ·{' '}
+                      {currentDay.spo2Pct != null ? `${currentDay.spo2Pct}%` : '--'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-[20px] oneui-subsurface p-3.5 text-[12px] oneui-text-secondary font-body leading-relaxed">
+                  Hydration logs and body weight entries automatically write to{' '}
+                  <strong className="oneui-text-primary">HydrationRecord</strong> and{' '}
+                  <strong className="oneui-text-primary">WeightRecord</strong> in Google Health
+                  Connect when write permissions are granted on Android 14+.
+                </div>
+
+                {hcFeedback && (
+                  <p className="font-body text-[12px] oneui-text-secondary text-center">
+                    {hcFeedback}
+                  </p>
+                )}
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await connectHealthConnect();
+                      setHcFeedback(
+                        res.opened
+                          ? 'Health Connect permissions opened.'
+                          : res.error || 'Health Connect requires Android 14+ APK.'
+                      );
+                    }}
+                    className="pebble-spring min-h-[46px] rounded-full text-white font-label text-[12px] font-semibold bg-[#25C77A]"
+                  >
+                    Manage Permissions
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const sync = await syncHealthConnect();
+                      setHcFeedback(
+                        sync.message ||
+                          (sync.connected
+                            ? 'Synced records from Google Health Connect.'
+                            : 'No wearable records available.')
+                      );
+                    }}
+                    className="pebble-spring min-h-[46px] rounded-full text-white font-label text-[12px] font-semibold"
+                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                  >
+                    Sync Records Now
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* 10. CUSTOMIZE HOME & APPEARANCE SHEET */}
+            {activeSheet === 'customize_home' && (
+              <div className="flex flex-col gap-4">
+                {/* Accent Swatches */}
+                <div className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-2.5">
+                  <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                    Accent Color
+                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    {SHEET_ACCENTS.map((a) => {
+                      const active = settings.accent === a.id;
+                      return (
+                        <button
+                          key={a.id}
+                          type="button"
+                          onClick={() => updateAccent(a.id)}
+                          aria-label={`${a.label} accent`}
+                          className="pebble-spring w-9 h-9 rounded-full flex items-center justify-center border-2"
+                          style={{
+                            backgroundColor: a.hex,
+                            borderColor: active ? '#FFFFFF' : 'transparent',
+                          }}
+                        >
+                          {active && (
+                            <span className="material-symbols-rounded text-[16px] text-white">
+                              check
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Card Radius Style + Font Scale */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="rounded-[20px] oneui-subsurface p-3.5 flex flex-col gap-2">
+                    <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                      Card Corner Style
+                    </span>
+                    <div className="flex rounded-full oneui-card p-0.5">
+                      {CARD_STYLE_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => updateCardStyle(opt.id)}
+                          className={`flex-1 py-1.5 rounded-full font-label text-[11px] font-semibold ${
+                            settings.cardStyle === opt.id
+                              ? 'text-white'
+                              : 'oneui-text-secondary'
+                          }`}
+                          style={
+                            settings.cardStyle === opt.id
+                              ? { backgroundColor: 'var(--accent-primary)' }
+                              : undefined
+                          }
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-[20px] oneui-subsurface p-3.5 flex flex-col gap-2">
+                    <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                      Font Scale
+                    </span>
+                    <div className="flex rounded-full oneui-card p-0.5">
+                      {FONT_SCALE_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => updateFontScale(opt.id)}
+                          className={`flex-1 py-1.5 rounded-full font-label text-[11px] font-semibold ${
+                            settings.fontScale === opt.id
+                              ? 'text-white'
+                              : 'oneui-text-secondary'
+                          }`}
+                          style={
+                            settings.fontScale === opt.id
+                              ? { backgroundColor: 'var(--accent-primary)' }
+                              : undefined
+                          }
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quick Water Preset, Week Start & Ambient Glow */}
+                <div className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                      Quick Water Tap
+                    </span>
+                    <div className="flex gap-1.5">
+                      {([150, 250, 330, 500] as const).map((ml) => (
+                        <button
+                          key={ml}
+                          type="button"
+                          onClick={() => updateQuickWaterMl(ml)}
+                          className={`px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold ${
+                            settings.quickWaterMl === ml
+                              ? 'text-white'
+                              : 'oneui-card oneui-text-secondary'
+                          }`}
+                          style={
+                            settings.quickWaterMl === ml
+                              ? { backgroundColor: '#0284C7' }
+                              : undefined
+                          }
+                        >
+                          {ml}ml
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                      Week Starts On
+                    </span>
+                    <div className="flex rounded-full oneui-card p-0.5">
+                      {(['mon', 'sun'] as const).map((w) => (
+                        <button
+                          key={w}
+                          type="button"
+                          onClick={() => updateWeekStart(w)}
+                          className={`px-3 py-1 rounded-full font-label text-[11px] font-semibold uppercase ${
+                            settings.weekStart === w
+                              ? 'text-white'
+                              : 'oneui-text-secondary'
+                          }`}
+                          style={
+                            settings.weekStart === w
+                              ? { backgroundColor: 'var(--accent-primary)' }
+                              : undefined
+                          }
+                        >
+                          {w}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                      Ambient Canvas Glow
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleAmbientGlow(!settings.ambientGlow)}
+                      className="pebble-spring px-3.5 py-1 rounded-full font-label text-[11px] font-semibold"
+                      style={{
+                        backgroundColor: settings.ambientGlow
+                          ? '#25C77A'
+                          : 'var(--bg-card)',
+                        color: settings.ambientGlow ? '#fff' : 'var(--text-secondary)',
+                      }}
+                    >
+                      {settings.ambientGlow ? 'On' : 'Off'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Home Cards Order & Visibility */}
+                <div className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-2">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-title text-[13px] font-bold oneui-text-primary">
+                      Home Cards Order
+                    </span>
+                    <button
+                      type="button"
+                      onClick={resetHomeLayout}
+                      className="font-label text-[11px] font-semibold"
+                      style={{ color: 'var(--accent-soft)' }}
+                    >
+                      Reset Default
+                    </button>
+                  </div>
+
+                  {settings.homeCards.map((card, index) => (
+                    <div
+                      key={card.id}
+                      className="rounded-[14px] oneui-card px-3 py-2 flex items-center justify-between gap-2"
+                    >
+                      <span
+                        className={`font-label text-[12px] font-semibold ${
+                          card.visible ? 'oneui-text-primary' : 'oneui-text-secondary opacity-60'
+                        }`}
+                      >
+                        {card.label}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={index === 0}
+                          onClick={() => moveHomeCard(card.id, 'up')}
+                          aria-label={`Move ${card.label} up`}
+                          className="w-7 h-7 rounded-full oneui-subsurface flex items-center justify-center disabled:opacity-30"
+                        >
+                          <span className="material-symbols-rounded text-[16px]">
+                            arrow_upward
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={index === settings.homeCards.length - 1}
+                          onClick={() => moveHomeCard(card.id, 'down')}
+                          aria-label={`Move ${card.label} down`}
+                          className="w-7 h-7 rounded-full oneui-subsurface flex items-center justify-center disabled:opacity-30"
+                        >
+                          <span className="material-symbols-rounded text-[16px]">
+                            arrow_downward
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleHomeCard(card.id)}
+                          className="px-2.5 py-1 rounded-full font-label text-[11px] font-semibold ml-1"
+                          style={{
+                            backgroundColor: card.visible
+                              ? 'var(--accent-primary)'
+                              : 'var(--bg-elevated)',
+                            color: card.visible ? '#fff' : 'var(--text-secondary)',
+                          }}
+                        >
+                          {card.visible ? 'Shown' : 'Hidden'}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}

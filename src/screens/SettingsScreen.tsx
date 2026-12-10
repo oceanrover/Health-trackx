@@ -1,6 +1,13 @@
 import React, { useRef, useState } from 'react';
+import { RevealOnScroll } from '../components/RevealOnScroll';
 import { useHealth } from '../hooks/useHealth';
-import type { AccentTheme, GenderOption, ThemeMode } from '../types/health';
+import type {
+  AccentTheme,
+  CardStyleMode,
+  FontScaleMode,
+  GenderOption,
+  ThemeMode,
+} from '../types/health';
 import { formatWater, formatWeight } from '../utils/healthMath';
 
 const THEME_OPTIONS: { id: ThemeMode; label: string }[] = [
@@ -14,6 +21,20 @@ const ACCENT_OPTIONS: { id: AccentTheme; label: string; hex: string }[] = [
   { id: 'green', label: 'Green', hex: '#12B76A' },
   { id: 'purple', label: 'Purple', hex: '#7C5CFF' },
   { id: 'coral', label: 'Coral', hex: '#F56630' },
+  { id: 'teal', label: 'Teal', hex: '#0D9488' },
+  { id: 'amber', label: 'Amber', hex: '#D97706' },
+];
+
+const CARD_STYLE_OPTIONS: { id: CardStyleMode; label: string }[] = [
+  { id: 'pillowy', label: 'Pillowy' },
+  { id: 'balanced', label: 'Balanced' },
+  { id: 'compact', label: 'Compact' },
+];
+
+const FONT_SCALE_OPTIONS: { id: FontScaleMode; label: string }[] = [
+  { id: 'compact', label: 'Compact' },
+  { id: 'standard', label: 'Standard' },
+  { id: 'large', label: 'Large' },
 ];
 
 const GENDER_OPTIONS: { id: GenderOption; label: string }[] = [
@@ -39,11 +60,25 @@ export function SettingsScreen() {
     currentDay,
     deviceSnapshot,
     permissionMatrix,
+    authUser,
+    authReady,
+    cloudSyncing,
+    cloudError,
+    lastCloudSyncAt,
+    signInGoogle,
+    signOutAccount,
+    syncNowToCloud,
     updateProfile,
     updateTargets,
     updateUnits,
     updateTheme,
     updateAccent,
+    updateCardStyle,
+    updateFontScale,
+    toggleAmbientGlow,
+    updateQuickWaterMl,
+    updateWeekStart,
+    toggleAutoCloudSync,
     updateNotifications,
     toggleBackgroundStepService,
     connectHealthConnect,
@@ -60,6 +95,7 @@ export function SettingsScreen() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [dataMessage, setDataMessage] = useState<string | null>(null);
   const [hcMessage, setHcMessage] = useState<string | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -102,9 +138,125 @@ export function SettingsScreen() {
 
   return (
     <div className="flex flex-col gap-3">
+      {/* 0. GOOGLE ACCOUNT & CLOUD SYNC */}
+      <SectionTitle title="Google Account & Cloud Sync" />
+      <RevealOnScroll>
+        <section className="oneui-card divide-y oneui-divider overflow-hidden">
+          {!authReady ? (
+            <div className="p-4 font-label text-[12px] oneui-text-secondary">
+              Checking Google sign-in session...
+            </div>
+          ) : authUser ? (
+            <>
+              <div className="p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {authUser.photoURL ? (
+                    <img
+                      src={authUser.photoURL}
+                      alt={authUser.displayName || 'Google User'}
+                      className="w-11 h-11 rounded-full object-cover shrink-0"
+                    />
+                  ) : (
+                    <div
+                      className="w-11 h-11 rounded-full flex items-center justify-center font-headline text-[15px] font-bold text-white shrink-0"
+                      style={{ backgroundColor: 'var(--accent-primary)' }}
+                    >
+                      {profile.initials}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-bold oneui-text-primary truncate">
+                      {authUser.displayName || profile.name}
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary truncate">
+                      {authUser.email}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void signOutAccount()}
+                  className="pebble-spring px-3 py-1.5 rounded-full oneui-subsurface font-label text-[11px] font-semibold oneui-text-primary shrink-0"
+                >
+                  Sign Out
+                </button>
+              </div>
+
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-title text-[13px] font-semibold oneui-text-primary">
+                    Automatic Cloud Backup
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    {lastCloudSyncAt
+                      ? `Last synced at ${lastCloudSyncAt}`
+                      : 'Syncs profile, daily logs & weight to Firestore'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={cloudSyncing}
+                    onClick={() => void syncNowToCloud()}
+                    className="pebble-spring px-3 py-1.5 rounded-full text-white font-label text-[11px] font-semibold disabled:opacity-60"
+                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                  >
+                    {cloudSyncing ? 'Syncing...' : 'Sync Now'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleAutoCloudSync(!settings.autoCloudSync)}
+                    className="pebble-spring px-3 py-1.5 rounded-full font-label text-[11px] font-semibold"
+                    style={{
+                      backgroundColor: settings.autoCloudSync
+                        ? '#25C77A'
+                        : 'var(--bg-elevated)',
+                      color: settings.autoCloudSync ? '#fff' : 'var(--text-secondary)',
+                    }}
+                  >
+                    {settings.autoCloudSync ? 'Auto' : 'Manual'}
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
+              <div className="min-w-0 flex-1">
+                <p className="font-title text-[14px] font-bold oneui-text-primary">
+                  Sync with Google Account
+                </p>
+                <p className="font-label text-[11px] oneui-text-secondary mt-0.5">
+                  Optional cloud backup &amp; cross-device sync for daily metrics and weight logs
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={authBusy}
+                onClick={async () => {
+                  setAuthBusy(true);
+                  await signInGoogle();
+                  setAuthBusy(false);
+                }}
+                className="pebble-spring px-4 py-2 rounded-full text-white font-label text-[12px] font-semibold flex items-center gap-2 shrink-0 disabled:opacity-60"
+                style={{ backgroundColor: 'var(--accent-primary)' }}
+              >
+                <span className="material-symbols-rounded text-[16px]">login</span>
+                <span>{authBusy ? 'Connecting...' : 'Continue with Google'}</span>
+              </button>
+            </div>
+          )}
+
+          {cloudError && (
+            <div className="px-4 py-2.5 font-body text-[12px] text-[#FF7A45]">
+              {cloudError}
+            </div>
+          )}
+        </section>
+      </RevealOnScroll>
+
       {/* 1. PROFILE */}
       <SectionTitle title="Profile" />
-      <section className="oneui-card rounded-[26px] divide-y oneui-divider overflow-hidden">
+      <section className="oneui-card divide-y oneui-divider overflow-hidden">
         <div className="p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
             <button
@@ -227,7 +379,7 @@ export function SettingsScreen() {
 
       {/* 2. DAILY GOALS */}
       <SectionTitle title="Daily Goals" />
-      <section className="oneui-card rounded-[26px] divide-y oneui-divider overflow-hidden">
+      <section className="oneui-card divide-y oneui-divider overflow-hidden">
         <div className="px-4 py-3.5 flex items-center justify-between">
           <div>
             <p className="font-title text-[14px] font-semibold oneui-text-primary">Steps</p>
@@ -333,7 +485,7 @@ export function SettingsScreen() {
 
       {/* 3. UNITS */}
       <SectionTitle title="Units" />
-      <section className="oneui-card rounded-[26px] divide-y oneui-divider overflow-hidden">
+      <section className="oneui-card divide-y oneui-divider overflow-hidden">
         <div className="px-4 py-3.5 flex items-center justify-between">
           <span className="font-title text-[14px] font-semibold oneui-text-primary">
             Distance
@@ -412,7 +564,7 @@ export function SettingsScreen() {
 
       {/* 4. NOTIFICATIONS & REMINDERS */}
       <SectionTitle title="Notifications & Reminders" />
-      <section className="oneui-card rounded-[26px] divide-y oneui-divider overflow-hidden">
+      <section className="oneui-card divide-y oneui-divider overflow-hidden">
         <div className="px-4 py-3.5 flex items-center justify-between gap-3">
           <div>
             <p className="font-title text-[14px] font-semibold oneui-text-primary">
@@ -526,9 +678,9 @@ export function SettingsScreen() {
         </div>
       </section>
 
-      {/* 5. THEME & ACCENT */}
-      <SectionTitle title="Theme & Appearance" />
-      <section className="oneui-card rounded-[26px] divide-y oneui-divider overflow-hidden">
+      {/* 5. THEME & APPEARANCE */}
+      <SectionTitle title="Theme & Customization" />
+      <section className="oneui-card divide-y oneui-divider overflow-hidden">
         <div className="px-4 py-3.5 flex items-center justify-between gap-2">
           <span className="font-title text-[14px] font-semibold oneui-text-primary">
             Surface Theme
@@ -554,7 +706,7 @@ export function SettingsScreen() {
           </div>
         </div>
 
-        <div className="px-4 py-3.5 flex items-center justify-between gap-2">
+        <div className="px-4 py-3.5 flex items-center justify-between gap-2 flex-wrap">
           <span className="font-title text-[14px] font-semibold oneui-text-primary">
             Accent Color
           </span>
@@ -583,11 +735,149 @@ export function SettingsScreen() {
             })}
           </div>
         </div>
+
+        <div className="px-4 py-3.5 flex items-center justify-between gap-2">
+          <span className="font-title text-[14px] font-semibold oneui-text-primary">
+            Card Corner Style
+          </span>
+          <div className="flex rounded-full oneui-subsurface p-0.5">
+            {CARD_STYLE_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => updateCardStyle(opt.id)}
+                className={`px-3 py-1.5 rounded-full font-label text-[11px] font-semibold ${
+                  settings.cardStyle === opt.id ? 'text-white' : 'oneui-text-secondary'
+                }`}
+                style={
+                  settings.cardStyle === opt.id
+                    ? { backgroundColor: 'var(--accent-primary)' }
+                    : undefined
+                }
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="px-4 py-3.5 flex items-center justify-between gap-2">
+          <span className="font-title text-[14px] font-semibold oneui-text-primary">
+            Font Scale
+          </span>
+          <div className="flex rounded-full oneui-subsurface p-0.5">
+            {FONT_SCALE_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => updateFontScale(opt.id)}
+                className={`px-3 py-1.5 rounded-full font-label text-[11px] font-semibold ${
+                  settings.fontScale === opt.id ? 'text-white' : 'oneui-text-secondary'
+                }`}
+                style={
+                  settings.fontScale === opt.id
+                    ? { backgroundColor: 'var(--accent-primary)' }
+                    : undefined
+                }
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="px-4 py-3.5 flex items-center justify-between gap-2">
+          <div>
+            <p className="font-title text-[14px] font-semibold oneui-text-primary">
+              Quick Water Tap
+            </p>
+            <p className="font-label text-[11px] oneui-text-secondary">
+              Default Home button amount
+            </p>
+          </div>
+          <div className="flex gap-1.5">
+            {([150, 250, 330, 500] as const).map((ml) => (
+              <button
+                key={ml}
+                type="button"
+                onClick={() => updateQuickWaterMl(ml)}
+                className={`px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold ${
+                  settings.quickWaterMl === ml
+                    ? 'text-white'
+                    : 'oneui-subsurface oneui-text-secondary'
+                }`}
+                style={
+                  settings.quickWaterMl === ml
+                    ? { backgroundColor: '#0284C7' }
+                    : undefined
+                }
+              >
+                {ml}ml
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="px-4 py-3.5 flex items-center justify-between gap-2">
+          <span className="font-title text-[14px] font-semibold oneui-text-primary">
+            Week Start &amp; Ambient Glow
+          </span>
+          <div className="flex items-center gap-2">
+            <div className="flex rounded-full oneui-subsurface p-0.5">
+              {(['mon', 'sun'] as const).map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => updateWeekStart(w)}
+                  className={`px-2.5 py-1 rounded-full font-label text-[11px] font-semibold uppercase ${
+                    settings.weekStart === w ? 'text-white' : 'oneui-text-secondary'
+                  }`}
+                  style={
+                    settings.weekStart === w
+                      ? { backgroundColor: 'var(--accent-primary)' }
+                      : undefined
+                  }
+                >
+                  {w}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => toggleAmbientGlow(!settings.ambientGlow)}
+              className="pebble-spring px-3 py-1.5 rounded-full font-label text-[11px] font-semibold"
+              style={{
+                backgroundColor: settings.ambientGlow ? '#25C77A' : 'var(--bg-elevated)',
+                color: settings.ambientGlow ? '#fff' : 'var(--text-secondary)',
+              }}
+            >
+              Glow {settings.ambientGlow ? 'On' : 'Off'}
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setActiveSheet('customize_home')}
+          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-90"
+        >
+          <div>
+            <p className="font-title text-[14px] font-semibold oneui-text-primary">
+              Customize Home Layout
+            </p>
+            <p className="font-label text-[11px] oneui-text-secondary">
+              Reorder or hide Home screen cards
+            </p>
+          </div>
+          <span className="material-symbols-rounded text-[20px] oneui-text-secondary">
+            chevron_right
+          </span>
+        </button>
       </section>
 
       {/* 6. CONNECTED DEVICES, SENSORS & PERMISSIONS */}
       <SectionTitle title="Devices, Health Connect & Permissions" />
-      <section className="oneui-card rounded-[26px] divide-y oneui-divider overflow-hidden">
+      <section className="oneui-card divide-y oneui-divider overflow-hidden">
         <div className="px-4 py-3.5 flex items-center justify-between gap-3">
           <div>
             <p className="font-title text-[14px] font-semibold oneui-text-primary">
@@ -617,7 +907,7 @@ export function SettingsScreen() {
         <div className="px-4 py-3.5 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="font-title text-[14px] font-semibold oneui-text-primary">
-              Health Connect Wearable
+              Google Health Connect
             </p>
             <p className="font-label text-[11px] oneui-text-secondary truncate">
               {currentDay.wearableDeviceName
@@ -649,6 +939,24 @@ export function SettingsScreen() {
             </button>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setActiveSheet('google_health')}
+          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-90"
+        >
+          <div>
+            <p className="font-title text-[14px] font-semibold oneui-text-primary">
+              Open Google Health Connect
+            </p>
+            <p className="font-label text-[11px] oneui-text-secondary">
+              Inspect synced Steps, Distance, RHR, Weight &amp; Hydration writes
+            </p>
+          </div>
+          <span className="material-symbols-rounded text-[20px] oneui-text-secondary">
+            chevron_right
+          </span>
+        </button>
 
         <button
           type="button"
@@ -694,7 +1002,7 @@ export function SettingsScreen() {
 
       {/* 7. DATA BACKUP, RESTORE & RESET */}
       <SectionTitle title="Data & Backup" />
-      <section className="oneui-card rounded-[26px] p-4 flex flex-col gap-2.5">
+      <section className="oneui-card p-4 flex flex-col gap-2.5">
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
@@ -763,17 +1071,17 @@ export function SettingsScreen() {
 
       {/* 8. ABOUT & PRIVACY */}
       <SectionTitle title="About" />
-      <section className="oneui-card rounded-[26px] p-4 flex flex-col gap-1">
+      <section className="oneui-card p-4 flex flex-col gap-1">
         <div className="flex items-center justify-between">
           <span className="font-title text-[14px] font-bold oneui-text-primary">
             Aether Health
           </span>
-          <span className="font-mono text-[12px] oneui-text-secondary">v2.0.0</span>
+          <span className="font-mono text-[12px] oneui-text-secondary">v2.1.0</span>
         </div>
         <p className="font-body text-[12px] oneui-text-secondary leading-relaxed">
-          All steps, GPS routes, sleep estimates, body logs, and Health Connect vitals
-          stay strictly on your device in offline storage. Zero analytics servers or
-          fabricated numbers.
+          All steps, GPS routes, sleep estimates, body logs, and Google Health Connect
+          vitals stay offline-first on your device, with optional verified Google Sign-In
+          sync to Firestore. Zero fabricated numbers.
         </p>
       </section>
     </div>

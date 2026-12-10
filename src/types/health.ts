@@ -9,6 +9,8 @@ export type DetailSheetType =
   | 'achievements'
   | 'reports'
   | 'permissions'
+  | 'google_health'
+  | 'customize_home'
   | null;
 
 export type AccentTone = 'primary' | 'secondary' | 'tertiary' | 'success';
@@ -28,7 +30,24 @@ export type SensorPermissionState =
   | 'denied';
 
 export type ThemeMode = 'amoled' | 'dark' | 'light';
-export type AccentTheme = 'blue' | 'green' | 'purple' | 'coral';
+export type AccentTheme = 'blue' | 'green' | 'purple' | 'coral' | 'teal' | 'amber';
+export type CardStyleMode = 'pillowy' | 'balanced' | 'compact';
+export type FontScaleMode = 'compact' | 'standard' | 'large';
+export type HomeCardId =
+  | 'activity'
+  | 'water'
+  | 'sleep'
+  | 'heart_rate'
+  | 'google_health'
+  | 'nutrition'
+  | 'intersection'
+  | 'weekly_chart';
+
+export interface HomeCardConfig {
+  id: HomeCardId;
+  label: string;
+  visible: boolean;
+}
 
 export type GenderOption = 'female' | 'male' | 'other' | 'prefer_not_to_say';
 
@@ -95,12 +114,14 @@ export interface DailyLog {
   calories: number;
   proteinG: number;
   heartRateBpm: number | null;
+  restingHeartRateBpm?: number | null;
   hrvMs: number | null;
   spo2Pct: number | null;
   wearableDeviceName: string | null;
   lastWearableSyncAt: string | null;
   sensorActiveSeconds: number;
   sensorDistanceKm: number;
+  hcActiveCaloriesKcal?: number | null;
   stepSource: StepSource;
   workouts: WorkoutEntry[];
 }
@@ -125,8 +146,15 @@ export interface AppSettings {
   units: UnitPreferences;
   theme: ThemeMode;
   accent: AccentTheme;
+  cardStyle: CardStyleMode;
+  fontScale: FontScaleMode;
+  ambientGlow: boolean;
+  quickWaterMl: 150 | 250 | 330 | 500;
+  weekStart: 'mon' | 'sun';
+  homeCards: HomeCardConfig[];
   notifications: NotificationSettings;
   backgroundStepService: boolean;
+  autoCloudSync: boolean;
 }
 
 export interface PersistedHealthData {

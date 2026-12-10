@@ -7,6 +7,16 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { type User } from 'firebase/auth';
+import {
+  fetchCloudSnapshot,
+  saveWeightEntryToCloud,
+  signInWithGoogle,
+  signOutGoogle,
+  subscribeToGoogleAuth,
+  syncDailyLogToCloud,
+  syncUserAccountToCloud,
+} from '../services/firebase/firebaseClient';
 import {
   clearAllPersistedHealth,
   loadPersistedHealth,
@@ -26,16 +36,22 @@ import {
   stopNativeBackgroundStepService,
   syncLocalReminders,
   watchLiveGps,
+  writeHealthConnectWater,
+  writeHealthConnectWeight,
 } from '../services/sensors/sensorBridge';
 import type {
   AccentTheme,
   AppSettings,
   AppTab,
+  CardStyleMode,
   DailyLog,
   DailyTargets,
   DetailSheetType,
   DeviceBatterySnapshot,
+  FontScaleMode,
   GenderOption,
+  HomeCardConfig,
+  HomeCardId,
   LiveWorkoutSession,
   NotificationSettings,
   PermissionMatrix,
@@ -58,6 +74,14 @@ import {
   getRecentDateEntries,
   getTodayDateKey,
 } from '../utils/healthMath';
+
+export interface AuthUserSummary {
+  uid: string;
+  displayName: string | null;
+  email: string | null;
+  photoURL: string | null;
+  emailVerified: boolean;
+}
 
 interface HealthContextValue {
   isHydrated: boolean;
@@ -92,6 +116,14 @@ interface HealthContextValue {
   readinessScore: number | null;
   bestStepsDay: DailyLog | null;
   streakDays: number;
+  authUser: AuthUserSummary | null;
+  authReady: boolean;
+  cloudSyncing: boolean;
+  cloudError: string | null;
+  lastCloudSyncAt: string | null;
+  signInGoogle: () => Promise<{ ok: boolean; error?: string }>;
+  signOutAccount: () => Promise<void>;
+  syncNowToCloud: () => Promise<{ ok: boolean; error?: string }>;
   enableMotionSensors: () => Promise<SensorPermissionState>;
   connectHealthConnect: () => Promise<{ opened: boolean; error?: string }>;
   syncHealthConnect: () => Promise<{ connected: boolean; message?: string }>;
@@ -121,6 +153,15 @@ interface HealthContextValue {
   updateUnits: (next: Partial<UnitPreferences>) => void;
   updateTheme: (theme: ThemeMode) => void;
   updateAccent: (accent: AccentTheme) => void;
+  updateCardStyle: (cardStyle: CardStyleMode) => void;
+  updateFontScale: (fontScale: FontScaleMode) => void;
+  toggleAmbientGlow: (enabled: boolean) => void;
+  updateQuickWaterMl: (ml: 150 | 250 | 330 | 500) => void;
+  updateWeekStart: (weekStart: 'mon' | 'sun') => void;
+  toggleHomeCard: (id: HomeCardId) => void;
+  moveHomeCard: (id: HomeCardId, direction: 'up' | 'down') => void;
+  resetHomeLayout: () => void;
+  toggleAutoCloudSync: (enabled: boolean) => void;
   updateNotifications: (next: Partial<NotificationSettings>) => void;
   exportBackupJson: () => string;
   importBackupJson: (raw: string) => Promise<{ ok: boolean; error?: string }>;
@@ -128,6 +169,17 @@ interface HealthContextValue {
   triggerUndo: () => void;
   dismissUndo: () => void;
 }
+
+export const DEFAULT_HOME_CARDS: HomeCardConfig[] = [
+  { id: 'activity', label: 'Today Activity', visible: true },
+  { id: 'water', label: 'Water Hydration', visible: true },
+  { id: 'sleep', label: 'Sleep & Bedtime', visible: true },
+  { id: 'heart_rate', label: 'Heart Rate', visible: true },
+  { id: 'google_health', label: 'Google Health Connect', visible: true },
+  { id: 'intersection', label: 'Health Intersections', visible: true },
+  { id: 'nutrition', label: 'Nutrition & Protein', visible: false },
+  { id: 'weekly_chart', label: 'Weekly Steps Chart', visible: true },
+];
 
 const DEFAULT_PROFILE: UserProfile = {
   name: 'Alex Morgan',
@@ -156,6 +208,12 @@ const DEFAULT_SETTINGS: AppSettings = {
   },
   theme: 'amoled',
   accent: 'blue',
+  cardStyle: 'pillowy',
+  fontScale: 'standard',
+  ambientGlow: true,
+  quickWaterMl: 250,
+  weekStart: 'mon',
+  homeCards: DEFAULT_HOME_CARDS,
   notifications: {
     waterEnabled: false,
     waterIntervalHours: 2,
@@ -164,7 +222,25 @@ const DEFAULT_SETTINGS: AppSettings = {
     inactivityEnabled: false,
   },
   backgroundStepService: false,
+  autoCloudSync: true,
 };
+
+function mergeHomeCards(saved?: HomeCardConfig[]): HomeCardConfig[] {
+  if (!Array.isArray(saved) || saved.length === 0) return DEFAULT_HOME_CARDS;
+  const seen = new Set<HomeCardId>();
+  const merged: HomeCardConfig[] = [];
+  for (const item of saved) {
+    const def = DEFAULT_HOME_CARDS.find((d) => d.id === item.id);
+    if (def && !seen.has(def.id)) {
+      seen.add(def.id);
+      merged.push({ ...def, visible: Boolean(item.visible) });
+    }
+  }
+  for (const def of DEFAULT_HOME_CARDS) {
+    if (!seen.has(def.id)) merged.push(def);
+  }
+  return merged;
+}
 
 function computeInitials(name: string): { firstName: string; initials: string } {
   const cleaned = name.trim();
@@ -190,12 +266,14 @@ function createEmptyDay(date: Date): DailyLog {
     calories: 0,
     proteinG: 0,
     heartRateBpm: null,
+    restingHeartRateBpm: null,
     hrvMs: null,
     spo2Pct: null,
     wearableDeviceName: null,
     lastWearableSyncAt: null,
     sensorActiveSeconds: 0,
     sensorDistanceKm: 0,
+    hcActiveCaloriesKcal: null,
     stepSource: 'none',
     workouts: [],
   };
@@ -272,6 +350,12 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   const [liveWorkout, setLiveWorkout] = useState<LiveWorkoutSession | null>(null);
   const [undoToast, setUndoToast] = useState<UndoToastItem | null>(null);
 
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [cloudSyncing, setCloudSyncing] = useState(false);
+  const [cloudError, setCloudError] = useState<string | null>(null);
+  const [lastCloudSyncAt, setLastCloudSyncAt] = useState<string | null>(null);
+
   const undoSnapshotRef = useRef<{
     days: Record<string, DailyLog>;
     weightHistory: WeightEntry[];
@@ -307,6 +391,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
               ...DEFAULT_SETTINGS.notifications,
               ...(saved.settings.notifications ?? {}),
             },
+            homeCards: mergeHomeCards(saved.settings.homeCards),
           });
         }
         setDays(createCalendarWindow(saved.days, 30));
@@ -322,6 +407,15 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       mounted = false;
     };
+  }, []);
+
+  // Subscribe to Google Auth state
+  useEffect(() => {
+    const unsub = subscribeToGoogleAuth((user) => {
+      setFirebaseUser(user);
+      setAuthReady(true);
+    });
+    return unsub;
   }, []);
 
   // Persist offline changes after hydration
@@ -351,11 +445,14 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     unlockedBadges,
   ]);
 
-  // Apply One UI Theme (amoled / dark / light) & Accent CSS variables
+  // Apply One UI Theme, Accent, Card Radius, Font Scale & Ambient Glow
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = settings.theme;
     root.dataset.accent = settings.accent;
+    root.dataset.cardStyle = settings.cardStyle;
+    root.dataset.fontScale = settings.fontScale;
+    root.dataset.ambientGlow = settings.ambientGlow ? 'true' : 'false';
     if (settings.theme === 'light') {
       root.classList.remove('dark');
     } else {
@@ -372,7 +469,13 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
           : '#000000'
       );
     }
-  }, [settings.theme, settings.accent]);
+  }, [
+    settings.theme,
+    settings.accent,
+    settings.cardStyle,
+    settings.fontScale,
+    settings.ambientGlow,
+  ]);
 
   const weekDays = useMemo(() => {
     return getRecentDateEntries(7)
@@ -639,11 +742,16 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
           typeof summary.sleepMins === 'number' && summary.sleepMins > existing.sleepMins
             ? summary.sleepMins
             : existing.sleepMins;
+        const nextDistanceKm =
+          typeof summary.distanceKm === 'number'
+            ? Math.max(existing.sensorDistanceKm, summary.distanceKm)
+            : existing.sensorDistanceKm;
         return {
           ...prev,
           [key]: {
             ...existing,
             stepsCount: nextSteps,
+            sensorDistanceKm: nextDistanceKm,
             sleepMins: nextSleep,
             sleepSource:
               typeof summary.sleepMins === 'number' ? 'health_connect' : existing.sleepSource,
@@ -651,9 +759,17 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
               typeof summary.heartRateBpm === 'number'
                 ? summary.heartRateBpm
                 : existing.heartRateBpm,
+            restingHeartRateBpm:
+              typeof summary.restingHeartRateBpm === 'number'
+                ? summary.restingHeartRateBpm
+                : existing.restingHeartRateBpm ?? null,
             hrvMs: typeof summary.hrvMs === 'number' ? summary.hrvMs : existing.hrvMs,
             spo2Pct: typeof summary.spo2Pct === 'number' ? summary.spo2Pct : existing.spo2Pct,
-            wearableDeviceName: summary.sourcePackage || 'Health Connect Wearable',
+            hcActiveCaloriesKcal:
+              typeof summary.activeCaloriesKcal === 'number'
+                ? summary.activeCaloriesKcal
+                : existing.hcActiveCaloriesKcal ?? null,
+            wearableDeviceName: summary.sourcePackage || 'Google Health Connect',
             lastWearableSyncAt: new Date().toLocaleTimeString('en-US', {
               hour: 'numeric',
               minute: '2-digit',
@@ -661,6 +777,13 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
           },
         };
       });
+
+      if (typeof summary.weightKg === 'number' && summary.weightKg >= 25 && summary.weightKg <= 280) {
+        const rounded = Math.round(summary.weightKg * 10) / 10;
+        setProfile((prev) =>
+          Math.abs(prev.weightKg - rounded) >= 0.2 ? { ...prev, weightKg: rounded } : prev
+        );
+      }
     }
     await refreshDeviceAndPermissions();
     return { connected: summary.connected, message: summary.message };
@@ -702,6 +825,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
           },
         };
       });
+      void writeHealthConnectWater(clampedDelta);
     },
     [selectedDateKey, pushUndo, weightHistory]
   );
@@ -760,8 +884,12 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       };
       setProfile((prev) => ({ ...prev, weightKg: safeKg }));
       setWeightHistory((prev) => [...prev, entry].slice(-60));
+      void writeHealthConnectWeight(safeKg);
+      if (firebaseUser?.emailVerified && settings.autoCloudSync) {
+        void saveWeightEntryToCloud(firebaseUser, entry).catch(() => {});
+      }
     },
-    []
+    [firebaseUser, settings.autoCloudSync]
   );
 
   const attachGpsWatcher = useCallback(async () => {
@@ -1035,6 +1163,208 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     setSettings((prev) => ({ ...prev, accent }));
   }, []);
 
+  const updateCardStyle = useCallback((cardStyle: CardStyleMode) => {
+    setSettings((prev) => ({ ...prev, cardStyle }));
+  }, []);
+
+  const updateFontScale = useCallback((fontScale: FontScaleMode) => {
+    setSettings((prev) => ({ ...prev, fontScale }));
+  }, []);
+
+  const toggleAmbientGlow = useCallback((enabled: boolean) => {
+    setSettings((prev) => ({ ...prev, ambientGlow: enabled }));
+  }, []);
+
+  const updateQuickWaterMl = useCallback((ml: 150 | 250 | 330 | 500) => {
+    setSettings((prev) => ({ ...prev, quickWaterMl: ml }));
+  }, []);
+
+  const updateWeekStart = useCallback((weekStart: 'mon' | 'sun') => {
+    setSettings((prev) => ({ ...prev, weekStart }));
+  }, []);
+
+  const toggleHomeCard = useCallback((id: HomeCardId) => {
+    setSettings((prev) => ({
+      ...prev,
+      homeCards: prev.homeCards.map((c) =>
+        c.id === id ? { ...c, visible: !c.visible } : c
+      ),
+    }));
+  }, []);
+
+  const moveHomeCard = useCallback((id: HomeCardId, direction: 'up' | 'down') => {
+    setSettings((prev) => {
+      const idx = prev.homeCards.findIndex((c) => c.id === id);
+      if (idx < 0) return prev;
+      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+      if (targetIdx < 0 || targetIdx >= prev.homeCards.length) return prev;
+      const copy = [...prev.homeCards];
+      const [item] = copy.splice(idx, 1);
+      copy.splice(targetIdx, 0, item);
+      return { ...prev, homeCards: copy };
+    });
+  }, []);
+
+  const resetHomeLayout = useCallback(() => {
+    setSettings((prev) => ({ ...prev, homeCards: DEFAULT_HOME_CARDS }));
+  }, []);
+
+  const toggleAutoCloudSync = useCallback((enabled: boolean) => {
+    setSettings((prev) => ({ ...prev, autoCloudSync: enabled }));
+  }, []);
+
+  const performCloudSync = useCallback(
+    async (user: User): Promise<{ ok: boolean; error?: string }> => {
+      if (!user.emailVerified) {
+        const msg = 'Google email is unverified; cloud sync skipped.';
+        setCloudError(msg);
+        return { ok: false, error: msg };
+      }
+      setCloudSyncing(true);
+      setCloudError(null);
+      try {
+        const snapshot = await fetchCloudSnapshot(user);
+        if (snapshot.logs && Object.keys(snapshot.logs).length > 0) {
+          setDays((prev) => {
+            const next = { ...prev };
+            for (const [dateKey, remote] of Object.entries(snapshot.logs)) {
+              const existing = next[dateKey];
+              if (!existing) continue;
+              const rSteps = typeof remote.stepsCount === 'number' ? remote.stepsCount : 0;
+              const rWater = typeof remote.waterMl === 'number' ? remote.waterMl : 0;
+              const rSleep = typeof remote.sleepMins === 'number' ? remote.sleepMins : 0;
+              const rCal = typeof remote.calories === 'number' ? remote.calories : 0;
+              const rProt = typeof remote.proteinG === 'number' ? remote.proteinG : 0;
+              const rDist =
+                typeof remote.sensorDistanceKm === 'number' ? remote.sensorDistanceKm : 0;
+              next[dateKey] = {
+                ...existing,
+                stepsCount: Math.max(existing.stepsCount, rSteps),
+                waterMl: Math.max(existing.waterMl, rWater),
+                sleepMins: Math.max(existing.sleepMins, rSleep),
+                calories: Math.max(existing.calories, rCal),
+                proteinG: Math.max(existing.proteinG, rProt),
+                sensorDistanceKm: Math.max(existing.sensorDistanceKm, rDist),
+                heartRateBpm:
+                  existing.heartRateBpm ??
+                  (typeof remote.heartRateBpm === 'number' ? remote.heartRateBpm : null),
+                hrvMs:
+                  existing.hrvMs ??
+                  (typeof remote.hrvMs === 'number' ? remote.hrvMs : null),
+                spo2Pct:
+                  existing.spo2Pct ??
+                  (typeof remote.spo2Pct === 'number' ? remote.spo2Pct : null),
+              };
+            }
+            return next;
+          });
+        }
+
+        const todayLog = days[todayDateKey];
+        await syncUserAccountToCloud(user, profile, targets, {
+          theme: settings.theme,
+          accent: settings.accent,
+          cardStyle: settings.cardStyle,
+        });
+        if (todayLog) {
+          await syncDailyLogToCloud(user, todayLog);
+        }
+
+        setLastCloudSyncAt(
+          new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+        );
+        return { ok: true };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Cloud sync failed.';
+        setCloudError(msg);
+        return { ok: false, error: msg };
+      } finally {
+        setCloudSyncing(false);
+      }
+    },
+    [days, profile, targets, settings.theme, settings.accent, settings.cardStyle, todayDateKey]
+  );
+
+  const signInGoogle = useCallback(async () => {
+    setCloudError(null);
+    const res = await signInWithGoogle();
+    if (!res.user) {
+      if (res.error) setCloudError(res.error);
+      return { ok: false, error: res.error };
+    }
+    if (res.user.displayName && profile.name === DEFAULT_PROFILE.name) {
+      const { firstName, initials } = computeInitials(res.user.displayName);
+      setProfile((prev) => ({
+        ...prev,
+        name: res.user?.displayName || prev.name,
+        firstName,
+        initials,
+        photoDataUrl: prev.photoDataUrl ?? res.user?.photoURL ?? null,
+      }));
+    }
+    await performCloudSync(res.user);
+    return { ok: true };
+  }, [performCloudSync, profile.name]);
+
+  const signOutAccount = useCallback(async () => {
+    await signOutGoogle();
+    setCloudError(null);
+    setLastCloudSyncAt(null);
+  }, []);
+
+  const syncNowToCloud = useCallback(async () => {
+    if (!firebaseUser) {
+      return { ok: false, error: 'Sign in with Google first.' };
+    }
+    return performCloudSync(firebaseUser);
+  }, [firebaseUser, performCloudSync]);
+
+  // Debounced automatic cloud sync when signed in
+  useEffect(() => {
+    if (!isHydrated || !firebaseUser?.emailVerified || !settings.autoCloudSync) return;
+    const timer = window.setTimeout(() => {
+      const todayLog = days[todayDateKey];
+      void syncUserAccountToCloud(firebaseUser, profile, targets, {
+        theme: settings.theme,
+        accent: settings.accent,
+        cardStyle: settings.cardStyle,
+      })
+        .then(() => (todayLog ? syncDailyLogToCloud(firebaseUser, todayLog) : undefined))
+        .then(() => {
+          setLastCloudSyncAt(
+            new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+          );
+          setCloudError(null);
+        })
+        .catch((err) => {
+          setCloudError(err instanceof Error ? err.message : 'Auto-sync unavailable');
+        });
+    }, 2800);
+    return () => window.clearTimeout(timer);
+  }, [
+    isHydrated,
+    firebaseUser,
+    settings.autoCloudSync,
+    settings.theme,
+    settings.accent,
+    settings.cardStyle,
+    profile,
+    targets,
+    days,
+    todayDateKey,
+  ]);
+
+  const authUser = useMemo<AuthUserSummary | null>(() => {
+    if (!firebaseUser) return null;
+    return {
+      uid: firebaseUser.uid,
+      displayName: firebaseUser.displayName,
+      email: firebaseUser.email,
+      photoURL: firebaseUser.photoURL,
+      emailVerified: firebaseUser.emailVerified,
+    };
+  }, [firebaseUser]);
+
   const updateNotifications = useCallback((next: Partial<NotificationSettings>) => {
     setSettings((prev) => {
       const merged: NotificationSettings = { ...prev.notifications, ...next };
@@ -1102,7 +1432,18 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       }
       if (parsed.profile) setProfile({ ...DEFAULT_PROFILE, ...parsed.profile });
       if (parsed.targets) setTargets({ ...DEFAULT_TARGETS, ...parsed.targets });
-      if (parsed.settings) setSettings({ ...DEFAULT_SETTINGS, ...parsed.settings });
+      if (parsed.settings) {
+        setSettings({
+          ...DEFAULT_SETTINGS,
+          ...parsed.settings,
+          units: { ...DEFAULT_SETTINGS.units, ...(parsed.settings.units ?? {}) },
+          notifications: {
+            ...DEFAULT_SETTINGS.notifications,
+            ...(parsed.settings.notifications ?? {}),
+          },
+          homeCards: mergeHomeCards(parsed.settings.homeCards),
+        });
+      }
       setDays(createCalendarWindow(parsed.days, 30));
       if (Array.isArray(parsed.weightHistory)) setWeightHistory(parsed.weightHistory);
       if (Array.isArray(parsed.unlockedBadges)) setUnlockedBadges(parsed.unlockedBadges);
@@ -1228,6 +1569,14 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       readinessScore,
       bestStepsDay,
       streakDays,
+      authUser,
+      authReady,
+      cloudSyncing,
+      cloudError,
+      lastCloudSyncAt,
+      signInGoogle,
+      signOutAccount,
+      syncNowToCloud,
       enableMotionSensors,
       connectHealthConnect,
       syncHealthConnect,
@@ -1250,6 +1599,15 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       updateUnits,
       updateTheme,
       updateAccent,
+      updateCardStyle,
+      updateFontScale,
+      toggleAmbientGlow,
+      updateQuickWaterMl,
+      updateWeekStart,
+      toggleHomeCard,
+      moveHomeCard,
+      resetHomeLayout,
+      toggleAutoCloudSync,
       updateNotifications,
       exportBackupJson,
       importBackupJson,
@@ -1288,6 +1646,14 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       readinessScore,
       bestStepsDay,
       streakDays,
+      authUser,
+      authReady,
+      cloudSyncing,
+      cloudError,
+      lastCloudSyncAt,
+      signInGoogle,
+      signOutAccount,
+      syncNowToCloud,
       enableMotionSensors,
       connectHealthConnect,
       syncHealthConnect,
@@ -1310,6 +1676,15 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       updateUnits,
       updateTheme,
       updateAccent,
+      updateCardStyle,
+      updateFontScale,
+      toggleAmbientGlow,
+      updateQuickWaterMl,
+      updateWeekStart,
+      toggleHomeCard,
+      moveHomeCard,
+      resetHomeLayout,
+      toggleAutoCloudSync,
       updateNotifications,
       exportBackupJson,
       importBackupJson,

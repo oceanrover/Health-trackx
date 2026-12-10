@@ -194,3 +194,68 @@ export function generateHealthCsv(days: DailyLog[], heightCm: number, weightKg: 
   });
   return [headers.join(','), ...rows].join('\n');
 }
+
+export interface HealthIntersectionSummary {
+  sampleDays: number;
+  allThreeGoalsDays: number;
+  sleepAndStepsGoodDays: number;
+  hydrationAndActivityDays: number;
+  avgStepsAfterGoodSleep: number | null;
+  avgStepsAfterShortSleep: number | null;
+}
+
+export function computeHealthIntersections(
+  days: DailyLog[],
+  targets: DailyTargets
+): HealthIntersectionSummary {
+  const activeDays = days.filter((d) => hasDayAnyData(d));
+  let allThreeGoalsDays = 0;
+  let sleepAndStepsGoodDays = 0;
+  let hydrationAndActivityDays = 0;
+
+  const afterGoodSleep: number[] = [];
+  const afterShortSleep: number[] = [];
+
+  for (let i = 0; i < days.length; i++) {
+    const d = days[i];
+    const metSteps = d.stepsCount >= targets.steps;
+    const metWater = d.waterMl >= targets.waterMl;
+    const metSleep = d.sleepMins >= targets.sleepHrs * 60;
+    const activeDay = d.stepsCount >= 3000 || d.workouts.length > 0;
+
+    if (metSteps && metWater && metSleep) allThreeGoalsDays += 1;
+    if (metSleep && metSteps) sleepAndStepsGoodDays += 1;
+    if (metWater && activeDay) hydrationAndActivityDays += 1;
+
+    if (i > 0) {
+      const prevSleep = days[i - 1].sleepMins;
+      if (prevSleep > 0 && d.stepsCount > 0) {
+        if (prevSleep >= targets.sleepHrs * 60) {
+          afterGoodSleep.push(d.stepsCount);
+        } else {
+          afterShortSleep.push(d.stepsCount);
+        }
+      }
+    }
+  }
+
+  return {
+    sampleDays: activeDays.length,
+    allThreeGoalsDays,
+    sleepAndStepsGoodDays,
+    hydrationAndActivityDays,
+    avgStepsAfterGoodSleep:
+      afterGoodSleep.length > 0
+        ? Math.round(
+            afterGoodSleep.reduce((a, b) => a + b, 0) / afterGoodSleep.length
+          )
+        : null,
+    avgStepsAfterShortSleep:
+      afterShortSleep.length > 0
+        ? Math.round(
+            afterShortSleep.reduce((a, b) => a + b, 0) / afterShortSleep.length
+          )
+        : null,
+  };
+}
+

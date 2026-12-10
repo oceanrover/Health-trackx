@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useHealth } from '../hooks/useHealth';
+import { useScrollSentinel } from '../hooks/useIntersectionObserver';
 import type { AppTab } from '../types/health';
 import { LiquidBottomNav } from './LiquidBottomNav';
 
@@ -26,9 +27,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     todayDateKey,
     selectDate,
     profile,
+    settings,
+    authUser,
+    cloudSyncing,
     sensorStatus,
     enableMotionSensors,
   } = useHealth();
+
+  const { sentinelRef, isScrolled } = useScrollSentinel();
+
+  const orderedWeekDays = useMemo(() => {
+    const startOffset = settings.weekStart === 'sun' ? 0 : 1;
+    return [...weekDays].sort((a, b) => {
+      const da = new Date(`${a.dateKey}T12:00:00`).getDay();
+      const db = new Date(`${b.dateKey}T12:00:00`).getDay();
+      const oa = (da - startOffset + 7) % 7;
+      const ob = (db - startOffset + 7) % 7;
+      return oa - ob;
+    });
+  }, [weekDays, settings.weekStart]);
+
+  const avatarSrc = profile.photoDataUrl || authUser?.photoURL || null;
 
   return (
     <div className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col md:flex-row">
@@ -94,9 +113,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClick={() => setActiveTab('profile')}
           className="pebble-spring oneui-card rounded-[22px] p-3.5 flex items-center gap-3 text-left"
         >
-          {profile.photoDataUrl ? (
+          {avatarSrc ? (
             <img
-              src={profile.photoDataUrl}
+              src={avatarSrc}
               alt={profile.name}
               className="w-10 h-10 rounded-full object-cover shrink-0"
             />
@@ -113,7 +132,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {profile.name}
             </p>
             <p className="font-label text-[11px] oneui-text-secondary truncate">
-              Settings &amp; Health Connect
+              {authUser
+                ? cloudSyncing
+                  ? 'Syncing Google Cloud...'
+                  : 'Google Sync Connected'
+                : 'Settings & Health Connect'}
             </p>
           </div>
         </button>
@@ -121,61 +144,86 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Stage */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="w-full max-w-[430px] md:max-w-3xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-label text-[12px] oneui-text-secondary">
-              {getGreeting()}, {profile.firstName}
-            </p>
-            <h1 className="font-display text-[22px] md:text-[26px] font-bold tracking-tight oneui-text-primary truncate">
-              {activeTab === 'home' && 'Today'}
-              {activeTab === 'activity' && 'Activity & Workouts'}
-              {activeTab === 'insights' && 'Insights & Reports'}
-              {activeTab === 'profile' && 'Profile & Settings'}
-            </h1>
-          </div>
+        <div ref={sentinelRef} className="h-px w-full pointer-events-none" aria-hidden="true" />
 
-          <div className="flex items-center gap-2 shrink-0">
-            {(sensorStatus === 'needs_permission' || sensorStatus === 'denied') && (
-              <button
-                type="button"
-                onClick={() => void enableMotionSensors()}
-                className="pebble-spring h-9 px-3 rounded-full oneui-card font-label text-[11px] font-semibold flex items-center gap-1.5"
-                style={{ color: 'var(--accent-soft)' }}
-              >
-                <span className="material-symbols-rounded text-[15px]">sensors</span>
-                <span>Allow Steps</span>
-              </button>
-            )}
+        <header
+          className={`sticky top-0 z-30 w-full transition-all duration-200 ${
+            isScrolled
+              ? 'backdrop-blur-xl bg-[var(--bg-dock)] border-b oneui-divider shadow-sm'
+              : 'bg-transparent border-b border-transparent'
+          }`}
+        >
+          <div className="w-full max-w-[430px] md:max-w-3xl mx-auto px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-label text-[12px] oneui-text-secondary">
+                {getGreeting()}, {profile.firstName}
+              </p>
+              <h1 className="font-display text-[22px] md:text-[26px] font-bold tracking-tight oneui-text-primary truncate">
+                {activeTab === 'home' && 'Today'}
+                {activeTab === 'activity' && 'Activity & Workouts'}
+                {activeTab === 'insights' && 'Insights & Reports'}
+                {activeTab === 'profile' && 'Profile & Settings'}
+              </h1>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('profile')}
-              aria-label="Open profile and settings"
-              className="pebble-spring w-10 h-10 rounded-full overflow-hidden oneui-card flex items-center justify-center md:hidden"
-            >
-              {profile.photoDataUrl ? (
-                <img
-                  src={profile.photoDataUrl}
-                  alt={profile.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span
-                  className="font-headline text-[13px] font-bold"
+            <div className="flex items-center gap-2 shrink-0">
+              {(sensorStatus === 'needs_permission' || sensorStatus === 'denied') && (
+                <button
+                  type="button"
+                  onClick={() => void enableMotionSensors()}
+                  className="pebble-spring h-9 px-3 rounded-full oneui-card font-label text-[11px] font-semibold flex items-center gap-1.5"
                   style={{ color: 'var(--accent-soft)' }}
                 >
-                  {profile.initials}
-                </span>
+                  <span className="material-symbols-rounded text-[15px]">sensors</span>
+                  <span>Allow Steps</span>
+                </button>
               )}
-            </button>
+
+              {authUser && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('profile')}
+                  title={authUser.email || 'Google Sync Connected'}
+                  className="pebble-spring hidden sm:flex h-9 px-3 rounded-full oneui-card font-label text-[11px] font-semibold items-center gap-1.5"
+                  style={{ color: '#25C77A' }}
+                >
+                  <span className="material-symbols-rounded text-[15px]">
+                    {cloudSyncing ? 'sync' : 'cloud_done'}
+                  </span>
+                  <span>{cloudSyncing ? 'Syncing' : 'Synced'}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('profile')}
+                aria-label="Open profile and settings"
+                className="pebble-spring w-10 h-10 rounded-full overflow-hidden oneui-card flex items-center justify-center md:hidden"
+              >
+                {avatarSrc ? (
+                  <img
+                    src={avatarSrc}
+                    alt={profile.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span
+                    className="font-headline text-[13px] font-bold"
+                    style={{ color: 'var(--accent-soft)' }}
+                  >
+                    {profile.initials}
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
         </header>
 
         {/* 7-day Compact One UI Calendar Strip (on Home, Activity, Insights) */}
         {activeTab !== 'profile' && (
-          <div className="w-full max-w-[430px] md:max-w-3xl mx-auto px-4 pb-2">
+          <div className="w-full max-w-[430px] md:max-w-3xl mx-auto px-4 pt-1 pb-2">
             <div className="grid grid-cols-7 gap-1.5">
-              {weekDays.map((day) => {
+              {orderedWeekDays.map((day) => {
                 const selected = day.dateKey === selectedDateKey;
                 const isToday = day.dateKey === todayDateKey;
                 return (

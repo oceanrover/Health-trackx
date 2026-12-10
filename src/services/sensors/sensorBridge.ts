@@ -16,10 +16,14 @@ export interface NativeHealthConnectSummary {
   permissionGranted?: boolean;
   connected: boolean;
   heartRateBpm?: number;
+  restingHeartRateBpm?: number;
   hrvMs?: number;
   spo2Pct?: number;
   sleepMins?: number;
   stepsCount?: number;
+  distanceKm?: number;
+  activeCaloriesKcal?: number;
+  weightKg?: number;
   sourcePackage?: string;
   message?: string;
 }
@@ -52,6 +56,8 @@ interface HardwareSensorsNativePlugin {
   openAppSettings(): Promise<void>;
   connectHealthConnect(): Promise<{ opened: boolean; error?: string }>;
   readHealthConnectSummary(): Promise<NativeHealthConnectSummary>;
+  writeHealthConnectHydration(opts: { ml: number }): Promise<{ written: boolean }>;
+  writeHealthConnectWeight(opts: { weightKg: number }): Promise<{ written: boolean }>;
   addListener(
     eventName: 'stepUpdate',
     listenerFunc: (data: { stepsToday: number; source: StepSource; hourlySteps?: string }) => void
@@ -224,10 +230,30 @@ export async function readHealthConnectVitals(): Promise<NativeHealthConnectSumm
     return {
       available: false,
       connected: false,
-      message: 'Requires Android APK with Health Connect & a connected wearable.',
+      message: 'Requires Android APK with Google Health Connect & a connected wearable.',
     };
   }
   return HardwareSensorsNative.readHealthConnectSummary();
+}
+
+export async function writeHealthConnectWater(ml: number): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  try {
+    const res = await HardwareSensorsNative.writeHealthConnectHydration({ ml });
+    return Boolean(res.written);
+  } catch {
+    return false;
+  }
+}
+
+export async function writeHealthConnectWeight(weightKg: number): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  try {
+    const res = await HardwareSensorsNative.writeHealthConnectWeight({ weightKg });
+    return Boolean(res.written);
+  } catch {
+    return false;
+  }
 }
 
 export async function startNativeBackgroundStepService(): Promise<boolean> {

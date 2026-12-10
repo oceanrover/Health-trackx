@@ -1,0 +1,187 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'heightCm', 'weightKg', 'age', 'gender',
+          'stepGoal', 'waterGoalMl', 'sleepGoalHrs', 'calorieGoal', 'proteinGoalG',
+          'theme', 'accent', 'cardStyle', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'heightCm', 'weightKg', 'age', 'gender',
+          'stepGoal', 'waterGoalMl', 'sleepGoalHrs', 'calorieGoal', 'proteinGoalG',
+          'theme', 'accent', 'cardStyle', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && data.heightCm is number && data.heightCm >= 100 && data.heightCm <= 250
+        && data.weightKg is number && data.weightKg >= 25 && data.weightKg <= 300
+        && data.age is number && data.age >= 12 && data.age <= 115
+        && data.gender in ['female', 'male', 'other', 'prefer_not_to_say']
+        && data.stepGoal is number && data.stepGoal >= 1000 && data.stepGoal <= 50000
+        && data.waterGoalMl is number && data.waterGoalMl >= 500 && data.waterGoalMl <= 6000
+        && data.sleepGoalHrs is number && data.sleepGoalHrs >= 4 && data.sleepGoalHrs <= 14
+        && data.calorieGoal is number && data.calorieGoal >= 1000 && data.calorieGoal <= 6000
+        && data.proteinGoalG is number && data.proteinGoalG >= 20 && data.proteinGoalG <= 400
+        && data.theme in ['amoled', 'dark', 'light']
+        && data.accent in ['blue', 'green', 'purple', 'coral', 'teal', 'amber']
+        && data.cardStyle in ['pillowy', 'balanced', 'compact']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyLog(data, userId, dateKey) {
+      return data.keys().hasAll([
+          'uid', 'dateKey', 'stepsCount', 'waterMl', 'sleepMins', 'sleepSource',
+          'calories', 'proteinG', 'sensorDistanceKm', 'workoutsCount', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'dateKey', 'stepsCount', 'waterMl', 'sleepMins', 'sleepSource',
+          'calories', 'proteinG', 'heartRateBpm', 'hrvMs', 'spo2Pct',
+          'sensorDistanceKm', 'workoutsCount', 'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidDateKey(data.dateKey)
+        && data.dateKey == dateKey
+        && data.stepsCount is number && data.stepsCount >= 0 && data.stepsCount <= 200000
+        && data.waterMl is number && data.waterMl >= 0 && data.waterMl <= 15000
+        && data.sleepMins is number && data.sleepMins >= 0 && data.sleepMins <= 1440
+        && data.sleepSource in ['screen_usage', 'health_connect', 'manual', 'none']
+        && data.calories is number && data.calories >= 0 && data.calories <= 15000
+        && data.proteinG is number && data.proteinG >= 0 && data.proteinG <= 1000
+        && (!('heartRateBpm' in data) || (data.heartRateBpm is number && data.heartRateBpm >= 25 && data.heartRateBpm <= 240))
+        && (!('hrvMs' in data) || (data.hrvMs is number && data.hrvMs >= 1 && data.hrvMs <= 300))
+        && (!('spo2Pct' in data) || (data.spo2Pct is number && data.spo2Pct >= 50 && data.spo2Pct <= 100))
+        && data.sensorDistanceKm is number && data.sensorDistanceKm >= 0 && data.sensorDistanceKm <= 500
+        && data.workoutsCount is number && data.workoutsCount >= 0 && data.workoutsCount <= 50
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWeightRecord(data, userId) {
+      return data.keys().hasAll(['uid', 'dateKey', 'weightKg', 'timestampMs', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'dateKey', 'weightKg', 'timestampMs', 'createdAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidDateKey(data.dateKey)
+        && data.weightKg is number && data.weightKg >= 25 && data.weightKg <= 300
+        && data.timestampMs is number && data.timestampMs > 0
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Owner-Isolated User Document
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'heightCm', 'weightKg', 'age', 'gender',
+          'stepGoal', 'waterGoalMl', 'sleepGoalHrs', 'calorieGoal', 'proteinGoalG',
+          'theme', 'accent', 'cardStyle', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // 5. Daily Logs Subcollection
+      match /dailyLogs/{dateKey} {
+        allow get: if isValidDateKey(dateKey) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+
+        allow create: if isValidDateKey(dateKey)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidDailyLog(incoming(), userId, dateKey)
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidDateKey(dateKey)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidDailyLog(incoming(), userId, dateKey)
+          && incoming().uid == existing().uid
+          && incoming().dateKey == existing().dateKey
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'stepsCount', 'waterMl', 'sleepMins', 'sleepSource',
+            'calories', 'proteinG', 'heartRateBpm', 'hrvMs', 'spo2Pct',
+            'sensorDistanceKm', 'workoutsCount', 'updatedAt'
+          ]);
+
+        allow delete: if isValidDateKey(dateKey) && isOwner(userId);
+      }
+
+      // 6. Weight Entries Subcollection
+      match /weightEntries/{entryId} {
+        allow get: if isValidId(entryId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(entryId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidWeightRecord(incoming(), userId)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isValidId(entryId) && isOwner(userId);
+      }
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user wellness profile, daily targets, and UI customization preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email (owner-only).",
+          "maxLength": 120
+        },
+        "heightCm": { "type": "number" },
+        "weightKg": { "type": "number" },
+        "age": { "type": "number" },
+        "gender": {
+          "type": "string",
+          "enum": ["female", "male", "other", "prefer_not_to_say"]
+        },
+        "stepGoal": { "type": "number" },
+        "waterGoalMl": { "type": "number" },
+        "sleepGoalHrs": { "type": "number" },
+        "calorieGoal": { "type": "number" },
+        "proteinGoalG": { "type": "number" },
+        "theme": {
+          "type": "string",
+          "enum": ["amoled", "dark", "light"]
+        },
+        "accent": {
+          "type": "string",
+          "enum": ["blue", "green", "purple", "coral", "teal", "amber"]
+        },
+        "cardStyle": {
+          "type": "string",
+          "enum": ["pillowy", "balanced", "compact"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "heightCm",
+        "weightKg",
+        "age",
+        "gender",
+        "stepGoal",
+        "waterGoalMl",
+        "sleepGoalHrs",
+        "calorieGoal",
+        "proteinGoalG",
+        "theme",
+        "accent",
+        "cardStyle",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyLogRecord": {
+      "title": "DailyLogRecord",
+      "description": "Date-keyed hardware and logged daily wellness summary for a single user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "stepsCount": { "type": "number" },
+        "waterMl": { "type": "number" },
+        "sleepMins": { "type": "number" },
+        "sleepSource": {
+          "type": "string",
+          "enum": ["screen_usage", "health_connect", "manual", "none"]
+        },
+        "calories": { "type": "number" },
+        "proteinG": { "type": "number" },
+        "heartRateBpm": { "type": "number" },
+        "hrvMs": { "type": "number" },
+        "spo2Pct": { "type": "number" },
+        "sensorDistanceKm": { "type": "number" },
+        "workoutsCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "dateKey",
+        "stepsCount",
+        "waterMl",
+        "sleepMins",
+        "sleepSource",
+        "calories",
+        "proteinG",
+        "sensorDistanceKm",
+        "workoutsCount",
+        "updatedAt"
+      ]
+    },
+    "WeightRecord": {
+      "title": "WeightRecord",
+      "description": "User body weight log point.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "weightKg": { "type": "number" },
+        "timestampMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "dateKey", "weightKg", "timestampMs", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Owner-isolated user profile, goals, and UI customization settings."
+    },
+    "/users/{userId}/dailyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyLogRecord" },
+      "description": "Owner-isolated date-keyed daily wellness metrics."
+    },
+    "/users/{userId}/weightEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/WeightRecord" },
+      "description": "Owner-isolated body weight measurement log."
+    }
+  }
+}

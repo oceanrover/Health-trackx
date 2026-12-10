@@ -34,6 +34,9 @@
   --accent-primary: #0381FE;
   --accent-soft: #3E91FF;
   --accent-glow: rgba(3, 129, 254, 0.42);
+  --card-radius: 26px;
+  --card-radius-hero: 30px;
+  --ui-scale: 16px;
 }
 
 :root[data-theme="dark"] {
@@ -78,6 +81,45 @@
   --accent-glow: rgba(255, 122, 69, 0.42);
 }
 
+:root[data-accent="teal"] {
+  --accent-primary: #0D9488;
+  --accent-soft: #2DD4BF;
+  --accent-glow: rgba(45, 212, 191, 0.38);
+}
+
+:root[data-accent="amber"] {
+  --accent-primary: #D97706;
+  --accent-soft: #FBBF24;
+  --accent-glow: rgba(251, 191, 36, 0.38);
+}
+
+:root[data-card-style="pillowy"] {
+  --card-radius: 28px;
+  --card-radius-hero: 32px;
+}
+
+:root[data-card-style="balanced"] {
+  --card-radius: 20px;
+  --card-radius-hero: 24px;
+}
+
+:root[data-card-style="compact"] {
+  --card-radius: 13px;
+  --card-radius-hero: 16px;
+}
+
+:root[data-font-scale="compact"] {
+  font-size: 14.5px;
+}
+
+:root[data-font-scale="standard"] {
+  font-size: 16px;
+}
+
+:root[data-font-scale="large"] {
+  font-size: 17.5px;
+}
+
 @layer base {
   html,
   body {
@@ -93,6 +135,10 @@
     background-color: var(--bg-canvas);
     background-image:
       radial-gradient(ellipse 80% 45% at 50% 0%, color-mix(in srgb, var(--accent-primary) 9%, transparent) 0%, transparent 70%);
+  }
+
+  :root[data-ambient-glow="false"] .oneui-canvas {
+    background-image: none;
   }
 
   .pebble-spring {
@@ -112,18 +158,26 @@
     background-color: var(--bg-card);
     border: 1px solid var(--border-hairline);
     box-shadow: var(--shadow-card);
+    border-radius: var(--card-radius);
     transition:
       transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
-      background-color 160ms ease;
+      background-color 160ms ease,
+      border-radius 240ms ease;
+  }
+
+  .oneui-card-hero {
+    border-radius: var(--card-radius-hero);
   }
 
   .oneui-card-interactive {
     background-color: var(--bg-card);
     border: 1px solid var(--border-hairline);
     box-shadow: var(--shadow-card);
+    border-radius: var(--card-radius);
     transition:
       transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
-      background-color 160ms ease;
+      background-color 160ms ease,
+      border-radius 240ms ease;
     will-change: transform;
   }
 
