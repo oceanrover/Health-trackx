@@ -151,14 +151,14 @@ export function LiquidBottomNav() {
                 <motion.span
                   animate={
                     isActive
-                      ? { scale: [1, 1.28, 1.05], y: -1 }
+                      ? { scale: 1.12, y: -1 }
                       : { scale: 1, y: 0 }
                   }
                   transition={{
                     type: 'spring',
-                    stiffness: 460,
-                    damping: 17,
-                    mass: 0.7,
+                    stiffness: 520,
+                    damping: 14,
+                    mass: 0.75,
                   }}
                   className="material-symbols-rounded text-[22px]"
                   style={{
