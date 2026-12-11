@@ -120,11 +120,23 @@ jobs:
             -PversionCode="$VERSION_CODE" \
             -PversionName="$APP_VERSION" \
             $GRADLE_EXTRA_ARGS 2>&1 | tee /tmp/gradle-build.log); then
-            echo "::error::Gradle $GRADLE_TASK failed. Relevant error output:"
+            ERR_SUMMARY="$(grep -n -C 5 -E "^FAILURE:|^\* What went wrong:|error:|Execution failed for task" /tmp/gradle-build.log | tail -n 50 || true)"
+            if [ -z "$ERR_SUMMARY" ]; then
+              ERR_SUMMARY="$(tail -n 40 /tmp/gradle-build.log || true)"
+            fi
+            {
+              echo "### Android Gradle Build Failed (\`$GRADLE_TASK\`)"
+              echo '```text'
+              printf '%s\n' "$ERR_SUMMARY"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            ANNOTATION_MSG="${ERR_SUMMARY//$'\r'/}"
+            ANNOTATION_MSG="${ANNOTATION_MSG//$'\n'/%0A}"
+            echo "::error title=Gradle $GRADLE_TASK failed::${ANNOTATION_MSG}"
             echo "================ GRADLE FAILURE SUMMARY ================"
-            grep -n -C 5 -E "^FAILURE:|^\* What went wrong:|error:|Execution failed for task" /tmp/gradle-build.log | tail -n 80 || true
-            echo "================ LAST 80 LOG LINES ================"
-            tail -n 80 /tmp/gradle-build.log || true
+            printf '%s\n' "$ERR_SUMMARY"
+            echo "================ LAST 60 LOG LINES ================"
+            tail -n 60 /tmp/gradle-build.log || true
             exit 1
           fi
 
