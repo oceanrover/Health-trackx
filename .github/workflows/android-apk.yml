@@ -106,18 +106,32 @@ jobs:
             echo "Building debug-signed APK (release signing secrets not provided)"
           fi
 
+          set -o pipefail
+          GRADLE_TASK="assembleDebug"
+          GRADLE_EXTRA_ARGS=""
+          APK_SEARCH_DIR="android/app/build/outputs/apk/debug"
           if [ "$USE_RELEASE_SIGNING" = "true" ]; then
-            (cd android && ./gradlew assembleRelease --no-daemon --stacktrace --info \
-              -PversionCode="$VERSION_CODE" \
-              -PversionName="$APP_VERSION" \
-              -PkeystoreFile=release.keystore)
-          else
-            (cd android && ./gradlew assembleDebug --no-daemon --stacktrace --info \
-              -PversionCode="$VERSION_CODE" \
-              -PversionName="$APP_VERSION")
+            GRADLE_TASK="assembleRelease"
+            GRADLE_EXTRA_ARGS="-PkeystoreFile=release.keystore"
+            APK_SEARCH_DIR="android/app/build/outputs/apk/release"
           fi
 
-          APK_PATH="$(find android/app/build/outputs/apk -name "*.apk" | head -n 1)"
+          if ! (cd android && ./gradlew "$GRADLE_TASK" --no-daemon --stacktrace --console=plain \
+            -PversionCode="$VERSION_CODE" \
+            -PversionName="$APP_VERSION" \
+            $GRADLE_EXTRA_ARGS 2>&1 | tee /tmp/gradle-build.log); then
+            echo "::error::Gradle $GRADLE_TASK failed. Relevant error output:"
+            echo "================ GRADLE FAILURE SUMMARY ================"
+            grep -n -C 5 -E "^FAILURE:|^\* What went wrong:|error:|Execution failed for task" /tmp/gradle-build.log | tail -n 80 || true
+            echo "================ LAST 80 LOG LINES ================"
+            tail -n 80 /tmp/gradle-build.log || true
+            exit 1
+          fi
+
+          APK_PATH="$(find "$APK_SEARCH_DIR" -name "*.apk" 2>/dev/null | head -n 1)"
+          if [ -z "$APK_PATH" ]; then
+            APK_PATH="$(find android/app/build/outputs/apk -name "*.apk" 2>/dev/null | head -n 1)"
+          fi
           if [ -n "$APK_PATH" ] && [ -f "$APK_PATH" ]; then
             cp "$APK_PATH" release-artifacts/Aether-Health.apk
             echo "Successfully copied $APK_PATH to release-artifacts/Aether-Health.apk"
