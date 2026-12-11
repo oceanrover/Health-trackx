@@ -125,7 +125,7 @@ interface HealthContextValue {
   cloudSyncing: boolean;
   cloudError: string | null;
   lastCloudSyncAt: string | null;
-  signInGoogle: () => Promise<{ ok: boolean; error?: string }>;
+  signInGoogle: () => Promise<{ ok: boolean; cancelled?: boolean; error?: string }>;
   signOutAccount: () => Promise<void>;
   syncNowToCloud: () => Promise<{ ok: boolean; error?: string }>;
   enableMotionSensors: () => Promise<SensorPermissionState>;
@@ -1444,7 +1444,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     }
     if (!res.user) {
       if (res.error) setCloudError(res.error);
-      return { ok: false, error: res.error };
+      return { ok: false, cancelled: res.cancelled, error: res.error };
     }
 
     let nextProfile = profile;

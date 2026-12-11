@@ -868,7 +868,7 @@ export function SettingsScreen() {
                     if (!res.opened && res.error) setHcMessage(res.error);
                     else setHcMessage('Health Connect permissions opened.');
                   }}
-                  className="pebble-spring px-3.5 py-1.5 rounded-full text-white font-label text-[11px] font-semibold"
+                  className="pebble-spring px-3.5 py-1.5 rounded-full text-white font-label text-[11px] font-semibold whitespace-nowrap shrink-0"
                   style={{ backgroundColor: 'var(--accent-primary)' }}
                 >
                   Permissions
@@ -879,7 +879,7 @@ export function SettingsScreen() {
                     const summary = await syncHealthConnect();
                     setHcMessage(summary.message ?? null);
                   }}
-                  className="pebble-spring px-3.5 py-1.5 rounded-full oneui-subsurface font-label text-[11px] font-semibold oneui-text-primary"
+                  className="pebble-spring px-3.5 py-1.5 rounded-full oneui-subsurface font-label text-[11px] font-semibold oneui-text-primary whitespace-nowrap shrink-0"
                 >
                   Sync Vitals
                 </button>
@@ -997,16 +997,28 @@ export function SettingsScreen() {
               <button
                 type="button"
                 disabled={checkingUpdate}
-                onClick={() => void checkNow()}
-                className="pebble-spring px-3.5 py-1.5 rounded-full text-white font-label text-[11px] font-semibold disabled:opacity-60"
+                onClick={() => void checkNow({ force: true })}
+                className="pebble-spring px-3.5 py-1.5 rounded-full text-white font-label text-[11px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-60"
                 style={{ backgroundColor: 'var(--accent-primary)' }}
               >
                 {checkingUpdate ? 'Checking...' : 'Check for Updates'}
               </button>
             </div>
             {updateStatusMessage && (
-              <div className="px-4 py-2 font-label text-[11px] oneui-text-secondary">
-                {updateStatusMessage}
+              <div className="px-4 py-2.5 flex flex-col gap-1.5">
+                <p className="font-label text-[11px] oneui-text-secondary leading-relaxed">
+                  {updateStatusMessage}
+                </p>
+                <a
+                  href="https://github.com/oceanrover/Health-trackx/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-label text-[11px] font-semibold"
+                  style={{ color: 'var(--accent-primary)' }}
+                >
+                  <span>Open GitHub Releases</span>
+                  <span className="material-symbols-rounded text-[14px]">open_in_new</span>
+                </a>
               </div>
             )}
           </section>

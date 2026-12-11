@@ -11,12 +11,23 @@ const FALLBACK_APP_VERSION = '1.0.0';
 interface AppUpdaterNativePlugin {
   canRequestPackageInstalls(): Promise<{ allowed: boolean }>;
   openUnknownAppSourcesSettings(): Promise<{ opened: boolean; error?: string }>;
+  checkLatestRelease(): Promise<{
+    ok: boolean;
+    statusCode: number;
+    release?: GitHubLatestReleasePayload;
+  }>;
   cancelDownload(): Promise<{ cancelled: boolean }>;
   downloadAndInstallApk(opts: {
     url: string;
     fileName?: string;
-  }): Promise<{ status: 'installing' | 'permission_required' | 'cancelled'; filePath?: string }>;
-  installCachedApk(): Promise<{ status: 'installing' | 'permission_required' | 'missing' }>;
+  }): Promise<{
+    status: 'installing' | 'permission_required' | 'signature_mismatch' | 'cancelled';
+    filePath?: string;
+  }>;
+  installCachedApk(): Promise<{
+    status: 'installing' | 'permission_required' | 'signature_mismatch' | 'missing';
+    filePath?: string;
+  }>;
   addListener(
     eventName: 'downloadProgress',
     listenerFunc: (data: {
@@ -67,18 +78,19 @@ export interface ApkDownloadProgress {
   totalBytes: number;
 }
 
-interface GitHubReleaseAsset {
+export interface GitHubReleaseAsset {
   name?: string;
   browser_download_url?: string;
   size?: number;
 }
 
-interface GitHubLatestReleasePayload {
+export interface GitHubLatestReleasePayload {
   tag_name?: string;
   name?: string;
   body?: string;
   html_url?: string;
   published_at?: string;
+  draft?: boolean;
   assets?: GitHubReleaseAsset[];
 }
 
@@ -112,6 +124,70 @@ export function compareSemver(a: string, b: string): number {
     return pa.hasPrerelease ? -1 : 1;
   }
   return 0;
+}
+
+export function pickBestReleaseFromList(
+  releases: GitHubLatestReleasePayload[]
+): GitHubLatestReleasePayload | null {
+  return (
+    releases.find(
+      (rel) =>
+        !rel.draft &&
+        Boolean(rel.tag_name?.trim()) &&
+        Array.isArray(rel.assets) &&
+        rel.assets.some(
+          (a) => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk')
+        )
+    ) ??
+    releases.find((rel) => !rel.draft && Boolean(rel.tag_name?.trim())) ??
+    null
+  );
+}
+
+export function evaluateReleasePayload(
+  payload: GitHubLatestReleasePayload,
+  currentVersion: string
+): UpdateCheckResult {
+  const rawTag = payload.tag_name?.trim();
+  if (!rawTag) {
+    return {
+      status: 'error',
+      currentVersion,
+      message: 'Latest release metadata is missing a version tag.',
+    };
+  }
+
+  const cleanVersion = rawTag.replace(/^v/i, '');
+  const apkAsset =
+    payload.assets?.find(
+      (asset) =>
+        typeof asset.name === 'string' &&
+        asset.name.toLowerCase().endsWith('.apk') &&
+        typeof asset.browser_download_url === 'string'
+    ) ?? null;
+
+  if (compareSemver(cleanVersion, currentVersion) > 0) {
+    return {
+      status: 'update_available',
+      currentVersion,
+      release: {
+        versionTag: rawTag.startsWith('v') || rawTag.startsWith('V') ? rawTag : `v${rawTag}`,
+        versionNumber: cleanVersion,
+        notes: payload.body?.trim() || 'Performance improvements and bug fixes.',
+        apkUrl: apkAsset?.browser_download_url ?? null,
+        apkName: apkAsset?.name ?? 'Aether-Health.apk',
+        apkSizeBytes: typeof apkAsset?.size === 'number' ? apkAsset.size : null,
+        releaseUrl: payload.html_url || GITHUB_RELEASES_WEB_URL,
+        publishedAt: payload.published_at ?? null,
+      },
+    };
+  }
+
+  return {
+    status: 'up_to_date',
+    currentVersion,
+    latestTag: rawTag,
+  };
 }
 
 export async function getCurrentAppVersion(): Promise<{
@@ -173,6 +249,9 @@ async function setLastCheckTimestamp(ts: number): Promise<void> {
   }
 }
 
+export const GITHUB_RELEASES_WEB_URL =
+  'https://github.com/oceanrover/Health-trackx/releases/latest';
+
 export async function checkForAppUpdate(options?: {
   force?: boolean;
 }): Promise<UpdateCheckResult> {
@@ -194,12 +273,49 @@ export async function checkForAppUpdate(options?: {
     };
   }
 
+  // Prefer native Android HttpURLConnection first to avoid WebView CORS/cache issues
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const nativeResp = await AppUpdaterNative.checkLatestRelease();
+      if (nativeResp.ok && nativeResp.release) {
+        await setLastCheckTimestamp(Date.now());
+        return evaluateReleasePayload(nativeResp.release, currentVersion);
+      }
+      if (!nativeResp.ok && nativeResp.statusCode === 404) {
+        return {
+          status: 'error',
+          currentVersion,
+          message:
+            'No public release accessible. If oceanrover/Health-trackx is Private, make it Public or download from GitHub Releases in your browser.',
+        };
+      }
+      if (!nativeResp.ok && (nativeResp.statusCode === 403 || nativeResp.statusCode === 429)) {
+        return {
+          status: 'error',
+          currentVersion,
+          message: 'GitHub API rate limit reached. Please try again in a few minutes.',
+        };
+      }
+      if (!nativeResp.ok && nativeResp.statusCode > 0) {
+        return {
+          status: 'error',
+          currentVersion,
+          message: `Update check failed (HTTP ${nativeResp.statusCode}).`,
+        };
+      }
+    } catch {
+      // Fall through to Web fetch fallback below
+    }
+  }
+
   const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+  const timeoutId = window.setTimeout(() => controller.abort(), 12000);
 
   try {
+    let payload: GitHubLatestReleasePayload | null = null;
     const response = await fetch(GITHUB_RELEASES_LATEST_URL, {
       method: 'GET',
+      cache: 'no-store',
       headers: {
         Accept: 'application/vnd.github+json',
       },
@@ -207,75 +323,49 @@ export async function checkForAppUpdate(options?: {
     });
 
     if (response.status === 404) {
-      await setLastCheckTimestamp(Date.now());
-      return {
-        status: 'error',
-        currentVersion,
-        message: 'No published GitHub releases found yet for oceanrover/Health-trackx.',
-      };
-    }
+      const listRes = await fetch(
+        'https://api.github.com/repos/oceanrover/Health-trackx/releases?per_page=5',
+        {
+          method: 'GET',
+          cache: 'no-store',
+          headers: {
+            Accept: 'application/vnd.github+json',
+          },
+          signal: controller.signal,
+        }
+      );
 
-    if (response.status === 403 || response.status === 429) {
+      if (listRes.ok) {
+        const listPayload = (await listRes.json()) as GitHubLatestReleasePayload[];
+        payload = pickBestReleaseFromList(listPayload);
+      }
+
+      if (!payload) {
+        return {
+          status: 'error',
+          currentVersion,
+          message:
+            'No public release accessible. If oceanrover/Health-trackx is Private, make it Public or download from GitHub Releases in your browser.',
+        };
+      }
+    } else if (response.status === 403 || response.status === 429) {
       return {
         status: 'error',
         currentVersion,
         message: 'GitHub API rate limit reached. Please try again in a few minutes.',
       };
-    }
-
-    if (!response.ok) {
+    } else if (!response.ok) {
       return {
         status: 'error',
         currentVersion,
         message: `Update check failed (HTTP ${response.status}).`,
       };
+    } else {
+      payload = (await response.json()) as GitHubLatestReleasePayload;
     }
 
-    const payload = (await response.json()) as GitHubLatestReleasePayload;
     await setLastCheckTimestamp(Date.now());
-
-    const rawTag = payload.tag_name?.trim();
-    if (!rawTag) {
-      return {
-        status: 'error',
-        currentVersion,
-        message: 'Latest release metadata is missing a version tag.',
-      };
-    }
-
-    const cleanVersion = rawTag.replace(/^v/i, '');
-    const apkAsset =
-      payload.assets?.find(
-        (asset) =>
-          typeof asset.name === 'string' &&
-          asset.name.toLowerCase().endsWith('.apk') &&
-          typeof asset.browser_download_url === 'string'
-      ) ?? null;
-
-    if (compareSemver(cleanVersion, currentVersion) > 0) {
-      return {
-        status: 'update_available',
-        currentVersion,
-        release: {
-          versionTag: rawTag.startsWith('v') || rawTag.startsWith('V') ? rawTag : `v${rawTag}`,
-          versionNumber: cleanVersion,
-          notes: payload.body?.trim() || 'Performance improvements and bug fixes.',
-          apkUrl: apkAsset?.browser_download_url ?? null,
-          apkName: apkAsset?.name ?? 'Aether-Health.apk',
-          apkSizeBytes: typeof apkAsset?.size === 'number' ? apkAsset.size : null,
-          releaseUrl:
-            payload.html_url ||
-            'https://github.com/oceanrover/Health-trackx/releases/latest',
-          publishedAt: payload.published_at ?? null,
-        },
-      };
-    }
-
-    return {
-      status: 'up_to_date',
-      currentVersion,
-      latestTag: rawTag,
-    };
+    return evaluateReleasePayload(payload, currentVersion);
   } catch (err) {
     const isAbort = err instanceof DOMException && err.name === 'AbortError';
     return {
@@ -314,7 +404,7 @@ export async function downloadAndInstallApkUpdate(
   url: string,
   fileName: string,
   onProgress: (progress: ApkDownloadProgress) => void
-): Promise<'installing' | 'permission_required' | 'cancelled'> {
+): Promise<'installing' | 'permission_required' | 'signature_mismatch' | 'cancelled'> {
   if (!Capacitor.isNativePlatform()) {
     throw new Error('In-app APK installation is only available on Android devices.');
   }
@@ -337,7 +427,7 @@ export async function downloadAndInstallApkUpdate(
 }
 
 export async function installCachedApkUpdate(): Promise<
-  'installing' | 'permission_required' | 'missing'
+  'installing' | 'permission_required' | 'signature_mismatch' | 'missing'
 > {
   if (!Capacitor.isNativePlatform()) return 'missing';
   const result = await AppUpdaterNative.installCachedApk();

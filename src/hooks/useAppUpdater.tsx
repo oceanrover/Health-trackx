@@ -25,6 +25,7 @@ export type UpdateDownloadState =
   | 'idle'
   | 'downloading'
   | 'permission_required'
+  | 'signature_mismatch'
   | 'installing'
   | 'error';
 
@@ -80,36 +81,54 @@ export function AppUpdaterProvider({
   }, []);
 
   const checkNow = useCallback(async (opts?: { force?: boolean; silent?: boolean }) => {
-    const force = Boolean(opts?.force);
+    const force = opts?.force ?? true;
     const silent = Boolean(opts?.silent);
     setChecking(true);
     if (!silent) {
       setStatusMessage(null);
     }
 
-    const result = await checkForAppUpdate({ force });
-    setCurrentVersion(result.currentVersion);
-    setChecking(false);
+    try {
+      const result = await checkForAppUpdate({ force });
+      setCurrentVersion(result.currentVersion);
 
-    if (result.status === 'update_available') {
-      setAvailableRelease(result.release);
-      setDownloadState('idle');
-      setDownloadError(null);
-      setProgress({ progress: 0, bytesDownloaded: 0, totalBytes: result.release.apkSizeBytes ?? -1 });
-      setSheetOpen(true);
-      setStatusMessage(`Update ${result.release.versionTag} available`);
-      return;
-    }
-
-    if (result.status === 'up_to_date') {
-      if (!silent) {
-        setStatusMessage(`You're up to date (v${result.currentVersion}).`);
+      if (result.status === 'update_available') {
+        setAvailableRelease(result.release);
+        setDownloadState('idle');
+        setDownloadError(null);
+        setProgress({
+          progress: 0,
+          bytesDownloaded: 0,
+          totalBytes: result.release.apkSizeBytes ?? -1,
+        });
+        setSheetOpen(true);
+        setStatusMessage(`Update ${result.release.versionTag} available`);
+        return;
       }
-      return;
-    }
 
-    if ((result.status === 'offline' || result.status === 'error') && !silent) {
-      setStatusMessage(result.message);
+      if (result.status === 'up_to_date') {
+        if (!silent) {
+          setStatusMessage(`You're up to date (v${result.currentVersion}).`);
+        }
+        return;
+      }
+
+      if (result.status === 'cooldown') {
+        if (!silent) {
+          setStatusMessage(`Checked recently (v${result.currentVersion}).`);
+        }
+        return;
+      }
+
+      if ((result.status === 'offline' || result.status === 'error') && !silent) {
+        setStatusMessage(result.message);
+      }
+    } catch (err) {
+      if (!silent) {
+        setStatusMessage(err instanceof Error ? err.message : 'Unable to check for updates.');
+      }
+    } finally {
+      setChecking(false);
     }
   }, []);
 
@@ -126,12 +145,18 @@ export function AppUpdaterProvider({
     if (downloadState !== 'permission_required' || !sheetOpen) return;
     return subscribeAppResume(() => {
       void canInstallUnknownApps().then(async (allowed) => {
-        if (allowed) {
+        if (!allowed) return;
+        try {
           const status = await installCachedApkUpdate();
           if (status === 'installing') {
             setDownloadState('installing');
             setDownloadError(null);
           }
+        } catch (err) {
+          setDownloadState('error');
+          setDownloadError(
+            err instanceof Error ? err.message : 'Unable to start the Android installer.'
+          );
         }
       });
     });
@@ -177,6 +202,11 @@ export function AppUpdaterProvider({
         setDownloadState('idle');
       } else if (outcome === 'permission_required') {
         setDownloadState('permission_required');
+      } else if (outcome === 'signature_mismatch') {
+        setDownloadState('signature_mismatch');
+        setDownloadError(
+          'This update APK uses a different signing key than your installed app (typical between debug CI builds). Uninstall the old app first after backing up, or install directly from GitHub Releases.'
+        );
       } else {
         setDownloadState('installing');
       }
@@ -206,6 +236,11 @@ export function AppUpdaterProvider({
       } else if (status === 'permission_required') {
         setDownloadState('permission_required');
         await openUnknownAppsSettings();
+      } else if (status === 'signature_mismatch') {
+        setDownloadState('signature_mismatch');
+        setDownloadError(
+          'This update APK uses a different signing key than your installed app. Uninstall the old app first or download from GitHub Releases.'
+        );
       } else {
         await startUpdate();
       }

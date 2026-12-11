@@ -203,6 +203,42 @@ export function UpdateBottomSheet() {
               </div>
             )}
 
+            {/* Signing mismatch explanation */}
+            {downloadState === 'signature_mismatch' && (
+              <div
+                className="rounded-[20px] p-4 flex flex-col gap-3 border"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, #F59E0B 10%, transparent)',
+                  borderColor: 'color-mix(in srgb, #F59E0B 35%, transparent)',
+                }}
+              >
+                <div className="flex items-start gap-2.5">
+                  <span className="material-symbols-rounded text-[20px] text-[#F59E0B] shrink-0 mt-0.5">
+                    key_off
+                  </span>
+                  <div className="flex flex-col gap-1">
+                    <p className="font-title text-[13px] font-bold oneui-text-primary">
+                      Different App Signing Key
+                    </p>
+                    <p className="font-body text-[12px] oneui-text-secondary leading-relaxed">
+                      {downloadError ||
+                        'Android blocks upgrading directly because the new APK uses a different signing key. Back up or sync your data, uninstall the older APK, then install the new APK.'}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={availableRelease.apkUrl || availableRelease.releaseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pebble-spring min-h-[42px] rounded-full text-white font-label text-[12px] font-semibold px-4 flex items-center justify-center gap-1.5"
+                  style={{ backgroundColor: 'var(--accent-primary)' }}
+                >
+                  <span className="material-symbols-rounded text-[16px]">open_in_new</span>
+                  <span>Open APK in Browser</span>
+                </a>
+              </div>
+            )}
+
             {/* Installer launched notice */}
             {downloadState === 'installing' && (
               <div
@@ -265,6 +301,45 @@ export function UpdateBottomSheet() {
                   <span className="material-symbols-rounded text-[18px]">download</span>
                   <span>Download APK</span>
                 </a>
+              </div>
+            ) : downloadState === 'signature_mismatch' ? (
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={dismissSheet}
+                  className="pebble-spring min-h-[48px] rounded-full oneui-subsurface font-label text-[14px] font-semibold oneui-text-primary"
+                >
+                  Close
+                </button>
+                <a
+                  href={availableRelease.releaseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pebble-spring min-h-[48px] rounded-full text-white font-label text-[14px] font-semibold flex items-center justify-center gap-1.5"
+                  style={{ backgroundColor: 'var(--accent-primary)' }}
+                >
+                  <span className="material-symbols-rounded text-[18px]">open_in_new</span>
+                  <span>GitHub Release</span>
+                </a>
+              </div>
+            ) : downloadState === 'installing' ? (
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={dismissSheet}
+                  className="pebble-spring min-h-[48px] rounded-full oneui-subsurface font-label text-[14px] font-semibold oneui-text-primary"
+                >
+                  Done
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void retryInstallCached()}
+                  className="pebble-spring min-h-[48px] rounded-full text-white font-label text-[14px] font-semibold flex items-center justify-center gap-1.5"
+                  style={{ backgroundColor: 'var(--accent-primary)' }}
+                >
+                  <span className="material-symbols-rounded text-[18px]">install_mobile</span>
+                  <span>Open Installer</span>
+                </button>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2.5">

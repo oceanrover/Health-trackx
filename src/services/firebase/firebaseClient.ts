@@ -31,15 +31,28 @@ import type {
   UserProfile,
   WeightEntry,
 } from '../../types/health';
+import {
+  mapFirebaseAuthError as mapFirebaseAuthErrorPure,
+  mapNativeGoogleAuthCancellation,
+} from './authErrors';
+
+export { mapNativeGoogleAuthCancellation };
+
+interface GoogleAuthNativeResult {
+  cancelled?: boolean;
+  inProgress?: boolean;
+  instantAbort?: boolean;
+  elapsedMs?: number;
+  detail?: string;
+  sha1?: string;
+  idToken?: string;
+  id?: string;
+  displayName?: string;
+  photoUrl?: string;
+}
 
 interface GoogleAuthNativePlugin {
-  signIn(opts: { serverClientId: string }): Promise<{
-    cancelled?: boolean;
-    idToken?: string;
-    id?: string;
-    displayName?: string;
-    photoUrl?: string;
-  }>;
+  signIn(opts: { serverClientId: string }): Promise<GoogleAuthNativeResult>;
   signOut(): Promise<void>;
 }
 
@@ -156,101 +169,100 @@ export async function consumeGoogleRedirectResult(): Promise<{
   }
 }
 
-function mapFirebaseAuthError(error: unknown): string {
-  const code =
-    typeof error === 'object' && error !== null && 'code' in error
-      ? String((error as { code?: string }).code)
-      : '';
-  const msg = error instanceof Error ? error.message : String(error ?? '');
-
-  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-    return 'Google sign-in was cancelled.';
-  }
-  if (code === 'auth/unauthorized-domain') {
-    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
-    return `Domain "${host}" is not authorized in Firebase Auth settings.`;
-  }
-  if (code === 'auth/network-request-failed') {
-    return 'Network error while connecting to Google. Check your internet connection.';
-  }
-  if (code === 'auth/popup-blocked') {
-    return 'Browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
-  }
-  if (code === 'auth/operation-not-supported-in-this-environment') {
-    return 'Google Sign-In popup is blocked by this browser environment.';
-  }
-  if (code === 'NO_CREDENTIAL' || msg.includes('NO_CREDENTIAL')) {
-    return 'No Google account credential available on this phone, or your APK SHA-1 fingerprint is not yet added in Firebase Console.';
-  }
-  return msg || 'Google Sign-In failed.';
+export function mapFirebaseAuthError(error: unknown): string {
+  const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+  return mapFirebaseAuthErrorPure(error, host);
 }
 
-export async function signInWithGoogle(): Promise<{
+export interface GoogleSignInOutcome {
   user: User | null;
   redirected?: boolean;
+  cancelled?: boolean;
   error?: string;
-}> {
-  if (Capacitor.isNativePlatform()) {
+}
+
+let inFlightGoogleSignIn: Promise<GoogleSignInOutcome> | null = null;
+
+export function signInWithGoogle(): Promise<GoogleSignInOutcome> {
+  if (inFlightGoogleSignIn) {
+    return inFlightGoogleSignIn;
+  }
+
+  const run = (async (): Promise<GoogleSignInOutcome> => {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const serverClientId = firebaseConfig.oAuthClientId;
+        if (!serverClientId) {
+          return {
+            user: null,
+            error: 'Missing Google OAuth Client ID in Firebase configuration.',
+          };
+        }
+        const nativeResult = await GoogleAuthNative.signIn({ serverClientId });
+        if (nativeResult.cancelled) {
+          const mapped = mapNativeGoogleAuthCancellation(nativeResult);
+          return {
+            user: null,
+            cancelled: mapped.cancelled,
+            error: mapped.error,
+          };
+        }
+        if (!nativeResult.idToken) {
+          return {
+            user: null,
+            error: 'Google did not return an ID token. Please try again.',
+          };
+        }
+        const credential = GoogleAuthProvider.credential(nativeResult.idToken);
+        const userCred = await signInWithCredential(auth, credential);
+        return { user: userCred.user };
+      } catch (error) {
+        return {
+          user: null,
+          error: mapFirebaseAuthError(error),
+        };
+      }
+    }
+
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
     try {
-      const serverClientId = firebaseConfig.oAuthClientId;
-      if (!serverClientId) {
-        return {
-          user: null,
-          error: 'Missing Google OAuth Client ID in Firebase configuration.',
-        };
-      }
-      const nativeResult = await GoogleAuthNative.signIn({ serverClientId });
-      if (nativeResult.cancelled) {
-        return { user: null, error: 'Google sign-in was cancelled.' };
-      }
-      if (!nativeResult.idToken) {
-        return {
-          user: null,
-          error: 'Google did not return an ID token. Please try again.',
-        };
-      }
-      const credential = GoogleAuthProvider.credential(nativeResult.idToken);
-      const userCred = await signInWithCredential(auth, credential);
-      return { user: userCred.user };
+      const credential = await signInWithPopup(auth, provider);
+      return { user: credential.user };
     } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: string }).code)
+          : '';
+
+      const isTopWindow = typeof window !== 'undefined' && window.self === window.top;
+      if (
+        isTopWindow &&
+        (code === 'auth/popup-blocked' ||
+          code === 'auth/operation-not-supported-in-this-environment')
+      ) {
+        try {
+          await signInWithRedirect(auth, provider);
+          return { user: null, redirected: true };
+        } catch (redirectError) {
+          return { user: null, error: mapFirebaseAuthError(redirectError) };
+        }
+      }
+
       return {
         user: null,
+        cancelled: code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request',
         error: mapFirebaseAuthError(error),
       };
     }
-  }
+  })();
 
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
+  inFlightGoogleSignIn = run.finally(() => {
+    inFlightGoogleSignIn = null;
+  });
 
-  try {
-    const credential = await signInWithPopup(auth, provider);
-    return { user: credential.user };
-  } catch (error) {
-    const code =
-      typeof error === 'object' && error !== null && 'code' in error
-        ? String((error as { code?: string }).code)
-        : '';
-
-    const isTopWindow = typeof window !== 'undefined' && window.self === window.top;
-    if (
-      isTopWindow &&
-      (code === 'auth/popup-blocked' ||
-        code === 'auth/operation-not-supported-in-this-environment')
-    ) {
-      try {
-        await signInWithRedirect(auth, provider);
-        return { user: null, redirected: true };
-      } catch (redirectError) {
-        return { user: null, error: mapFirebaseAuthError(redirectError) };
-      }
-    }
-
-    return {
-      user: null,
-      error: mapFirebaseAuthError(error),
-    };
-  }
+  return inFlightGoogleSignIn;
 }
 
 export async function signOutGoogle(): Promise<void> {

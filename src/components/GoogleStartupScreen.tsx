@@ -6,14 +6,17 @@ export function GoogleStartupScreen() {
   const { signInGoogle, continueWithoutGoogle, cloudError } = useHealth();
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [localCancelled, setLocalCancelled] = useState(false);
 
   const errorText = localError || cloudError;
 
   const handleGoogleSignIn = async () => {
     setBusy(true);
     setLocalError(null);
+    setLocalCancelled(false);
     const res = await signInGoogle();
     if (!res.ok && res.error) {
+      setLocalCancelled(Boolean(res.cancelled));
       setLocalError(res.error);
     }
     setBusy(false);
@@ -181,11 +184,17 @@ export function GoogleStartupScreen() {
             <div
               className="rounded-[18px] p-3.5 flex items-start gap-2.5"
               style={{
-                backgroundColor: 'color-mix(in srgb, #EF4444 12%, transparent)',
+                backgroundColor: localCancelled
+                  ? 'color-mix(in srgb, #F59E0B 12%, transparent)'
+                  : 'color-mix(in srgb, #EF4444 12%, transparent)',
               }}
             >
-              <span className="material-symbols-rounded text-[18px] text-[#EF4444] shrink-0 mt-0.5">
-                error
+              <span
+                className={`material-symbols-rounded text-[18px] shrink-0 mt-0.5 ${
+                  localCancelled ? 'text-[#F59E0B]' : 'text-[#EF4444]'
+                }`}
+              >
+                {localCancelled ? 'info' : 'error'}
               </span>
               <p className="font-body text-[12px] oneui-text-primary leading-relaxed">
                 {errorText}
