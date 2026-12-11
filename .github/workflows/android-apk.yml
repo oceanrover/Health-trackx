@@ -103,7 +103,7 @@ jobs:
               rm -f android/app/release.keystore
             fi
           else
-            echo "::warning::One or more release signing secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) are missing; falling back to debug-signed APK"
+            echo "Building debug-signed APK (release signing secrets not provided)"
           fi
 
           if [ "$USE_RELEASE_SIGNING" = "true" ]; then
