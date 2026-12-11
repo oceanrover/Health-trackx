@@ -66,27 +66,22 @@ const MEAL_PRESETS = [
 function StatusPill({ status }: { status: string }) {
   const granted = status === 'granted' || status === 'running';
   const denied = status === 'denied';
+  const color = granted ? '#25C77A' : denied ? '#EF4444' : 'var(--text-secondary)';
+  const label = granted
+    ? 'Granted'
+    : denied
+    ? 'Denied'
+    : status === 'unavailable'
+    ? 'Unavailable'
+    : status === 'not_connected'
+    ? 'Not Connected'
+    : 'Prompt';
   return (
     <span
-      className="px-2.5 py-1 rounded-full font-label text-[11px] font-semibold"
-      style={{
-        backgroundColor: granted
-          ? 'color-mix(in srgb, #25C77A 18%, transparent)'
-          : denied
-          ? 'color-mix(in srgb, #EF4444 18%, transparent)'
-          : 'var(--bg-elevated)',
-        color: granted ? '#25C77A' : denied ? '#EF4444' : 'var(--text-secondary)',
-      }}
+      className="font-label text-[12px] font-semibold whitespace-nowrap shrink-0"
+      style={{ color }}
     >
-      {granted
-        ? 'Granted'
-        : denied
-        ? 'Denied'
-        : status === 'unavailable'
-        ? 'Unavailable'
-        : status === 'not_connected'
-        ? 'Not Connected'
-        : 'Prompt'}
+      {label}
     </span>
   );
 }

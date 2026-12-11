@@ -39,11 +39,11 @@ export function InsightsScreen() {
       color: '#25C77A',
       value: `${currentDay.stepsCount.toLocaleString()} steps`,
       sub: bestStepsDay
-        ? `Best day: ${bestStepsDay.stepsCount.toLocaleString()} · ${formatDistance(
+        ? `Best: ${bestStepsDay.stepsCount.toLocaleString()} · ${formatDistance(
             stepsDistanceKm,
             settings.units.distance
           )}`
-        : 'Hourly, weekly & 30-day chart',
+        : 'Hourly, weekly & 30-day charts',
     },
     {
       id: 'sleep' as const,
@@ -57,7 +57,7 @@ export function InsightsScreen() {
       sub:
         currentDay.bedtimeLabel && currentDay.wakeLabel
           ? `${currentDay.bedtimeLabel} – ${currentDay.wakeLabel}`
-          : 'Overnight screen-off estimate & bedtime reminder',
+          : 'Overnight screen-off estimate',
     },
     {
       id: 'heart_body' as const,
@@ -108,48 +108,44 @@ export function InsightsScreen() {
         ? 'Ready'
         : 'Not connected',
       sub: currentDay.wearableDeviceName
-        ? `RHR ${currentDay.restingHeartRateBpm ?? '--'} bpm · Last sync ${
+        ? `RHR ${currentDay.restingHeartRateBpm ?? '--'} bpm · Synced ${
             currentDay.lastWearableSyncAt ?? 'today'
           }`
-        : 'Read/write Steps, Sleep, Distance, Weight, Water & Vitals',
+        : 'Steps, Sleep, Distance, Weight & Vitals',
     },
     {
       id: 'customize_home' as const,
-      title: 'Customize Dashboard',
+      title: 'Dashboard Style',
       icon: 'tune',
-      color: '#3E91FF',
-      value: `${settings.accent.toUpperCase()} · ${settings.cardStyle}`,
-      sub: 'Edit Home cards, corner style, text scale & accent',
+      color: 'var(--accent-soft)',
+      value: `${settings.accent.charAt(0).toUpperCase() + settings.accent.slice(1)} · ${
+        settings.cardStyle.charAt(0).toUpperCase() + settings.cardStyle.slice(1)
+      }`,
+      sub: 'Edit Home cards, radius, font scale & accent',
     },
   ];
 
   return (
     <div className="flex flex-col gap-3.5">
-      {/* Insights Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      {/* Insights Bento Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {cards.map((c, idx) => (
-          <RevealOnScroll key={c.id} delayMs={Math.min(idx * 35, 220)}>
+          <RevealOnScroll key={c.id} delayMs={Math.min(idx * 30, 180)}>
             <button
               type="button"
               onClick={() => setActiveSheet(c.id)}
-              className="oneui-card-interactive w-full h-full p-5 flex items-center justify-between gap-4 text-left"
+              className="oneui-card-interactive w-full h-full p-4 md:p-5 flex items-center justify-between gap-3 text-left"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-1.5">
                   <span
-                    className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-                    style={{
-                      backgroundColor: `color-mix(in srgb, ${c.color} 16%, transparent)`,
-                    }}
+                    className="material-symbols-rounded text-[18px] shrink-0"
+                    style={{ color: c.color }}
+                    aria-hidden="true"
                   >
-                    <span
-                      className="material-symbols-rounded text-[18px]"
-                      style={{ color: c.color }}
-                    >
-                      {c.icon}
-                    </span>
+                    {c.icon}
                   </span>
-                  <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                  <span className="font-label text-[12px] font-semibold oneui-text-secondary truncate">
                     {c.title}
                   </span>
                 </div>
@@ -168,133 +164,122 @@ export function InsightsScreen() {
         ))}
       </div>
 
-      {/* Live Cross-Metric Health Intersection Matrix */}
-      <RevealOnScroll delayMs={140}>
-        <section className="oneui-card p-5 flex flex-col gap-3.5">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span
-                className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-                style={{ backgroundColor: 'color-mix(in srgb, #32B5F9 16%, transparent)' }}
-              >
-                <span className="material-symbols-rounded text-[19px] text-[#32B5F9]">
+      {/* Live Cross-Metric Health Intersection Matrix + Reports Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <RevealOnScroll delayMs={100} className="lg:col-span-7">
+          <section className="oneui-card h-full p-5 flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="material-symbols-rounded text-[20px] text-[#32B5F9]" aria-hidden="true">
                   hub
                 </span>
-              </span>
-              <div>
-                <h2 className="font-title text-[15px] font-bold oneui-text-primary">
-                  Health Intersection Matrix
-                </h2>
-                <p className="font-label text-[11px] oneui-text-secondary">
-                  Cross-metric overlap from your last 30 real days ({intersections.sampleDays}{' '}
-                  active)
+                <div>
+                  <h2 className="font-title text-[15px] font-bold oneui-text-primary">
+                    Health Intersection Matrix
+                  </h2>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    30-day overlap across {intersections.sampleDays} logged days
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 divide-x oneui-divider border-t border-b oneui-divider py-3.5">
+              <div className="pr-3">
+                <p className="font-label text-[11px] oneui-text-secondary">All 3 Goals</p>
+                <p className="font-mono text-[22px] font-bold text-[#25C77A] tabular-nums mt-0.5">
+                  {intersections.allThreeGoalsDays}d
+                </p>
+                <p className="font-label text-[10px] oneui-text-secondary mt-0.5">
+                  Steps ∩ Water ∩ Sleep
+                </p>
+              </div>
+
+              <div className="px-3">
+                <p className="font-label text-[11px] oneui-text-secondary">Rested &amp; Active</p>
+                <p className="font-mono text-[22px] font-bold text-[#8B7CFF] tabular-nums mt-0.5">
+                  {intersections.sleepAndStepsGoodDays}d
+                </p>
+                <p className="font-label text-[10px] oneui-text-secondary mt-0.5">
+                  Sleep ∩ Step Goal
+                </p>
+              </div>
+
+              <div className="pl-3">
+                <p className="font-label text-[11px] oneui-text-secondary">Hydrated Motion</p>
+                <p className="font-mono text-[22px] font-bold text-[#32B5F9] tabular-nums mt-0.5">
+                  {intersections.hydrationAndActivityDays}d
+                </p>
+                <p className="font-label text-[10px] oneui-text-secondary mt-0.5">
+                  Water ∩ Workout
                 </p>
               </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
-            <div className="rounded-[18px] oneui-subsurface p-3">
-              <p className="font-label text-[11px] oneui-text-secondary">
-                All 3 Goals
-              </p>
-              <p className="font-mono text-[20px] font-bold text-[#25C77A] tabular-nums mt-0.5">
-                {intersections.allThreeGoalsDays}d
-              </p>
-              <p className="font-label text-[10px] oneui-text-secondary">
-                Steps ∩ Water ∩ Sleep
-              </p>
-            </div>
-
-            <div className="rounded-[18px] oneui-subsurface p-3">
-              <p className="font-label text-[11px] oneui-text-secondary">
-                Rested &amp; Active
-              </p>
-              <p className="font-mono text-[20px] font-bold text-[#8B7CFF] tabular-nums mt-0.5">
-                {intersections.sleepAndStepsGoodDays}d
-              </p>
-              <p className="font-label text-[10px] oneui-text-secondary">
-                Sleep ∩ Step Goal
-              </p>
-            </div>
-
-            <div className="rounded-[18px] oneui-subsurface p-3">
-              <p className="font-label text-[11px] oneui-text-secondary">
-                Hydrated Motion
-              </p>
-              <p className="font-mono text-[20px] font-bold text-[#32B5F9] tabular-nums mt-0.5">
-                {intersections.hydrationAndActivityDays}d
-              </p>
-              <p className="font-label text-[10px] oneui-text-secondary">
-                Water ∩ 3k+ / Workout
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-[18px] oneui-subsurface p-3.5 flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <p className="font-title text-[13px] font-semibold oneui-text-primary">
-                Sleep × Next-Day Steps
-              </p>
-              <p className="font-label text-[11px] oneui-text-secondary">
-                Compares next-day steps after ≥{targets.sleepHrs.toFixed(1)}h sleep vs shorter
-                nights
-              </p>
-            </div>
-            <div className="flex items-center gap-3 font-mono text-[13px] tabular-nums">
-              <div className="text-right">
-                <span className="font-label text-[10px] oneui-text-secondary block">
-                  After Goal Sleep
-                </span>
-                <span className="font-bold text-[#25C77A]">
-                  {intersections.avgStepsAfterGoodSleep !== null
-                    ? `${intersections.avgStepsAfterGoodSleep.toLocaleString()} steps`
-                    : 'Need data'}
-                </span>
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <p className="font-title text-[13px] font-semibold oneui-text-primary">
+                  Sleep × Next-Day Steps
+                </p>
+                <p className="font-label text-[11px] oneui-text-secondary">
+                  Next-day activity after ≥{targets.sleepHrs.toFixed(1)}h sleep vs shorter nights
+                </p>
               </div>
-              <div className="text-right">
-                <span className="font-label text-[10px] oneui-text-secondary block">
-                  After Short Sleep
-                </span>
-                <span className="font-bold oneui-text-primary">
-                  {intersections.avgStepsAfterShortSleep !== null
-                    ? `${intersections.avgStepsAfterShortSleep.toLocaleString()} steps`
-                    : 'Need data'}
-                </span>
+              <div className="flex items-center gap-4 font-mono text-[13px] tabular-nums">
+                <div className="text-right">
+                  <span className="font-label text-[10px] oneui-text-secondary block">
+                    Goal Sleep
+                  </span>
+                  <span className="font-bold text-[#25C77A]">
+                    {intersections.avgStepsAfterGoodSleep !== null
+                      ? `${intersections.avgStepsAfterGoodSleep.toLocaleString()} steps`
+                      : 'Need data'}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="font-label text-[10px] oneui-text-secondary block">
+                    Short Sleep
+                  </span>
+                  <span className="font-bold oneui-text-primary">
+                    {intersections.avgStepsAfterShortSleep !== null
+                      ? `${intersections.avgStepsAfterShortSleep.toLocaleString()} steps`
+                      : 'Need data'}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
-      </RevealOnScroll>
+          </section>
+        </RevealOnScroll>
 
-      {/* Reports & CSV Banner */}
-      <RevealOnScroll delayMs={180}>
-        <button
-          type="button"
-          onClick={() => setActiveSheet('reports')}
-          className="oneui-card-interactive w-full p-5 flex items-center justify-between gap-4 text-left"
-        >
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div
-              className="w-12 h-12 rounded-[18px] flex items-center justify-center text-white shrink-0"
-              style={{ backgroundColor: 'var(--accent-primary)' }}
-            >
-              <span className="material-symbols-rounded text-[24px]">summarize</span>
+        {/* Weekly & Monthly Reports Card */}
+        <RevealOnScroll delayMs={140} className="lg:col-span-5">
+          <button
+            type="button"
+            onClick={() => setActiveSheet('reports')}
+            className="oneui-card-interactive w-full h-full p-5 flex items-center justify-between gap-4 text-left"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div
+                className="w-12 h-12 rounded-[16px] flex items-center justify-center text-white shrink-0"
+                style={{ backgroundColor: 'var(--accent-primary)' }}
+              >
+                <span className="material-symbols-rounded text-[24px]">summarize</span>
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-title text-[16px] font-bold oneui-text-primary">
+                  Weekly &amp; Monthly Reports
+                </h2>
+                <p className="font-body text-[12px] oneui-text-secondary mt-1 leading-relaxed">
+                  Compare 7-day vs 30-day averages and export your full health history as CSV.
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h2 className="font-title text-[16px] font-bold oneui-text-primary">
-                Weekly &amp; Monthly Reports
-              </h2>
-              <p className="font-body text-[12px] oneui-text-secondary mt-0.5">
-                Compare 7-day vs 30-day averages and export full CSV log
-              </p>
-            </div>
-          </div>
-          <span className="material-symbols-rounded text-[22px] oneui-text-secondary shrink-0">
-            chevron_right
-          </span>
-        </button>
-      </RevealOnScroll>
+            <span className="material-symbols-rounded text-[22px] oneui-text-secondary shrink-0">
+              chevron_right
+            </span>
+          </button>
+        </RevealOnScroll>
+      </div>
     </div>
   );
 }

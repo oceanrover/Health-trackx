@@ -69,3 +69,24 @@ export function mapFirebaseAuthError(error: unknown, hostname = 'this domain'): 
   }
   return msg || 'Google Sign-In failed.';
 }
+
+export function extractSha1Fingerprint(message: string | null | undefined): {
+  summary: string;
+  sha1: string | null;
+} {
+  if (!message) return { summary: '', sha1: null };
+  const match = message.match(/\b([0-9A-F]{2}(?::[0-9A-F]{2}){19})\b/i);
+  if (!match) {
+    return { summary: message, sha1: null };
+  }
+  const sha1 = match[1].toUpperCase();
+  const cleaned = message
+    .replace(/\(\s*APK SHA-1:\s*[0-9A-F:]+\s*\)/gi, '')
+    .replace(/APK SHA-1:\s*[0-9A-F:]+\s*(?:\([^)]*\))?\.?/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return {
+    summary: cleaned || message,
+    sha1,
+  };
+}

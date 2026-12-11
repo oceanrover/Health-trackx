@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  extractSha1Fingerprint,
   mapFirebaseAuthError,
   mapNativeGoogleAuthCancellation,
 } from './authErrors';
@@ -52,4 +53,13 @@ test('Firebase auth error mapper formats popup cancellation and domain errors cl
     mapFirebaseAuthError({ code: 'NO_CREDENTIAL', message: 'NO_CREDENTIAL (APK SHA-1: 12:34)' }),
     /SHA-1: 12:34/
   );
+});
+
+test('extractSha1Fingerprint separates 20-byte SHA-1 hash cleanly for mobile UI wrapping', () => {
+  const fullSha1 = '6F:6D:E3:4F:24:99:46:E7:07:36:AD:03:E1:A2:3F:7C:7E:32:5B:12';
+  const parsed = extractSha1Fingerprint(
+    `No Google account credential available (APK SHA-1: ${fullSha1}).`
+  );
+  assert.equal(parsed.sha1, fullSha1);
+  assert.doesNotMatch(parsed.summary, /6F:6D:E3/);
 });

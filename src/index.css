@@ -2,12 +2,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-oneui-bg: #000000;
-  --color-oneui-surface: #17171A;
-  --color-oneui-surface-elevated: #222227;
-  --color-oneui-surface-hover: #2A2A30;
-  --color-oneui-blue: #0381FE;
-  --color-oneui-blue-soft: #3E91FF;
+  --color-oneui-bg: #050608;
+  --color-oneui-surface: #111318;
+  --color-oneui-surface-elevated: #1A1D24;
+  --color-oneui-surface-hover: #22262F;
+  --color-oneui-blue: #0A84FF;
+  --color-oneui-blue-soft: #409CFF;
   --color-oneui-aqua: #32B5F9;
   --color-oneui-green: #25C77A;
   --color-oneui-purple: #8B7CFF;
@@ -22,80 +22,83 @@
 }
 
 :root {
-  --bg-canvas: #000000;
-  --bg-card: #17171A;
-  --bg-elevated: #222227;
-  --bg-hover: #2A2A31;
-  --bg-dock: rgba(25, 25, 29, 0.92);
-  --text-primary: #FAFAFC;
-  --text-secondary: #9898A2;
-  --border-hairline: rgba(255, 255, 255, 0.07);
-  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --accent-primary: #0381FE;
-  --accent-soft: #3E91FF;
-  --accent-glow: rgba(3, 129, 254, 0.42);
-  --card-radius: 26px;
-  --card-radius-hero: 30px;
+  --bg-canvas: #050608;
+  --bg-card: #111318;
+  --bg-elevated: #191C23;
+  --bg-hover: #21252E;
+  --bg-dock: rgba(17, 19, 24, 0.86);
+  --text-primary: #F7F8FA;
+  --text-secondary: #8F96A6;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --accent-primary: #0A84FF;
+  --accent-soft: #409CFF;
+  --accent-glow: rgba(10, 132, 255, 0.34);
+  --card-radius: 24px;
+  --card-radius-hero: 28px;
   --ui-scale: 16px;
 }
 
 :root[data-theme="dark"] {
-  --bg-canvas: #0D0F14;
-  --bg-card: #171A21;
-  --bg-elevated: #21252F;
-  --bg-hover: #292E3A;
-  --bg-dock: rgba(23, 26, 33, 0.92);
+  --bg-canvas: #0B0E14;
+  --bg-card: #131822;
+  --bg-elevated: #1B212E;
+  --bg-hover: #232A3A;
+  --bg-dock: rgba(19, 24, 34, 0.88);
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --border-hairline: rgba(255, 255, 255, 0.085);
+  --border-subtle: rgba(255, 255, 255, 0.085);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
 }
 
 :root[data-theme="light"] {
-  --bg-canvas: #F2F4F8;
+  --bg-canvas: #F5F6FA;
   --bg-card: #FFFFFF;
-  --bg-elevated: #EAEFF6;
-  --bg-hover: #DFE6F0;
-  --bg-dock: rgba(255, 255, 255, 0.92);
+  --bg-elevated: #ECEFF5;
+  --bg-hover: #E2E7F0;
+  --bg-dock: rgba(255, 255, 255, 0.88);
   --text-primary: #0F172A;
-  --text-secondary: #64748B;
+  --text-secondary: #5B6475;
   --border-hairline: rgba(15, 23, 42, 0.08);
-  --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.07);
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
 :root[data-accent="green"] {
   --accent-primary: #12B76A;
   --accent-soft: #25C77A;
-  --accent-glow: rgba(37, 199, 122, 0.42);
+  --accent-glow: rgba(37, 199, 122, 0.34);
 }
 
 :root[data-accent="purple"] {
   --accent-primary: #7C5CFF;
   --accent-soft: #9B85FF;
-  --accent-glow: rgba(139, 124, 255, 0.42);
+  --accent-glow: rgba(124, 92, 255, 0.34);
 }
 
 :root[data-accent="coral"] {
   --accent-primary: #F56630;
   --accent-soft: #FF7A45;
-  --accent-glow: rgba(255, 122, 69, 0.42);
+  --accent-glow: rgba(245, 102, 48, 0.34);
 }
 
 :root[data-accent="teal"] {
   --accent-primary: #0D9488;
   --accent-soft: #2DD4BF;
-  --accent-glow: rgba(45, 212, 191, 0.38);
+  --accent-glow: rgba(13, 148, 136, 0.32);
 }
 
 :root[data-accent="amber"] {
   --accent-primary: #D97706;
   --accent-soft: #FBBF24;
-  --accent-glow: rgba(251, 191, 36, 0.38);
+  --accent-glow: rgba(217, 119, 6, 0.32);
 }
 
 :root[data-card-style="pillowy"] {
-  --card-radius: 28px;
-  --card-radius-hero: 32px;
+  --card-radius: 26px;
+  --card-radius-hero: 30px;
 }
 
 :root[data-card-style="balanced"] {
@@ -104,8 +107,8 @@
 }
 
 :root[data-card-style="compact"] {
-  --card-radius: 13px;
-  --card-radius-hero: 16px;
+  --card-radius: 14px;
+  --card-radius-hero: 18px;
 }
 
 :root[data-font-scale="compact"] {
@@ -126,15 +129,22 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: "DM Sans", sans-serif;
+    letter-spacing: 0.005em;
     min-height: 100%;
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
   .oneui-canvas {
     background-color: var(--bg-canvas);
     background-image:
-      radial-gradient(ellipse 80% 45% at 50% 0%, color-mix(in srgb, var(--accent-primary) 9%, transparent) 0%, transparent 70%);
+      radial-gradient(ellipse 75% 40% at 50% 0%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 0%, transparent 72%);
   }
 
   :root[data-ambient-glow="false"] .oneui-canvas {
@@ -143,15 +153,15 @@
 
   .pebble-spring {
     transition:
-      transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
-      background-color 160ms ease,
-      border-color 160ms ease,
-      filter 160ms ease;
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      opacity 150ms ease;
     will-change: transform;
   }
 
   .pebble-spring:active {
-    transform: scale(0.94);
+    transform: scale(0.96);
   }
 
   .oneui-card {
@@ -160,9 +170,9 @@
     box-shadow: var(--shadow-card);
     border-radius: var(--card-radius);
     transition:
-      transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
-      background-color 160ms ease,
-      border-radius 240ms ease;
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 150ms ease,
+      border-radius 220ms ease;
   }
 
   .oneui-card-hero {
@@ -175,9 +185,9 @@
     box-shadow: var(--shadow-card);
     border-radius: var(--card-radius);
     transition:
-      transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
-      background-color 160ms ease,
-      border-radius 240ms ease;
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 150ms ease,
+      border-radius 220ms ease;
     will-change: transform;
   }
 
@@ -186,20 +196,19 @@
   }
 
   .oneui-card-interactive:active {
-    transform: scale(0.94);
+    transform: scale(0.975);
   }
 
   .oneui-dock {
     background-color: var(--bg-dock);
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
     border: 1px solid var(--border-hairline);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   }
 
   .oneui-subsurface {
     background-color: var(--bg-elevated);
-    border: 1px solid var(--border-hairline);
   }
 
   .oneui-text-primary {
@@ -212,6 +221,10 @@
 
   .oneui-divider {
     border-color: var(--border-hairline);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   .material-symbols-rounded,

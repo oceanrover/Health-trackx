@@ -66,13 +66,7 @@ export function UpdateBottomSheet() {
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <span
-                      className="inline-block px-2 py-0.5 rounded-full font-label text-[10px] font-bold uppercase tracking-wider mb-0.5"
-                      style={{
-                        backgroundColor: 'color-mix(in srgb, #25C77A 18%, transparent)',
-                        color: '#25C77A',
-                      }}
-                    >
+                    <span className="block font-label text-[11px] font-bold text-[#25C77A]">
                       Update Available
                     </span>
                     <h2 className="font-headline text-[19px] font-bold oneui-text-primary truncate">
@@ -116,13 +110,15 @@ export function UpdateBottomSheet() {
             </div>
 
             {/* Release notes */}
-            <div className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-1.5">
-              <span className="font-label text-[11px] font-semibold uppercase tracking-wider oneui-text-secondary">
+            <div className="rounded-[18px] oneui-subsurface p-4 flex flex-col gap-1.5">
+              <span className="font-label text-[11px] font-semibold oneui-text-secondary">
                 What&apos;s new
               </span>
               <div className="max-h-40 overflow-y-auto pr-1">
-                <p className="font-body text-[13px] oneui-text-primary leading-relaxed whitespace-pre-wrap">
-                  {availableRelease.notes}
+                <p className="font-body text-[13px] oneui-text-primary leading-relaxed whitespace-pre-wrap break-words">
+                  {availableRelease.notes
+                    .replace(/\*\*(.*?)\*\*/g, '$1')
+                    .replace(/^#{1,3}\s+/gm, '')}
                 </p>
               </div>
             </div>
@@ -259,7 +255,7 @@ export function UpdateBottomSheet() {
             {/* Error message */}
             {downloadState === 'error' && downloadError && (
               <div
-                className="rounded-[20px] p-3.5 flex items-start gap-2.5"
+                className="rounded-[18px] p-3.5 flex items-start gap-2.5 min-w-0 overflow-hidden"
                 style={{
                   backgroundColor: 'color-mix(in srgb, #EF4444 12%, transparent)',
                 }}
@@ -267,7 +263,7 @@ export function UpdateBottomSheet() {
                 <span className="material-symbols-rounded text-[20px] text-[#EF4444] shrink-0">
                   error
                 </span>
-                <p className="font-body text-[12px] oneui-text-primary leading-relaxed">
+                <p className="font-body text-[12px] oneui-text-primary leading-relaxed min-w-0 flex-1 break-words">
                   {downloadError}
                 </p>
               </div>

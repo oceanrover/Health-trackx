@@ -51,29 +51,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col md:flex-row">
-      {/* Desktop Rail */}
+      {/* Desktop Navigation Rail */}
       <aside className="hidden md:flex md:flex-col md:w-64 lg:w-72 md:shrink-0 md:border-r oneui-divider md:px-5 md:py-7 justify-between sticky top-0 h-screen">
         <div>
           <div className="flex items-center gap-3 px-2 mb-8">
-            <div
-              className="w-10 h-10 rounded-[14px] flex items-center justify-center text-white shadow-md"
-              style={{
-                background: 'linear-gradient(135deg, var(--accent-primary), #25C77A)',
-              }}
-            >
-              <span className="material-symbols-rounded text-[21px]">ecg_heart</span>
-            </div>
-            <div>
-              <h1 className="font-display text-[17px] font-bold tracking-tight oneui-text-primary leading-tight">
+            <svg className="w-9 h-9 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="11" fill="var(--bg-elevated)" />
+              <path
+                d="M6 19.5H12L15.5 11L19.5 25L23.5 15L26 19.5H30"
+                stroke="var(--accent-primary)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <div className="min-w-0">
+              <h1 className="font-display text-[17px] font-extrabold tracking-tight oneui-text-primary leading-tight whitespace-nowrap">
                 Aether Health
               </h1>
-              <p className="font-label text-[11px] oneui-text-secondary">
-                Hardware Wellness
+              <p className="font-label text-[11px] oneui-text-secondary whitespace-nowrap">
+                Sensor &amp; Cloud Wellness
               </p>
             </div>
           </div>
 
-          <nav aria-label="Primary desktop navigation" className="flex flex-col gap-1.5">
+          <nav aria-label="Primary desktop navigation" className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const active = activeTab === item.id;
               return (
@@ -81,23 +83,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`pebble-spring flex items-center gap-3 px-4 py-3 rounded-[18px] font-label text-[14px] font-semibold text-left ${
+                  className={`pebble-spring flex items-center gap-3 px-3.5 min-h-[46px] rounded-[16px] font-label text-[14px] font-semibold text-left whitespace-nowrap ${
                     active
                       ? 'text-white'
-                      : 'oneui-text-secondary hover:oneui-text-primary hover:oneui-card'
+                      : 'oneui-text-secondary hover:oneui-text-primary hover:bg-[var(--bg-elevated)]'
                   }`}
                   style={
                     active
                       ? {
                           backgroundColor: 'var(--accent-primary)',
-                          boxShadow: '0 8px 20px var(--accent-glow)',
+                          boxShadow: '0 6px 16px var(--accent-glow)',
                         }
                       : undefined
                   }
                 >
                   <span
-                    className="material-symbols-rounded text-[20px]"
+                    className="material-symbols-rounded text-[20px] shrink-0"
                     style={{ fontVariationSettings: active ? "'FILL' 1" : "'FILL' 0" }}
+                    aria-hidden="true"
                   >
                     {item.icon}
                   </span>
@@ -111,32 +114,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={() => setActiveTab('profile')}
-          className="pebble-spring oneui-card rounded-[22px] p-3.5 flex items-center gap-3 text-left"
+          className="pebble-spring oneui-card p-3 flex items-center gap-3 text-left min-h-[56px]"
         >
           {avatarSrc ? (
             <img
               src={avatarSrc}
               alt={profile.name}
+              referrerPolicy="no-referrer"
               className="w-10 h-10 rounded-full object-cover shrink-0"
             />
           ) : (
             <div
-              className="w-10 h-10 rounded-full flex items-center justify-center font-headline text-[14px] font-bold text-white shrink-0"
+              className="w-10 h-10 rounded-full flex items-center justify-center font-headline text-[13px] font-bold text-white shrink-0"
               style={{ backgroundColor: 'var(--accent-primary)' }}
             >
               {profile.initials}
             </div>
           )}
-          <div className="min-w-0">
-            <p className="font-title text-[14px] font-semibold oneui-text-primary truncate">
+          <div className="min-w-0 flex-1">
+            <p className="font-title text-[13px] font-semibold oneui-text-primary truncate">
               {profile.name}
             </p>
             <p className="font-label text-[11px] oneui-text-secondary truncate">
               {authUser
                 ? cloudSyncing
-                  ? 'Syncing Google Cloud...'
-                  : 'Google Sync Connected'
-                : 'Settings & Health Connect'}
+                  ? 'Syncing Cloud...'
+                  : 'Google Cloud Active'
+                : 'Profile & Settings'}
             </p>
           </div>
         </button>
@@ -146,24 +150,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 min-w-0 flex flex-col">
         <div ref={sentinelRef} className="h-px w-full pointer-events-none" aria-hidden="true" />
 
+        {/* Slim Sticky Top Header (<= 54px on mobile for 15% sticky cap) */}
         <header
-          className={`sticky top-0 z-30 w-full transition-all duration-200 ${
+          className={`sticky top-0 z-30 w-full transition-colors duration-200 ${
             isScrolled
-              ? 'backdrop-blur-xl bg-[var(--bg-dock)] border-b oneui-divider shadow-sm'
+              ? 'backdrop-blur-xl bg-[var(--bg-dock)] border-b oneui-divider'
               : 'bg-transparent border-b border-transparent'
           }`}
         >
-          <div className="w-full max-w-[430px] md:max-w-3xl mx-auto px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="font-label text-[12px] oneui-text-secondary">
-                {getGreeting()}, {profile.firstName}
-              </p>
-              <h1 className="font-display text-[22px] md:text-[26px] font-bold tracking-tight oneui-text-primary truncate">
+          <div className="w-full max-w-[440px] md:max-w-4xl lg:max-w-5xl mx-auto px-4 md:px-6 h-[54px] flex items-center justify-between gap-3">
+            <div className="min-w-0 flex items-baseline gap-2.5">
+              <h1 className="font-display text-[20px] md:text-[24px] font-extrabold tracking-tight oneui-text-primary truncate">
                 {activeTab === 'home' && 'Today'}
-                {activeTab === 'activity' && 'Activity & Workouts'}
-                {activeTab === 'insights' && 'Insights & Reports'}
+                {activeTab === 'activity' && 'Activity'}
+                {activeTab === 'insights' && 'Insights'}
                 {activeTab === 'profile' && 'Profile & Settings'}
               </h1>
+              <span className="hidden sm:inline font-label text-[12px] oneui-text-secondary whitespace-nowrap">
+                · {getGreeting()}, {profile.firstName}
+              </span>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -171,7 +176,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => void enableMotionSensors()}
-                  className="pebble-spring h-9 px-3 rounded-full oneui-card font-label text-[11px] font-semibold flex items-center gap-1.5"
+                  className="pebble-spring min-h-[38px] px-3 rounded-full oneui-subsurface font-label text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap"
                   style={{ color: 'var(--accent-soft)' }}
                 >
                   <span className="material-symbols-rounded text-[15px]">sensors</span>
@@ -184,8 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setActiveTab('profile')}
                   title={authUser.email || 'Google Sync Connected'}
-                  className="pebble-spring hidden sm:flex h-9 px-3 rounded-full oneui-card font-label text-[11px] font-semibold items-center gap-1.5"
-                  style={{ color: '#25C77A' }}
+                  className="pebble-spring hidden sm:flex min-h-[38px] px-3 rounded-full oneui-subsurface font-label text-[11px] font-semibold items-center gap-1.5 whitespace-nowrap text-[#25C77A]"
                 >
                   <span className="material-symbols-rounded text-[15px]">
                     {cloudSyncing ? 'sync' : 'cloud_done'}
@@ -204,6 +208,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <img
                     src={avatarSrc}
                     alt={profile.name}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -219,10 +224,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* 7-day Compact One UI Calendar Strip (on Home, Activity, Insights) */}
+        {/* Clean 7-day Horizontal Date Selector */}
         {activeTab !== 'profile' && (
-          <div className="w-full max-w-[430px] md:max-w-3xl mx-auto px-4 pt-1 pb-2">
-            <div className="grid grid-cols-7 gap-1.5">
+          <div className="w-full max-w-[440px] md:max-w-4xl lg:max-w-5xl mx-auto px-4 md:px-6 pt-1 pb-2.5">
+            <div className="oneui-card px-1.5 py-1.5 grid grid-cols-7 gap-1">
               {orderedWeekDays.map((day) => {
                 const selected = day.dateKey === selectedDateKey;
                 const isToday = day.dateKey === todayDateKey;
@@ -231,16 +236,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={day.dateKey}
                     type="button"
                     onClick={() => selectDate(day.dateKey)}
-                    className={`pebble-spring py-2 rounded-[18px] flex flex-col items-center justify-center gap-0.5 border ${
+                    className={`pebble-spring min-h-[44px] py-1.5 rounded-[14px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
                       selected
-                        ? 'text-white border-transparent'
-                        : 'oneui-card oneui-text-secondary hover:oneui-text-primary'
+                        ? 'text-white'
+                        : isToday
+                        ? 'oneui-text-primary hover:bg-[var(--bg-elevated)]'
+                        : 'oneui-text-secondary hover:oneui-text-primary hover:bg-[var(--bg-elevated)]'
                     }`}
                     style={
                       selected
                         ? {
                             backgroundColor: 'var(--accent-primary)',
-                            boxShadow: '0 6px 16px var(--accent-glow)',
+                            boxShadow: '0 4px 12px var(--accent-glow)',
                           }
                         : undefined
                     }
@@ -248,17 +255,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <span className="font-label text-[10px] font-medium opacity-80">
                       {day.dayLetter}
                     </span>
-                    <span className="font-mono text-[13px] font-bold tabular-nums">
+                    <span className="font-mono text-[13px] font-bold tabular-nums leading-none">
                       {day.dayNumber}
                     </span>
-                    {isToday && (
-                      <span
-                        className="w-1 h-1 rounded-full"
-                        style={{
-                          backgroundColor: selected ? '#FFFFFF' : 'var(--accent-soft)',
-                        }}
-                      />
-                    )}
                   </button>
                 );
               })}
@@ -266,7 +265,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main className="w-full max-w-[430px] md:max-w-3xl mx-auto px-4 pt-2 pb-28 md:pb-12 flex-1">
+        <main className="w-full max-w-[440px] md:max-w-4xl lg:max-w-5xl mx-auto px-4 md:px-6 pt-1 pb-24 md:pb-12 flex-1">
           {children}
         </main>
       </div>

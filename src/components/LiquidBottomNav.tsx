@@ -17,7 +17,6 @@ export function LiquidBottomNav() {
   const pointerDownRef = useRef(false);
   const didSwipeRef = useRef(false);
   const startXRef = useRef(0);
-  const startIndexRef = useRef(0);
 
   const [dragFraction, setDragFraction] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -45,7 +44,6 @@ export function LiquidBottomNav() {
     pointerDownRef.current = true;
     didSwipeRef.current = false;
     startXRef.current = e.clientX;
-    startIndexRef.current = activeIndex;
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -85,14 +83,11 @@ export function LiquidBottomNav() {
     setDragFraction(null);
   };
 
-  const pillScaleX = isDragging ? 1.12 : 1;
-  const pillScaleY = isDragging ? 0.92 : 1;
-
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[406px] md:hidden z-40">
+    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[416px] md:hidden z-40">
       <nav
         aria-label="Primary navigation"
-        className="oneui-dock rounded-[34px] p-1.5 select-none touch-pan-y"
+        className="oneui-dock rounded-[28px] p-1 select-none touch-pan-y"
       >
         <div
           ref={trackRef}
@@ -102,30 +97,26 @@ export function LiquidBottomNav() {
           onPointerCancel={() => finishGesture()}
           className="relative grid grid-cols-4 items-center"
         >
-          {/* Spring / Bouncy Sliding Active Pill */}
+          {/* Smooth sliding pill */}
           <motion.div
             aria-hidden="true"
             animate={{
               x: `${displayIndex * 100}%`,
-              scaleX: pillScaleX,
-              scaleY: pillScaleY,
+              scaleX: isDragging ? 1.08 : 1,
+              scaleY: isDragging ? 0.94 : 1,
             }}
             transition={
               isDragging
-                ? { type: 'spring', stiffness: 700, damping: 38, mass: 0.5 }
-                : { type: 'spring', stiffness: 420, damping: 21, mass: 0.85 }
+                ? { type: 'spring', stiffness: 650, damping: 36, mass: 0.5 }
+                : { type: 'spring', stiffness: 460, damping: 30, mass: 0.8 }
             }
             className="absolute inset-y-0 left-0 w-1/4 p-0.5 pointer-events-none"
           >
-            <motion.div
-              key={activeTab}
-              initial={{ scaleX: 0.86, scaleY: 0.94 }}
-              animate={{ scaleX: [0.86, 1.07, 1], scaleY: [0.94, 1.03, 1] }}
-              transition={{ duration: 0.38, ease: [0.34, 1.56, 0.64, 1] }}
-              className="w-full h-full rounded-[26px]"
+            <div
+              className="w-full h-full rounded-[22px]"
               style={{
                 backgroundColor: 'var(--accent-primary)',
-                boxShadow: '0 8px 20px var(--accent-glow)',
+                boxShadow: '0 4px 14px var(--accent-glow)',
               }}
             />
           </motion.div>
@@ -142,33 +133,22 @@ export function LiquidBottomNav() {
                     selectTabWithHaptic(item.id);
                   }
                 }}
-                className={`relative z-10 flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[54px] rounded-[26px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] ${
+                className={`relative z-10 flex flex-col items-center justify-center gap-0.5 h-[50px] rounded-[22px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] ${
                   isActive
                     ? 'text-white'
                     : 'oneui-text-secondary hover:oneui-text-primary'
                 }`}
               >
-                <motion.span
-                  animate={
-                    isActive
-                      ? { scale: 1.12, y: -1 }
-                      : { scale: 1, y: 0 }
-                  }
-                  transition={{
-                    type: 'spring',
-                    stiffness: 520,
-                    damping: 14,
-                    mass: 0.75,
-                  }}
-                  className="material-symbols-rounded text-[22px]"
+                <span
+                  className="material-symbols-rounded text-[21px]"
                   style={{
                     fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0",
                   }}
                   aria-hidden="true"
                 >
                   {item.icon}
-                </motion.span>
-                <span className="font-label text-[10px] leading-none font-semibold tracking-wide">
+                </span>
+                <span className="font-label text-[10px] leading-none font-semibold tracking-tight whitespace-nowrap">
                   {item.label}
                 </span>
               </button>

@@ -1,16 +1,16 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 import { useAppUpdater } from '../hooks/useAppUpdater';
 import { useHealth } from '../hooks/useHealth';
+import { extractSha1Fingerprint } from '../services/firebase/authErrors';
 import type {
   AccentTheme,
   CardStyleMode,
-  FontScaleMode,
   GenderOption,
   ThemeMode,
 } from '../types/health';
-import { formatWater, formatWeight } from '../utils/healthMath';
+import { calculateBmi, formatWater, formatWeight } from '../utils/healthMath';
 
 const THEME_OPTIONS: { id: ThemeMode; label: string }[] = [
   { id: 'amoled', label: 'AMOLED' },
@@ -19,7 +19,7 @@ const THEME_OPTIONS: { id: ThemeMode; label: string }[] = [
 ];
 
 const ACCENT_OPTIONS: { id: AccentTheme; label: string; hex: string }[] = [
-  { id: 'blue', label: 'Blue', hex: '#0381FE' },
+  { id: 'blue', label: 'Blue', hex: '#0A84FF' },
   { id: 'green', label: 'Green', hex: '#12B76A' },
   { id: 'purple', label: 'Purple', hex: '#7C5CFF' },
   { id: 'coral', label: 'Coral', hex: '#F56630' },
@@ -33,12 +33,6 @@ const CARD_STYLE_OPTIONS: { id: CardStyleMode; label: string }[] = [
   { id: 'compact', label: 'Compact' },
 ];
 
-const FONT_SCALE_OPTIONS: { id: FontScaleMode; label: string }[] = [
-  { id: 'compact', label: 'Compact' },
-  { id: 'standard', label: 'Standard' },
-  { id: 'large', label: 'Large' },
-];
-
 const GENDER_OPTIONS: { id: GenderOption; label: string }[] = [
   { id: 'female', label: 'Female' },
   { id: 'male', label: 'Male' },
@@ -48,7 +42,7 @@ const GENDER_OPTIONS: { id: GenderOption; label: string }[] = [
 
 function SectionTitle({ title }: { title: string }) {
   return (
-    <h2 className="font-label text-[12px] font-semibold uppercase tracking-wider oneui-text-secondary px-2 mt-3 mb-1.5">
+    <h2 className="font-label text-[12px] font-semibold oneui-text-secondary px-1 mt-2 mb-1.5">
       {title}
     </h2>
   );
@@ -60,7 +54,6 @@ export function SettingsScreen() {
     targets,
     settings,
     unlockedBadges,
-    weightHistory,
     authUser,
     authReady,
     cloudSyncing,
@@ -75,16 +68,12 @@ export function SettingsScreen() {
     updateTheme,
     updateAccent,
     updateCardStyle,
-    updateFontScale,
     toggleAmbientGlow,
-    updateQuickWaterMl,
-    updateWeekStart,
     toggleAutoCloudSync,
     updateNotifications,
     toggleBackgroundStepService,
     connectHealthConnect,
     syncHealthConnect,
-    refreshDeviceAndPermissions,
     setActiveSheet,
     exportBackupJson,
     importBackupJson,
@@ -99,12 +88,28 @@ export function SettingsScreen() {
   const [hcMessage, setHcMessage] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [authCancelled, setAuthCancelled] = useState(false);
+  const [copiedSha1, setCopiedSha1] = useState(false);
+
   const {
     currentVersion,
     checking: checkingUpdate,
     statusMessage: updateStatusMessage,
     checkNow,
   } = useAppUpdater();
+
+  const bmi = calculateBmi(profile.weightKg, profile.heightCm);
+  const parsedCloudError = useMemo(() => extractSha1Fingerprint(cloudError), [cloudError]);
+
+  const handleCopySha1 = async () => {
+    if (!parsedCloudError.sha1) return;
+    try {
+      await navigator.clipboard?.writeText(parsedCloudError.sha1);
+      setCopiedSha1(true);
+      window.setTimeout(() => setCopiedSha1(false), 2000);
+    } catch {
+      // Clipboard unavailable in restricted WebView
+    }
+  };
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -146,36 +151,42 @@ export function SettingsScreen() {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Segmented Sub-Tab Switcher */}
-      <div className="p-1 rounded-[22px] oneui-card flex items-center gap-1 shadow-sm">
+    <div className="flex flex-col gap-3.5">
+      {/* Clean Segmented Sub-Tab Switcher */}
+      <div className="p-1 rounded-[18px] oneui-card grid grid-cols-2 gap-1 max-w-md w-full">
         <button
           type="button"
           onClick={() => setActiveSubTab('profile')}
-          className={`pebble-spring flex-1 py-2.5 rounded-[18px] font-label text-[13px] font-bold transition-all ${
+          className={`pebble-spring min-h-[42px] rounded-[14px] font-label text-[13px] font-semibold transition-colors whitespace-nowrap ${
             activeSubTab === 'profile'
-              ? 'text-white shadow-md'
+              ? 'text-white'
               : 'oneui-text-secondary hover:oneui-text-primary'
           }`}
           style={
             activeSubTab === 'profile'
-              ? { backgroundColor: 'var(--accent-primary)', boxShadow: '0 6px 16px var(--accent-glow)' }
+              ? {
+                  backgroundColor: 'var(--accent-primary)',
+                  boxShadow: '0 4px 12px var(--accent-glow)',
+                }
               : undefined
           }
         >
-          Profile & Cloud
+          Profile &amp; Cloud
         </button>
         <button
           type="button"
           onClick={() => setActiveSubTab('settings')}
-          className={`pebble-spring flex-1 py-2.5 rounded-[18px] font-label text-[13px] font-bold transition-all ${
+          className={`pebble-spring min-h-[42px] rounded-[14px] font-label text-[13px] font-semibold transition-colors whitespace-nowrap ${
             activeSubTab === 'settings'
-              ? 'text-white shadow-md'
+              ? 'text-white'
               : 'oneui-text-secondary hover:oneui-text-primary'
           }`}
           style={
             activeSubTab === 'settings'
-              ? { backgroundColor: 'var(--accent-primary)', boxShadow: '0 6px 16px var(--accent-glow)' }
+              ? {
+                  backgroundColor: 'var(--accent-primary)',
+                  boxShadow: '0 4px 12px var(--accent-glow)',
+                }
               : undefined
           }
         >
@@ -188,863 +199,822 @@ export function SettingsScreen() {
           key="subtab-profile"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-          className="flex flex-col gap-3"
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
         >
-          {/* GOOGLE ACCOUNT & CLOUD SYNC */}
-          <SectionTitle title="Google Account & Cloud Sync" />
-          <RevealOnScroll>
-            <section className="oneui-card divide-y oneui-divider overflow-hidden">
-              {!authReady ? (
-                <div className="p-4 font-label text-[12px] oneui-text-secondary">
-                  Checking Google sign-in session...
-                </div>
-              ) : authUser ? (
-                <>
-                  <div className="p-4 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      {authUser.photoURL ? (
-                        <img
-                          src={authUser.photoURL}
-                          alt={authUser.displayName || 'Google User'}
-                          className="w-11 h-11 rounded-full object-cover shrink-0"
-                        />
-                      ) : (
-                        <div
-                          className="w-11 h-11 rounded-full flex items-center justify-center font-headline text-[15px] font-bold text-white shrink-0"
-                          style={{ backgroundColor: 'var(--accent-primary)' }}
-                        >
-                          {profile.initials}
+          {/* Left Column: Cloud + Personal Details */}
+          <div className="lg:col-span-6 flex flex-col gap-3">
+            <SectionTitle title="Google Account & Cloud Sync" />
+            <RevealOnScroll>
+              <section className="oneui-card divide-y oneui-divider overflow-hidden">
+                {!authReady ? (
+                  <div className="p-4 font-label text-[12px] oneui-text-secondary">
+                    Checking Google sign-in session...
+                  </div>
+                ) : authUser ? (
+                  <>
+                    <div className="p-4 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {authUser.photoURL ? (
+                          <img
+                            src={authUser.photoURL}
+                            alt={authUser.displayName || 'Google User'}
+                            referrerPolicy="no-referrer"
+                            className="w-11 h-11 rounded-full object-cover shrink-0"
+                          />
+                        ) : (
+                          <div
+                            className="w-11 h-11 rounded-full flex items-center justify-center font-headline text-[15px] font-bold text-white shrink-0"
+                            style={{ backgroundColor: 'var(--accent-primary)' }}
+                          >
+                            {profile.initials}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-title text-[14px] font-bold oneui-text-primary truncate">
+                            {authUser.displayName || profile.name}
+                          </p>
+                          <p className="font-label text-[11px] oneui-text-secondary truncate">
+                            {authUser.email}
+                          </p>
                         </div>
-                      )}
-                      <div className="min-w-0">
-                        <p className="font-title text-[14px] font-bold oneui-text-primary truncate">
-                          {authUser.displayName || profile.name}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void signOutAccount()}
+                        className="pebble-spring min-h-[38px] px-3.5 rounded-full oneui-subsurface font-label text-[12px] font-semibold oneui-text-primary shrink-0 whitespace-nowrap"
+                      >
+                        Sign Out
+                      </button>
+                    </div>
+
+                    <div className="px-4 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+                      <div>
+                        <p className="font-title text-[13px] font-semibold oneui-text-primary">
+                          Automatic Cloud Backup
                         </p>
-                        <p className="font-label text-[11px] oneui-text-secondary truncate">
-                          {authUser.email}
+                        <p className="font-label text-[11px] oneui-text-secondary">
+                          {lastCloudSyncAt
+                            ? `Last synced at ${lastCloudSyncAt}`
+                            : 'Syncs profile, daily logs & weight to Firestore'}
                         </p>
                       </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          disabled={cloudSyncing}
+                          onClick={() => void syncNowToCloud()}
+                          className="pebble-spring min-h-[38px] px-3.5 rounded-full text-white font-label text-[12px] font-semibold disabled:opacity-60 whitespace-nowrap"
+                          style={{ backgroundColor: 'var(--accent-primary)' }}
+                        >
+                          {cloudSyncing ? 'Syncing...' : 'Sync Now'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleAutoCloudSync(!settings.autoCloudSync)}
+                          className="pebble-spring min-h-[38px] px-3.5 rounded-full font-label text-[12px] font-semibold whitespace-nowrap"
+                          style={{
+                            backgroundColor: settings.autoCloudSync
+                              ? '#25C77A'
+                              : 'var(--bg-elevated)',
+                            color: settings.autoCloudSync ? '#fff' : 'var(--text-secondary)',
+                          }}
+                        >
+                          {settings.autoCloudSync ? 'Auto' : 'Manual'}
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-title text-[14px] font-bold oneui-text-primary">
+                        Sync with Google Account
+                      </p>
+                      <p className="font-label text-[11px] oneui-text-secondary mt-0.5 leading-relaxed">
+                        Optional cloud backup &amp; cross-device sync for daily metrics and weight logs
+                      </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => void signOutAccount()}
-                      className="pebble-spring px-3 py-1.5 rounded-full oneui-subsurface font-label text-[11px] font-semibold oneui-text-primary shrink-0"
+                      disabled={authBusy}
+                      onClick={async () => {
+                        setAuthBusy(true);
+                        setAuthCancelled(false);
+                        setCopiedSha1(false);
+                        const res = await signInGoogle();
+                        if (!res.ok) {
+                          setAuthCancelled(Boolean(res.cancelled));
+                        }
+                        setAuthBusy(false);
+                      }}
+                      className="pebble-spring min-h-[42px] px-4 rounded-full text-white font-label text-[12px] font-semibold flex items-center gap-2 shrink-0 whitespace-nowrap disabled:opacity-60"
+                      style={{ backgroundColor: 'var(--accent-primary)' }}
                     >
-                      Sign Out
+                      <span className="material-symbols-rounded text-[16px]">login</span>
+                      <span>{authBusy ? 'Connecting...' : 'Continue with Google'}</span>
                     </button>
                   </div>
+                )}
 
-                  <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="font-title text-[13px] font-semibold oneui-text-primary">
-                        Automatic Cloud Backup
-                      </p>
-                      <p className="font-label text-[11px] oneui-text-secondary">
-                        {lastCloudSyncAt
-                          ? `Last synced at ${lastCloudSyncAt}`
-                          : 'Syncs profile, daily logs & weight to Firestore'}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={cloudSyncing}
-                        onClick={() => void syncNowToCloud()}
-                        className="pebble-spring px-3 py-1.5 rounded-full text-white font-label text-[11px] font-semibold disabled:opacity-60"
-                        style={{ backgroundColor: 'var(--accent-primary)' }}
-                      >
-                        {cloudSyncing ? 'Syncing...' : 'Sync Now'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleAutoCloudSync(!settings.autoCloudSync)}
-                        className="pebble-spring px-3 py-1.5 rounded-full font-label text-[11px] font-semibold"
-                        style={{
-                          backgroundColor: settings.autoCloudSync
-                            ? '#25C77A'
-                            : 'var(--bg-elevated)',
-                          color: settings.autoCloudSync ? '#fff' : 'var(--text-secondary)',
-                        }}
-                      >
-                        {settings.autoCloudSync ? 'Auto' : 'Manual'}
-                      </button>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-title text-[14px] font-bold oneui-text-primary">
-                      Sync with Google Account
-                    </p>
-                    <p className="font-label text-[11px] oneui-text-secondary mt-0.5">
-                      Optional cloud backup &amp; cross-device sync for daily metrics and weight logs
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={authBusy}
-                    onClick={async () => {
-                      setAuthBusy(true);
-                      setAuthCancelled(false);
-                      const res = await signInGoogle();
-                      if (!res.ok) {
-                        setAuthCancelled(Boolean(res.cancelled));
-                      }
-                      setAuthBusy(false);
+                {cloudError && (
+                  <div
+                    role="alert"
+                    className="p-3.5 flex flex-col gap-2 min-w-0 overflow-hidden"
+                    style={{
+                      backgroundColor: authCancelled
+                        ? 'color-mix(in srgb, #F59E0B 10%, transparent)'
+                        : 'color-mix(in srgb, #EF4444 10%, transparent)',
                     }}
-                    className="pebble-spring px-4 py-2 rounded-full text-white font-label text-[12px] font-semibold flex items-center gap-2 shrink-0 whitespace-nowrap disabled:opacity-60"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
                   >
-                    <span className="material-symbols-rounded text-[16px]">login</span>
-                    <span>{authBusy ? 'Connecting...' : 'Continue with Google'}</span>
-                  </button>
-                </div>
-              )}
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <span
+                        className={`material-symbols-rounded text-[17px] shrink-0 mt-0.5 ${
+                          authCancelled ? 'text-[#F59E0B]' : 'text-[#EF4444]'
+                        }`}
+                      >
+                        {authCancelled ? 'info' : 'error'}
+                      </span>
+                      <p className="font-body text-[12px] oneui-text-primary leading-relaxed min-w-0 flex-1 break-words">
+                        {parsedCloudError.summary}
+                      </p>
+                    </div>
 
-              {cloudError && (
-                <div
-                  className="mx-4 mb-3.5 rounded-[14px] px-3 py-2.5 flex items-start gap-2"
-                  style={{
-                    backgroundColor: authCancelled
-                      ? 'color-mix(in srgb, #F59E0B 12%, transparent)'
-                      : 'color-mix(in srgb, #EF4444 12%, transparent)',
-                  }}
-                >
-                  <span
-                    className={`material-symbols-rounded text-[17px] shrink-0 mt-0.5 ${
-                      authCancelled ? 'text-[#F59E0B]' : 'text-[#EF4444]'
-                    }`}
-                  >
-                    {authCancelled ? 'info' : 'error'}
-                  </span>
-                  <p className="font-body text-[12px] oneui-text-primary leading-relaxed">
-                    {cloudError}
-                  </p>
-                </div>
-              )}
-            </section>
-          </RevealOnScroll>
+                    {parsedCloudError.sha1 && (
+                      <div className="rounded-[12px] oneui-subsurface px-3 py-2 flex items-center justify-between gap-2 min-w-0">
+                        <code className="font-mono text-[11px] oneui-text-primary break-all min-w-0 flex-1 select-all">
+                          {parsedCloudError.sha1}
+                        </code>
+                        <button
+                          type="button"
+                          onClick={() => void handleCopySha1()}
+                          className="pebble-spring shrink-0 px-2.5 py-1 rounded-full oneui-card font-label text-[11px] font-semibold oneui-text-primary whitespace-nowrap"
+                        >
+                          {copiedSha1 ? 'Copied' : 'Copy SHA-1'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+            </RevealOnScroll>
 
-          {/* PERSONAL PROFILE */}
-          <SectionTitle title="Personal Details" />
-          <section className="oneui-card divide-y oneui-divider overflow-hidden">
-            <div className="p-4 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3.5 min-w-0">
-                <button
-                  type="button"
-                  onClick={() => photoInputRef.current?.click()}
-                  aria-label="Upload profile photo"
-                  className="pebble-spring relative w-14 h-14 rounded-full overflow-hidden oneui-subsurface flex items-center justify-center shrink-0"
-                >
-                  {profile.photoDataUrl ? (
-                    <img
-                      src={profile.photoDataUrl}
-                      alt={profile.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span
-                      className="font-headline text-[18px] font-bold"
-                      style={{ color: 'var(--accent-soft)' }}
-                    >
-                      {profile.initials}
-                    </span>
-                  )}
-                </button>
-                <input
-                  ref={photoInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoUpload}
-                  className="hidden"
-                />
-                <div className="min-w-0 flex-1">
-                  <input
-                    type="text"
-                    value={profile.name}
-                    onChange={(e) => updateProfile({ name: e.target.value })}
-                    maxLength={36}
-                    aria-label="Full name"
-                    className="w-full bg-transparent font-title text-[16px] font-bold oneui-text-primary focus:outline-none border-b border-transparent focus:border-[var(--accent-primary)]"
-                  />
-                  <p className="font-label text-[11px] oneui-text-secondary mt-0.5">
-                    Tap avatar to change photo
-                  </p>
-                </div>
-              </div>
-              {profile.photoDataUrl && (
-                <button
-                  type="button"
-                  onClick={() => updateProfile({ photoDataUrl: null })}
-                  className="font-label text-[11px] oneui-text-secondary hover:oneui-text-primary px-2 py-1"
-                >
-                  Remove
-                </button>
-              )}
-            </div>
-
-            <div className="p-4 grid grid-cols-3 gap-2">
-              <label className="rounded-[16px] oneui-subsurface p-2.5 flex flex-col gap-0.5">
-                <span className="font-label text-[10px] oneui-text-secondary">Height (cm)</span>
-                <input
-                  type="number"
-                  min={100}
-                  max={235}
-                  value={profile.heightCm}
-                  onChange={(e) =>
-                    updateProfile({ heightCm: Math.max(100, Number(e.target.value) || 170) })
-                  }
-                  className="w-full bg-transparent font-mono text-[15px] font-bold oneui-text-primary focus:outline-none tabular-nums"
-                />
-              </label>
-
-              <label className="rounded-[16px] oneui-subsurface p-2.5 flex flex-col gap-0.5">
-                <span className="font-label text-[10px] oneui-text-secondary">
-                  Weight ({settings.units.weight})
-                </span>
-                <p className="font-mono text-[15px] font-bold oneui-text-primary tabular-nums">
-                  {formatWeight(profile.weightKg, settings.units.weight).replace(/ (kg|lb)$/, '')}
-                </p>
-              </label>
-
-              <label className="rounded-[16px] oneui-subsurface p-2.5 flex flex-col gap-0.5">
-                <span className="font-label text-[10px] oneui-text-secondary">Age</span>
-                <input
-                  type="number"
-                  min={12}
-                  max={105}
-                  value={profile.age}
-                  onChange={(e) =>
-                    updateProfile({ age: Math.max(12, Number(e.target.value) || 25) })
-                  }
-                  className="w-full bg-transparent font-mono text-[15px] font-bold oneui-text-primary focus:outline-none tabular-nums"
-                />
-              </label>
-            </div>
-
-            <div className="p-4 flex items-center justify-between gap-2 flex-wrap">
-              <span className="font-label text-[13px] oneui-text-primary">Gender calibration</span>
-              <div className="flex flex-wrap gap-1.5">
-                {GENDER_OPTIONS.map((g) => (
+            <SectionTitle title="Personal Details" />
+            <section className="oneui-card divide-y oneui-divider overflow-hidden">
+              <div className="p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5 min-w-0 flex-1">
                   <button
-                    key={g.id}
                     type="button"
-                    onClick={() => updateProfile({ gender: g.id })}
-                    className={`px-3 py-1.5 rounded-full font-label text-[11px] font-semibold ${
-                      profile.gender === g.id
-                        ? 'text-white'
-                        : 'oneui-subsurface oneui-text-secondary'
-                    }`}
-                    style={
-                      profile.gender === g.id
-                        ? { backgroundColor: 'var(--accent-primary)' }
-                        : undefined
-                    }
+                    onClick={() => photoInputRef.current?.click()}
+                    aria-label="Upload profile photo"
+                    className="pebble-spring relative w-14 h-14 rounded-full overflow-hidden oneui-subsurface flex items-center justify-center shrink-0"
                   >
-                    {g.label}
+                    {profile.photoDataUrl ? (
+                      <img
+                        src={profile.photoDataUrl}
+                        alt={profile.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span
+                        className="font-headline text-[18px] font-bold"
+                        style={{ color: 'var(--accent-soft)' }}
+                      >
+                        {profile.initials}
+                      </span>
+                    )}
                   </button>
-                ))}
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <input
+                      type="text"
+                      value={profile.name}
+                      onChange={(e) => updateProfile({ name: e.target.value })}
+                      maxLength={36}
+                      aria-label="Full name"
+                      className="w-full bg-transparent font-title text-[16px] font-bold oneui-text-primary focus:outline-none border-b border-transparent focus:border-[var(--accent-primary)]"
+                    />
+                    <p className="font-label text-[11px] oneui-text-secondary mt-0.5 tabular-nums">
+                      BMI {bmi.value} ({bmi.category}) · Tap avatar to update photo
+                    </p>
+                  </div>
+                </div>
+                {profile.photoDataUrl && (
+                  <button
+                    type="button"
+                    onClick={() => updateProfile({ photoDataUrl: null })}
+                    className="font-label text-[12px] oneui-text-secondary hover:oneui-text-primary px-2 py-1 shrink-0"
+                  >
+                    Remove
+                  </button>
+                )}
               </div>
-            </div>
-          </section>
 
-          {/* DAILY TARGETS */}
-          <SectionTitle title="Daily Targets" />
-          <section className="oneui-card divide-y oneui-divider overflow-hidden">
-            <div className="px-4 py-3.5 flex items-center justify-between">
+              {/* Hairline-divided 3-column body metrics (zero nested boxes) */}
+              <div className="grid grid-cols-3 divide-x oneui-divider">
+                <label className="p-3.5 flex flex-col gap-0.5">
+                  <span className="font-label text-[11px] oneui-text-secondary">Height (cm)</span>
+                  <input
+                    type="number"
+                    min={100}
+                    max={235}
+                    value={profile.heightCm}
+                    onChange={(e) =>
+                      updateProfile({ heightCm: Math.max(100, Number(e.target.value) || 170) })
+                    }
+                    className="w-full bg-transparent font-mono text-[16px] font-bold oneui-text-primary focus:outline-none tabular-nums"
+                  />
+                </label>
+
+                <div className="p-3.5 flex flex-col gap-0.5">
+                  <span className="font-label text-[11px] oneui-text-secondary">
+                    Weight ({settings.units.weight})
+                  </span>
+                  <p className="font-mono text-[16px] font-bold oneui-text-primary tabular-nums">
+                    {formatWeight(profile.weightKg, settings.units.weight).replace(/ (kg|lb)$/, '')}
+                  </p>
+                </div>
+
+                <label className="p-3.5 flex flex-col gap-0.5">
+                  <span className="font-label text-[11px] oneui-text-secondary">Age</span>
+                  <input
+                    type="number"
+                    min={12}
+                    max={105}
+                    value={profile.age}
+                    onChange={(e) =>
+                      updateProfile({ age: Math.max(12, Number(e.target.value) || 25) })
+                    }
+                    className="w-full bg-transparent font-mono text-[16px] font-bold oneui-text-primary focus:outline-none tabular-nums"
+                  />
+                </label>
+              </div>
+
+              <div className="p-4 flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-label text-[13px] oneui-text-primary">Gender calibration</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {GENDER_OPTIONS.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => updateProfile({ gender: g.id })}
+                      className={`min-h-[34px] px-3 rounded-full font-label text-[11px] font-semibold whitespace-nowrap ${
+                        profile.gender === g.id
+                          ? 'text-white'
+                          : 'oneui-subsurface oneui-text-secondary'
+                      }`}
+                      style={
+                        profile.gender === g.id
+                          ? { backgroundColor: 'var(--accent-primary)' }
+                          : undefined
+                      }
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </div>
+
+          {/* Right Column: Daily Targets & Achievements */}
+          <div className="lg:col-span-6 flex flex-col gap-3">
+            <SectionTitle title="Daily Targets" />
+            <section className="oneui-card divide-y oneui-divider overflow-hidden">
+              <TargetStepperRow
+                title="Steps"
+                value={`${targets.steps.toLocaleString()} steps`}
+                valueColor="#25C77A"
+                onDecrease={() => updateTargets({ steps: targets.steps - 1000 })}
+                onIncrease={() => updateTargets({ steps: targets.steps + 1000 })}
+              />
+              <TargetStepperRow
+                title="Water"
+                value={formatWater(targets.waterMl, settings.units.water)}
+                valueColor="#32B5F9"
+                onDecrease={() => updateTargets({ waterMl: targets.waterMl - 250 })}
+                onIncrease={() => updateTargets({ waterMl: targets.waterMl + 250 })}
+              />
+              <TargetStepperRow
+                title="Sleep"
+                value={`${targets.sleepHrs.toFixed(1)} hrs`}
+                valueColor="#8B7CFF"
+                onDecrease={() => updateTargets({ sleepHrs: targets.sleepHrs - 0.5 })}
+                onIncrease={() => updateTargets({ sleepHrs: targets.sleepHrs + 0.5 })}
+              />
+              <TargetStepperRow
+                title="Calorie Intake Target"
+                value={`${targets.calories.toLocaleString()} kcal · ${targets.proteinG}g protein`}
+                valueColor="#FF7A45"
+                onDecrease={() => updateTargets({ calories: targets.calories - 100 })}
+                onIncrease={() => updateTargets({ calories: targets.calories + 100 })}
+              />
+            </section>
+
+            <SectionTitle title="Achievements & Summary" />
+            <section className="oneui-card p-4 flex items-center justify-between gap-3">
               <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">Steps</p>
-                <p className="font-mono text-[12px] text-[#25C77A] tabular-nums">
-                  {targets.steps.toLocaleString()} steps
+                <p className="font-title text-[15px] font-bold oneui-text-primary">
+                  {unlockedBadges.length} Badges Unlocked
+                </p>
+                <p className="font-label text-[12px] oneui-text-secondary mt-0.5">
+                  Keep walking and logging to earn wellness streaks
                 </p>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateTargets({ steps: targets.steps - 1000 })}
-                  className="w-9 h-9 rounded-full oneui-subsurface flex items-center justify-center font-bold"
-                >
-                  -
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateTargets({ steps: targets.steps + 1000 })}
-                  className="w-9 h-9 rounded-full oneui-subsurface flex items-center justify-center font-bold"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            <div className="px-4 py-3.5 flex items-center justify-between">
-              <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">Water</p>
-                <p className="font-mono text-[12px] text-[#32B5F9] tabular-nums">
-                  {formatWater(targets.waterMl, settings.units.water)}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateTargets({ waterMl: targets.waterMl - 250 })}
-                  className="w-9 h-9 rounded-full oneui-subsurface flex items-center justify-center font-bold"
-                >
-                  -
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateTargets({ waterMl: targets.waterMl + 250 })}
-                  className="w-9 h-9 rounded-full oneui-subsurface flex items-center justify-center font-bold"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            <div className="px-4 py-3.5 flex items-center justify-between">
-              <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">Sleep</p>
-                <p className="font-mono text-[12px] text-[#8B7CFF] tabular-nums">
-                  {targets.sleepHrs.toFixed(1)} hrs
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateTargets({ sleepHrs: targets.sleepHrs - 0.5 })}
-                  className="w-9 h-9 rounded-full oneui-subsurface flex items-center justify-center font-bold"
-                >
-                  -
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateTargets({ sleepHrs: targets.sleepHrs + 0.5 })}
-                  className="w-9 h-9 rounded-full oneui-subsurface flex items-center justify-center font-bold"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            <div className="px-4 py-3.5 flex items-center justify-between">
-              <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Calorie Intake Target
-                </p>
-                <p className="font-mono text-[12px] text-[#FF7A45] tabular-nums">
-                  {targets.calories.toLocaleString()} kcal · {targets.proteinG}g protein
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateTargets({ calories: targets.calories - 100 })}
-                  className="w-9 h-9 rounded-full oneui-subsurface flex items-center justify-center font-bold"
-                >
-                  -
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateTargets({ calories: targets.calories + 100 })}
-                  className="w-9 h-9 rounded-full oneui-subsurface flex items-center justify-center font-bold"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {/* BADGES & STATS SUMMARY */}
-          <SectionTitle title="Achievements & Summary" />
-          <section className="oneui-card p-4 flex items-center justify-between">
-            <div>
-              <p className="font-title text-[15px] font-bold oneui-text-primary">
-                {unlockedBadges.length} Badges Unlocked
-              </p>
-              <p className="font-label text-[12px] oneui-text-secondary mt-0.5">
-                Keep walking and logging to earn more wellness streaks
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveSheet('achievements')}
-              className="pebble-spring px-4 py-2 rounded-full text-white font-label text-[12px] font-semibold"
-              style={{ backgroundColor: 'var(--accent-primary)' }}
-            >
-              View Badges
-            </button>
-          </section>
+              <button
+                type="button"
+                onClick={() => setActiveSheet('achievements')}
+                className="pebble-spring min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-semibold shrink-0 whitespace-nowrap"
+                style={{ backgroundColor: 'var(--accent-primary)' }}
+              >
+                View Badges
+              </button>
+            </section>
+          </div>
         </motion.div>
       ) : (
         <motion.div
           key="subtab-settings"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-          className="flex flex-col gap-3"
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
         >
-          {/* APPEARANCE */}
-          <SectionTitle title="Appearance & Theme" />
-          <section className="oneui-card divide-y oneui-divider overflow-hidden">
-            <div className="px-4 py-3.5 flex items-center justify-between">
-              <span className="font-title text-[14px] font-semibold oneui-text-primary">
-                Theme Mode
-              </span>
-              <div className="flex rounded-full oneui-subsurface p-0.5">
-                {THEME_OPTIONS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => updateTheme(t.id)}
-                    className={`px-3.5 py-1.5 rounded-full font-label text-[12px] font-semibold ${
-                      settings.theme === t.id ? 'text-white' : 'oneui-text-secondary'
-                    }`}
-                    style={
-                      settings.theme === t.id
-                        ? { backgroundColor: 'var(--accent-primary)' }
-                        : undefined
-                    }
-                  >
-                    {t.label}
-                  </button>
-                ))}
+          {/* Left Column: Appearance, Units, Reminders */}
+          <div className="lg:col-span-6 flex flex-col gap-3">
+            <SectionTitle title="Appearance & Theme" />
+            <section className="oneui-card divide-y oneui-divider overflow-hidden">
+              <div className="px-4 py-3.5 flex items-center justify-between gap-2">
+                <span className="font-title text-[14px] font-semibold oneui-text-primary">
+                  Theme Mode
+                </span>
+                <div className="flex rounded-full oneui-subsurface p-0.5">
+                  {THEME_OPTIONS.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => updateTheme(t.id)}
+                      className={`min-h-[34px] px-3.5 rounded-full font-label text-[12px] font-semibold whitespace-nowrap ${
+                        settings.theme === t.id ? 'text-white' : 'oneui-text-secondary'
+                      }`}
+                      style={
+                        settings.theme === t.id
+                          ? { backgroundColor: 'var(--accent-primary)' }
+                          : undefined
+                      }
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="px-4 py-3.5 flex items-center justify-between flex-wrap gap-3">
-              <span className="font-title text-[14px] font-semibold oneui-text-primary">
-                Accent Color
-              </span>
-              <div className="flex items-center gap-2">
-                {ACCENT_OPTIONS.map((acc) => (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    title={acc.label}
-                    onClick={() => updateAccent(acc.id)}
-                    className={`w-7 h-7 rounded-full transition-transform ${
-                      settings.accent === acc.id ? 'scale-125 ring-2 ring-white' : 'opacity-80 hover:opacity-100'
-                    }`}
-                    style={{ backgroundColor: acc.hex }}
-                  />
-                ))}
+              <div className="px-4 py-3.5 flex items-center justify-between flex-wrap gap-3">
+                <span className="font-title text-[14px] font-semibold oneui-text-primary">
+                  Accent Color
+                </span>
+                <div className="flex items-center gap-2.5">
+                  {ACCENT_OPTIONS.map((acc) => {
+                    const active = settings.accent === acc.id;
+                    return (
+                      <button
+                        key={acc.id}
+                        type="button"
+                        title={acc.label}
+                        aria-label={`Accent ${acc.label}`}
+                        onClick={() => updateAccent(acc.id)}
+                        className={`w-7 h-7 rounded-full transition-transform ${
+                          active ? 'scale-115 ring-2 ring-offset-2 ring-[var(--text-primary)]' : 'opacity-80 hover:opacity-100'
+                        }`}
+                        style={{ backgroundColor: acc.hex }}
+                      />
+                    );
+                  })}
+                </div>
               </div>
-            </div>
 
-            <div className="px-4 py-3.5 flex items-center justify-between">
-              <span className="font-title text-[14px] font-semibold oneui-text-primary">
-                Card Radius
-              </span>
-              <div className="flex rounded-full oneui-subsurface p-0.5">
-                {CARD_STYLE_OPTIONS.map((cs) => (
-                  <button
-                    key={cs.id}
-                    type="button"
-                    onClick={() => updateCardStyle(cs.id)}
-                    className={`px-3 py-1 rounded-full font-label text-[12px] font-semibold ${
-                      settings.cardStyle === cs.id ? 'text-white' : 'oneui-text-secondary'
-                    }`}
-                    style={
-                      settings.cardStyle === cs.id
-                        ? { backgroundColor: 'var(--accent-primary)' }
-                        : undefined
-                    }
-                  >
-                    {cs.label}
-                  </button>
-                ))}
+              <div className="px-4 py-3.5 flex items-center justify-between gap-2">
+                <span className="font-title text-[14px] font-semibold oneui-text-primary">
+                  Card Radius
+                </span>
+                <div className="flex rounded-full oneui-subsurface p-0.5">
+                  {CARD_STYLE_OPTIONS.map((cs) => (
+                    <button
+                      key={cs.id}
+                      type="button"
+                      onClick={() => updateCardStyle(cs.id)}
+                      className={`min-h-[34px] px-3 rounded-full font-label text-[12px] font-semibold whitespace-nowrap ${
+                        settings.cardStyle === cs.id ? 'text-white' : 'oneui-text-secondary'
+                      }`}
+                      style={
+                        settings.cardStyle === cs.id
+                          ? { backgroundColor: 'var(--accent-primary)' }
+                          : undefined
+                      }
+                    >
+                      {cs.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="px-4 py-3.5 flex items-center justify-between">
-              <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Ambient Glow
-                </p>
-                <p className="font-label text-[11px] oneui-text-secondary">
-                  Subtle background accent gradient
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => toggleAmbientGlow(!settings.ambientGlow)}
-                className={`w-12 h-7 rounded-full transition-colors relative p-1 ${
-                  settings.ambientGlow ? 'bg-[var(--accent-primary)]' : 'oneui-subsurface'
-                }`}
-              >
-                <div
-                  className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                    settings.ambientGlow ? 'translate-x-5' : 'translate-x-0'
-                  }`}
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                    Ambient Glow
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    Subtle radial canvas highlight
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={settings.ambientGlow}
+                  label="Toggle ambient glow"
+                  onToggle={() => toggleAmbientGlow(!settings.ambientGlow)}
                 />
-              </button>
-            </div>
-          </section>
+              </div>
+            </section>
 
-          {/* UNITS */}
-          <SectionTitle title="Measurement Units" />
-          <section className="oneui-card divide-y oneui-divider overflow-hidden">
-            <div className="px-4 py-3.5 flex items-center justify-between">
-              <span className="font-title text-[14px] font-semibold oneui-text-primary">
-                Distance
-              </span>
-              <div className="flex rounded-full oneui-subsurface p-0.5">
-                {(['km', 'mi'] as const).map((u) => (
-                  <button
-                    key={u}
-                    type="button"
-                    onClick={() => updateUnits({ distance: u })}
-                    className={`px-3.5 py-1 rounded-full font-label text-[12px] font-semibold ${
-                      settings.units.distance === u ? 'text-white' : 'oneui-text-secondary'
-                    }`}
-                    style={
-                      settings.units.distance === u
-                        ? { backgroundColor: 'var(--accent-primary)' }
-                        : undefined
-                    }
-                  >
-                    {u}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="px-4 py-3.5 flex items-center justify-between">
-              <span className="font-title text-[14px] font-semibold oneui-text-primary">
-                Weight
-              </span>
-              <div className="flex rounded-full oneui-subsurface p-0.5">
-                {(['kg', 'lb'] as const).map((u) => (
-                  <button
-                    key={u}
-                    type="button"
-                    onClick={() => updateUnits({ weight: u })}
-                    className={`px-3.5 py-1 rounded-full font-label text-[12px] font-semibold ${
-                      settings.units.weight === u ? 'text-white' : 'oneui-text-secondary'
-                    }`}
-                    style={
-                      settings.units.weight === u
-                        ? { backgroundColor: 'var(--accent-primary)' }
-                        : undefined
-                    }
-                  >
-                    {u}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="px-4 py-3.5 flex items-center justify-between">
-              <span className="font-title text-[14px] font-semibold oneui-text-primary">
-                Water
-              </span>
-              <div className="flex rounded-full oneui-subsurface p-0.5">
-                {(['ml', 'oz'] as const).map((u) => (
-                  <button
-                    key={u}
-                    type="button"
-                    onClick={() => updateUnits({ water: u })}
-                    className={`px-3.5 py-1 rounded-full font-label text-[12px] font-semibold ${
-                      settings.units.water === u ? 'text-white' : 'oneui-text-secondary'
-                    }`}
-                    style={
-                      settings.units.water === u
-                        ? { backgroundColor: 'var(--accent-primary)' }
-                        : undefined
-                    }
-                  >
-                    {u}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* NOTIFICATIONS & REMINDERS */}
-          <SectionTitle title="Notifications & Reminders" />
-          <section className="oneui-card divide-y oneui-divider overflow-hidden">
-            <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-              <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Water Reminder
-                </p>
-                <p className="font-label text-[11px] oneui-text-secondary">
-                  Every {settings.notifications.waterIntervalHours} hours
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <select
-                  value={settings.notifications.waterIntervalHours}
-                  onChange={(e) =>
-                    updateNotifications({ waterIntervalHours: Number(e.target.value) })
-                  }
-                  aria-label="Water reminder interval"
-                  className="rounded-full oneui-subsurface px-2.5 py-1.5 font-mono text-[12px] oneui-text-primary"
-                >
-                  <option value={1}>1h</option>
-                  <option value={2}>2h</option>
-                  <option value={3}>3h</option>
-                  <option value={4}>4h</option>
-                </select>
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateNotifications({
-                      waterEnabled: !settings.notifications.waterEnabled,
-                    })
-                  }
-                  className={`w-12 h-7 rounded-full transition-colors relative p-1 ${
-                    settings.notifications.waterEnabled
-                      ? 'bg-[var(--accent-primary)]'
-                      : 'oneui-subsurface'
-                  }`}
-                >
-                  <div
-                    className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                      settings.notifications.waterEnabled
-                        ? 'translate-x-5'
-                        : 'translate-x-0'
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-
-            <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-              <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Bedtime Reminder
-                </p>
-                <p className="font-label text-[11px] oneui-text-secondary">
-                  Wind down notice at {settings.notifications.bedtimeTime}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  updateNotifications({
-                    bedtimeEnabled: !settings.notifications.bedtimeEnabled,
-                  })
-                }
-                className={`w-12 h-7 rounded-full transition-colors relative p-1 ${
-                  settings.notifications.bedtimeEnabled
-                    ? 'bg-[var(--accent-primary)]'
-                    : 'oneui-subsurface'
-                }`}
-              >
-                <div
-                  className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                    settings.notifications.bedtimeEnabled
-                      ? 'translate-x-5'
-                      : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </div>
-          </section>
-
-          {/* HARDWARE SENSORS & HEALTH CONNECT */}
-          <SectionTitle title="Hardware Sensors & Health" />
-          <section className="oneui-card divide-y oneui-divider overflow-hidden">
-            <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-              <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Background Step Service
-                </p>
-                <p className="font-label text-[11px] oneui-text-secondary">
-                  Keep counting steps when app is closed
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void toggleBackgroundStepService(!settings.backgroundStepService)}
-                className={`w-12 h-7 rounded-full transition-colors relative p-1 ${
-                  settings.backgroundStepService ? 'bg-[var(--accent-primary)]' : 'oneui-subsurface'
-                }`}
-              >
-                <div
-                  className={`w-5 h-5 rounded-full bg-white transition-transform ${
-                    settings.backgroundStepService ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </div>
-
-            <div className="p-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Google Health Connect
-                </p>
-                <p className="font-label text-[11px] oneui-text-secondary">
-                  Sync wearables, heart rate, SpO2 &amp; sleep
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const res = await connectHealthConnect();
-                    if (!res.opened && res.error) setHcMessage(res.error);
-                    else setHcMessage('Health Connect permissions opened.');
-                  }}
-                  className="pebble-spring px-3.5 py-1.5 rounded-full text-white font-label text-[11px] font-semibold whitespace-nowrap shrink-0"
-                  style={{ backgroundColor: 'var(--accent-primary)' }}
-                >
-                  Permissions
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const summary = await syncHealthConnect();
-                    setHcMessage(summary.message ?? null);
-                  }}
-                  className="pebble-spring px-3.5 py-1.5 rounded-full oneui-subsurface font-label text-[11px] font-semibold oneui-text-primary whitespace-nowrap shrink-0"
-                >
-                  Sync Vitals
-                </button>
-              </div>
-            </div>
-            {hcMessage && (
-              <div className="px-4 py-2 font-label text-[11px] text-[#32B5F9]">
-                {hcMessage}
-              </div>
-            )}
-          </section>
-
-          {/* BACKUP & DATA */}
-          <SectionTitle title="Data & Backup" />
-          <section className="oneui-card divide-y oneui-divider overflow-hidden">
-            <div className="p-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Export JSON Backup
-                </p>
-                <p className="font-label text-[11px] oneui-text-secondary">
-                  Save all health logs and profile locally
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleExportJson}
-                className="pebble-spring px-3.5 py-1.5 rounded-full oneui-subsurface font-label text-[11px] font-semibold oneui-text-primary"
-              >
-                Export
-              </button>
-            </div>
-
-            <div className="p-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Restore from JSON
-                </p>
-                <p className="font-label text-[11px] oneui-text-secondary">
-                  Import previously saved backup file
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => restoreInputRef.current?.click()}
-                className="pebble-spring px-3.5 py-1.5 rounded-full oneui-subsurface font-label text-[11px] font-semibold oneui-text-primary"
-              >
-                Restore
-              </button>
-              <input
-                ref={restoreInputRef}
-                type="file"
-                accept="application/json"
-                onChange={handleRestoreJson}
-                className="hidden"
+            <SectionTitle title="Measurement Units" />
+            <section className="oneui-card divide-y oneui-divider overflow-hidden">
+              <UnitToggleRow
+                label="Distance"
+                options={['km', 'mi'] as const}
+                active={settings.units.distance}
+                onSelect={(u) => updateUnits({ distance: u })}
               />
-            </div>
+              <UnitToggleRow
+                label="Weight"
+                options={['kg', 'lb'] as const}
+                active={settings.units.weight}
+                onSelect={(u) => updateUnits({ weight: u })}
+              />
+              <UnitToggleRow
+                label="Water"
+                options={['ml', 'oz'] as const}
+                active={settings.units.water}
+                onSelect={(u) => updateUnits({ water: u })}
+              />
+            </section>
 
-            {dataMessage && (
-              <div className="px-4 py-2 font-label text-[11px] text-[#25C77A]">
-                {dataMessage}
-              </div>
-            )}
-
-            <div className="p-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="font-title text-[14px] font-semibold text-[#FF7A45]">
-                  Factory Reset All Data
-                </p>
-                <p className="font-label text-[11px] oneui-text-secondary">
-                  Wipes local storage and restarts onboarding
-                </p>
-              </div>
-              {confirmReset ? (
+            <SectionTitle title="Notifications & Reminders" />
+            <section className="oneui-card divide-y oneui-divider overflow-hidden">
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                    Water Reminder
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    Every {settings.notifications.waterIntervalHours} hours
+                  </p>
+                </div>
                 <div className="flex items-center gap-2">
+                  <select
+                    value={settings.notifications.waterIntervalHours}
+                    onChange={(e) =>
+                      updateNotifications({ waterIntervalHours: Number(e.target.value) })
+                    }
+                    aria-label="Water reminder interval"
+                    className="rounded-full oneui-subsurface px-2.5 py-1.5 font-mono text-[12px] oneui-text-primary"
+                  >
+                    <option value={1}>1h</option>
+                    <option value={2}>2h</option>
+                    <option value={3}>3h</option>
+                    <option value={4}>4h</option>
+                  </select>
+                  <ToggleSwitch
+                    checked={settings.notifications.waterEnabled}
+                    label="Toggle water reminder"
+                    onToggle={() =>
+                      updateNotifications({ waterEnabled: !settings.notifications.waterEnabled })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                    Bedtime Reminder
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    Wind down notice at {settings.notifications.bedtimeTime}
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={settings.notifications.bedtimeEnabled}
+                  label="Toggle bedtime reminder"
+                  onToggle={() =>
+                    updateNotifications({ bedtimeEnabled: !settings.notifications.bedtimeEnabled })
+                  }
+                />
+              </div>
+            </section>
+          </div>
+
+          {/* Right Column: Hardware, Data, Updates */}
+          <div className="lg:col-span-6 flex flex-col gap-3">
+            <SectionTitle title="Hardware Sensors & Health" />
+            <section className="oneui-card divide-y oneui-divider overflow-hidden">
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                    Background Step Service
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    Keep counting steps when app is closed
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={settings.backgroundStepService}
+                  label="Toggle background step service"
+                  onToggle={() => void toggleBackgroundStepService(!settings.backgroundStepService)}
+                />
+              </div>
+
+              <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                    Google Health Connect
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    Sync wearables, heart rate, SpO2 &amp; sleep
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => void resetAllData()}
-                    className="pebble-spring px-3 py-1.5 rounded-full bg-[#FF7A45] text-white font-label text-[11px] font-semibold"
+                    onClick={async () => {
+                      const res = await connectHealthConnect();
+                      if (!res.opened && res.error) setHcMessage(res.error);
+                      else setHcMessage('Health Connect permissions opened.');
+                    }}
+                    className="pebble-spring min-h-[38px] px-3.5 rounded-full text-white font-label text-[12px] font-semibold whitespace-nowrap"
+                    style={{ backgroundColor: 'var(--accent-primary)' }}
                   >
-                    Confirm Wipe
+                    Permissions
                   </button>
                   <button
                     type="button"
-                    onClick={() => setConfirmReset(false)}
-                    className="pebble-spring px-3 py-1.5 rounded-full oneui-subsurface font-label text-[11px] font-semibold"
+                    onClick={async () => {
+                      const summary = await syncHealthConnect();
+                      setHcMessage(summary.message ?? null);
+                    }}
+                    className="pebble-spring min-h-[38px] px-3.5 rounded-full oneui-subsurface font-label text-[12px] font-semibold oneui-text-primary whitespace-nowrap"
                   >
-                    Cancel
+                    Sync Vitals
                   </button>
                 </div>
-              ) : (
+              </div>
+              {hcMessage && (
+                <div className="px-4 py-2.5 font-label text-[11px] text-[#32B5F9] break-words">
+                  {hcMessage}
+                </div>
+              )}
+            </section>
+
+            <SectionTitle title="Data & Backup" />
+            <section className="oneui-card divide-y oneui-divider overflow-hidden">
+              <div className="p-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                    Export JSON Backup
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    Save all health logs and profile locally
+                  </p>
+                </div>
                 <button
                   type="button"
-                  onClick={() => setConfirmReset(true)}
-                  className="pebble-spring px-3.5 py-1.5 rounded-full oneui-subsurface font-label text-[11px] font-semibold text-[#FF7A45]"
+                  onClick={handleExportJson}
+                  className="pebble-spring min-h-[38px] px-4 rounded-full oneui-subsurface font-label text-[12px] font-semibold oneui-text-primary whitespace-nowrap shrink-0"
                 >
-                  Reset
+                  Export
                 </button>
-              )}
-            </div>
-          </section>
+              </div>
 
-          {/* ABOUT & UPDATES */}
-          <SectionTitle title="About & In-App Updates" />
-          <section className="oneui-card divide-y oneui-divider overflow-hidden">
-            <div className="p-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Aether Health
-                </p>
-                <p className="font-label text-[11px] oneui-text-secondary">
-                  Version {currentVersion} · Hardware Sensor &amp; Cloud Wellness
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={checkingUpdate}
-                onClick={() => void checkNow({ force: true })}
-                className="pebble-spring px-3.5 py-1.5 rounded-full text-white font-label text-[11px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-60"
-                style={{ backgroundColor: 'var(--accent-primary)' }}
-              >
-                {checkingUpdate ? 'Checking...' : 'Check for Updates'}
-              </button>
-            </div>
-            {updateStatusMessage && (
-              <div className="px-4 py-2.5 flex flex-col gap-1.5">
-                <p className="font-label text-[11px] oneui-text-secondary leading-relaxed">
-                  {updateStatusMessage}
-                </p>
-                <a
-                  href="https://github.com/oceanrover/Health-trackx/releases"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-label text-[11px] font-semibold"
-                  style={{ color: 'var(--accent-primary)' }}
+              <div className="p-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                    Restore from JSON
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    Import previously saved backup file
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => restoreInputRef.current?.click()}
+                  className="pebble-spring min-h-[38px] px-4 rounded-full oneui-subsurface font-label text-[12px] font-semibold oneui-text-primary whitespace-nowrap shrink-0"
                 >
-                  <span>Open GitHub Releases</span>
-                  <span className="material-symbols-rounded text-[14px]">open_in_new</span>
-                </a>
+                  Restore
+                </button>
+                <input
+                  ref={restoreInputRef}
+                  type="file"
+                  accept="application/json"
+                  onChange={handleRestoreJson}
+                  className="hidden"
+                />
               </div>
-            )}
-          </section>
+
+              {dataMessage && (
+                <div className="px-4 py-2.5 font-label text-[12px] text-[#25C77A]">
+                  {dataMessage}
+                </div>
+              )}
+
+              <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                  <p className="font-title text-[14px] font-semibold text-[#FF7A45]">
+                    Factory Reset All Data
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    Wipes local storage and restarts onboarding
+                  </p>
+                </div>
+                {confirmReset ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void resetAllData()}
+                      className="pebble-spring min-h-[38px] px-3.5 rounded-full bg-[#FF7A45] text-white font-label text-[12px] font-semibold whitespace-nowrap"
+                    >
+                      Confirm Wipe
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(false)}
+                      className="pebble-spring min-h-[38px] px-3.5 rounded-full oneui-subsurface font-label text-[12px] font-semibold whitespace-nowrap"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(true)}
+                    className="pebble-spring min-h-[38px] px-4 rounded-full oneui-subsurface font-label text-[12px] font-semibold text-[#FF7A45] whitespace-nowrap shrink-0"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+            </section>
+
+            <SectionTitle title="About & In-App Updates" />
+            <section className="oneui-card divide-y oneui-divider overflow-hidden">
+              <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                    Aether Health
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    Version {currentVersion} · Hardware Sensor &amp; Cloud Wellness
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={checkingUpdate}
+                  onClick={() => void checkNow({ force: true })}
+                  className="pebble-spring min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-60"
+                  style={{ backgroundColor: 'var(--accent-primary)' }}
+                >
+                  {checkingUpdate ? 'Checking...' : 'Check for Updates'}
+                </button>
+              </div>
+              {updateStatusMessage && (
+                <div className="px-4 py-3 flex flex-col gap-1.5">
+                  <p className="font-label text-[12px] oneui-text-secondary leading-relaxed break-words">
+                    {updateStatusMessage}
+                  </p>
+                  <a
+                    href="https://github.com/oceanrover/Health-trackx/releases"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-label text-[12px] font-semibold"
+                    style={{ color: 'var(--accent-primary)' }}
+                  >
+                    <span>Open GitHub Releases</span>
+                    <span className="material-symbols-rounded text-[14px]">open_in_new</span>
+                  </a>
+                </div>
+              )}
+            </section>
+          </div>
         </motion.div>
       )}
     </div>
+  );
+}
+
+function TargetStepperRow({
+  title,
+  value,
+  valueColor,
+  onDecrease,
+  onIncrease,
+}: {
+  title: string;
+  value: string;
+  valueColor: string;
+  onDecrease: () => void;
+  onIncrease: () => void;
+}) {
+  return (
+    <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <p className="font-title text-[14px] font-semibold oneui-text-primary">{title}</p>
+        <p className="font-mono text-[12px] tabular-nums mt-0.5" style={{ color: valueColor }}>
+          {value}
+        </p>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={onDecrease}
+          aria-label={`Decrease ${title}`}
+          className="pebble-spring w-10 h-10 rounded-full oneui-subsurface flex items-center justify-center"
+        >
+          <span className="material-symbols-rounded text-[18px]">remove</span>
+        </button>
+        <button
+          type="button"
+          onClick={onIncrease}
+          aria-label={`Increase ${title}`}
+          className="pebble-spring w-10 h-10 rounded-full oneui-subsurface flex items-center justify-center"
+        >
+          <span className="material-symbols-rounded text-[18px]">add</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function UnitToggleRow<T extends string>({
+  label,
+  options,
+  active,
+  onSelect,
+}: {
+  label: string;
+  options: readonly T[];
+  active: T;
+  onSelect: (val: T) => void;
+}) {
+  return (
+    <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+      <span className="font-title text-[14px] font-semibold oneui-text-primary">{label}</span>
+      <div className="flex rounded-full oneui-subsurface p-0.5">
+        {options.map((u) => (
+          <button
+            key={u}
+            type="button"
+            onClick={() => onSelect(u)}
+            className={`min-h-[34px] px-3.5 rounded-full font-label text-[12px] font-semibold whitespace-nowrap ${
+              active === u ? 'text-white' : 'oneui-text-secondary'
+            }`}
+            style={active === u ? { backgroundColor: 'var(--accent-primary)' } : undefined}
+          >
+            {u}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ToggleSwitch({
+  checked,
+  label,
+  onToggle,
+}: {
+  checked: boolean;
+  label: string;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onToggle}
+      className={`w-12 h-7 rounded-full transition-colors relative p-1 shrink-0 ${
+        checked ? 'bg-[var(--accent-primary)]' : 'oneui-subsurface'
+      }`}
+    >
+      <div
+        className={`w-5 h-5 rounded-full bg-white transition-transform ${
+          checked ? 'translate-x-5' : 'translate-x-0'
+        }`}
+      />
+    </button>
   );
 }
