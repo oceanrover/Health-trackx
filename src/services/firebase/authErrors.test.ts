@@ -45,6 +45,10 @@ test('Firebase auth error mapper formats popup cancellation and domain errors cl
     /app\.example\.com/
   );
   assert.match(
+    mapFirebaseAuthError({ code: 'auth/unauthorized-domain' }, 'localhost'),
+    /hosted preview\/shared app URL/i
+  );
+  assert.match(
     mapFirebaseAuthError({ code: 'NO_CREDENTIAL', message: 'NO_CREDENTIAL (APK SHA-1: 12:34)' }),
     /SHA-1: 12:34/
   );

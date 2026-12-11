@@ -66,7 +66,7 @@ public class GoogleAuthPlugin extends Plugin {
             return;
         }
 
-        final long startMs = System.currentTimeMillis();
+        final long primaryStartMs = System.currentTimeMillis();
         final CredentialManager credentialManager = CredentialManager.create(activity);
 
         GetSignInWithGoogleOption signInOption =
@@ -89,20 +89,23 @@ public class GoogleAuthPlugin extends Plugin {
 
                 @Override
                 public void onError(GetCredentialException e) {
-                    long elapsedMs = System.currentTimeMillis() - startMs;
+                    final long primaryElapsedMs = System.currentTimeMillis() - primaryStartMs;
+                    final boolean primaryInstantAbort =
+                        (e instanceof GetCredentialCancellationException && primaryElapsedMs < 1800L);
                     boolean shouldTryGoogleIdFallback =
                         e instanceof NoCredentialException ||
                         e instanceof GetCredentialCustomException ||
-                        (e instanceof GetCredentialCancellationException && elapsedMs < 1200L);
+                        primaryInstantAbort;
 
                     if (!shouldTryGoogleIdFallback) {
                         signInBusy.set(false);
                         activeCancellationSignal = null;
-                        reportCredentialError(activity, e, elapsedMs, call);
+                        reportCredentialError(activity, e, primaryElapsedMs, primaryInstantAbort, call);
                         return;
                     }
 
                     // Fallback to GetGoogleIdOption bottom sheet when explicit SiWG dialog aborts immediately
+                    final long fallbackStartMs = System.currentTimeMillis();
                     GetGoogleIdOption fallbackOption = new GetGoogleIdOption.Builder()
                         .setFilterByAuthorizedAccounts(false)
                         .setServerClientId(serverClientId)
@@ -128,8 +131,17 @@ public class GoogleAuthPlugin extends Plugin {
                             public void onError(GetCredentialException fallbackErr) {
                                 signInBusy.set(false);
                                 activeCancellationSignal = null;
-                                long totalElapsedMs = System.currentTimeMillis() - startMs;
-                                reportCredentialError(activity, fallbackErr, totalElapsedMs, call);
+                                long fallbackElapsedMs = System.currentTimeMillis() - fallbackStartMs;
+                                boolean instantAbort =
+                                    (fallbackErr instanceof GetCredentialCancellationException) &&
+                                    (primaryInstantAbort || fallbackElapsedMs < 1800L);
+                                reportCredentialError(
+                                    activity,
+                                    fallbackErr,
+                                    fallbackElapsedMs,
+                                    instantAbort,
+                                    call
+                                );
                             }
                         }
                     );
@@ -176,6 +188,7 @@ public class GoogleAuthPlugin extends Plugin {
         Activity activity,
         GetCredentialException e,
         long elapsedMs,
+        boolean instantAbortFlag,
         PluginCall call
     ) {
         String errorDetail = e.getErrorMessage() != null
@@ -184,7 +197,7 @@ public class GoogleAuthPlugin extends Plugin {
         String appSha1 = getAppSigningSha1(activity);
 
         if (e instanceof GetCredentialCancellationException) {
-            boolean instantAbort = elapsedMs < 1200L;
+            boolean instantAbort = instantAbortFlag || elapsedMs < 1800L;
             JSObject res = new JSObject();
             res.put("cancelled", true);
             res.put("instantAbort", instantAbort);

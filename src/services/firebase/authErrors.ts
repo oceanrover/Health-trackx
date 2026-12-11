@@ -17,12 +17,12 @@ export function mapNativeGoogleAuthCancellation(
   }
   if (nativeResult.instantAbort) {
     const shaHint = nativeResult.sha1
-      ? ` Add SHA-1 ${nativeResult.sha1} for com.aetherhealth.app in Firebase Console.`
-      : ' Check that com.aetherhealth.app and its signing SHA-1 are added in Firebase Console.';
+      ? ` APK SHA-1: ${nativeResult.sha1} (package com.aetherhealth.app).`
+      : ' Check that com.aetherhealth.app and its signing SHA-1 are registered in your Firebase project.';
     const detail = nativeResult.detail ? ` (${nativeResult.detail})` : '';
     return {
       cancelled: false,
-      error: `Google Play Services aborted Sign-In before account selection${detail}.${shaHint}`,
+      error: `Google Play Services blocked Sign-In${detail}.${shaHint} Android APKs require an Android app + SHA-1 registered in Firebase Console (AI Studio's default web backend does not include Android SHA-1 keys). Use your own Firebase project config for APK cloud sync, or use the web app / offline mode.`,
     };
   }
   return {
@@ -48,6 +48,9 @@ export function mapFirebaseAuthError(error: unknown, hostname = 'this domain'): 
     return 'Google sign-in was cancelled.';
   }
   if (code === 'auth/unauthorized-domain') {
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return `Domain "${hostname}" is not authorized in this Firebase project. Open the hosted preview/shared app URL for Google Sign-In, or continue offline.`;
+    }
     return `Domain "${hostname}" is not authorized in Firebase Auth settings.`;
   }
   if (code === 'auth/network-request-failed') {

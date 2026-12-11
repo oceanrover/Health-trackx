@@ -417,14 +417,35 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
   // Subscribe to Google Auth state and consume any pending web redirect result
   useEffect(() => {
+    let mounted = true;
+    let redirectDone = false;
+    let authEventSeen = false;
+
+    const maybeMarkReady = () => {
+      if (mounted && redirectDone && authEventSeen) {
+        setAuthReady(true);
+      }
+    };
+
     void consumeGoogleRedirectResult().then((res) => {
+      if (!mounted) return;
       if (res.error) setCloudError(res.error);
+      if (res.user) setFirebaseUser(res.user);
+      redirectDone = true;
+      maybeMarkReady();
     });
+
     const unsub = subscribeToGoogleAuth((user) => {
+      if (!mounted) return;
       setFirebaseUser(user);
-      setAuthReady(true);
+      authEventSeen = true;
+      maybeMarkReady();
     });
-    return unsub;
+
+    return () => {
+      mounted = false;
+      unsub();
+    };
   }, []);
 
   // Persist offline changes after hydration

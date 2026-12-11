@@ -98,6 +98,7 @@ export function SettingsScreen() {
   const [dataMessage, setDataMessage] = useState<string | null>(null);
   const [hcMessage, setHcMessage] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
+  const [authCancelled, setAuthCancelled] = useState(false);
   const {
     currentVersion,
     checking: checkingUpdate,
@@ -286,10 +287,14 @@ export function SettingsScreen() {
                     disabled={authBusy}
                     onClick={async () => {
                       setAuthBusy(true);
-                      await signInGoogle();
+                      setAuthCancelled(false);
+                      const res = await signInGoogle();
+                      if (!res.ok) {
+                        setAuthCancelled(Boolean(res.cancelled));
+                      }
                       setAuthBusy(false);
                     }}
-                    className="pebble-spring px-4 py-2 rounded-full text-white font-label text-[12px] font-semibold flex items-center gap-2 shrink-0 disabled:opacity-60"
+                    className="pebble-spring px-4 py-2 rounded-full text-white font-label text-[12px] font-semibold flex items-center gap-2 shrink-0 whitespace-nowrap disabled:opacity-60"
                     style={{ backgroundColor: 'var(--accent-primary)' }}
                   >
                     <span className="material-symbols-rounded text-[16px]">login</span>
@@ -299,8 +304,24 @@ export function SettingsScreen() {
               )}
 
               {cloudError && (
-                <div className="px-4 py-2.5 font-body text-[12px] text-[#FF7A45]">
-                  {cloudError}
+                <div
+                  className="mx-4 mb-3.5 rounded-[14px] px-3 py-2.5 flex items-start gap-2"
+                  style={{
+                    backgroundColor: authCancelled
+                      ? 'color-mix(in srgb, #F59E0B 12%, transparent)'
+                      : 'color-mix(in srgb, #EF4444 12%, transparent)',
+                  }}
+                >
+                  <span
+                    className={`material-symbols-rounded text-[17px] shrink-0 mt-0.5 ${
+                      authCancelled ? 'text-[#F59E0B]' : 'text-[#EF4444]'
+                    }`}
+                  >
+                    {authCancelled ? 'info' : 'error'}
+                  </span>
+                  <p className="font-body text-[12px] oneui-text-primary leading-relaxed">
+                    {cloudError}
+                  </p>
                 </div>
               )}
             </section>
