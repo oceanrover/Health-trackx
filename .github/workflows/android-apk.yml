@@ -107,16 +107,23 @@ jobs:
           fi
 
           if [ "$USE_RELEASE_SIGNING" = "true" ]; then
-            (cd android && ./gradlew assembleRelease --no-daemon --stacktrace \
+            (cd android && ./gradlew assembleRelease --no-daemon --stacktrace --info \
               -PversionCode="$VERSION_CODE" \
               -PversionName="$APP_VERSION" \
               -PkeystoreFile=release.keystore)
-            cp android/app/build/outputs/apk/release/app-release.apk release-artifacts/Aether-Health.apk
           else
-            (cd android && ./gradlew assembleDebug --no-daemon --stacktrace \
+            (cd android && ./gradlew assembleDebug --no-daemon --stacktrace --info \
               -PversionCode="$VERSION_CODE" \
               -PversionName="$APP_VERSION")
-            cp android/app/build/outputs/apk/debug/app-debug.apk release-artifacts/Aether-Health.apk
+          fi
+
+          APK_PATH="$(find android/app/build/outputs/apk -name "*.apk" | head -n 1)"
+          if [ -n "$APK_PATH" ] && [ -f "$APK_PATH" ]; then
+            cp "$APK_PATH" release-artifacts/Aether-Health.apk
+            echo "Successfully copied $APK_PATH to release-artifacts/Aether-Health.apk"
+          else
+            echo "::error::Generated APK not found under android/app/build/outputs/apk"
+            exit 1
           fi
 
       - name: Clean up decoded keystore
