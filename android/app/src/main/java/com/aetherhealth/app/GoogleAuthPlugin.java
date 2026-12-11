@@ -21,7 +21,6 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
-import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -126,7 +125,7 @@ public class GoogleAuthPlugin extends Plugin {
                 res.put("photoUrl", photo.toString());
             }
             call.resolve(res);
-        } catch (GoogleIdTokenParsingException e) {
+        } catch (Exception e) {
             call.reject("Invalid Google ID token received.", "TOKEN_PARSE_ERROR", e);
         }
     }
