@@ -67,6 +67,12 @@ export function mapFirebaseAuthError(error: unknown, hostname = 'this domain'): 
       ? msg
       : 'No Google account credential available on this phone, or your APK SHA-1 fingerprint is not yet added in Firebase Console.';
   }
+  if (msg.includes('28444') || /developer[_ ]?error/i.test(msg)) {
+    return `Google Play Services Developer Error (28444): package com.aetherhealth.app, APK SHA-1, or Web OAuth Client ID do not match in Firebase Console. ${msg}`;
+  }
+  if (code === 'auth/api-key-not-valid' || /api-key-not-valid/i.test(msg)) {
+    return 'Firebase API key is invalid for this project. Check your Firebase configuration in Profile & Settings.';
+  }
   return msg || 'Google Sign-In failed.';
 }
 

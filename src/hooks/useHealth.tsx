@@ -9,15 +9,22 @@ import React, {
 } from 'react';
 import { type User } from 'firebase/auth';
 import {
+  applyCustomFirebaseConfig,
   consumeGoogleRedirectResult,
   fetchCloudSnapshot,
   formatFirestoreErrorMessage,
+  getActiveFirebaseSummary,
+  getNativeSignatureInfo,
+  resetToDefaultFirebaseConfig,
   saveWeightEntryToCloud,
   signInWithGoogle,
   signOutGoogle,
   subscribeToGoogleAuth,
   syncDailyLogToCloud,
   syncUserAccountToCloud,
+  type ActiveFirebaseSummary,
+  type FirebaseRuntimeConfig,
+  type NativeSignatureInfo,
 } from '../services/firebase/firebaseClient';
 import {
   clearAllPersistedHealth,
@@ -125,6 +132,10 @@ interface HealthContextValue {
   cloudSyncing: boolean;
   cloudError: string | null;
   lastCloudSyncAt: string | null;
+  activeFirebaseSummary: ActiveFirebaseSummary;
+  nativeSignatureInfo: NativeSignatureInfo;
+  saveCustomFirebase: (config: FirebaseRuntimeConfig) => Promise<void>;
+  resetCustomFirebase: () => Promise<void>;
   signInGoogle: () => Promise<{ ok: boolean; cancelled?: boolean; error?: string }>;
   signOutAccount: () => Promise<void>;
   syncNowToCloud: () => Promise<{ ok: boolean; error?: string }>;
@@ -360,6 +371,13 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
   const [lastCloudSyncAt, setLastCloudSyncAt] = useState<string | null>(null);
+  const [activeFirebaseSummary, setActiveFirebaseSummary] = useState<ActiveFirebaseSummary>(() =>
+    getActiveFirebaseSummary()
+  );
+  const [nativeSignatureInfo, setNativeSignatureInfo] = useState<NativeSignatureInfo>({
+    packageName: 'com.aetherhealth.app',
+    sha1: null,
+  });
 
   const undoSnapshotRef = useRef<{
     days: Record<string, DailyLog>;
@@ -440,6 +458,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       setFirebaseUser(user);
       authEventSeen = true;
       maybeMarkReady();
+    });
+
+    void getNativeSignatureInfo().then((sig) => {
+      if (mounted) setNativeSignatureInfo(sig);
     });
 
     return () => {
@@ -1512,6 +1534,22 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     return performCloudSync(firebaseUser);
   }, [firebaseUser, performCloudSync]);
 
+  const saveCustomFirebase = useCallback(async (config: FirebaseRuntimeConfig) => {
+    hydratedCloudUidRef.current = null;
+    const summary = await applyCustomFirebaseConfig(config);
+    setActiveFirebaseSummary(summary);
+    setCloudError(null);
+    setLastCloudSyncAt(null);
+  }, []);
+
+  const resetCustomFirebase = useCallback(async () => {
+    hydratedCloudUidRef.current = null;
+    const summary = await resetToDefaultFirebaseConfig();
+    setActiveFirebaseSummary(summary);
+    setCloudError(null);
+    setLastCloudSyncAt(null);
+  }, []);
+
   // Initial cloud snapshot pull after hydration when Google session already exists (or after redirect)
   useEffect(() => {
     if (!isHydrated || !authReady || !firebaseUser) return;
@@ -1790,6 +1828,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       cloudSyncing,
       cloudError,
       lastCloudSyncAt,
+      activeFirebaseSummary,
+      nativeSignatureInfo,
+      saveCustomFirebase,
+      resetCustomFirebase,
       signInGoogle,
       signOutAccount,
       syncNowToCloud,
@@ -1869,6 +1911,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       cloudSyncing,
       cloudError,
       lastCloudSyncAt,
+      activeFirebaseSummary,
+      nativeSignatureInfo,
+      saveCustomFirebase,
+      resetCustomFirebase,
       signInGoogle,
       signOutAccount,
       syncNowToCloud,

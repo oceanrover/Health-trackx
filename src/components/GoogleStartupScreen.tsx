@@ -2,13 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { useHealth } from '../hooks/useHealth';
 import { extractSha1Fingerprint } from '../services/firebase/authErrors';
+import { CustomFirebaseSheet } from './CustomFirebaseSheet';
 
 export function GoogleStartupScreen() {
-  const { signInGoogle, continueWithoutGoogle, cloudError } = useHealth();
+  const { signInGoogle, continueWithoutGoogle, cloudError, activeFirebaseSummary } = useHealth();
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [localCancelled, setLocalCancelled] = useState(false);
   const [copiedSha1, setCopiedSha1] = useState(false);
+  const [firebaseSheetOpen, setFirebaseSheetOpen] = useState(false);
 
   const errorText = localError || cloudError;
   const parsedError = useMemo(() => extractSha1Fingerprint(errorText), [errorText]);
@@ -258,16 +260,49 @@ export function GoogleStartupScreen() {
                   </button>
                 </div>
               )}
+
+              {!localCancelled && (
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <span className="font-label text-[11px] oneui-text-secondary truncate">
+                    Project: <span className="font-mono">{activeFirebaseSummary.projectId}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setFirebaseSheetOpen(true)}
+                    className="pebble-spring shrink-0 px-3 py-1.5 rounded-full oneui-subsurface font-label text-[11px] font-semibold whitespace-nowrap"
+                    style={{ color: 'var(--accent-soft)' }}
+                  >
+                    Configure Firebase
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </motion.div>
       </main>
 
-      <footer className="w-full max-w-[440px] md:max-w-4xl mx-auto text-center md:text-left relative z-10">
+      <footer className="w-full max-w-[440px] md:max-w-4xl mx-auto flex flex-wrap items-center justify-center md:justify-between gap-2 relative z-10">
         <p className="font-label text-[11px] oneui-text-secondary">
           Offline-first storage · Optional cloud sync anytime in Profile &amp; Settings
         </p>
+        <button
+          type="button"
+          onClick={() => setFirebaseSheetOpen(true)}
+          className="font-label text-[11px] font-semibold hover:underline"
+          style={{ color: 'var(--accent-soft)' }}
+        >
+          Firebase Setup ({activeFirebaseSummary.isCustom ? activeFirebaseSummary.projectId : 'Default'})
+        </button>
       </footer>
+
+      <CustomFirebaseSheet
+        open={firebaseSheetOpen}
+        onClose={() => {
+          setFirebaseSheetOpen(false);
+          setLocalError(null);
+        }}
+        fallbackSha1={parsedError.sha1}
+      />
     </div>
   );
 }

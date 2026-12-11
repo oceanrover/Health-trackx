@@ -1,5 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { initializeApp } from 'firebase/app';
+import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import {
   getAuth,
   getRedirectResult,
@@ -9,6 +9,7 @@ import {
   signInWithPopup,
   signInWithRedirect,
   signOut,
+  type Auth,
   type User,
 } from 'firebase/auth';
 import {
@@ -23,8 +24,9 @@ import {
   serverTimestamp,
   setDoc,
   where,
+  type Firestore,
 } from 'firebase/firestore';
-import firebaseConfig from '../../../firebase-applet-config.json';
+import defaultFirebaseConfig from '../../../firebase-applet-config.json';
 import type {
   DailyLog,
   DailyTargets,
@@ -35,8 +37,15 @@ import {
   mapFirebaseAuthError as mapFirebaseAuthErrorPure,
   mapNativeGoogleAuthCancellation,
 } from './authErrors';
+import {
+  clearCustomFirebaseConfig,
+  loadSavedCustomFirebaseConfig,
+  saveCustomFirebaseConfig,
+  type FirebaseRuntimeConfig,
+} from './customFirebaseConfig';
 
 export { mapNativeGoogleAuthCancellation };
+export type { FirebaseRuntimeConfig };
 
 interface GoogleAuthNativeResult {
   cancelled?: boolean;
@@ -51,16 +60,144 @@ interface GoogleAuthNativeResult {
   photoUrl?: string;
 }
 
+export interface NativeSignatureInfo {
+  packageName: string;
+  sha1: string | null;
+}
+
 interface GoogleAuthNativePlugin {
   signIn(opts: { serverClientId: string }): Promise<GoogleAuthNativeResult>;
   signOut(): Promise<void>;
+  getAppSignatureInfo(): Promise<NativeSignatureInfo>;
 }
 
 const GoogleAuthNative = registerPlugin<GoogleAuthNativePlugin>('GoogleAuthNative');
 
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
+function resolveInitialConfig(): FirebaseRuntimeConfig {
+  const custom = loadSavedCustomFirebaseConfig();
+  if (custom) return custom;
+  return {
+    projectId: defaultFirebaseConfig.projectId,
+    appId: defaultFirebaseConfig.appId,
+    apiKey: defaultFirebaseConfig.apiKey,
+    authDomain: defaultFirebaseConfig.authDomain,
+    firestoreDatabaseId: defaultFirebaseConfig.firestoreDatabaseId || '(default)',
+    storageBucket: defaultFirebaseConfig.storageBucket,
+    messagingSenderId: defaultFirebaseConfig.messagingSenderId,
+    oAuthClientId: defaultFirebaseConfig.oAuthClientId,
+    source: 'default',
+  };
+}
+
+let activeConfig: FirebaseRuntimeConfig = resolveInitialConfig();
+
+function initFirebasePair(cfg: FirebaseRuntimeConfig): {
+  app: FirebaseApp;
+  authInstance: Auth;
+  dbInstance: Firestore;
+} {
+  const appName =
+    cfg.source === 'custom'
+      ? `aether-custom-${cfg.projectId}-${cfg.apiKey.slice(-6)}`
+      : '[DEFAULT]';
+
+  let app: FirebaseApp;
+  const existing = getApps().find((a) => a.name === appName);
+  if (existing) {
+    app = existing;
+  } else if (appName === '[DEFAULT]') {
+    app = getApps().some((a) => a.name === '[DEFAULT]') ? getApp() : initializeApp(cfg);
+  } else {
+    app = initializeApp(cfg, appName);
+  }
+
+  const dbId = cfg.firestoreDatabaseId || '(default)';
+  const dbInstance = dbId === '(default)' ? getFirestore(app) : getFirestore(app, dbId);
+  const authInstance = getAuth(app);
+  return { app, authInstance, dbInstance };
+}
+
+const initialPair = initFirebasePair(activeConfig);
+export let db: Firestore = initialPair.dbInstance;
+export let auth: Auth = initialPair.authInstance;
+
+const authSubscribers = new Set<(user: User | null) => void>();
+let activeAuthUnsub: (() => void) | null = null;
+
+function bindAuthListener() {
+  if (activeAuthUnsub) {
+    activeAuthUnsub();
+    activeAuthUnsub = null;
+  }
+  activeAuthUnsub = onAuthStateChanged(auth, (user) => {
+    for (const cb of authSubscribers) {
+      cb(user);
+    }
+  });
+}
+
+bindAuthListener();
+
+export interface ActiveFirebaseSummary {
+  projectId: string;
+  oAuthClientId: string;
+  firestoreDatabaseId: string;
+  isCustom: boolean;
+}
+
+export function getActiveFirebaseSummary(): ActiveFirebaseSummary {
+  return {
+    projectId: activeConfig.projectId,
+    oAuthClientId: activeConfig.oAuthClientId,
+    firestoreDatabaseId: activeConfig.firestoreDatabaseId || '(default)',
+    isCustom: activeConfig.source === 'custom',
+  };
+}
+
+export async function getNativeSignatureInfo(): Promise<NativeSignatureInfo> {
+  if (!Capacitor.isNativePlatform()) {
+    return { packageName: 'com.aetherhealth.app', sha1: null };
+  }
+  try {
+    const info = await GoogleAuthNative.getAppSignatureInfo();
+    return {
+      packageName: info.packageName || 'com.aetherhealth.app',
+      sha1: info.sha1 ?? null,
+    };
+  } catch {
+    return { packageName: 'com.aetherhealth.app', sha1: null };
+  }
+}
+
+export async function applyCustomFirebaseConfig(
+  nextConfig: FirebaseRuntimeConfig
+): Promise<ActiveFirebaseSummary> {
+  const prevAuth = auth;
+  if (prevAuth.currentUser) {
+    await signOut(prevAuth).catch(() => {});
+  }
+  saveCustomFirebaseConfig(nextConfig);
+  activeConfig = { ...nextConfig, source: 'custom' };
+  const pair = initFirebasePair(activeConfig);
+  db = pair.dbInstance;
+  auth = pair.authInstance;
+  bindAuthListener();
+  return getActiveFirebaseSummary();
+}
+
+export async function resetToDefaultFirebaseConfig(): Promise<ActiveFirebaseSummary> {
+  const prevAuth = auth;
+  if (prevAuth.currentUser) {
+    await signOut(prevAuth).catch(() => {});
+  }
+  clearCustomFirebaseConfig();
+  activeConfig = resolveInitialConfig();
+  const pair = initFirebasePair(activeConfig);
+  db = pair.dbInstance;
+  auth = pair.authInstance;
+  bindAuthListener();
+  return getActiveFirebaseSummary();
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -148,7 +285,11 @@ void testConnection();
 export function subscribeToGoogleAuth(
   callback: (user: User | null) => void
 ): () => void {
-  return onAuthStateChanged(auth, callback);
+  authSubscribers.add(callback);
+  callback(auth.currentUser);
+  return () => {
+    authSubscribers.delete(callback);
+  };
 }
 
 export async function consumeGoogleRedirectResult(): Promise<{
@@ -191,7 +332,7 @@ export function signInWithGoogle(): Promise<GoogleSignInOutcome> {
   const run = (async (): Promise<GoogleSignInOutcome> => {
     if (Capacitor.isNativePlatform()) {
       try {
-        const serverClientId = firebaseConfig.oAuthClientId;
+        const serverClientId = activeConfig.oAuthClientId;
         if (!serverClientId) {
           return {
             user: null,

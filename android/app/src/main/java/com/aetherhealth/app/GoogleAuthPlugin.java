@@ -271,6 +271,24 @@ public class GoogleAuthPlugin extends Plugin {
         }
     }
 
+    @PluginMethod
+    public void getAppSignatureInfo(PluginCall call) {
+        Activity activity = getActivity();
+        JSObject res = new JSObject();
+        if (activity == null) {
+            res.put("packageName", "com.aetherhealth.app");
+            res.put("sha1", (String) null);
+            call.resolve(res);
+            return;
+        }
+        res.put("packageName", activity.getPackageName());
+        String sha1 = getAppSigningSha1(activity);
+        if (sha1 != null) {
+            res.put("sha1", sha1);
+        }
+        call.resolve(res);
+    }
+
     private String getAppSigningSha1(Context context) {
         try {
             PackageManager pm = context.getPackageManager();
