@@ -406,6 +406,18 @@ public class AppUpdaterPlugin extends Plugin {
                     return;
                 }
 
+                PackageInfo installedInfo = getInstalledPackageInfo(context.getPackageManager(), context.getPackageName());
+                if (installedInfo != null) {
+                    long installedCode = getPackageVersionCode(installedInfo);
+                    long archiveCode = getPackageVersionCode(archiveInfo);
+                    if (archiveCode > 0 && installedCode > 0 && archiveCode < installedCode) {
+                        call.reject(
+                            "Downloaded APK build (" + archiveCode + ") is older than the installed build (" + installedCode + ")."
+                        );
+                        return;
+                    }
+                }
+
                 lastDownloadedApk = targetFile;
                 emitProgress(100, downloaded, totalBytes > 0 ? totalBytes : downloaded);
 
@@ -508,11 +520,22 @@ public class AppUpdaterPlugin extends Plugin {
         }
     }
 
+    @SuppressWarnings("deprecation")
+    private long getPackageVersionCode(PackageInfo info) {
+        if (info == null) return 0L;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            return info.getLongVersionCode();
+        }
+        return info.versionCode;
+    }
+
     private PackageInfo getArchivePackageInfo(PackageManager pm, String apkPath) {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                PackageInfo info = pm.getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNING_CERTIFICATES);
-                if (info != null && info.signingInfo != null) {
+                @SuppressWarnings("deprecation")
+                int flags = PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES;
+                PackageInfo info = pm.getPackageArchiveInfo(apkPath, flags);
+                if (info != null) {
                     return info;
                 }
             }
@@ -547,7 +570,9 @@ public class AppUpdaterPlugin extends Plugin {
     private PackageInfo getInstalledPackageInfo(PackageManager pm, String packageName) {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                return pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES);
+                @SuppressWarnings("deprecation")
+                int flags = PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES;
+                return pm.getPackageInfo(packageName, flags);
             }
             @SuppressWarnings("deprecation")
             PackageInfo info = pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES);

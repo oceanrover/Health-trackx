@@ -5,6 +5,7 @@ import { RevealOnScroll } from '../components/RevealOnScroll';
 import { useAppUpdater } from '../hooks/useAppUpdater';
 import { useHealth } from '../hooks/useHealth';
 import { extractSha1Fingerprint } from '../services/firebase/authErrors';
+import { formatBytes, formatRelativeTime } from '../services/updater/appUpdater';
 import type {
   AccentTheme,
   CardStyleMode,
@@ -95,8 +96,14 @@ export function SettingsScreen() {
 
   const {
     currentVersion,
+    currentBuild,
     checking: checkingUpdate,
     statusMessage: updateStatusMessage,
+    availableRelease,
+    lastCheckedAt,
+    autoCheckOnLaunch,
+    toggleAutoCheckOnLaunch,
+    openUpdateSheet,
     checkNow,
   } = useAppUpdater();
 
@@ -898,43 +905,178 @@ export function SettingsScreen() {
             </section>
 
             <SectionTitle title="About & In-App Updates" />
-            <section className="oneui-card divide-y oneui-divider overflow-hidden">
+            <section className="oneui-card divide-y oneui-divider overflow-hidden relative">
+              {/* Animated ambient glow when update available */}
+              {availableRelease && (
+                <div
+                  className="absolute -top-16 -right-16 w-36 h-36 rounded-full blur-2xl opacity-20 pointer-events-none animate-pulse"
+                  style={{ backgroundColor: 'var(--accent-glow)' }}
+                  aria-hidden="true"
+                />
+              )}
+
+              {/* Version & Main Status Row */}
               <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
-                <div>
-                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                    Aether Health
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary">
-                    Version {currentVersion} · Hardware Sensor &amp; Cloud Wellness
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="relative w-10 h-10 rounded-2xl oneui-subsurface flex items-center justify-center shrink-0 border border-white/5">
+                    {checkingUpdate ? (
+                      <span className="material-symbols-rounded text-[20px] text-[var(--accent-soft)] animate-spin">
+                        progress_activity
+                      </span>
+                    ) : availableRelease ? (
+                      <span className="material-symbols-rounded text-[20px] text-[var(--accent-primary)] animate-bounce">
+                        system_update
+                      </span>
+                    ) : (
+                      <span className="material-symbols-rounded text-[20px] text-[#25C77A]">
+                        check_circle
+                      </span>
+                    )}
+                    {availableRelease && (
+                      <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[var(--accent-primary)] ring-2 ring-[var(--bg-card)] animate-ping" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-title text-[14px] font-bold oneui-text-primary">
+                        Aether Health
+                      </p>
+                      <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full oneui-subsurface text-[var(--accent-soft)] border border-white/5">
+                        v{currentVersion}
+                      </span>
+                      {currentBuild !== 'web' && (
+                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full oneui-subsurface oneui-text-secondary">
+                          b{currentBuild}
+                        </span>
+                      )}
+                    </div>
+                    <p className="font-label text-[11px] oneui-text-secondary mt-0.5">
+                      {checkingUpdate
+                        ? 'Checking GitHub Releases...'
+                        : availableRelease
+                        ? `Update ${availableRelease.versionTag} ready`
+                        : `Up to date · Checked ${formatRelativeTime(lastCheckedAt)}`}
+                    </p>
+                  </div>
                 </div>
+
                 <button
                   type="button"
                   disabled={checkingUpdate}
                   onClick={() => void checkNow({ force: true })}
-                  className="pebble-spring min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-60"
+                  className="pebble-spring min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-60 flex items-center gap-1.5 shadow-sm"
                   style={{ backgroundColor: 'var(--accent-primary)' }}
                 >
-                  {checkingUpdate ? 'Checking...' : 'Check for Updates'}
+                  <span
+                    className={`material-symbols-rounded text-[16px] ${
+                      checkingUpdate ? 'animate-spin' : ''
+                    }`}
+                  >
+                    refresh
+                  </span>
+                  <span>{checkingUpdate ? 'Checking...' : 'Check Now'}</span>
                 </button>
               </div>
-              {updateStatusMessage && (
-                <div className="px-4 py-3 flex flex-col gap-1.5">
-                  <p className="font-label text-[12px] oneui-text-secondary leading-relaxed break-words">
+
+              {/* Highlighted Update Ready Announcement Card */}
+              {availableRelease && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  transition={{ duration: 0.3 }}
+                  className="p-4 bg-[var(--bg-elevated)] flex flex-col gap-3 border-l-4"
+                  style={{ borderColor: 'var(--accent-primary)' }}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-title text-[13px] font-bold oneui-text-primary">
+                          New Release {availableRelease.versionTag}
+                        </span>
+                        {availableRelease.apkSizeBytes && (
+                          <span className="font-mono text-[10px] px-2 py-0.5 rounded-full oneui-subsurface oneui-text-secondary">
+                            {formatBytes(availableRelease.apkSizeBytes)}
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-body text-[11px] oneui-text-secondary mt-1 leading-relaxed">
+                        Includes latest performance enhancements, sensor telemetry upgrades, and bug fixes.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={openUpdateSheet}
+                      className="pebble-spring min-h-[38px] px-4 rounded-full text-white font-label text-[12px] font-bold flex items-center gap-1.5 shadow-sm"
+                      style={{ backgroundColor: 'var(--accent-primary)' }}
+                    >
+                      <span className="material-symbols-rounded text-[16px]">download</span>
+                      <span>View &amp; Install Update</span>
+                    </button>
+                    <a
+                      href={availableRelease.releaseUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pebble-spring min-h-[38px] px-3.5 rounded-full oneui-subsurface font-label text-[12px] font-semibold oneui-text-primary flex items-center gap-1.5"
+                    >
+                      <span>Notes</span>
+                      <span className="material-symbols-rounded text-[14px]">open_in_new</span>
+                    </a>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Auto-check on Launch Switch */}
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-title text-[13px] font-semibold oneui-text-primary">
+                    Auto-check on Launch
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary mt-0.5 leading-snug">
+                    Checks for new GitHub releases automatically when opening the app
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={autoCheckOnLaunch}
+                  label="Toggle auto check for updates"
+                  onToggle={() => toggleAutoCheckOnLaunch(!autoCheckOnLaunch)}
+                />
+              </div>
+
+              {/* Status Message or Manual Release Link */}
+              {updateStatusMessage && !availableRelease && (
+                <div className="px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+                  <p className="font-label text-[12px] oneui-text-secondary leading-relaxed break-words flex-1 min-w-0">
                     {updateStatusMessage}
                   </p>
                   <a
                     href="https://github.com/oceanrover/Health-trackx/releases"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-label text-[12px] font-semibold"
+                    className="inline-flex items-center gap-1 font-label text-[12px] font-semibold shrink-0"
                     style={{ color: 'var(--accent-primary)' }}
                   >
-                    <span>Open GitHub Releases</span>
+                    <span>Releases</span>
                     <span className="material-symbols-rounded text-[14px]">open_in_new</span>
                   </a>
                 </div>
               )}
+
+              {/* Release Channel Details */}
+              <div className="px-4 py-2.5 oneui-subsurface flex items-center justify-between gap-2 text-[10px] font-mono oneui-text-secondary">
+                <span>Channel: GitHub Releases</span>
+                <a
+                  href="https://github.com/oceanrover/Health-trackx"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline flex items-center gap-1"
+                >
+                  <span>oceanrover/Health-trackx</span>
+                  <span className="material-symbols-rounded text-[12px]">open_in_new</span>
+                </a>
+              </div>
             </section>
           </div>
         </motion.div>

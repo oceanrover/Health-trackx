@@ -65,8 +65,7 @@ function AppRoot() {
     guestModeAccepted,
   } = useHealth();
   const [showSplash, setShowSplash] = useState(true);
-  const autoCheckEnabled =
-    !showSplash && isHydrated && authReady && hasCompletedSetup && (Boolean(authUser) || guestModeAccepted);
+  const autoCheckEnabled = !showSplash && isHydrated && authReady;
 
   return (
     <AppUpdaterProvider autoCheckEnabled={autoCheckEnabled}>
@@ -130,11 +129,12 @@ function AppRoot() {
           </AppShell>
 
           <DetailSheets />
-          <UpdateBottomSheet />
           <ConfettiBurst />
           <UndoToast />
         </>
       )}
+
+      {!showSplash && isHydrated && <UpdateBottomSheet />}
     </AppUpdaterProvider>
   );
 }

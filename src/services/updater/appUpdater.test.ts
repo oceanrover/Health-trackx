@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   compareSemver,
   evaluateReleasePayload,
+  formatRelativeTime,
   pickBestReleaseFromList,
 } from './appUpdater';
 
@@ -54,4 +55,10 @@ test('evaluateReleasePayload detects newer release and extracts APK metadata', (
 test('evaluateReleasePayload reports up_to_date when installed version matches latest tag', () => {
   const res = evaluateReleasePayload({ tag_name: 'v1.0.18' }, '1.0.18');
   assert.equal(res.status, 'up_to_date');
+});
+
+test('formatRelativeTime returns accurate human-readable intervals', () => {
+  assert.equal(formatRelativeTime(null), 'Never checked');
+  assert.equal(formatRelativeTime(Date.now() - 10_000), 'Just now');
+  assert.equal(formatRelativeTime(Date.now() - 5 * 60 * 1000), '5 min ago');
 });

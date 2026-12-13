@@ -117,7 +117,11 @@ jobs:
               rm -f android/app/release.keystore
             fi
           else
-            echo "Building debug-signed APK (release signing secrets not provided)"
+            echo "Using persistent ci-debug.keystore so all updates install in-place without uninstalling"
+            if [ -f "android/app/ci-debug.keystore" ]; then
+              mkdir -p "$HOME/.android"
+              cp android/app/ci-debug.keystore "$HOME/.android/debug.keystore"
+            fi
           fi
 
           set -o pipefail
@@ -161,6 +165,10 @@ jobs:
           if [ -n "$APK_PATH" ] && [ -f "$APK_PATH" ]; then
             cp "$APK_PATH" release-artifacts/Aether-Health.apk
             echo "Successfully copied $APK_PATH to release-artifacts/Aether-Health.apk"
+            if command -v apksigner >/dev/null 2>&1 || [ -x "${ANDROID_HOME}/build-tools/35.0.0/apksigner" ]; then
+              APKSIGNER_BIN="$(command -v apksigner || echo "${ANDROID_HOME}/build-tools/35.0.0/apksigner")"
+              "$APKSIGNER_BIN" verify --print-certs release-artifacts/Aether-Health.apk || true
+            fi
           else
             echo "::error::Generated APK not found under android/app/build/outputs/apk"
             exit 1

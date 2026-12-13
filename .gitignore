@@ -12,3 +12,4 @@ android/build/
 android/local.properties
 android/app/release/*.jks
 *.keystore
+!android/app/ci-debug.keystore

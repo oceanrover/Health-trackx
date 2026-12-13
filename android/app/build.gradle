@@ -15,10 +15,21 @@ def resolvedKeyAlias = project.hasProperty('keyAlias') ? project.property('keyAl
 def resolvedKeyPassword = project.hasProperty('keyPassword') ? project.property('keyPassword').toString() : (System.getenv('KEY_PASSWORD') ?: '')
 def hasReleaseKeystore = resolvedKeystoreFile.exists() && resolvedKeystorePassword && resolvedKeyAlias && resolvedKeyPassword
 
+def ciDebugKeystoreFile = file('ci-debug.keystore').exists() ? file('ci-debug.keystore') : file('../../debug.keystore')
+def hasCiDebugKeystore = ciDebugKeystoreFile.exists()
+
 android {
     namespace "com.aetherhealth.app"
     compileSdk rootProject.ext.compileSdkVersion
     signingConfigs {
+        debug {
+            if (hasCiDebugKeystore) {
+                storeFile ciDebugKeystoreFile
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
         if (hasReleaseKeystore) {
             release {
                 storeFile resolvedKeystoreFile
@@ -42,9 +53,16 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (hasCiDebugKeystore) {
+                signingConfig signingConfigs.debug
+            }
+        }
         release {
             if (hasReleaseKeystore) {
                 signingConfig signingConfigs.release
+            } else if (hasCiDebugKeystore) {
+                signingConfig signingConfigs.debug
             }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

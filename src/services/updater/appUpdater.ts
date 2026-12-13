@@ -4,7 +4,7 @@ import { Preferences } from '@capacitor/preferences';
 
 export const GITHUB_RELEASES_LATEST_URL =
   'https://api.github.com/repos/oceanrover/Health-trackx/releases/latest';
-export const UPDATE_CHECK_COOLDOWN_MS = 6 * 60 * 60 * 1000; // 6 hours
+export const UPDATE_CHECK_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
 const LAST_CHECK_STORAGE_KEY = 'aether_last_update_check_ms';
 const FALLBACK_APP_VERSION = '1.0.0';
 
@@ -208,7 +208,7 @@ export async function getCurrentAppVersion(): Promise<{
   return { version: FALLBACK_APP_VERSION, build: 'web' };
 }
 
-async function getLastCheckTimestamp(): Promise<number | null> {
+export async function getLastCheckTimestamp(): Promise<number | null> {
   try {
     const pref = await Preferences.get({ key: LAST_CHECK_STORAGE_KEY });
     if (pref.value) {
@@ -473,4 +473,15 @@ export function formatBytes(bytes: number | null): string {
   if (bytes === null || !Number.isFinite(bytes) || bytes <= 0) return '';
   const mb = bytes / (1024 * 1024);
   return `${mb.toFixed(1)} MB`;
+}
+
+export function formatRelativeTime(ts: number | null): string {
+  if (!ts) return 'Never checked';
+  const diffSec = Math.floor((Date.now() - ts) / 1000);
+  if (diffSec < 45) return 'Just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} min ago`;
+  const diffHrs = Math.floor(diffMin / 60);
+  if (diffHrs < 24) return `${diffHrs} hour${diffHrs > 1 ? 's' : ''} ago`;
+  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }

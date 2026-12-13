@@ -16,6 +16,7 @@ import {
   checkForAppUpdate,
   downloadAndInstallApkUpdate,
   getCurrentAppVersion,
+  getLastCheckTimestamp,
   installCachedApkUpdate,
   openUnknownAppsSettings,
   subscribeAppResume,
@@ -29,6 +30,8 @@ export type UpdateDownloadState =
   | 'installing'
   | 'error';
 
+const AUTO_CHECK_STORAGE_KEY = 'aether_auto_check_updates_enabled';
+
 interface AppUpdaterContextValue {
   currentVersion: string;
   currentBuild: string;
@@ -40,6 +43,10 @@ interface AppUpdaterContextValue {
   downloadState: UpdateDownloadState;
   progress: ApkDownloadProgress;
   downloadError: string | null;
+  lastCheckedAt: number | null;
+  autoCheckOnLaunch: boolean;
+  toggleAutoCheckOnLaunch: (enabled: boolean) => void;
+  openUpdateSheet: () => void;
   checkNow: (opts?: { force?: boolean; silent?: boolean }) => Promise<void>;
   dismissSheet: () => void;
   startUpdate: () => Promise<void>;
@@ -64,6 +71,18 @@ export function AppUpdaterProvider({
   const [availableRelease, setAvailableRelease] = useState<AppReleaseInfo | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [downloadState, setDownloadState] = useState<UpdateDownloadState>('idle');
+  const [lastCheckedAt, setLastCheckedAt] = useState<number | null>(null);
+  const [autoCheckOnLaunch, setAutoCheckOnLaunch] = useState<boolean>(() => {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const val = localStorage.getItem(AUTO_CHECK_STORAGE_KEY);
+        if (val !== null) return val === 'true';
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return true;
+  });
   const [progress, setProgress] = useState<ApkDownloadProgress>({
     progress: 0,
     bytesDownloaded: 0,
@@ -78,6 +97,20 @@ export function AppUpdaterProvider({
       setCurrentVersion(version);
       setCurrentBuild(build);
     });
+    void getLastCheckTimestamp().then((ts) => {
+      if (ts) setLastCheckedAt(ts);
+    });
+  }, []);
+
+  const toggleAutoCheckOnLaunch = useCallback((enabled: boolean) => {
+    setAutoCheckOnLaunch(enabled);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(AUTO_CHECK_STORAGE_KEY, String(enabled));
+      }
+    } catch {
+      // Ignore storage error
+    }
   }, []);
 
   const checkNow = useCallback(async (opts?: { force?: boolean; silent?: boolean }) => {
@@ -91,6 +124,8 @@ export function AppUpdaterProvider({
     try {
       const result = await checkForAppUpdate({ force });
       setCurrentVersion(result.currentVersion);
+      const ts = await getLastCheckTimestamp();
+      if (ts) setLastCheckedAt(ts);
 
       if (result.status === 'update_available') {
         setAvailableRelease(result.release);
@@ -132,14 +167,31 @@ export function AppUpdaterProvider({
     }
   }, []);
 
+  const openUpdateSheet = useCallback(() => {
+    if (availableRelease) {
+      setSheetOpen(true);
+    } else {
+      void checkNow({ force: true, silent: false });
+    }
+  }, [availableRelease, checkNow]);
+
+  // Automatic check for updates on cold startup (always checks GitHub once per launch)
   useEffect(() => {
-    if (!autoCheckEnabled || hasAutoCheckedRef.current) return;
+    if (!autoCheckEnabled || !autoCheckOnLaunch || hasAutoCheckedRef.current) return;
     hasAutoCheckedRef.current = true;
     const timer = window.setTimeout(() => {
-      void checkNow({ force: false, silent: true });
-    }, 800);
+      void checkNow({ force: true, silent: true });
+    }, 900);
     return () => window.clearTimeout(timer);
-  }, [autoCheckEnabled, checkNow]);
+  }, [autoCheckEnabled, autoCheckOnLaunch, checkNow]);
+
+  // Automatic check for updates when returning to the app from background
+  useEffect(() => {
+    if (!autoCheckOnLaunch) return;
+    return subscribeAppResume(() => {
+      void checkNow({ force: false, silent: true });
+    });
+  }, [autoCheckOnLaunch, checkNow]);
 
   useEffect(() => {
     if (downloadState !== 'permission_required' || !sheetOpen) return;
@@ -205,7 +257,7 @@ export function AppUpdaterProvider({
       } else if (outcome === 'signature_mismatch') {
         setDownloadState('signature_mismatch');
         setDownloadError(
-          'This update APK uses a different signing key than your installed app (typical between debug CI builds). Uninstall the old app first after backing up, or install directly from GitHub Releases.'
+          'Your currently installed build used an older temporary signing key. After one clean reinstall of this release (which locks in the permanent key), all future updates will install directly in-place without uninstalling.'
         );
       } else {
         setDownloadState('installing');
@@ -239,7 +291,7 @@ export function AppUpdaterProvider({
       } else if (status === 'signature_mismatch') {
         setDownloadState('signature_mismatch');
         setDownloadError(
-          'This update APK uses a different signing key than your installed app. Uninstall the old app first or download from GitHub Releases.'
+          'Your currently installed build used an older temporary signing key. After one clean reinstall of this release (which locks in the permanent key), all future updates will install directly in-place without uninstalling.'
         );
       } else {
         await startUpdate();
@@ -264,6 +316,10 @@ export function AppUpdaterProvider({
       downloadState,
       progress,
       downloadError,
+      lastCheckedAt,
+      autoCheckOnLaunch,
+      toggleAutoCheckOnLaunch,
+      openUpdateSheet,
       checkNow,
       dismissSheet,
       startUpdate,
@@ -282,6 +338,10 @@ export function AppUpdaterProvider({
       downloadState,
       progress,
       downloadError,
+      lastCheckedAt,
+      autoCheckOnLaunch,
+      toggleAutoCheckOnLaunch,
+      openUpdateSheet,
       checkNow,
       dismissSheet,
       startUpdate,
