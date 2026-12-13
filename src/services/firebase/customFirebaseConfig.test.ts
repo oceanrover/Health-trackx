@@ -78,6 +78,35 @@ test('parses Android google-services.json and extracts client_type 3 Web Client 
     assert.equal(result.config.apiKey, 'AIzaCustomAndroidKey');
     assert.equal(result.config.oAuthClientId, '11223344-web.apps.googleusercontent.com');
     assert.equal(result.config.firestoreDatabaseId, '(default)');
+    assert.equal(result.warning, undefined);
+  }
+});
+
+test('warns cleanly when google-services.json has Web Client ID (type 3) but lacks Android SHA-1 client (type 1)', () => {
+  const noAndroidShaJson = JSON.stringify({
+    project_info: { project_id: 'just-drake-8klwk' },
+    client: [
+      {
+        client_info: {
+          mobilesdk_app_id: '1:156981656265:android:13f2bb0df952f6e589eb18',
+          android_client_info: { package_name: 'com.aetherhealth.app' },
+        },
+        oauth_client: [
+          {
+            client_id: '156981656265-15er9jujd5pknao28qm449h8b0sn7mu1.apps.googleusercontent.com',
+            client_type: 3,
+          },
+        ],
+        api_key: [{ current_key: 'AIzaFakeAndroidKey' }],
+      },
+    ],
+  });
+
+  const result = parseFirebaseConfigInput(noAndroidShaJson);
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.match(result.warning ?? '', /client_type: 1/i);
+    assert.match(result.warning ?? '', new RegExp(CI_DEFAULT_APK_SHA1));
   }
 });
 

@@ -62,7 +62,9 @@ export function parseFirebaseConfigInput(
   rawInput: string,
   optionalWebClientId?: string,
   optionalFirestoreDatabaseId?: string
-): { ok: true; config: FirebaseRuntimeConfig } | { ok: false; error: string } {
+):
+  | { ok: true; config: FirebaseRuntimeConfig; warning?: string }
+  | { ok: false; error: string } {
   const trimmed = rawInput.trim();
   if (!trimmed) {
     return { ok: false, error: 'Paste or import your Firebase config JSON or google-services.json first.' };
@@ -129,6 +131,9 @@ export function parseFirebaseConfigInput(
       ...collectOauthClients([matchedClient]),
       ...collectOauthClients(clients.filter((c) => c !== matchedClient)),
     ];
+    const hasAndroidOauthClient = collectOauthClients([matchedClient]).some(
+      (o) => Number(o?.client_type) === 1
+    );
     const webClientEntry = prioritizedOauths.find((o) => Number(o?.client_type) === 3);
     const extractedWebClientId = asNonEmptyString(webClientEntry?.client_id);
     const oAuthClientId = manualClientId ?? extractedWebClientId ?? '';
@@ -147,8 +152,13 @@ export function parseFirebaseConfigInput(
       };
     }
 
+    const warning = !hasAndroidOauthClient
+      ? `This google-services.json has no Android OAuth client (client_type: 1). Add SHA-1 ${CI_DEFAULT_APK_SHA1} to com.aetherhealth.app in Firebase Console -> Project Settings, then re-download google-services.json.`
+      : undefined;
+
     return {
       ok: true,
+      warning,
       config: {
         projectId,
         appId,

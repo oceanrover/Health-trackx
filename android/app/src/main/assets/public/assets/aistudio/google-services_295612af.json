@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "156981656265",
+    "project_id": "just-drake-8klwk",
+    "storage_bucket": "just-drake-8klwk.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:156981656265:android:13f2bb0df952f6e589eb18",
+        "android_client_info": {
+          "package_name": "com.aetherhealth.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "156981656265-15er9jujd5pknao28qm449h8b0sn7mu1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzcpJSlZL4yz2Iv__sjA7wAMU4dvkiR1o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "156981656265-15er9jujd5pknao28qm449h8b0sn7mu1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

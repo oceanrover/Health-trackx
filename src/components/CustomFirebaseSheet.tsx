@@ -29,6 +29,7 @@ export function CustomFirebaseSheet({
   const [webClientId, setWebClientId] = useState('');
   const [databaseId, setDatabaseId] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [warningMsg, setWarningMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [copiedSha1, setCopiedSha1] = useState(false);
   const [importedFileName, setImportedFileName] = useState<string | null>(null);
@@ -51,10 +52,15 @@ export function CustomFirebaseSheet({
     e.target.value = '';
     if (!file) return;
     setErrorMsg(null);
+    setWarningMsg(null);
     try {
       const text = await file.text();
       setConfigText(text);
       setImportedFileName(file.name);
+      const preview = parseFirebaseConfigInput(text, webClientId, databaseId);
+      if (preview.ok && preview.warning) {
+        setWarningMsg(preview.warning);
+      }
     } catch {
       setErrorMsg('Unable to read selected JSON file.');
     }
@@ -62,6 +68,7 @@ export function CustomFirebaseSheet({
 
   const handleSave = async () => {
     setErrorMsg(null);
+    setWarningMsg(null);
     const parsed = parseFirebaseConfigInput(configText, webClientId, databaseId);
     if (!parsed.ok) {
       setErrorMsg(parsed.error);
@@ -74,6 +81,10 @@ export function CustomFirebaseSheet({
       setWebClientId('');
       setDatabaseId('');
       setImportedFileName(null);
+      if (parsed.warning) {
+        setWarningMsg(parsed.warning);
+        return;
+      }
       onClose();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to apply Firebase configuration.');
@@ -85,6 +96,7 @@ export function CustomFirebaseSheet({
   const handleReset = async () => {
     setSaving(true);
     setErrorMsg(null);
+    setWarningMsg(null);
     try {
       await resetCustomFirebase();
       setImportedFileName(null);
@@ -260,6 +272,18 @@ export function CustomFirebaseSheet({
                 />
               </label>
             </div>
+
+            {warningMsg && (
+              <div
+                role="status"
+                className="rounded-[14px] px-3.5 py-2.5 font-body text-[12px] oneui-text-primary break-words"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, #F59E0B 14%, transparent)',
+                }}
+              >
+                {warningMsg}
+              </div>
+            )}
 
             {errorMsg && (
               <div

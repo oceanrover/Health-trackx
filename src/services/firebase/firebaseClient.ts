@@ -176,8 +176,18 @@ export async function applyCustomFirebaseConfig(
   if (prevAuth.currentUser) {
     await signOut(prevAuth).catch(() => {});
   }
-  saveCustomFirebaseConfig(nextConfig);
-  activeConfig = { ...nextConfig, source: 'custom' };
+  const normalizedConfig: FirebaseRuntimeConfig = {
+    ...nextConfig,
+    firestoreDatabaseId:
+      nextConfig.projectId === defaultFirebaseConfig.projectId &&
+      (!nextConfig.firestoreDatabaseId || nextConfig.firestoreDatabaseId === '(default)') &&
+      defaultFirebaseConfig.firestoreDatabaseId
+        ? defaultFirebaseConfig.firestoreDatabaseId
+        : nextConfig.firestoreDatabaseId || '(default)',
+    source: 'custom',
+  };
+  saveCustomFirebaseConfig(normalizedConfig);
+  activeConfig = normalizedConfig;
   const pair = initFirebasePair(activeConfig);
   db = pair.dbInstance;
   auth = pair.authInstance;
