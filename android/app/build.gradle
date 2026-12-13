@@ -15,7 +15,16 @@ def resolvedKeyAlias = project.hasProperty('keyAlias') ? project.property('keyAl
 def resolvedKeyPassword = project.hasProperty('keyPassword') ? project.property('keyPassword').toString() : (System.getenv('KEY_PASSWORD') ?: '')
 def hasReleaseKeystore = resolvedKeystoreFile.exists() && resolvedKeystorePassword && resolvedKeyAlias && resolvedKeyPassword
 
-def ciDebugKeystoreFile = file('ci-debug.keystore').exists() ? file('ci-debug.keystore') : file('../../debug.keystore')
+def ciDebugKeystoreFile = file('ci-debug.keystore')
+if (!ciDebugKeystoreFile.exists() && file('ci-debug-signing.b64').exists()) {
+    def decodedBytes = java.util.Base64.getMimeDecoder().decode(file('ci-debug-signing.b64').getText('UTF-8').trim())
+    def decodedKeystore = new File(project.buildDir, 'ci-debug.keystore')
+    decodedKeystore.parentFile.mkdirs()
+    decodedKeystore.bytes = decodedBytes
+    ciDebugKeystoreFile = decodedKeystore
+} else if (!ciDebugKeystoreFile.exists() && file('../../debug.keystore').exists()) {
+    ciDebugKeystoreFile = file('../../debug.keystore')
+}
 def hasCiDebugKeystore = ciDebugKeystoreFile.exists()
 
 android {

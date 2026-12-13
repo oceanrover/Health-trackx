@@ -141,11 +141,21 @@ jobs:
               echo "::warning::Failed to base64-decode KEYSTORE_BASE64; falling back to debug-signed APK"
               rm -f android/app/release.keystore
             fi
-          else
-            echo "Using persistent ci-debug.keystore so all updates install in-place without uninstalling"
+          fi
+
+          if [ "$USE_RELEASE_SIGNING" != "true" ]; then
+            echo "Preparing persistent CI debug keystore so SHA-1 stays identical across every update"
+            if [ ! -f "android/app/ci-debug.keystore" ] && [ -f "android/app/ci-debug-signing.b64" ]; then
+              tr -d '\n\r ' < android/app/ci-debug-signing.b64 | base64 --decode > android/app/ci-debug.keystore
+              echo "Decoded persistent keystore from android/app/ci-debug-signing.b64"
+            fi
             if [ -f "android/app/ci-debug.keystore" ]; then
+              keytool -list -keystore android/app/ci-debug.keystore -storepass android -alias androiddebugkey >/dev/null
               mkdir -p "$HOME/.android"
               cp android/app/ci-debug.keystore "$HOME/.android/debug.keystore"
+            else
+              echo "::error::Neither KEYSTORE_BASE64 nor android/app/ci-debug-signing.b64 is available; refusing to generate a random SHA-1 keystore"
+              exit 1
             fi
           fi
 
@@ -209,7 +219,18 @@ jobs:
             echo "Successfully copied $APK_PATH to release-artifacts/Aether-Health.apk"
             if command -v apksigner >/dev/null 2>&1 || [ -x "${ANDROID_HOME}/build-tools/35.0.0/apksigner" ]; then
               APKSIGNER_BIN="$(command -v apksigner || echo "${ANDROID_HOME}/build-tools/35.0.0/apksigner")"
-              "$APKSIGNER_BIN" verify --print-certs release-artifacts/Aether-Health.apk || true
+              CERT_INFO="$("$APKSIGNER_BIN" verify --print-certs release-artifacts/Aether-Health.apk)"
+              printf '%s\n' "$CERT_INFO"
+              {
+                echo "### APK Signing Certificate (\`$RELEASE_TAG\`)"
+                echo '```text'
+                printf '%s\n' "$CERT_INFO"
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
+              if [ "$USE_RELEASE_SIGNING" != "true" ] && ! printf '%s\n' "$CERT_INFO" | tr -d ':' | grep -qi "3682af7bc0b74d096c0047903c4e68e3b961712e"; then
+                echo "::error::APK SHA-1 drifted from expected persistent debug certificate 3682af7bc0b74d096c0047903c4e68e3b961712e!"
+                exit 1
+              fi
             fi
           else
             echo "::error::Generated APK not found under android/app/build/outputs/apk"
