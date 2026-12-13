@@ -53,6 +53,13 @@ function collectOauthClients(clients: Record<string, unknown>[]): Record<string,
   return result;
 }
 
+function normalizeSha1Hex(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const hex = raw.replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+  if (hex.length !== 40) return null;
+  return hex.match(/.{2}/g)?.join(':') ?? null;
+}
+
 /**
  * Parses either:
  * 1) A Firebase Web config / firebase-applet-config.json snippet
@@ -61,7 +68,8 @@ function collectOauthClients(clients: Record<string, unknown>[]): Record<string,
 export function parseFirebaseConfigInput(
   rawInput: string,
   optionalWebClientId?: string,
-  optionalFirestoreDatabaseId?: string
+  optionalFirestoreDatabaseId?: string,
+  optionalExpectedSha1?: string | null
 ):
   | { ok: true; config: FirebaseRuntimeConfig; warning?: string }
   | { ok: false; error: string } {
@@ -127,13 +135,20 @@ export function parseFirebaseConfigInput(
     const apiKey = asNonEmptyString(apiKeys[0]?.current_key);
 
     // Search matched client first, then any sibling client entries for client_type === 3 (Web Client)
+    const matchedOauths = collectOauthClients([matchedClient]);
     const prioritizedOauths = [
-      ...collectOauthClients([matchedClient]),
+      ...matchedOauths,
       ...collectOauthClients(clients.filter((c) => c !== matchedClient)),
     ];
-    const hasAndroidOauthClient = collectOauthClients([matchedClient]).some(
-      (o) => Number(o?.client_type) === 1
-    );
+    const androidOauths = matchedOauths.filter((o) => Number(o?.client_type) === 1);
+    const hasAndroidOauthClient = androidOauths.length > 0;
+    const registeredSha1s = androidOauths
+      .map((o) => {
+        const info = o?.android_info as Record<string, unknown> | undefined;
+        return normalizeSha1Hex(info?.certificate_hash);
+      })
+      .filter((s): s is string => Boolean(s));
+
     const webClientEntry = prioritizedOauths.find((o) => Number(o?.client_type) === 3);
     const extractedWebClientId = asNonEmptyString(webClientEntry?.client_id);
     const oAuthClientId = manualClientId ?? extractedWebClientId ?? '';
@@ -152,9 +167,13 @@ export function parseFirebaseConfigInput(
       };
     }
 
-    const warning = !hasAndroidOauthClient
-      ? `This google-services.json has no Android OAuth client (client_type: 1). Add SHA-1 ${CI_DEFAULT_APK_SHA1} to com.aetherhealth.app in Firebase Console -> Project Settings, then re-download google-services.json.`
-      : undefined;
+    const expectedSha1 = normalizeSha1Hex(optionalExpectedSha1);
+    let warning: string | undefined;
+    if (!hasAndroidOauthClient) {
+      warning = `This google-services.json has no Android OAuth client (client_type: 1). Add SHA-1 ${expectedSha1 || CI_DEFAULT_APK_SHA1} to com.aetherhealth.app in Firebase Console -> Project Settings, then re-download google-services.json.`;
+    } else if (expectedSha1 && registeredSha1s.length > 0 && !registeredSha1s.includes(expectedSha1)) {
+      warning = `SHA-1 mismatch: this google-services.json registers ${registeredSha1s.join(', ')}, while your APK uses ${expectedSha1}. Add ${expectedSha1} in Firebase Console -> Project Settings if Google Sign-In fails.`;
+    }
 
     return {
       ok: true,

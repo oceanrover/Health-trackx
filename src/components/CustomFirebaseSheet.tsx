@@ -57,7 +57,7 @@ export function CustomFirebaseSheet({
       const text = await file.text();
       setConfigText(text);
       setImportedFileName(file.name);
-      const preview = parseFirebaseConfigInput(text, webClientId, databaseId);
+      const preview = parseFirebaseConfigInput(text, webClientId, databaseId, displayedSha1);
       if (preview.ok && preview.warning) {
         setWarningMsg(preview.warning);
       }
@@ -69,7 +69,7 @@ export function CustomFirebaseSheet({
   const handleSave = async () => {
     setErrorMsg(null);
     setWarningMsg(null);
-    const parsed = parseFirebaseConfigInput(configText, webClientId, databaseId);
+    const parsed = parseFirebaseConfigInput(configText, webClientId, databaseId, displayedSha1);
     if (!parsed.ok) {
       setErrorMsg(parsed.error);
       return;
