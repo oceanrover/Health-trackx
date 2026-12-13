@@ -37,6 +37,31 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Configure Gradle caching & Maven Central mirror
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure global Maven Central GCS mirror for all Gradle subprojects
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat <<'EOF' > "$HOME/.gradle/init.d/maven-mirror.gradle"
+          allprojects {
+              buildscript {
+                  repositories {
+                      maven {
+                          name = 'GoogleMavenCentralMirror'
+                          url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                      }
+                  }
+              }
+              repositories {
+                  maven {
+                      name = 'GoogleMavenCentralMirror'
+                      url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                  }
+              }
+          }
+          EOF
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -134,10 +159,27 @@ jobs:
             APK_SEARCH_DIR="android/app/build/outputs/apk/release"
           fi
 
-          if ! (cd android && ./gradlew "$GRADLE_TASK" --no-daemon --stacktrace --console=plain \
-            -PversionCode="$VERSION_CODE" \
-            -PversionName="$APP_VERSION" \
-            $GRADLE_EXTRA_ARGS 2>&1 | tee /tmp/gradle-build.log); then
+          GRADLE_SUCCEEDED=false
+          for ATTEMPT in 1 2 3; do
+            echo "=== Gradle build attempt ${ATTEMPT}/3 (${GRADLE_TASK}) ==="
+            if (cd android && ./gradlew "$GRADLE_TASK" --no-daemon --stacktrace --console=plain \
+              -PversionCode="$VERSION_CODE" \
+              -PversionName="$APP_VERSION" \
+              $GRADLE_EXTRA_ARGS 2>&1 | tee /tmp/gradle-build.log); then
+              GRADLE_SUCCEEDED=true
+              break
+            fi
+
+            if [ "$ATTEMPT" -lt 3 ] && grep -qiE "429|Too Many Requests|Could not GET|Read timed out|Connection reset" /tmp/gradle-build.log; then
+              WAIT_SECS=$((ATTEMPT * 15))
+              echo "::warning::Transient dependency download error on attempt ${ATTEMPT}; retrying in ${WAIT_SECS}s..."
+              sleep "$WAIT_SECS"
+            else
+              break
+            fi
+          done
+
+          if [ "$GRADLE_SUCCEEDED" != "true" ]; then
             ERR_SUMMARY="$(grep -n -C 5 -E "^FAILURE:|^\* What went wrong:|error:|Execution failed for task" /tmp/gradle-build.log | tail -n 50 || true)"
             if [ -z "$ERR_SUMMARY" ]; then
               ERR_SUMMARY="$(tail -n 40 /tmp/gradle-build.log || true)"
