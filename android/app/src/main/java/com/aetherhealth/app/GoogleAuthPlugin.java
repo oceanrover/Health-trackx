@@ -2,6 +2,7 @@ package com.aetherhealth.app;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
@@ -9,6 +10,7 @@ import android.content.pm.SigningInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.CancellationSignal;
+import androidx.activity.result.ActivityResult;
 import androidx.credentials.ClearCredentialStateRequest;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
@@ -26,7 +28,18 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.CommonStatusCodes;
+import com.google.android.gms.tasks.Task;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
@@ -39,9 +52,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @CapacitorPlugin(name = "GoogleAuthNative")
 public class GoogleAuthPlugin extends Plugin {
 
+    private static final long INSTANT_ABORT_THRESHOLD_MS = 550L;
+
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final AtomicBoolean signInBusy = new AtomicBoolean(false);
     private volatile CancellationSignal activeCancellationSignal = null;
+    private volatile String lastServerClientId = null;
 
     @PluginMethod
     public void signIn(PluginCall call) {
@@ -51,10 +67,20 @@ public class GoogleAuthPlugin extends Plugin {
             return;
         }
         final String serverClientId = rawClientId.trim();
+        lastServerClientId = serverClientId;
 
         Activity activity = getActivity();
-        if (activity == null || activity.isFinishing()) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             call.reject("Android activity unavailable for Google Sign-In.");
+            return;
+        }
+
+        int playStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity);
+        if (playStatus == ConnectionResult.SERVICE_MISSING || playStatus == ConnectionResult.SERVICE_DISABLED) {
+            call.reject(
+                "Google Play Services is missing or disabled on this device, which is required for Google Sign-In.",
+                "PROVIDER_CONFIG"
+            );
             return;
         }
 
@@ -91,20 +117,17 @@ public class GoogleAuthPlugin extends Plugin {
                 public void onError(GetCredentialException e) {
                     final long primaryElapsedMs = System.currentTimeMillis() - primaryStartMs;
                     final boolean primaryInstantAbort =
-                        (e instanceof GetCredentialCancellationException && primaryElapsedMs < 1800L);
-                    boolean shouldTryGoogleIdFallback =
-                        e instanceof NoCredentialException ||
-                        e instanceof GetCredentialCustomException ||
-                        primaryInstantAbort;
+                        (e instanceof GetCredentialCancellationException && primaryElapsedMs < INSTANT_ABORT_THRESHOLD_MS);
 
-                    if (!shouldTryGoogleIdFallback) {
+                    // If user deliberately dismissed the Sign-In UI after seeing it, resolve cancelled immediately
+                    if (e instanceof GetCredentialCancellationException && !primaryInstantAbort) {
                         signInBusy.set(false);
                         activeCancellationSignal = null;
-                        reportCredentialError(activity, e, primaryElapsedMs, primaryInstantAbort, call);
+                        resolveCancelled(call, primaryElapsedMs, false, e);
                         return;
                     }
 
-                    // Fallback to GetGoogleIdOption bottom sheet when explicit SiWG dialog aborts immediately
+                    // Fallback 1: GetGoogleIdOption Credential Manager sheet
                     final long fallbackStartMs = System.currentTimeMillis();
                     GetGoogleIdOption fallbackOption = new GetGoogleIdOption.Builder()
                         .setFilterByAuthorizedAccounts(false)
@@ -129,25 +152,195 @@ public class GoogleAuthPlugin extends Plugin {
 
                             @Override
                             public void onError(GetCredentialException fallbackErr) {
-                                signInBusy.set(false);
                                 activeCancellationSignal = null;
                                 long fallbackElapsedMs = System.currentTimeMillis() - fallbackStartMs;
-                                boolean instantAbort =
+                                boolean fallbackInstantAbort =
                                     (fallbackErr instanceof GetCredentialCancellationException) &&
-                                    (primaryInstantAbort || fallbackElapsedMs < 1800L);
-                                reportCredentialError(
-                                    activity,
-                                    fallbackErr,
-                                    fallbackElapsedMs,
-                                    instantAbort,
-                                    call
-                                );
+                                    (primaryInstantAbort || fallbackElapsedMs < INSTANT_ABORT_THRESHOLD_MS);
+
+                                if (fallbackErr instanceof GetCredentialCancellationException && !fallbackInstantAbort) {
+                                    signInBusy.set(false);
+                                    resolveCancelled(call, fallbackElapsedMs, false, fallbackErr);
+                                    return;
+                                }
+
+                                // Fallback 2: Classic Google Play Services account picker (works on MIUI/HyperOS & when Credential Manager provider is disabled)
+                                launchLegacyGoogleSignIn(activity, serverClientId, fallbackErr, call);
                             }
                         }
                     );
                 }
             }
         );
+    }
+
+    private void launchLegacyGoogleSignIn(
+        Activity activity,
+        String serverClientId,
+        GetCredentialException priorError,
+        PluginCall call
+    ) {
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            signInBusy.set(false);
+            reportCredentialError(activity, priorError, 0L, true, call);
+            return;
+        }
+
+        try {
+            GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(serverClientId)
+                .requestEmail()
+                .requestProfile()
+                .build();
+            GoogleSignInClient legacyClient = GoogleSignIn.getClient(activity, gso);
+            legacyClient.signOut().addOnCompleteListener(activity, ignored -> {
+                activity.runOnUiThread(() -> {
+                    if (activity.isFinishing() || activity.isDestroyed()) {
+                        signInBusy.set(false);
+                        call.reject("Android activity closed before Google Sign-In completed.");
+                        return;
+                    }
+                    try {
+                        Intent signInIntent = legacyClient.getSignInIntent();
+                        startActivityForResult(call, signInIntent, "handleLegacySignInResult");
+                    } catch (Throwable launchErr) {
+                        signInBusy.set(false);
+                        reportCredentialError(activity, priorError, 0L, true, call);
+                    }
+                });
+            });
+        } catch (Throwable t) {
+            signInBusy.set(false);
+            reportCredentialError(activity, priorError, 0L, true, call);
+        }
+    }
+
+    @ActivityCallback
+    private void handleLegacySignInResult(PluginCall call, ActivityResult result) {
+        signInBusy.set(false);
+        activeCancellationSignal = null;
+        if (call == null) {
+            return;
+        }
+
+        Activity activity = getActivity();
+        String appSha1 = activity != null ? getAppSigningSha1(activity) : null;
+        Intent data = result != null ? result.getData() : null;
+
+        if (data == null && (result == null || result.getResultCode() == Activity.RESULT_CANCELED)) {
+            JSObject res = new JSObject();
+            res.put("cancelled", true);
+            res.put("instantAbort", false);
+            if (appSha1 != null) res.put("sha1", appSha1);
+            call.resolve(res);
+            return;
+        }
+
+        try {
+            Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+            GoogleSignInAccount account = task.getResult(ApiException.class);
+            if (account == null || account.getIdToken() == null || account.getIdToken().isEmpty()) {
+                call.reject(
+                    "Google account selected, but no ID token was returned. Verify your Web OAuth Client ID and SHA-1 in Firebase Console" +
+                    (appSha1 != null ? " (APK SHA-1: " + appSha1 + ")" : "") +
+                    ".",
+                    "TOKEN_PARSE_ERROR"
+                );
+                return;
+            }
+
+            JSObject res = new JSObject();
+            res.put("cancelled", false);
+            res.put("idToken", account.getIdToken());
+            if (account.getEmail() != null) res.put("id", account.getEmail());
+            if (account.getDisplayName() != null) res.put("displayName", account.getDisplayName());
+            Uri photo = account.getPhotoUrl();
+            if (photo != null) res.put("photoUrl", photo.toString());
+            call.resolve(res);
+        } catch (ApiException apiEx) {
+            int code = apiEx.getStatusCode();
+            if (code == GoogleSignInStatusCodes.SIGN_IN_CANCELLED || code == CommonStatusCodes.CANCELED) {
+                JSObject res = new JSObject();
+                res.put("cancelled", true);
+                res.put("instantAbort", false);
+                if (appSha1 != null) res.put("sha1", appSha1);
+                call.resolve(res);
+                return;
+            }
+            if (code == CommonStatusCodes.DEVELOPER_ERROR) {
+                call.reject(
+                    "Developer Error (10): package com.aetherhealth.app and its signing SHA-1 are not registered in Firebase Console for this project" +
+                    (appSha1 != null ? " (APK SHA-1: " + appSha1 + ")" : "") +
+                    ".",
+                    "DEVELOPER_ERROR",
+                    apiEx
+                );
+                return;
+            }
+            if (code == GoogleSignInStatusCodes.SIGN_IN_FAILED) {
+                call.reject(
+                    "Google Sign-In failed (code 12500). Enable Google Sign-In and set a Support Email in Firebase Console -> Project Settings" +
+                    (appSha1 != null ? " (APK SHA-1: " + appSha1 + ")" : "") +
+                    ".",
+                    "SIGN_IN_FAILED",
+                    apiEx
+                );
+                return;
+            }
+            if (code == CommonStatusCodes.NETWORK_ERROR) {
+                call.reject(
+                    "Network error while connecting to Google Play Services. Check your internet connection.",
+                    "NETWORK_ERROR",
+                    apiEx
+                );
+                return;
+            }
+            if (code == GoogleSignInStatusCodes.SIGN_IN_CURRENTLY_IN_PROGRESS) {
+                JSObject res = new JSObject();
+                res.put("cancelled", true);
+                res.put("inProgress", true);
+                call.resolve(res);
+                return;
+            }
+            call.reject(
+                "Google Sign-In failed (Play Services code " +
+                code +
+                ")" +
+                (appSha1 != null ? " (APK SHA-1: " + appSha1 + ")" : "") +
+                ".",
+                "CREDENTIAL_ERROR",
+                apiEx
+            );
+        } catch (Throwable t) {
+            call.reject(
+                t.getMessage() != null ? t.getMessage() : "Google Sign-In failed on Android.",
+                "CREDENTIAL_ERROR"
+            );
+        }
+    }
+
+    private void resolveCancelled(
+        PluginCall call,
+        long elapsedMs,
+        boolean instantAbort,
+        GetCredentialException e
+    ) {
+        Activity activity = getActivity();
+        String appSha1 = activity != null ? getAppSigningSha1(activity) : null;
+        String errorDetail = e != null && e.getErrorMessage() != null
+            ? e.getErrorMessage().toString()
+            : (e != null && e.getMessage() != null ? e.getMessage() : "");
+        JSObject res = new JSObject();
+        res.put("cancelled", true);
+        res.put("instantAbort", instantAbort);
+        res.put("elapsedMs", elapsedMs);
+        if (!errorDetail.isEmpty()) {
+            res.put("detail", errorDetail);
+        }
+        if (appSha1 != null) {
+            res.put("sha1", appSha1);
+        }
+        call.resolve(res);
     }
 
     private void runCredentialRequest(
@@ -160,7 +353,7 @@ public class GoogleAuthPlugin extends Plugin {
             CancellationSignal signal = new CancellationSignal();
             activeCancellationSignal = signal;
             activity.runOnUiThread(() -> {
-                if (activity.isFinishing()) {
+                if (activity.isFinishing() || activity.isDestroyed()) {
                     signInBusy.set(false);
                     return;
                 }
@@ -191,13 +384,13 @@ public class GoogleAuthPlugin extends Plugin {
         boolean instantAbortFlag,
         PluginCall call
     ) {
-        String errorDetail = e.getErrorMessage() != null
+        String errorDetail = e != null && e.getErrorMessage() != null
             ? e.getErrorMessage().toString()
-            : (e.getMessage() != null ? e.getMessage() : "");
+            : (e != null && e.getMessage() != null ? e.getMessage() : "");
         String appSha1 = getAppSigningSha1(activity);
 
         if (e instanceof GetCredentialCancellationException) {
-            boolean instantAbort = instantAbortFlag || elapsedMs < 1800L;
+            boolean instantAbort = instantAbortFlag || elapsedMs < INSTANT_ABORT_THRESHOLD_MS;
             JSObject res = new JSObject();
             res.put("cancelled", true);
             res.put("instantAbort", instantAbort);
@@ -289,21 +482,27 @@ public class GoogleAuthPlugin extends Plugin {
         call.resolve(res);
     }
 
+    @SuppressWarnings("deprecation")
     private String getAppSigningSha1(Context context) {
         try {
             PackageManager pm = context.getPackageManager();
             String pkg = context.getPackageName();
             Signature[] signatures = null;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                PackageInfo info = pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES);
+                PackageInfo info = pm.getPackageInfo(
+                    pkg,
+                    PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES
+                );
                 SigningInfo signingInfo = info.signingInfo;
                 if (signingInfo != null) {
                     signatures = signingInfo.hasMultipleSigners()
                         ? signingInfo.getApkContentsSigners()
                         : signingInfo.getSigningCertificateHistory();
                 }
+                if ((signatures == null || signatures.length == 0) && info.signatures != null) {
+                    signatures = info.signatures;
+                }
             } else {
-                @SuppressWarnings("deprecation")
                 PackageInfo info = pm.getPackageInfo(pkg, PackageManager.GET_SIGNATURES);
                 signatures = info.signatures;
             }
@@ -329,6 +528,17 @@ public class GoogleAuthPlugin extends Plugin {
         if (activity == null) {
             call.resolve();
             return;
+        }
+        String clientId = lastServerClientId;
+        if (clientId != null && !clientId.isEmpty()) {
+            try {
+                GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                    .requestIdToken(clientId)
+                    .build();
+                GoogleSignIn.getClient(activity, gso).signOut();
+            } catch (Throwable ignored) {
+                // Best effort
+            }
         }
         try {
             CredentialManager credentialManager = CredentialManager.create(activity);

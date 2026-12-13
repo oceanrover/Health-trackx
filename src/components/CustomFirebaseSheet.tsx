@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useHealth } from '../hooks/useHealth';
-import { parseFirebaseConfigInput } from '../services/firebase/customFirebaseConfig';
+import {
+  CI_DEFAULT_APK_SHA1,
+  parseFirebaseConfigInput,
+} from '../services/firebase/customFirebaseConfig';
 
 interface CustomFirebaseSheetProps {
   open: boolean;
@@ -21,13 +24,16 @@ export function CustomFirebaseSheet({
     resetCustomFirebase,
   } = useHealth();
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [configText, setConfigText] = useState('');
   const [webClientId, setWebClientId] = useState('');
+  const [databaseId, setDatabaseId] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [copiedSha1, setCopiedSha1] = useState(false);
+  const [importedFileName, setImportedFileName] = useState<string | null>(null);
 
-  const displayedSha1 = nativeSignatureInfo.sha1 || fallbackSha1 || null;
+  const displayedSha1 = nativeSignatureInfo.sha1 || fallbackSha1 || CI_DEFAULT_APK_SHA1;
 
   const handleCopySha1 = async () => {
     if (!displayedSha1) return;
@@ -40,9 +46,23 @@ export function CustomFirebaseSheet({
     }
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setErrorMsg(null);
+    try {
+      const text = await file.text();
+      setConfigText(text);
+      setImportedFileName(file.name);
+    } catch {
+      setErrorMsg('Unable to read selected JSON file.');
+    }
+  };
+
   const handleSave = async () => {
     setErrorMsg(null);
-    const parsed = parseFirebaseConfigInput(configText, webClientId);
+    const parsed = parseFirebaseConfigInput(configText, webClientId, databaseId);
     if (!parsed.ok) {
       setErrorMsg(parsed.error);
       return;
@@ -52,6 +72,8 @@ export function CustomFirebaseSheet({
       await saveCustomFirebase(parsed.config);
       setConfigText('');
       setWebClientId('');
+      setDatabaseId('');
+      setImportedFileName(null);
       onClose();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to apply Firebase configuration.');
@@ -65,6 +87,7 @@ export function CustomFirebaseSheet({
     setErrorMsg(null);
     try {
       await resetCustomFirebase();
+      setImportedFileName(null);
       onClose();
     } finally {
       setSaving(false);
@@ -121,25 +144,23 @@ export function CustomFirebaseSheet({
                 </code>
               </div>
 
-              {displayedSha1 && (
-                <div className="pt-2 border-t oneui-divider flex items-center justify-between gap-2.5 min-w-0">
-                  <div className="min-w-0 flex-1">
-                    <span className="font-label text-[10px] oneui-text-secondary block">
-                      Signing SHA-1 Fingerprint
-                    </span>
-                    <code className="font-mono text-[11px] oneui-text-primary break-all block mt-0.5 select-all">
-                      {displayedSha1}
-                    </code>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopySha1()}
-                    className="pebble-spring shrink-0 px-3 py-1.5 rounded-full oneui-card font-label text-[11px] font-semibold oneui-text-primary whitespace-nowrap"
-                  >
-                    {copiedSha1 ? 'Copied' : 'Copy SHA-1'}
-                  </button>
+              <div className="pt-2 border-t oneui-divider flex items-center justify-between gap-2.5 min-w-0">
+                <div className="min-w-0 flex-1">
+                  <span className="font-label text-[10px] oneui-text-secondary block">
+                    {nativeSignatureInfo.sha1 ? 'APK Signing SHA-1 Fingerprint' : 'Release / CI Debug SHA-1 Fingerprint'}
+                  </span>
+                  <code className="font-mono text-[11px] oneui-text-primary break-all block mt-0.5 select-all">
+                    {displayedSha1}
+                  </code>
                 </div>
-              )}
+                <button
+                  type="button"
+                  onClick={() => void handleCopySha1()}
+                  className="pebble-spring shrink-0 px-3 py-1.5 rounded-full oneui-card font-label text-[11px] font-semibold oneui-text-primary whitespace-nowrap"
+                >
+                  {copiedSha1 ? 'Copied' : 'Copy SHA-1'}
+                </button>
+              </div>
             </div>
 
             <div className="rounded-[18px] oneui-subsurface p-3.5 flex flex-col gap-1.5">
@@ -149,30 +170,57 @@ export function CustomFirebaseSheet({
               <ol className="font-body text-[12px] oneui-text-secondary space-y-1 list-decimal list-inside leading-relaxed">
                 <li>
                   In Firebase Console, add an Android app with package{' '}
-                  <code className="font-mono text-[11px]">com.aetherhealth.app</code> and your SHA-1 above.
+                  <code className="font-mono text-[11px]">com.aetherhealth.app</code> and the SHA-1 above.
                 </li>
                 <li>
-                  Open Authentication → Sign-in method and enable <strong>Google</strong>.
+                  Open Authentication → Sign-in method, enable <strong>Google</strong>, and set a Support Email.
                 </li>
                 <li>
-                  Download <code className="font-mono text-[11px]">google-services.json</code> (or copy your Web config + Web client ID) and paste it below.
+                  Download <code className="font-mono text-[11px]">google-services.json</code> and import it below (or paste your Web config + Web Client ID).
                 </li>
               </ol>
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <label className="flex flex-col gap-1">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-label text-[11px] font-semibold oneui-text-secondary">
-                  Paste google-services.json or Firebase Web Config
+                  google-services.json or Firebase Web Config
                 </span>
-                <textarea
-                  rows={5}
-                  value={configText}
-                  onChange={(e) => setConfigText(e.target.value)}
-                  placeholder='{"project_info": ...} or {"apiKey": "...", "projectId": "...", "appId": "..."}'
-                  className="w-full rounded-[16px] oneui-subsurface px-3.5 py-2.5 font-mono text-[11px] oneui-text-primary outline-none border border-transparent focus:border-[#0A84FF] resize-y"
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={(e) => void handleFileUpload(e)}
+                  className="hidden"
                 />
-              </label>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="pebble-spring px-3 py-1.5 rounded-full oneui-subsurface font-label text-[11px] font-semibold flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+                  style={{ color: 'var(--accent-soft)' }}
+                >
+                  <span className="material-symbols-rounded text-[15px]">upload_file</span>
+                  <span>{importedFileName ? 'Replace JSON' : 'Import JSON File'}</span>
+                </button>
+              </div>
+
+              {importedFileName && (
+                <p className="font-mono text-[11px] text-[#25C77A] truncate">
+                  Loaded: {importedFileName}
+                </p>
+              )}
+
+              <textarea
+                rows={4}
+                value={configText}
+                onChange={(e) => {
+                  setConfigText(e.target.value);
+                  setImportedFileName(null);
+                }}
+                aria-label="google-services.json or Firebase Web Config"
+                placeholder='{"project_info": ...} or {"apiKey": "...", "projectId": "...", "appId": "..."}'
+                className="w-full rounded-[16px] oneui-subsurface px-3.5 py-2.5 font-mono text-[11px] oneui-text-primary outline-none border border-transparent focus:border-[#0A84FF] resize-y"
+              />
 
               <label className="flex flex-col gap-1">
                 <span className="font-label text-[11px] font-semibold oneui-text-secondary">
@@ -184,6 +232,19 @@ export function CustomFirebaseSheet({
                   onChange={(e) => setWebClientId(e.target.value)}
                   placeholder="123456789-xxxx.apps.googleusercontent.com"
                   className="w-full min-h-[42px] rounded-[14px] oneui-subsurface px-3.5 font-mono text-[11px] oneui-text-primary outline-none border border-transparent focus:border-[#0A84FF]"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-[11px] font-semibold oneui-text-secondary">
+                  Firestore Database ID (optional, defaults to (default))
+                </span>
+                <input
+                  type="text"
+                  value={databaseId}
+                  onChange={(e) => setDatabaseId(e.target.value)}
+                  placeholder="(default)"
+                  className="w-full min-h-[40px] rounded-[14px] oneui-subsurface px-3.5 font-mono text-[11px] oneui-text-primary outline-none border border-transparent focus:border-[#0A84FF]"
                 />
               </label>
             </div>

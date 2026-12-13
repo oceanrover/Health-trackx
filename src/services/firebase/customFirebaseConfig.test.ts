@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFirebaseConfigInput } from './customFirebaseConfig';
+import {
+  CI_DEFAULT_APK_SHA1,
+  parseFirebaseConfigInput,
+} from './customFirebaseConfig';
 
-test('parses JS-style Firebase web config snippet with separate Web OAuth Client ID', () => {
+test('parses JS-style Firebase web config snippet with separate Web OAuth Client ID and optional DB ID', () => {
   const snippet = `
     const firebaseConfig = {
       apiKey: "AIzaFakeKey123",
@@ -16,17 +19,18 @@ test('parses JS-style Firebase web config snippet with separate Web OAuth Client
 
   const result = parseFirebaseConfigInput(
     snippet,
-    '99887766-webclient.apps.googleusercontent.com'
+    '99887766-webclient.apps.googleusercontent.com',
+    'custom-db'
   );
   assert.equal(result.ok, true);
   if (result.ok) {
     assert.equal(result.config.projectId, 'my-health-app');
-    assert.equal(result.config.firestoreDatabaseId, '(default)');
+    assert.equal(result.config.firestoreDatabaseId, 'custom-db');
     assert.equal(result.config.oAuthClientId, '99887766-webclient.apps.googleusercontent.com');
   }
 });
 
-test('parses Android google-services.json and extracts client_type 3 Web Client ID', () => {
+test('parses Android google-services.json and extracts client_type 3 Web Client ID even from sibling client entry', () => {
   const googleServicesJson = JSON.stringify({
     project_info: {
       project_number: '11223344',
@@ -44,12 +48,25 @@ test('parses Android google-services.json and extracts client_type 3 Web Client 
             client_id: '11223344-android.apps.googleusercontent.com',
             client_type: 1,
           },
-          {
-            client_id: '11223344-web.apps.googleusercontent.com',
-            client_type: 3,
-          },
         ],
         api_key: [{ current_key: 'AIzaCustomAndroidKey' }],
+      },
+      {
+        client_info: {
+          mobilesdk_app_id: '1:11223344:android:otherpkg',
+          android_client_info: { package_name: 'com.other.app' },
+        },
+        services: {
+          appinvite_service: {
+            other_platform_oauth_client: [
+              {
+                client_id: '11223344-web.apps.googleusercontent.com',
+                client_type: 3,
+              },
+            ],
+          },
+        },
+        api_key: [{ current_key: 'AIzaOtherKey' }],
       },
     ],
   });
@@ -83,5 +100,17 @@ test('rejects google-services.json cleanly when Web Client ID (client_type 3) is
   assert.equal(result.ok, false);
   if (!result.ok) {
     assert.match(result.error, /Web OAuth Client ID/i);
+  }
+});
+
+test('rejects invalid Web OAuth Client ID strings early and exports CI SHA-1 constant', () => {
+  assert.match(CI_DEFAULT_APK_SHA1, /^([0-9A-F]{2}:){19}[0-9A-F]{2}$/);
+  const result = parseFirebaseConfigInput(
+    '{"projectId":"p1","apiKey":"k1","appId":"1:2:web:3"}',
+    'not-a-valid-client-id'
+  );
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.match(result.error, /\.apps\.googleusercontent\.com/);
   }
 });

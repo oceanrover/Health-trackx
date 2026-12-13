@@ -261,7 +261,9 @@ export function formatFirestoreErrorMessage(err: unknown): string {
         return 'Device is offline. Local data is saved and will sync once online.';
       }
       if (parsed.error.toLowerCase().includes('permission')) {
-        return 'Firestore permission denied for this account.';
+        return activeConfig.source === 'custom'
+          ? 'Firestore permission denied on this custom Firebase project. Enable Cloud Firestore and deploy firestore.rules for your project.'
+          : 'Firestore permission denied for this account.';
       }
       return parsed.error;
     }

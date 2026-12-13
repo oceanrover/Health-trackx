@@ -36,7 +36,7 @@ test('in-progress sign-in guard preserves cancelled flag without scary failure',
   assert.match(result.error, /already open/i);
 });
 
-test('Firebase auth error mapper formats popup cancellation and domain errors cleanly', () => {
+test('Firebase auth error mapper formats popup cancellation, domain, Play Services, and Firebase errors cleanly', () => {
   assert.equal(
     mapFirebaseAuthError({ code: 'auth/popup-closed-by-user' }),
     'Google sign-in was cancelled.'
@@ -52,6 +52,25 @@ test('Firebase auth error mapper formats popup cancellation and domain errors cl
   assert.match(
     mapFirebaseAuthError({ code: 'NO_CREDENTIAL', message: 'NO_CREDENTIAL (APK SHA-1: 12:34)' }),
     /SHA-1: 12:34/
+  );
+  assert.match(
+    mapFirebaseAuthError({
+      code: 'DEVELOPER_ERROR',
+      message: 'Developer Error (10) (APK SHA-1: 36:82:AF)',
+    }),
+    /Developer Error \(10\)/i
+  );
+  assert.match(
+    mapFirebaseAuthError({ code: 'SIGN_IN_FAILED', message: 'code 12500' }),
+    /Support Email/i
+  );
+  assert.match(
+    mapFirebaseAuthError({ code: 'auth/operation-not-allowed' }),
+    /Authentication -> Sign-in method/i
+  );
+  assert.match(
+    mapFirebaseAuthError({ code: 'auth/invalid-credential' }),
+    /Web OAuth Client ID/i
   );
 });
 

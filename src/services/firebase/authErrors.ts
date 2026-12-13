@@ -22,7 +22,7 @@ export function mapNativeGoogleAuthCancellation(
     const detail = nativeResult.detail ? ` (${nativeResult.detail})` : '';
     return {
       cancelled: false,
-      error: `Google Play Services blocked Sign-In${detail}.${shaHint} Android APKs require an Android app + SHA-1 registered in Firebase Console (AI Studio's default web backend does not include Android SHA-1 keys). Use your own Firebase project config for APK cloud sync, or use the web app / offline mode.`,
+      error: `Google Play Services blocked Sign-In${detail}.${shaHint} Register an Android app for com.aetherhealth.app with this SHA-1 in Firebase Console, or import your google-services.json in Firebase Setup.`,
     };
   }
   return {
@@ -53,7 +53,7 @@ export function mapFirebaseAuthError(error: unknown, hostname = 'this domain'): 
     }
     return `Domain "${hostname}" is not authorized in Firebase Auth settings.`;
   }
-  if (code === 'auth/network-request-failed') {
+  if (code === 'auth/network-request-failed' || code === 'NETWORK_ERROR') {
     return 'Network error while connecting to Google. Check your internet connection.';
   }
   if (code === 'auth/popup-blocked') {
@@ -62,13 +62,33 @@ export function mapFirebaseAuthError(error: unknown, hostname = 'this domain'): 
   if (code === 'auth/operation-not-supported-in-this-environment') {
     return 'Google Sign-In popup is blocked by this browser environment.';
   }
+  if (code === 'auth/operation-not-allowed') {
+    return 'Google Sign-In is disabled in this Firebase project. Enable Google under Firebase Console -> Authentication -> Sign-in method.';
+  }
+  if (code === 'auth/invalid-credential' || /invalid[_ ]?id[_ ]?token/i.test(msg)) {
+    return 'Google ID token could not be verified by Firebase. Verify your Web OAuth Client ID matches the active Firebase project.';
+  }
+  if (code === 'PROVIDER_CONFIG') {
+    return msg || 'Google Play Services is unavailable or needs updating on this phone.';
+  }
+  if (code === 'SIGN_IN_FAILED' || msg.includes('12500')) {
+    return msg.includes('SHA-1')
+      ? msg
+      : 'Google Sign-In failed (code 12500). Enable Google Sign-In and set a Support Email in Firebase Console -> Project Settings.';
+  }
   if (code === 'NO_CREDENTIAL' || msg.includes('NO_CREDENTIAL')) {
     return msg.includes('SHA-1')
       ? msg
       : 'No Google account credential available on this phone, or your APK SHA-1 fingerprint is not yet added in Firebase Console.';
   }
-  if (msg.includes('28444') || /developer[_ ]?error/i.test(msg)) {
-    return `Google Play Services Developer Error (28444): package com.aetherhealth.app, APK SHA-1, or Web OAuth Client ID do not match in Firebase Console. ${msg}`;
+  if (
+    code === 'DEVELOPER_ERROR' ||
+    msg.includes('28444') ||
+    /developer[_ ]?error/i.test(msg)
+  ) {
+    return msg.includes('SHA-1')
+      ? msg
+      : `Google Play Services Developer Error: package com.aetherhealth.app, APK SHA-1, or Web OAuth Client ID do not match in Firebase Console. ${msg}`;
   }
   if (code === 'auth/api-key-not-valid' || /api-key-not-valid/i.test(msg)) {
     return 'Firebase API key is invalid for this project. Check your Firebase configuration in Profile & Settings.';

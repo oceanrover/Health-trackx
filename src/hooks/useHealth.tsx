@@ -445,6 +445,14 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
+    const failSafeTimer = window.setTimeout(() => {
+      if (mounted) {
+        redirectDone = true;
+        authEventSeen = true;
+        setAuthReady(true);
+      }
+    }, 3500);
+
     void consumeGoogleRedirectResult().then((res) => {
       if (!mounted) return;
       if (res.error) setCloudError(res.error);
@@ -466,6 +474,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       mounted = false;
+      window.clearTimeout(failSafeTimer);
       unsub();
     };
   }, []);

@@ -10,6 +10,9 @@ export interface FirebaseRuntimeConfig {
   source?: 'default' | 'custom';
 }
 
+export const CI_DEFAULT_APK_SHA1 =
+  '36:82:AF:7B:C0:B7:4D:09:6C:00:47:90:3C:4E:68:E3:B9:61:71:2E';
+
 const CUSTOM_FIREBASE_STORAGE_KEY = 'aether_custom_firebase_config_v1';
 
 function asNonEmptyString(val: unknown): string | undefined {
@@ -22,19 +25,32 @@ function asNonEmptyString(val: unknown): string | undefined {
  */
 function normalizePastedSnippet(raw: string): string {
   let text = raw.trim();
-  // Strip JS variable prefix if user pasted `const firebaseConfig = { ... };`
   const firstBrace = text.indexOf('{');
   const lastBrace = text.lastIndexOf('}');
   if (firstBrace >= 0 && lastBrace > firstBrace) {
     text = text.slice(firstBrace, lastBrace + 1);
   }
-  // Convert single-quoted values to double-quoted and quote bare JS keys safely
   text = text
     .replace(/\/\/.*$/gm, '')
     .replace(/,\s*([}\]])/g, '$1')
     .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
     .replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, '"$1"');
   return text;
+}
+
+function collectOauthClients(clients: Record<string, unknown>[]): Record<string, unknown>[] {
+  const result: Record<string, unknown>[] = [];
+  for (const client of clients) {
+    if (Array.isArray(client?.oauth_client)) {
+      result.push(...(client.oauth_client as Record<string, unknown>[]));
+    }
+    const services = client?.services as Record<string, unknown> | undefined;
+    const appinvite = services?.appinvite_service as Record<string, unknown> | undefined;
+    if (Array.isArray(appinvite?.other_platform_oauth_client)) {
+      result.push(...(appinvite.other_platform_oauth_client as Record<string, unknown>[]));
+    }
+  }
+  return result;
 }
 
 /**
@@ -44,11 +60,12 @@ function normalizePastedSnippet(raw: string): string {
  */
 export function parseFirebaseConfigInput(
   rawInput: string,
-  optionalWebClientId?: string
+  optionalWebClientId?: string,
+  optionalFirestoreDatabaseId?: string
 ): { ok: true; config: FirebaseRuntimeConfig } | { ok: false; error: string } {
   const trimmed = rawInput.trim();
   if (!trimmed) {
-    return { ok: false, error: 'Paste your Firebase config JSON or google-services.json first.' };
+    return { ok: false, error: 'Paste or import your Firebase config JSON or google-services.json first.' };
   }
 
   let parsed: Record<string, unknown>;
@@ -70,6 +87,15 @@ export function parseFirebaseConfigInput(
   }
 
   const manualClientId = asNonEmptyString(optionalWebClientId);
+  const manualDbId = asNonEmptyString(optionalFirestoreDatabaseId);
+
+  if (manualClientId && !manualClientId.includes('.apps.googleusercontent.com')) {
+    return {
+      ok: false,
+      error:
+        'Web OAuth Client ID should look like "123456789-xxxx.apps.googleusercontent.com" (from Authentication -> Sign-in method -> Google -> Web SDK configuration).',
+    };
+  }
 
   // Detect Android `google-services.json` format
   if ('project_info' in parsed && 'client' in parsed && Array.isArray(parsed.client)) {
@@ -98,18 +124,12 @@ export function parseFirebaseConfigInput(
       : [];
     const apiKey = asNonEmptyString(apiKeys[0]?.current_key);
 
-    // Search client-level oauth_client AND project-wide other_platform_oauth_client for client_type === 3 (Web Client)
-    const services = matchedClient.services as Record<string, unknown> | undefined;
-    const appinvite = services?.appinvite_service as Record<string, unknown> | undefined;
-    const otherClients = Array.isArray(appinvite?.other_platform_oauth_client)
-      ? (appinvite.other_platform_oauth_client as Record<string, unknown>[])
-      : [];
-    const clientOauths = Array.isArray(matchedClient.oauth_client)
-      ? (matchedClient.oauth_client as Record<string, unknown>[])
-      : [];
-
-    const allOauths = [...clientOauths, ...otherClients];
-    const webClientEntry = allOauths.find((o) => Number(o?.client_type) === 3);
+    // Search matched client first, then any sibling client entries for client_type === 3 (Web Client)
+    const prioritizedOauths = [
+      ...collectOauthClients([matchedClient]),
+      ...collectOauthClients(clients.filter((c) => c !== matchedClient)),
+    ];
+    const webClientEntry = prioritizedOauths.find((o) => Number(o?.client_type) === 3);
     const extractedWebClientId = asNonEmptyString(webClientEntry?.client_id);
     const oAuthClientId = manualClientId ?? extractedWebClientId ?? '';
 
@@ -134,7 +154,7 @@ export function parseFirebaseConfigInput(
         appId,
         apiKey,
         authDomain: `${projectId}.firebaseapp.com`,
-        firestoreDatabaseId: '(default)',
+        firestoreDatabaseId: manualDbId ?? '(default)',
         ...(storageBucket ? { storageBucket } : {}),
         ...(messagingSenderId ? { messagingSenderId } : {}),
         oAuthClientId,
@@ -149,7 +169,8 @@ export function parseFirebaseConfigInput(
   const apiKey = asNonEmptyString(parsed.apiKey);
   const authDomain =
     asNonEmptyString(parsed.authDomain) ?? (projectId ? `${projectId}.firebaseapp.com` : undefined);
-  const firestoreDatabaseId = asNonEmptyString(parsed.firestoreDatabaseId) ?? '(default)';
+  const firestoreDatabaseId =
+    manualDbId ?? asNonEmptyString(parsed.firestoreDatabaseId) ?? '(default)';
   const storageBucket = asNonEmptyString(parsed.storageBucket);
   const messagingSenderId = asNonEmptyString(parsed.messagingSenderId);
   const oAuthClientId =
