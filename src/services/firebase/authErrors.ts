@@ -109,6 +109,7 @@ export function extractSha1Fingerprint(message: string | null | undefined): {
   const cleaned = message
     .replace(/\(\s*APK SHA-1:\s*[0-9A-F:]+\s*\)/gi, '')
     .replace(/APK SHA-1:\s*[0-9A-F:]+\s*(?:\([^)]*\))?\.?/gi, '')
+    .replace(/\s+([.,!?;:])/g, '$1')
     .replace(/\s{2,}/g, ' ')
     .trim();
   return {

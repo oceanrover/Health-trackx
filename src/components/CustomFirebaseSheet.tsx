@@ -163,10 +163,22 @@ export function CustomFirebaseSheet({
               </div>
             </div>
 
-            <div className="rounded-[18px] oneui-subsurface p-3.5 flex flex-col gap-1.5">
-              <span className="font-label text-[11px] font-semibold oneui-text-primary">
-                How to enable Google Sign-In on your APK
-              </span>
+            <div className="rounded-[18px] oneui-subsurface p-3.5 flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-label text-[11px] font-semibold oneui-text-primary">
+                  How to enable Google Sign-In on your APK
+                </span>
+                <a
+                  href="https://console.firebase.google.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-label text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                  style={{ color: 'var(--accent-soft)' }}
+                >
+                  <span>Firebase Console</span>
+                  <span className="material-symbols-rounded text-[13px]">open_in_new</span>
+                </a>
+              </div>
               <ol className="font-body text-[12px] oneui-text-secondary space-y-1 list-decimal list-inside leading-relaxed">
                 <li>
                   In Firebase Console, add an Android app with package{' '}

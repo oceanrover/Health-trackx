@@ -81,4 +81,5 @@ test('extractSha1Fingerprint separates 20-byte SHA-1 hash cleanly for mobile UI 
   );
   assert.equal(parsed.sha1, fullSha1);
   assert.doesNotMatch(parsed.summary, /6F:6D:E3/);
+  assert.doesNotMatch(parsed.summary, /\s+\./);
 });

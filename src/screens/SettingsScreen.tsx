@@ -364,6 +364,22 @@ export function SettingsScreen() {
                         </button>
                       </div>
                     )}
+
+                    {!authCancelled && (
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <span className="font-label text-[11px] oneui-text-secondary truncate">
+                          Project: <span className="font-mono">{activeFirebaseSummary.projectId}</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setFirebaseSheetOpen(true)}
+                          className="pebble-spring shrink-0 px-3 py-1 rounded-full oneui-subsurface font-label text-[11px] font-semibold whitespace-nowrap"
+                          style={{ color: 'var(--accent-soft)' }}
+                        >
+                          Configure Firebase
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
 
