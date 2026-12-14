@@ -1,17 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
+import { ActivitySemiRings } from '../components/ActivitySemiRings';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 import { useHealth } from '../hooks/useHealth';
 import type { HomeCardId } from '../types/health';
+import { buildActivitySemiRings } from '../utils/activityRings';
 import {
   computeHealthIntersections,
   formatDistance,
   formatSleepMinutes,
   formatWater,
 } from '../utils/healthMath';
-
-const HERO_RADIUS = 66;
-const HERO_CIRCUMFERENCE = 2 * Math.PI * HERO_RADIUS;
 
 export function HomeScreen() {
   const {
@@ -44,7 +43,18 @@ export function HomeScreen() {
   const stepProgress = Math.min(1, currentDay.stepsCount / Math.max(1, targets.steps));
   const stepPct = Math.round(stepProgress * 100);
   const remainingSteps = Math.max(0, targets.steps - currentDay.stepsCount);
-  const strokeOffset = HERO_CIRCUMFERENCE * (1 - stepProgress);
+
+  const semiRings = useMemo(
+    () =>
+      buildActivitySemiRings({
+        steps: currentDay.stepsCount,
+        stepsTarget: targets.steps,
+        caloriesKcal: stepsCaloriesKcal,
+        activeMinutes: activeMinutesToday,
+        isLightTheme: isLight,
+      }),
+    [currentDay.stepsCount, targets.steps, stepsCaloriesKcal, activeMinutesToday, isLight]
+  );
 
   const waterProgress = Math.min(1, currentDay.waterMl / Math.max(1, targets.waterMl));
   const quickWaterAmount = settings.quickWaterMl;
@@ -661,70 +671,75 @@ export function HomeScreen() {
               </span>
             </div>
 
-            {/* Body: Ring Gauge + Goal Bar & Telemetry */}
+            {/* Body: Three Concentric Liquid Semi-Circles + Coordinated Breakdown */}
             <div className="flex flex-col md:flex-row items-center gap-6 md:gap-8">
-              <div className="relative w-40 h-40 shrink-0 flex items-center justify-center">
-                <svg
-                  className="w-40 h-40 -rotate-90"
-                  viewBox="0 0 160 160"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="stepsHeroRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="var(--accent-primary)" />
-                      <stop offset="100%" stopColor={stepPct >= 100 ? '#25C77A' : 'var(--accent-secondary)'} />
-                    </linearGradient>
-                  </defs>
-                  <circle
-                    cx="80"
-                    cy="80"
-                    r={HERO_RADIUS}
-                    fill="none"
-                    stroke="var(--bg-elevated)"
-                    strokeWidth="11"
-                  />
-                  <motion.circle
-                    cx="80"
-                    cy="80"
-                    r={HERO_RADIUS}
-                    fill="none"
-                    stroke="url(#stepsHeroRingGrad)"
-                    strokeWidth="11"
-                    strokeLinecap="round"
-                    strokeDasharray={HERO_CIRCUMFERENCE}
-                    initial={{ strokeDashoffset: HERO_CIRCUMFERENCE }}
-                    animate={{ strokeDashoffset: strokeOffset }}
-                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                  />
-                </svg>
+              <ActivitySemiRings
+                rings={semiRings}
+                stepsCount={currentDay.stepsCount}
+                stepPct={stepPct}
+                motionMoving={motionMoving}
+                greenColor={greenColor}
+              />
 
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
-                  {motionMoving && (
-                    <span
-                      className="font-label text-[10px] font-semibold mb-0.5"
-                      style={{ color: greenColor }}
+              <div className="flex-1 w-full flex flex-col gap-3">
+                {semiRings.map((ring) => (
+                  <div key={ring.id} className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="w-3.5 h-1.5 rounded-full shrink-0"
+                          style={{
+                            background: `linear-gradient(90deg, ${ring.colorStart}, ${ring.colorEnd})`,
+                          }}
+                          aria-hidden="true"
+                        />
+                        <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                          {ring.label}
+                        </span>
+                      </div>
+
+                      <div className="flex items-baseline gap-1.5 tabular-nums">
+                        <span className="font-mono text-[15px] md:text-[16px] font-bold oneui-text-primary">
+                          {ring.formattedValue}
+                        </span>
+                        <span className="font-mono text-[11px] oneui-text-secondary">
+                          / {ring.formattedTarget}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      className="w-full h-1.5 rounded-full overflow-hidden"
+                      style={{ backgroundColor: ring.trackTint }}
                     >
-                      Moving
-                    </span>
-                  )}
-                  <span className="font-display text-[30px] leading-[34px] font-extrabold oneui-text-primary tabular-nums">
-                    {currentDay.stepsCount.toLocaleString()}
-                  </span>
-                  <span className="font-label text-[11px] oneui-text-secondary mt-0.5 tabular-nums">
-                    {stepPct}% of goal
-                  </span>
-                </div>
-              </div>
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${Math.round(ring.visualRatio * 100)}%`,
+                          background: `linear-gradient(90deg, ${ring.colorStart}, ${ring.colorEnd})`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
 
-              <div className="flex-1 w-full flex flex-col gap-4">
-                {/* Daily Target Progress Track */}
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2 text-[12px]">
-                    <span className="font-label font-medium oneui-text-secondary tabular-nums">
-                      Goal {targets.steps.toLocaleString()} steps
+                {/* Hairline-Divided Distance & Remaining Summary */}
+                <div className="grid grid-cols-2 divide-x oneui-divider border-t oneui-divider pt-3 mt-0.5">
+                  <div className="pr-3 flex flex-col gap-0.5">
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Distance
+                    </span>
+                    <span className="font-mono text-[15px] font-bold oneui-text-primary tabular-nums whitespace-nowrap">
+                      {formatDistance(stepsDistanceKm, settings.units.distance)}
+                    </span>
+                  </div>
+
+                  <div className="pl-3 flex flex-col gap-0.5">
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Remaining
                     </span>
                     <span
-                      className="font-mono font-semibold tabular-nums"
+                      className="font-mono text-[15px] font-bold tabular-nums whitespace-nowrap"
                       style={{
                         color:
                           stepPct >= 100
@@ -737,46 +752,6 @@ export function HomeScreen() {
                       {remainingSteps === 0
                         ? 'Goal reached'
                         : `${remainingSteps.toLocaleString()} left`}
-                    </span>
-                  </div>
-                  <div className="w-full h-2 rounded-full oneui-subsurface overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{
-                        width: `${Math.max(stepProgress > 0 ? 4 : 0, stepPct)}%`,
-                        backgroundColor:
-                          stepPct >= 100 ? '#25C77A' : 'var(--accent-primary)',
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Hairline-Divided Telemetry Row */}
-                <div className="grid grid-cols-3 divide-x oneui-divider border-t oneui-divider pt-3.5">
-                  <div className="pr-3 flex flex-col gap-0.5">
-                    <span className="font-label text-[11px] oneui-text-secondary">
-                      Distance
-                    </span>
-                    <span className="font-mono text-[16px] md:text-[18px] font-bold oneui-text-primary tabular-nums">
-                      {formatDistance(stepsDistanceKm, settings.units.distance)}
-                    </span>
-                  </div>
-
-                  <div className="px-3 flex flex-col gap-0.5">
-                    <span className="font-label text-[11px] oneui-text-secondary">
-                      Burned
-                    </span>
-                    <span className="font-mono text-[16px] md:text-[18px] font-bold oneui-text-primary tabular-nums">
-                      {stepsCaloriesKcal} kcal
-                    </span>
-                  </div>
-
-                  <div className="pl-3 flex flex-col gap-0.5">
-                    <span className="font-label text-[11px] oneui-text-secondary">
-                      Active
-                    </span>
-                    <span className="font-mono text-[16px] md:text-[18px] font-bold oneui-text-primary tabular-nums">
-                      {activeMinutesToday} min
                     </span>
                   </div>
                 </div>
