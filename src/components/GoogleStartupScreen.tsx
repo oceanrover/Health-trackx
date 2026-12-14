@@ -100,7 +100,7 @@ export function GoogleStartupScreen() {
               type="button"
               disabled={busy}
               onClick={() => void handleGoogleSignIn()}
-              className="pebble-spring w-full min-h-[50px] px-5 rounded-full bg-white/95 text-[#0F172A] font-label text-[14px] font-bold flex items-center justify-center gap-3 shadow-lg border border-white/80 disabled:opacity-65 whitespace-nowrap"
+              className="pebble-spring w-full min-h-[50px] px-5 rounded-full bg-white text-[#0F172A] font-label text-[14px] font-bold flex items-center justify-center gap-3 shadow-lg border border-black/10 disabled:opacity-65 whitespace-nowrap"
             >
               <GoogleMark />
               <span>{busy ? 'Connecting to Google...' : 'Continue with Google'}</span>
@@ -192,7 +192,7 @@ export function GoogleStartupScreen() {
               type="button"
               disabled={busy}
               onClick={() => void handleGoogleSignIn()}
-              className="pebble-spring w-full min-h-[50px] px-5 rounded-full bg-white/95 text-[#0F172A] font-label text-[14px] font-bold flex items-center justify-center gap-3 shadow-lg border border-white/80 disabled:opacity-65 whitespace-nowrap"
+              className="pebble-spring w-full min-h-[50px] px-5 rounded-full bg-white text-[#0F172A] font-label text-[14px] font-bold flex items-center justify-center gap-3 shadow-lg border border-black/10 disabled:opacity-65 whitespace-nowrap"
             >
               <GoogleMark />
               <span>{busy ? 'Connecting to Google...' : 'Continue with Google'}</span>

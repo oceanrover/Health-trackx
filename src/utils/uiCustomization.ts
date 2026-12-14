@@ -117,7 +117,7 @@ export const SURFACE_EFFECT_OPTIONS: SurfaceEffectOption[] = [
   {
     id: 'pure_water',
     label: 'Pure Water Liquid',
-    description: 'Fluid meniscus dome sheen, aquatic tint & droplet ripples',
+    description: 'Fluid meniscus dome sheen & translucent aquatic tint',
   },
   {
     id: 'heavy_frost',
@@ -149,24 +149,14 @@ export interface MotionPresetOption {
 
 export const MOTION_PRESET_OPTIONS: MotionPresetOption[] = [
   {
-    id: 'playful',
-    label: 'All On',
-    effects: { bounce: true, stretch: true, jiggle: true, ripple: true },
+    id: 'fluid',
+    label: 'Smooth Glass',
+    effects: { bounce: true, stretch: false, jiggle: false, ripple: false },
   },
   {
     id: 'bouncy',
-    label: 'Bouncy',
-    effects: { bounce: true, stretch: false, jiggle: false, ripple: true },
-  },
-  {
-    id: 'stretch',
-    label: 'Stretch',
-    effects: { bounce: false, stretch: true, jiggle: false, ripple: true },
-  },
-  {
-    id: 'jiggle',
-    label: 'Jiggle',
-    effects: { bounce: false, stretch: false, jiggle: true, ripple: false },
+    label: 'Spring Glide',
+    effects: { bounce: true, stretch: true, jiggle: false, ripple: false },
   },
   {
     id: 'crisp',
@@ -179,9 +169,9 @@ export const DEFAULT_COLOR_PLATE: ColorPlateId = 'ocean_sky';
 export const DEFAULT_SURFACE_EFFECT: SurfaceEffectMode = 'liquid_glass';
 export const DEFAULT_MOTION_EFFECTS: MotionEffectsConfig = {
   bounce: true,
-  stretch: true,
-  jiggle: true,
-  ripple: true,
+  stretch: false,
+  jiggle: false,
+  ripple: false,
 };
 
 const ACCENT_TO_DEFAULT_PLATE: Record<AccentTheme, ColorPlateId> = {
@@ -236,8 +226,8 @@ export function normalizeMotionEffects(
   return {
     bounce: typeof raw.bounce === 'boolean' ? raw.bounce : DEFAULT_MOTION_EFFECTS.bounce,
     stretch: typeof raw.stretch === 'boolean' ? raw.stretch : DEFAULT_MOTION_EFFECTS.stretch,
-    jiggle: typeof raw.jiggle === 'boolean' ? raw.jiggle : DEFAULT_MOTION_EFFECTS.jiggle,
-    ripple: typeof raw.ripple === 'boolean' ? raw.ripple : DEFAULT_MOTION_EFFECTS.ripple,
+    jiggle: false,
+    ripple: false,
   };
 }
 
@@ -245,9 +235,7 @@ export function detectMotionPreset(effects: MotionEffectsConfig): MotionPresetMo
   for (const preset of MOTION_PRESET_OPTIONS) {
     if (
       preset.effects.bounce === effects.bounce &&
-      preset.effects.stretch === effects.stretch &&
-      preset.effects.jiggle === effects.jiggle &&
-      preset.effects.ripple === effects.ripple
+      preset.effects.stretch === effects.stretch
     ) {
       return preset.id;
     }
@@ -274,22 +262,18 @@ export function getMotionSpring(
   effects: MotionEffectsConfig,
   variant: 'default' | 'lens' | 'sheet' = 'default'
 ) {
-  if (!effects.bounce && !effects.stretch && !effects.jiggle) {
-    return { duration: 0.16, ease: [0.2, 0.8, 0.2, 1] as const };
+  if (!effects.bounce && !effects.stretch) {
+    return { duration: 0.16, ease: [0.22, 1, 0.36, 1] as const };
   }
   if (variant === 'lens') {
-    return effects.bounce
-      ? { type: 'spring' as const, stiffness: 490, damping: 20, mass: 0.72 }
-      : { type: 'spring' as const, stiffness: 460, damping: 32, mass: 0.65 };
+    return effects.stretch
+      ? { type: 'spring' as const, stiffness: 460, damping: 24, mass: 0.7 }
+      : { type: 'spring' as const, stiffness: 480, damping: 32, mass: 0.68 };
   }
   if (variant === 'sheet') {
-    return effects.bounce
-      ? { type: 'spring' as const, stiffness: 420, damping: 22, mass: 0.82 }
-      : { type: 'spring' as const, stiffness: 390, damping: 34, mass: 0.78 };
+    return { type: 'spring' as const, stiffness: 400, damping: 32, mass: 0.78 };
   }
-  return effects.bounce
-    ? { type: 'spring' as const, stiffness: 470, damping: 18, mass: 0.74 }
-    : { type: 'spring' as const, stiffness: 420, damping: 30, mass: 0.72 };
+  return { type: 'spring' as const, stiffness: 440, damping: 30, mass: 0.72 };
 }
 
 export function getBottomLensMotion(
@@ -298,51 +282,24 @@ export function getBottomLensMotion(
   isSwitching: boolean,
   travelSteps: number
 ) {
-  const distanceBoost = Math.min(0.14, Math.max(0, travelSteps - 1) * 0.045);
-  const stretchActive = effects.stretch && (isDragging || isSwitching);
-  const scaleX = stretchActive
-    ? 1.2 + distanceBoost
-    : isDragging || isSwitching
-    ? 1.09
+  const distanceBoost = Math.min(0.08, Math.max(0, travelSteps - 1) * 0.03);
+  const glideActive = (effects.bounce || effects.stretch) && (isDragging || isSwitching);
+  const scaleX = effects.stretch && glideActive
+    ? 1.12 + distanceBoost
+    : glideActive
+    ? 1.05
     : 1;
-  const scaleY = stretchActive
-    ? Math.max(0.78, 0.86 - distanceBoost * 0.4)
-    : isDragging || isSwitching
-    ? 0.92
+  const scaleY = effects.stretch && glideActive
+    ? 0.9
+    : glideActive
+    ? 0.96
     : 1;
 
   return {
     scaleX,
     scaleY,
     transition: isDragging
-      ? { type: 'spring' as const, stiffness: 680, damping: effects.bounce ? 26 : 36, mass: 0.45 }
+      ? { type: 'spring' as const, stiffness: 640, damping: 34, mass: 0.45 }
       : getMotionSpring(effects, 'lens'),
-  };
-}
-
-export function getInteractiveMotionProps(
-  effects: MotionEffectsConfig,
-  kind: 'button' | 'card' = 'button'
-) {
-  const tapScaleX = effects.stretch ? (kind === 'card' ? 1.022 : 1.06) : effects.bounce ? 0.96 : 0.98;
-  const tapScaleY = effects.stretch ? (kind === 'card' ? 0.965 : 0.915) : effects.bounce ? 0.96 : 0.98;
-  const tapRotate = effects.jiggle ? (kind === 'card' ? -0.9 : -2.1) : 0;
-
-  const hoverScaleX = effects.stretch ? (kind === 'card' ? 1.012 : 1.03) : effects.bounce ? 1.025 : 1;
-  const hoverScaleY = effects.stretch ? (kind === 'card' ? 0.988 : 0.975) : effects.bounce ? 1.025 : 1;
-  const hoverRotate = effects.jiggle ? (kind === 'card' ? 0.75 : 1.8) : 0;
-
-  return {
-    whileHover: {
-      scaleX: hoverScaleX,
-      scaleY: hoverScaleY,
-      rotate: hoverRotate,
-    },
-    whileTap: {
-      scaleX: tapScaleX,
-      scaleY: tapScaleY,
-      rotate: tapRotate,
-    },
-    transition: getMotionSpring(effects, 'default'),
   };
 }

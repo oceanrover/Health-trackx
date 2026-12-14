@@ -39,15 +39,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { sentinelRef, isScrolled } = useScrollSentinel();
 
   const orderedWeekDays = useMemo(() => {
-    const startOffset = settings.weekStart === 'sun' ? 0 : 1;
-    return [...weekDays].sort((a, b) => {
-      const da = new Date(`${a.dateKey}T12:00:00`).getDay();
-      const db = new Date(`${b.dateKey}T12:00:00`).getDay();
-      const oa = (da - startOffset + 7) % 7;
-      const ob = (db - startOffset + 7) % 7;
-      return oa - ob;
-    });
-  }, [weekDays, settings.weekStart]);
+    return [...weekDays].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  }, [weekDays]);
 
   const avatarSrc = profile.photoDataUrl || authUser?.photoURL || null;
 

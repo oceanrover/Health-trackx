@@ -14,7 +14,6 @@ import { ActivityScreen } from './screens/ActivityScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { InsightsScreen } from './screens/InsightsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
-import { getMotionSpring } from './utils/uiCustomization';
 
 class AppErrorBoundary extends Component<
   { children: React.ReactNode },
@@ -70,11 +69,9 @@ function AppRoot() {
     return new URLSearchParams(window.location.search).get('autostart') !== '1';
   });
   const autoCheckEnabled = !showSplash && isHydrated && authReady && hasCompletedSetup;
-  const tabTransition = getMotionSpring(settings.motionEffects, 'default');
-  const tabInitial = settings.motionEffects.stretch
-    ? { opacity: 0, y: 14, scaleX: 1.03, scaleY: 0.96 }
-    : { opacity: 0, y: 12, scale: 0.98 };
-  const tabAnimate = { opacity: 1, y: 0, scale: 1, scaleX: 1, scaleY: 1 };
+  const tabTransition = settings.motionEffects.bounce
+    ? { duration: 0.18, ease: [0.22, 1, 0.36, 1] as const }
+    : { duration: 0.12, ease: [0.22, 1, 0.36, 1] as const };
 
   return (
     <AppUpdaterProvider autoCheckEnabled={autoCheckEnabled}>
@@ -89,52 +86,17 @@ function AppRoot() {
       ) : (
         <>
           <AppShell>
-            <AnimatePresence mode="wait">
-              {activeTab === 'home' && (
-                <motion.div
-                  key="tab-home"
-                  initial={tabInitial}
-                  animate={tabAnimate}
-                  exit={{ opacity: 0, y: -8, scale: 0.99 }}
-                  transition={tabTransition}
-                >
-                  <HomeScreen />
-                </motion.div>
-              )}
-              {activeTab === 'activity' && (
-                <motion.div
-                  key="tab-activity"
-                  initial={tabInitial}
-                  animate={tabAnimate}
-                  exit={{ opacity: 0, y: -8, scale: 0.99 }}
-                  transition={tabTransition}
-                >
-                  <ActivityScreen />
-                </motion.div>
-              )}
-              {activeTab === 'insights' && (
-                <motion.div
-                  key="tab-insights"
-                  initial={tabInitial}
-                  animate={tabAnimate}
-                  exit={{ opacity: 0, y: -8, scale: 0.99 }}
-                  transition={tabTransition}
-                >
-                  <InsightsScreen />
-                </motion.div>
-              )}
-              {activeTab === 'profile' && (
-                <motion.div
-                  key="tab-profile"
-                  initial={tabInitial}
-                  animate={tabAnimate}
-                  exit={{ opacity: 0, y: -8, scale: 0.99 }}
-                  transition={tabTransition}
-                >
-                  <SettingsScreen />
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={tabTransition}
+            >
+              {activeTab === 'home' && <HomeScreen />}
+              {activeTab === 'activity' && <ActivityScreen />}
+              {activeTab === 'insights' && <InsightsScreen />}
+              {activeTab === 'profile' && <SettingsScreen />}
+            </motion.div>
           </AppShell>
 
           <DetailSheets />

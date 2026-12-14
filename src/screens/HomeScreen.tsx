@@ -49,13 +49,8 @@ export function HomeScreen() {
   const quickWaterLabel = `+${formatWater(quickWaterAmount, settings.units.water)}`;
 
   const orderedWeekDays = useMemo(() => {
-    const startOffset = settings.weekStart === 'sun' ? 0 : 1;
-    return [...weekDays].sort((a, b) => {
-      const da = new Date(`${a.dateKey}T12:00:00`).getDay();
-      const db = new Date(`${b.dateKey}T12:00:00`).getDay();
-      return ((da - startOffset + 7) % 7) - ((db - startOffset + 7) % 7);
-    });
-  }, [weekDays, settings.weekStart]);
+    return [...weekDays].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  }, [weekDays]);
 
   const weeklyMaxSteps = Math.max(
     targets.steps,
@@ -95,140 +90,124 @@ export function HomeScreen() {
     switch (id) {
       case 'activity':
         return (
-          <div
-            onClick={() => setActiveTab('activity')}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveTab('activity');
-              }
-            }}
-            className="oneui-card-interactive h-full p-4 flex flex-col justify-between min-h-[162px] cursor-pointer"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-label text-[12px] font-semibold oneui-text-secondary">
-                Activity
-              </span>
-              <span
-                className="ios-plate-icon w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
-                style={{
-                  backgroundColor: 'color-mix(in srgb, var(--accent-primary) 16%, transparent)',
-                  borderColor: 'color-mix(in srgb, var(--accent-primary) 30%, transparent)',
-                }}
-              >
-                <span
-                  className="material-symbols-rounded text-[18px]"
-                  style={{ color: 'var(--accent-soft)' }}
-                  aria-hidden="true"
-                >
-                  directions_run
+          <section className="oneui-card-interactive h-full p-4 flex flex-col justify-between min-h-[162px] gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('activity')}
+              className="text-left flex-1 flex flex-col justify-between w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] rounded-[14px]"
+            >
+              <div className="flex items-center justify-between gap-2 w-full">
+                <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                  Activity
                 </span>
-              </span>
-            </div>
+                <span
+                  className="ios-plate-icon w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
+                  style={{
+                    backgroundColor: 'color-mix(in srgb, var(--accent-primary) 16%, transparent)',
+                    borderColor: 'color-mix(in srgb, var(--accent-primary) 30%, transparent)',
+                  }}
+                >
+                  <span
+                    className="material-symbols-rounded text-[18px]"
+                    style={{ color: 'var(--accent-soft)' }}
+                    aria-hidden="true"
+                  >
+                    directions_run
+                  </span>
+                </span>
+              </div>
 
-            <div className="my-2.5">
-              {liveWorkout?.active ? (
-                <>
-                  <p className="font-mono text-[22px] font-bold text-[#25C77A] tabular-nums leading-tight">
-                    {Math.floor(liveWorkout.elapsedSeconds / 60)}:
-                    {String(liveWorkout.elapsedSeconds % 60).padStart(2, '0')}
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary mt-1 truncate">
-                    Live {liveWorkout.activityType} ·{' '}
-                    {formatDistance(liveWorkout.distanceKm, settings.units.distance)}
-                  </p>
-                </>
-              ) : currentDay.workouts.length > 0 ? (
-                <>
-                  <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums leading-tight">
-                    {currentDay.workouts.reduce((s, w) => s + w.durationMin, 0)} min
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary mt-1 truncate">
-                    {currentDay.workouts.length} session
-                    {currentDay.workouts.length > 1 ? 's' : ''} today
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="font-title text-[18px] font-bold oneui-text-primary leading-tight">
-                    Ready
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary mt-1">
-                    GPS walk, run or cycle
-                  </p>
-                </>
-              )}
-            </div>
+              <div className="my-2">
+                {liveWorkout?.active ? (
+                  <>
+                    <p className="font-mono text-[22px] font-bold text-[#25C77A] tabular-nums leading-tight">
+                      {Math.floor(liveWorkout.elapsedSeconds / 60)}:
+                      {String(liveWorkout.elapsedSeconds % 60).padStart(2, '0')}
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary mt-1 truncate">
+                      Live {liveWorkout.activityType} ·{' '}
+                      {formatDistance(liveWorkout.distanceKm, settings.units.distance)}
+                    </p>
+                  </>
+                ) : currentDay.workouts.length > 0 ? (
+                  <>
+                    <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums leading-tight">
+                      {currentDay.workouts.reduce((s, w) => s + w.durationMin, 0)} min
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary mt-1 truncate">
+                      {currentDay.workouts.length} session
+                      {currentDay.workouts.length > 1 ? 's' : ''} today
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-title text-[18px] font-bold oneui-text-primary leading-tight">
+                      Ready
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary mt-1">
+                      GPS walk, run or cycle
+                    </p>
+                  </>
+                )}
+              </div>
+            </button>
 
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActiveTab('activity');
-              }}
+              onClick={() => setActiveTab('activity')}
               className="pebble-spring w-full min-h-[40px] rounded-full oneui-subsurface font-label text-[12px] font-semibold oneui-text-primary whitespace-nowrap"
             >
               {liveWorkout?.active ? 'View Live' : 'Start Workout'}
             </button>
-          </div>
+          </section>
         );
 
       case 'water':
         return (
-          <div
-            onClick={() => setActiveSheet('water')}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveSheet('water');
-              }
-            }}
-            className="oneui-card-interactive h-full p-4 flex flex-col justify-between min-h-[162px] cursor-pointer"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-label text-[12px] font-semibold oneui-text-secondary">
-                Hydration
-              </span>
-              <span
-                className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
-                style={{
-                  backgroundColor: 'rgba(50, 181, 249, 0.16)',
-                  borderColor: 'rgba(50, 181, 249, 0.32)',
-                }}
-              >
-                <span className="material-symbols-rounded text-[18px] text-[#32B5F9]" aria-hidden="true">
-                  water_drop
+          <section className="oneui-card-interactive h-full p-4 flex flex-col justify-between min-h-[162px] gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveSheet('water')}
+              className="text-left flex-1 flex flex-col justify-between w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] rounded-[14px]"
+            >
+              <div className="flex items-center justify-between gap-2 w-full">
+                <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                  Hydration
                 </span>
-              </span>
-            </div>
-
-            <div className="my-2.5">
-              <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums leading-tight">
-                {formatWater(currentDay.waterMl, settings.units.water)}
-              </p>
-              <div className="w-full h-1.5 rounded-full oneui-subsurface overflow-hidden mt-2">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#0284C7] to-[#32B5F9] transition-all duration-300"
+                <span
+                  className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
                   style={{
-                    width: `${Math.round(waterProgress * 100)}%`,
+                    backgroundColor: 'rgba(50, 181, 249, 0.16)',
+                    borderColor: 'rgba(50, 181, 249, 0.32)',
                   }}
-                />
+                >
+                  <span className="material-symbols-rounded text-[18px] text-[#32B5F9]" aria-hidden="true">
+                    water_drop
+                  </span>
+                </span>
               </div>
-              <p className="font-label text-[11px] oneui-text-secondary mt-1 tabular-nums">
-                Goal {formatWater(targets.waterMl, settings.units.water)}
-              </p>
-            </div>
+
+              <div className="my-2 w-full">
+                <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums leading-tight">
+                  {formatWater(currentDay.waterMl, settings.units.water)}
+                </p>
+                <div className="w-full h-1.5 rounded-full oneui-subsurface overflow-hidden mt-2">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#0284C7] to-[#32B5F9] transition-all duration-300"
+                    style={{
+                      width: `${Math.round(waterProgress * 100)}%`,
+                    }}
+                  />
+                </div>
+                <p className="font-label text-[11px] oneui-text-secondary mt-1 tabular-nums">
+                  Goal {formatWater(targets.waterMl, settings.units.water)}
+                </p>
+              </div>
+            </button>
 
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                logWater(quickWaterAmount);
-              }}
+              onClick={() => logWater(quickWaterAmount)}
               className="pebble-spring w-full min-h-[40px] rounded-full text-white font-label text-[12px] font-semibold border border-white/25 whitespace-nowrap"
               style={{
                 background: 'linear-gradient(180deg, #38BDF8 0%, #0284C7 100%)',
@@ -237,132 +216,119 @@ export function HomeScreen() {
             >
               {quickWaterLabel}
             </button>
-          </div>
+          </section>
         );
 
       case 'sleep':
         return (
-          <div
-            onClick={() => setActiveSheet('sleep')}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveSheet('sleep');
-              }
-            }}
-            className="oneui-card-interactive h-full p-4 flex flex-col justify-between min-h-[162px] cursor-pointer"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-label text-[12px] font-semibold oneui-text-secondary">
-                Sleep
-              </span>
-              <span
-                className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
-                style={{
-                  backgroundColor: 'rgba(139, 124, 255, 0.16)',
-                  borderColor: 'rgba(139, 124, 255, 0.32)',
-                }}
-              >
-                <span className="material-symbols-rounded text-[18px] text-[#8B7CFF]" aria-hidden="true">
-                  bedtime
+          <section className="oneui-card-interactive h-full p-4 flex flex-col justify-between min-h-[162px] gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveSheet('sleep')}
+              className="text-left flex-1 flex flex-col justify-between w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] rounded-[14px]"
+            >
+              <div className="flex items-center justify-between gap-2 w-full">
+                <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                  Sleep
                 </span>
-              </span>
-            </div>
+                <span
+                  className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
+                  style={{
+                    backgroundColor: 'rgba(139, 124, 255, 0.16)',
+                    borderColor: 'rgba(139, 124, 255, 0.32)',
+                  }}
+                >
+                  <span className="material-symbols-rounded text-[18px] text-[#8B7CFF]" aria-hidden="true">
+                    bedtime
+                  </span>
+                </span>
+              </div>
 
-            <div className="my-2.5">
-              {currentDay.sleepMins > 0 ? (
-                <>
-                  <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums leading-tight">
-                    {formatSleepMinutes(currentDay.sleepMins)}
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary mt-1 truncate">
-                    {currentDay.sleepSource === 'health_connect'
-                      ? 'Health Connect sync'
-                      : currentDay.sleepSource === 'screen_usage'
-                      ? 'Overnight screen off'
-                      : 'Manual entry'}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="font-title text-[16px] font-bold oneui-text-primary leading-tight">
-                    No sleep data
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary mt-1">
-                    Overnight screen-off estimate
-                  </p>
-                </>
-              )}
-            </div>
+              <div className="my-2">
+                {currentDay.sleepMins > 0 ? (
+                  <>
+                    <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums leading-tight">
+                      {formatSleepMinutes(currentDay.sleepMins)}
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary mt-1 truncate">
+                      {currentDay.sleepSource === 'health_connect'
+                        ? 'Health Connect sync'
+                        : currentDay.sleepSource === 'screen_usage'
+                        ? 'Overnight screen off'
+                        : 'Manual entry'}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-title text-[16px] font-bold oneui-text-primary leading-tight">
+                      No sleep data
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary mt-1">
+                      Overnight screen-off estimate
+                    </p>
+                  </>
+                )}
+              </div>
+            </button>
 
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActiveSheet('sleep');
-              }}
+              onClick={() => setActiveSheet('sleep')}
               className="pebble-spring w-full min-h-[40px] rounded-full oneui-subsurface font-label text-[12px] font-semibold text-[#8B7CFF] whitespace-nowrap"
             >
               {currentDay.sleepMins > 0 ? 'Sleep Details' : 'Log Sleep'}
             </button>
-          </div>
+          </section>
         );
 
       case 'heart_rate':
         return (
-          <div
-            onClick={() => setActiveSheet('heart_body')}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveSheet('heart_body');
-              }
-            }}
-            className="oneui-card-interactive h-full p-4 flex flex-col justify-between min-h-[162px] cursor-pointer"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-label text-[12px] font-semibold oneui-text-secondary">
-                Heart Rate
-              </span>
-              <span
-                className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
-                style={{
-                  backgroundColor: 'rgba(255, 90, 121, 0.16)',
-                  borderColor: 'rgba(255, 90, 121, 0.32)',
-                }}
-              >
-                <span className="material-symbols-rounded text-[18px] text-[#FF5A79]" aria-hidden="true">
-                  favorite
+          <section className="oneui-card-interactive h-full p-4 flex flex-col justify-between min-h-[162px] gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveSheet('heart_body')}
+              className="text-left flex-1 flex flex-col justify-between w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] rounded-[14px]"
+            >
+              <div className="flex items-center justify-between gap-2 w-full">
+                <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                  Heart Rate
                 </span>
-              </span>
-            </div>
+                <span
+                  className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
+                  style={{
+                    backgroundColor: 'rgba(255, 90, 121, 0.16)',
+                    borderColor: 'rgba(255, 90, 121, 0.32)',
+                  }}
+                >
+                  <span className="material-symbols-rounded text-[18px] text-[#FF5A79]" aria-hidden="true">
+                    favorite
+                  </span>
+                </span>
+              </div>
 
-            <div className="my-2.5">
-              {currentDay.heartRateBpm !== null ? (
-                <>
-                  <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums leading-tight">
-                    {currentDay.heartRateBpm}{' '}
-                    <span className="text-[12px] font-normal oneui-text-secondary">bpm</span>
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary mt-1 truncate">
-                    {currentDay.wearableDeviceName || 'Health Connect'}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="font-title text-[15px] font-bold oneui-text-primary leading-snug">
-                    No wearable
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary mt-1 line-clamp-2">
-                    {hcStatusMsg || 'Connect watch via Health Connect'}
-                  </p>
-                </>
-              )}
-            </div>
+              <div className="my-2">
+                {currentDay.heartRateBpm !== null ? (
+                  <>
+                    <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums leading-tight">
+                      {currentDay.heartRateBpm}{' '}
+                      <span className="text-[12px] font-normal oneui-text-secondary">bpm</span>
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary mt-1 truncate">
+                      {currentDay.wearableDeviceName || 'Health Connect'}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-title text-[15px] font-bold oneui-text-primary leading-snug">
+                      No wearable
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary mt-1 line-clamp-2">
+                      {hcStatusMsg || 'Connect watch via Health Connect'}
+                    </p>
+                  </>
+                )}
+              </div>
+            </button>
 
             <button
               type="button"
@@ -371,75 +337,60 @@ export function HomeScreen() {
             >
               {currentDay.heartRateBpm !== null ? 'Sync Wearable' : 'Connect'}
             </button>
-          </div>
+          </section>
         );
 
       case 'nutrition':
         return (
-          <div
-            onClick={() => setActiveSheet('nutrition')}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveSheet('nutrition');
-              }
-            }}
-            className="oneui-card-interactive h-full p-4 flex flex-col justify-between min-h-[162px] cursor-pointer"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-label text-[12px] font-semibold oneui-text-secondary">
-                Nutrition
-              </span>
-              <span
-                className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
-                style={{
-                  backgroundColor: 'rgba(255, 122, 69, 0.16)',
-                  borderColor: 'rgba(255, 122, 69, 0.32)',
-                }}
-              >
-                <span className="material-symbols-rounded text-[18px] text-[#FF7A45]" aria-hidden="true">
-                  restaurant
+          <section className="oneui-card-interactive h-full p-4 flex flex-col justify-between min-h-[162px] gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveSheet('nutrition')}
+              className="text-left flex-1 flex flex-col justify-between w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] rounded-[14px]"
+            >
+              <div className="flex items-center justify-between gap-2 w-full">
+                <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                  Nutrition
                 </span>
-              </span>
-            </div>
+                <span
+                  className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
+                  style={{
+                    backgroundColor: 'rgba(255, 122, 69, 0.16)',
+                    borderColor: 'rgba(255, 122, 69, 0.32)',
+                  }}
+                >
+                  <span className="material-symbols-rounded text-[18px] text-[#FF7A45]" aria-hidden="true">
+                    restaurant
+                  </span>
+                </span>
+              </div>
 
-            <div className="my-2.5">
-              <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums leading-tight">
-                {currentDay.calories.toLocaleString()} kcal
-              </p>
-              <p className="font-label text-[11px] oneui-text-secondary mt-1 tabular-nums">
-                {currentDay.proteinG}g / {targets.proteinG}g protein
-              </p>
-            </div>
+              <div className="my-2">
+                <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums leading-tight">
+                  {currentDay.calories.toLocaleString()} kcal
+                </p>
+                <p className="font-label text-[11px] oneui-text-secondary mt-1 tabular-nums">
+                  {currentDay.proteinG}g / {targets.proteinG}g protein
+                </p>
+              </div>
+            </button>
 
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActiveSheet('nutrition');
-              }}
+              onClick={() => setActiveSheet('nutrition')}
               className="pebble-spring w-full min-h-[40px] rounded-full oneui-subsurface font-label text-[12px] font-semibold text-[#FF7A45] whitespace-nowrap"
             >
               Log Meal
             </button>
-          </div>
+          </section>
         );
 
       case 'google_health':
         return (
-          <div
+          <button
+            type="button"
             onClick={() => setActiveSheet('google_health')}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveSheet('google_health');
-              }
-            }}
-            className="oneui-card-interactive h-full p-4 flex items-center justify-between gap-3 cursor-pointer"
+            className="oneui-card-interactive w-full h-full p-4 flex items-center justify-between gap-3 cursor-pointer text-left"
           >
             <div className="flex items-center gap-3 min-w-0">
               <span className="material-symbols-rounded text-[22px] text-[#25C77A] shrink-0" aria-hidden="true">
@@ -464,24 +415,17 @@ export function HomeScreen() {
               <span>{permissionMatrix.healthConnect === 'granted' ? 'Manage' : 'Connect'}</span>
               <span className="material-symbols-rounded text-[16px]" aria-hidden="true">chevron_right</span>
             </span>
-          </div>
+          </button>
         );
 
       case 'intersection':
         return (
-          <div
+          <button
+            type="button"
             onClick={() => setActiveTab('insights')}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveTab('insights');
-              }
-            }}
-            className="oneui-card-interactive h-full p-4 flex flex-col justify-between gap-3 cursor-pointer"
+            className="oneui-card-interactive w-full h-full p-4 flex flex-col justify-between gap-3 cursor-pointer text-left"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 w-full">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="material-symbols-rounded text-[19px] text-[#32B5F9] shrink-0" aria-hidden="true">
                   hub
@@ -500,7 +444,7 @@ export function HomeScreen() {
                 Log steps, water, and sleep across multiple days to see how your habits reinforce one another.
               </p>
             ) : (
-              <div className="grid grid-cols-3 divide-x oneui-divider border-t oneui-divider pt-3">
+              <div className="grid grid-cols-3 divide-x oneui-divider border-t oneui-divider pt-3 w-full">
                 <div className="pr-2">
                   <span className="font-label text-[10px] oneui-text-secondary block">
                     All 3 Goals
@@ -527,7 +471,7 @@ export function HomeScreen() {
                 </div>
               </div>
             )}
-          </div>
+          </button>
         );
 
       case 'weekly_chart':
@@ -612,131 +556,120 @@ export function HomeScreen() {
     <div className="flex flex-col gap-3.5">
       {/* HERO: Precision Steps Ring + Hairline-Divided Sub-Metrics */}
       <RevealOnScroll>
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          onClick={() => setActiveSheet('steps')}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setActiveSheet('steps');
-            }
-          }}
-          className="oneui-card-interactive oneui-card-hero p-5 md:p-6 cursor-pointer text-left"
-          aria-label="Open steps detail view"
-        >
-          <div className="flex items-start justify-between gap-3 mb-4">
-            <div className="min-w-0">
-              <h2 className="font-title text-[16px] font-bold oneui-text-primary">
-                Daily Steps
-              </h2>
-              <p className="font-label text-[12px] oneui-text-secondary mt-0.5">
-                {sensorStatus === 'listening'
-                  ? stepSource === 'hardware_step_counter'
-                    ? 'Android hardware counter active'
-                    : stepSource === 'web_motion'
-                    ? 'Web motion sensor active'
-                    : 'Hardware accelerometer active'
-                  : sensorStatus === 'denied'
-                  ? 'Activity permission denied'
-                  : sensorStatus === 'unavailable'
-                  ? 'No step sensor detected on this device'
-                  : 'Tap below to enable hardware step sensor'}
-              </p>
+        <section className="oneui-card-interactive oneui-card-hero p-5 md:p-6 text-left">
+          <button
+            type="button"
+            onClick={() => setActiveSheet('steps')}
+            aria-label="Open steps detail view"
+            className="w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] rounded-[18px]"
+          >
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div className="min-w-0">
+                <h2 className="font-title text-[16px] font-bold oneui-text-primary">
+                  Daily Steps
+                </h2>
+                <p className="font-label text-[12px] oneui-text-secondary mt-0.5">
+                  {sensorStatus === 'listening'
+                    ? stepSource === 'hardware_step_counter'
+                      ? 'Android hardware counter active'
+                      : stepSource === 'web_motion'
+                      ? 'Web motion sensor active'
+                      : 'Hardware accelerometer active'
+                    : sensorStatus === 'denied'
+                    ? 'Activity permission denied'
+                    : sensorStatus === 'unavailable'
+                    ? 'No step sensor detected on this device'
+                    : 'Tap below to enable hardware step sensor'}
+                </p>
+              </div>
+
+              <span className="inline-flex items-center gap-0.5 font-label text-[12px] font-semibold oneui-text-secondary whitespace-nowrap shrink-0">
+                <span>{streakDays > 0 ? `${streakDays}d streak · Trends` : 'Trends'}</span>
+                <span className="material-symbols-rounded text-[16px]" aria-hidden="true">chevron_right</span>
+              </span>
             </div>
 
-            <span className="inline-flex items-center gap-0.5 font-label text-[12px] font-semibold oneui-text-secondary whitespace-nowrap shrink-0">
-              <span>{streakDays > 0 ? `${streakDays}d streak · Trends` : 'Trends'}</span>
-              <span className="material-symbols-rounded text-[16px]" aria-hidden="true">chevron_right</span>
-            </span>
-          </div>
+            <div className="flex flex-col md:flex-row items-center gap-5 md:gap-8">
+              {/* Animated iOS Fitness Ring */}
+              <div className="relative w-44 h-44 shrink-0 flex items-center justify-center">
+                <svg
+                  className="w-44 h-44 -rotate-90 relative z-10"
+                  viewBox="0 0 170 170"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="stepsHeroRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="var(--accent-primary)" />
+                      <stop offset="55%" stopColor="var(--accent-secondary)" />
+                      <stop offset="100%" stopColor="#25C77A" />
+                    </linearGradient>
+                  </defs>
+                  <circle
+                    cx="85"
+                    cy="85"
+                    r={HERO_RADIUS}
+                    fill="none"
+                    stroke="var(--bg-elevated)"
+                    strokeWidth="12"
+                  />
+                  <motion.circle
+                    cx="85"
+                    cy="85"
+                    r={HERO_RADIUS}
+                    fill="none"
+                    stroke="url(#stepsHeroRingGrad)"
+                    strokeWidth="12"
+                    strokeLinecap="round"
+                    strokeDasharray={HERO_CIRCUMFERENCE}
+                    initial={{ strokeDashoffset: HERO_CIRCUMFERENCE }}
+                    animate={{ strokeDashoffset: strokeOffset }}
+                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                </svg>
 
-          <div className="flex flex-col md:flex-row items-center gap-5 md:gap-8">
-            {/* Animated iOS Fitness Ring */}
-            <div className="relative w-44 h-44 shrink-0 flex items-center justify-center">
-              <svg
-                className="w-44 h-44 -rotate-90 relative z-10"
-                viewBox="0 0 170 170"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="stepsHeroRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="var(--accent-primary)" />
-                    <stop offset="55%" stopColor="var(--accent-secondary)" />
-                    <stop offset="100%" stopColor="#25C77A" />
-                  </linearGradient>
-                </defs>
-                <circle
-                  cx="85"
-                  cy="85"
-                  r={HERO_RADIUS}
-                  fill="none"
-                  stroke="var(--bg-elevated)"
-                  strokeWidth="12"
-                />
-                <motion.circle
-                  cx="85"
-                  cy="85"
-                  r={HERO_RADIUS}
-                  fill="none"
-                  stroke="url(#stepsHeroRingGrad)"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                  strokeDasharray={HERO_CIRCUMFERENCE}
-                  initial={{ strokeDashoffset: HERO_CIRCUMFERENCE }}
-                  animate={{ strokeDashoffset: strokeOffset }}
-                  transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-                />
-              </svg>
-
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
-                {motionMoving && (
-                  <span className="font-label text-[10px] font-semibold text-[#25C77A] mb-0.5">
-                    Moving
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
+                  {motionMoving && (
+                    <span className="font-label text-[10px] font-semibold text-[#25C77A] mb-0.5">
+                      Moving
+                    </span>
+                  )}
+                  <span className="font-display text-[32px] leading-[36px] font-extrabold oneui-text-primary tabular-nums">
+                    {currentDay.stepsCount.toLocaleString()}
                   </span>
-                )}
-                <span className="font-display text-[32px] leading-[36px] font-extrabold oneui-text-primary tabular-nums">
-                  {currentDay.stepsCount.toLocaleString()}
-                </span>
-                <span className="font-label text-[11px] oneui-text-secondary mt-0.5 tabular-nums">
-                  of {targets.steps.toLocaleString()} · {stepPct}%
-                </span>
+                  <span className="font-label text-[11px] oneui-text-secondary mt-0.5 tabular-nums">
+                    of {targets.steps.toLocaleString()} · {stepPct}%
+                  </span>
+                </div>
+              </div>
+
+              {/* Clean Hairline-Divided Telemetry Strip (Zero Cards-in-Cards) */}
+              <div className="w-full grid grid-cols-3 divide-x oneui-divider border-t md:border-t-0 md:border-l oneui-divider pt-4 md:pt-0 md:pl-6">
+                <div className="pr-3 flex flex-col gap-1">
+                  <span className="font-label text-[11px] oneui-text-secondary">Distance</span>
+                  <span className="font-mono text-[17px] md:text-[19px] font-bold oneui-text-primary tabular-nums">
+                    {formatDistance(stepsDistanceKm, settings.units.distance)}
+                  </span>
+                </div>
+
+                <div className="px-3 flex flex-col gap-1">
+                  <span className="font-label text-[11px] oneui-text-secondary">Burned</span>
+                  <span className="font-mono text-[17px] md:text-[19px] font-bold oneui-text-primary tabular-nums">
+                    {stepsCaloriesKcal} kcal
+                  </span>
+                </div>
+
+                <div className="pl-3 flex flex-col gap-1">
+                  <span className="font-label text-[11px] oneui-text-secondary">Active</span>
+                  <span className="font-mono text-[17px] md:text-[19px] font-bold oneui-text-primary tabular-nums">
+                    {activeMinutesToday} min
+                  </span>
+                </div>
               </div>
             </div>
-
-            {/* Clean Hairline-Divided Telemetry Strip (Zero Cards-in-Cards) */}
-            <div className="w-full grid grid-cols-3 divide-x oneui-divider border-t md:border-t-0 md:border-l oneui-divider pt-4 md:pt-0 md:pl-6">
-              <div className="pr-3 flex flex-col gap-1">
-                <span className="font-label text-[11px] oneui-text-secondary">Distance</span>
-                <span className="font-mono text-[17px] md:text-[19px] font-bold oneui-text-primary tabular-nums">
-                  {formatDistance(stepsDistanceKm, settings.units.distance)}
-                </span>
-              </div>
-
-              <div className="px-3 flex flex-col gap-1">
-                <span className="font-label text-[11px] oneui-text-secondary">Burned</span>
-                <span className="font-mono text-[17px] md:text-[19px] font-bold oneui-text-primary tabular-nums">
-                  {stepsCaloriesKcal} kcal
-                </span>
-              </div>
-
-              <div className="pl-3 flex flex-col gap-1">
-                <span className="font-label text-[11px] oneui-text-secondary">Active</span>
-                <span className="font-mono text-[17px] md:text-[19px] font-bold oneui-text-primary tabular-nums">
-                  {activeMinutesToday} min
-                </span>
-              </div>
-            </div>
-          </div>
+          </button>
 
           {(sensorStatus === 'needs_permission' || sensorStatus === 'denied') && (
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="mt-4 pt-3.5 border-t oneui-divider flex items-center justify-between gap-3"
-            >
+            <div className="mt-4 pt-3.5 border-t oneui-divider flex items-center justify-between gap-3">
               <p className="font-body text-[12px] oneui-text-secondary">
                 {sensorStatus === 'denied'
                   ? 'Activity recognition permission was denied.'
@@ -751,7 +684,7 @@ export function HomeScreen() {
               </button>
             </div>
           )}
-        </motion.section>
+        </section>
       </RevealOnScroll>
 
       {/* Responsive Bento Metric Grid (2-col mobile, 6-track desktop) */}

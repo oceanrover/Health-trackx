@@ -16,7 +16,6 @@ import { calculateBmi, formatWater, formatWeight } from '../utils/healthMath';
 import {
   COLOR_COMBINATION_PLATES,
   detectMotionPreset,
-  getInteractiveMotionProps,
   getMotionSpring,
   MOTION_PRESET_OPTIONS,
   SURFACE_EFFECT_OPTIONS,
@@ -134,11 +133,6 @@ export function SettingsScreen() {
   const bmi = calculateBmi(profile.weightKg, profile.heightCm);
   const parsedCloudError = useMemo(() => extractSha1Fingerprint(cloudError), [cloudError]);
   const activeMotionPreset = detectMotionPreset(settings.motionEffects);
-  const testFeelMotion = useMemo(
-    () => getInteractiveMotionProps(settings.motionEffects, 'button'),
-    [settings.motionEffects]
-  );
-  const [feelPulseCount, setFeelPulseCount] = useState(0);
 
   const handleCopySha1 = async () => {
     if (!parsedCloudError.sha1) return;
@@ -811,20 +805,23 @@ export function SettingsScreen() {
               </div>
             </section>
 
-            <SectionTitle title="Motion & Tactile Effects" />
+            <SectionTitle title="Transitions & Dock Glide" />
             <section className="oneui-card divide-y oneui-divider overflow-hidden">
               <div className="px-4 py-3.5 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-label text-[12px] font-semibold oneui-text-secondary">
-                    Motion Style Preset
+                    Transition Style
                   </span>
-                  <span className="font-label text-[11px] font-semibold" style={{ color: 'var(--accent-soft)' }}>
+                  <span
+                    className="font-label text-[11px] font-semibold"
+                    style={{ color: 'var(--accent-soft)' }}
+                  >
                     {activeMotionPreset === 'custom'
-                      ? 'Custom Mix'
+                      ? 'Custom'
                       : MOTION_PRESET_OPTIONS.find((m) => m.id === activeMotionPreset)?.label}
                   </span>
                 </div>
-                <div className="grid grid-cols-5 gap-1 rounded-full oneui-subsurface p-1">
+                <div className="grid grid-cols-3 gap-1 rounded-full oneui-subsurface p-1">
                   {MOTION_PRESET_OPTIONS.map((preset) => {
                     const active = activeMotionPreset === preset.id;
                     return (
@@ -832,7 +829,7 @@ export function SettingsScreen() {
                         key={preset.id}
                         type="button"
                         onClick={() => applyMotionPreset(preset.id)}
-                        className={`pebble-spring min-h-[34px] px-1.5 rounded-full font-label text-[11px] font-semibold whitespace-nowrap ${
+                        className={`pebble-spring min-h-[36px] px-2 rounded-full font-label text-[12px] font-semibold whitespace-nowrap ${
                           active ? 'liquid-cta text-white' : 'oneui-text-secondary'
                         }`}
                       >
@@ -845,19 +842,19 @@ export function SettingsScreen() {
 
               <div className="px-4 py-3.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <IosRowIcon icon="sports_basketball" color="#0A84FF" />
+                  <IosRowIcon icon="animation" color="#0A84FF" />
                   <div className="min-w-0">
                     <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                      Bouncy Physics
+                      Fluid Spring Transitions
                     </p>
                     <p className="font-label text-[11px] oneui-text-secondary">
-                      Spring overshoot on tabs, cards &amp; sheets
+                      Gentle spring easing when switching tabs and sheets
                     </p>
                   </div>
                 </div>
                 <ToggleSwitch
                   checked={settings.motionEffects.bounce}
-                  label="Toggle bouncy physics"
+                  label="Toggle fluid spring transitions"
                   onToggle={() =>
                     updateMotionEffects({ bounce: !settings.motionEffects.bounce })
                   }
@@ -866,88 +863,23 @@ export function SettingsScreen() {
 
               <div className="px-4 py-3.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <IosRowIcon icon="open_in_full" color="#10B981" />
+                  <IosRowIcon icon="swap_horiz" color="#10B981" />
                   <div className="min-w-0">
                     <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                      Stretching Effect
+                      Liquid Dock Lens Glide
                     </p>
                     <p className="font-label text-[11px] oneui-text-secondary">
-                      Elastic squash &amp; stretch across taps and dock lens
+                      Soft droplet stretch while sliding across navigation tabs
                     </p>
                   </div>
                 </div>
                 <ToggleSwitch
                   checked={settings.motionEffects.stretch}
-                  label="Toggle stretching effect"
+                  label="Toggle liquid dock lens glide"
                   onToggle={() =>
                     updateMotionEffects({ stretch: !settings.motionEffects.stretch })
                   }
                 />
-              </div>
-
-              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <IosRowIcon icon="vibration" color="#F56630" />
-                  <div className="min-w-0">
-                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                      Jiggle Effect
-                    </p>
-                    <p className="font-label text-[11px] oneui-text-secondary">
-                      Playful wobble on buttons, icons &amp; interactive cards
-                    </p>
-                  </div>
-                </div>
-                <ToggleSwitch
-                  checked={settings.motionEffects.jiggle}
-                  label="Toggle jiggle effect"
-                  onToggle={() =>
-                    updateMotionEffects({ jiggle: !settings.motionEffects.jiggle })
-                  }
-                />
-              </div>
-
-              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <IosRowIcon icon="water" color="#32B5F9" />
-                  <div className="min-w-0">
-                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                      Water Droplet Ripple
-                    </p>
-                    <p className="font-label text-[11px] oneui-text-secondary">
-                      Pure concentric water ripple expanding from every tap
-                    </p>
-                  </div>
-                </div>
-                <ToggleSwitch
-                  checked={settings.motionEffects.ripple}
-                  label="Toggle water droplet ripple"
-                  onToggle={() =>
-                    updateMotionEffects({ ripple: !settings.motionEffects.ripple })
-                  }
-                />
-              </div>
-
-              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-title text-[13px] font-semibold oneui-text-primary">
-                    Interactive Physics Test
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary">
-                    Tap to preview bounce, stretch, jiggle &amp; water ripple
-                  </p>
-                </div>
-                <motion.button
-                  key={`feel-${feelPulseCount}`}
-                  type="button"
-                  whileHover={testFeelMotion.whileHover}
-                  whileTap={testFeelMotion.whileTap}
-                  transition={testFeelMotion.transition}
-                  onClick={() => setFeelPulseCount((c) => c + 1)}
-                  className="pebble-spring liquid-cta min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5"
-                >
-                  <span className="material-symbols-rounded text-[16px]">touch_app</span>
-                  <span>Test Feel</span>
-                </motion.button>
               </div>
             </section>
           </div>
@@ -1470,33 +1402,22 @@ function ToggleSwitch({
   label: string;
   onToggle: () => void;
 }) {
-  const { settings } = useHealth();
   return (
-    <motion.button
+    <button
       type="button"
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      whileTap={{
-        scaleX: settings.motionEffects.stretch ? 1.12 : 0.94,
-        scaleY: settings.motionEffects.stretch ? 0.86 : 0.94,
-        rotate: settings.motionEffects.jiggle ? -3 : 0,
-      }}
-      transition={getMotionSpring(settings.motionEffects, 'lens')}
       onClick={onToggle}
-      className={`pebble-spring w-[50px] h-[30px] rounded-full transition-colors duration-200 relative p-[3px] shrink-0 border ${
-        checked
-          ? 'bg-[#30D158] border-white/30 shadow-sm'
-          : 'oneui-subsurface border-[var(--glass-border)]'
+      className={`pebble-spring w-[50px] h-[28px] rounded-full transition-colors duration-200 relative p-[3px] flex items-center shrink-0 ${
+        checked ? 'bg-[#30D158] shadow-sm' : 'oneui-subsurface'
       }`}
     >
-      <motion.div
-        layout
-        transition={getMotionSpring(settings.motionEffects, 'lens')}
-        className={`w-[22px] h-[22px] rounded-full bg-white shadow-md ${
-          checked ? 'translate-x-[20px]' : 'translate-x-0'
-        }`}
+      <motion.span
+        animate={{ x: checked ? 22 : 0 }}
+        transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.6 }}
+        className="block w-[22px] h-[22px] rounded-full bg-white shadow-sm"
       />
-    </motion.button>
+    </button>
   );
 }

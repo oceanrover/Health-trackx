@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { useHealth } from '../hooks/useHealth';
 import { triggerLightHaptic } from '../services/sensors/sensorBridge';
 import type { AppTab } from '../types/health';
-import { getBottomLensMotion, getMotionSpring } from '../utils/uiCustomization';
+import { getBottomLensMotion } from '../utils/uiCustomization';
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
@@ -195,16 +195,10 @@ export function LiquidBottomNav() {
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (
-              <motion.button
+              <button
                 key={item.id}
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
-                whileTap={{
-                  scaleX: motionFx.stretch ? 1.1 : 0.94,
-                  scaleY: motionFx.stretch ? 0.88 : 0.94,
-                  rotate: motionFx.jiggle ? -2.8 : 0,
-                }}
-                transition={getMotionSpring(motionFx, 'default')}
                 onClick={() => {
                   if (!didSwipeRef.current) {
                     selectTabWithHaptic(item.id);
@@ -216,29 +210,17 @@ export function LiquidBottomNav() {
                     : 'oneui-text-secondary hover:oneui-text-primary'
                 }`}
               >
-                <motion.span
-                  animate={
-                    isActive
-                      ? {
-                          y: -1.5,
-                          scale: motionFx.bounce ? 1.14 : 1.06,
-                          rotate: motionFx.jiggle ? [0, -9, 7, -3.5, 0] : 0,
-                        }
-                      : { y: 0, scale: 1, rotate: 0 }
-                  }
-                  transition={
-                    isActive && motionFx.jiggle
-                      ? { duration: 0.44, ease: [0.22, 1, 0.36, 1] }
-                      : getMotionSpring(motionFx, 'default')
-                  }
-                  className="material-symbols-rounded text-[21px]"
+                <span
+                  className={`material-symbols-rounded text-[21px] transition-transform duration-200 ${
+                    isActive ? '-translate-y-0.5 scale-105' : ''
+                  }`}
                   style={{
                     fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0",
                   }}
                   aria-hidden="true"
                 >
                   {item.icon}
-                </motion.span>
+                </span>
                 <span
                   className={`font-label text-[10px] leading-none font-semibold tracking-tight whitespace-nowrap transition-opacity duration-200 ${
                     isActive ? 'opacity-100' : 'opacity-85'
@@ -246,7 +228,7 @@ export function LiquidBottomNav() {
                 >
                   {item.label}
                 </span>
-              </motion.button>
+              </button>
             );
           })}
         </div>

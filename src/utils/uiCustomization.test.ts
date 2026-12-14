@@ -7,7 +7,6 @@ import {
   DEFAULT_SURFACE_EFFECT,
   detectMotionPreset,
   getBottomLensMotion,
-  getInteractiveMotionProps,
   getMotionSpring,
   getPresetEffects,
   normalizeMotionEffects,
@@ -48,44 +47,52 @@ test('resolveSurfaceEffect validates pure_water, aqua_mirror, and falls back saf
   assert.equal(resolveSurfaceEffect('glow_neon'), DEFAULT_SURFACE_EFFECT);
 });
 
-test('normalizeMotionEffects and detectMotionPreset handle ripple and custom flags', () => {
+test('normalizeMotionEffects disables touch jiggle/ripple and preserves smooth presets', () => {
   assert.deepEqual(normalizeMotionEffects(undefined), DEFAULT_MOTION_EFFECTS);
-  assert.deepEqual(normalizeMotionEffects({ bounce: false }), {
-    bounce: false,
-    stretch: true,
-    jiggle: true,
-    ripple: true,
-  });
+  assert.deepEqual(
+    normalizeMotionEffects({ bounce: true, stretch: true, jiggle: true, ripple: true }),
+    {
+      bounce: true,
+      stretch: true,
+      jiggle: false,
+      ripple: false,
+    }
+  );
 
-  assert.equal(detectMotionPreset({ bounce: true, stretch: true, jiggle: true, ripple: true }), 'playful');
-  assert.equal(detectMotionPreset({ bounce: true, stretch: false, jiggle: false, ripple: true }), 'bouncy');
-  assert.equal(detectMotionPreset({ bounce: false, stretch: true, jiggle: false, ripple: true }), 'stretch');
-  assert.equal(detectMotionPreset({ bounce: false, stretch: false, jiggle: true, ripple: false }), 'jiggle');
-  assert.equal(detectMotionPreset({ bounce: false, stretch: false, jiggle: false, ripple: false }), 'crisp');
-  assert.equal(detectMotionPreset({ bounce: true, stretch: true, jiggle: false, ripple: false }), 'custom');
+  assert.equal(
+    detectMotionPreset({ bounce: true, stretch: false, jiggle: false, ripple: false }),
+    'fluid'
+  );
+  assert.equal(
+    detectMotionPreset({ bounce: true, stretch: true, jiggle: false, ripple: false }),
+    'bouncy'
+  );
+  assert.equal(
+    detectMotionPreset({ bounce: false, stretch: false, jiggle: false, ripple: false }),
+    'crisp'
+  );
 
-  assert.deepEqual(getPresetEffects('stretch'), {
-    bounce: false,
+  assert.deepEqual(getPresetEffects('bouncy'), {
+    bounce: true,
     stretch: true,
     jiggle: false,
-    ripple: true,
+    ripple: false,
   });
 });
 
-test('getMotionSpring, getBottomLensMotion, and getInteractiveMotionProps compute fluid stretch physics', () => {
-  const bouncySpring = getMotionSpring({ bounce: true, stretch: false, jiggle: false, ripple: false });
-  assert.equal(bouncySpring.type, 'spring');
-  assert.ok((bouncySpring.damping ?? 99) < 22);
+test('getMotionSpring and getBottomLensMotion compute smooth dock glide physics', () => {
+  const fluidSpring = getMotionSpring({ bounce: true, stretch: false, jiggle: false, ripple: false });
+  assert.equal(fluidSpring.type, 'spring');
 
   const crispSpring = getMotionSpring({ bounce: false, stretch: false, jiggle: false, ripple: false });
   assert.equal('duration' in crispSpring, true);
 
-  const lensSwitch = getBottomLensMotion(DEFAULT_MOTION_EFFECTS, false, true, 3);
-  assert.ok(lensSwitch.scaleX > 1.2);
-  assert.ok(lensSwitch.scaleY < 0.86);
-
-  const fullProps = getInteractiveMotionProps(DEFAULT_MOTION_EFFECTS, 'button');
-  assert.ok(fullProps.whileTap.scaleX > 1);
-  assert.ok(fullProps.whileTap.scaleY < 1);
-  assert.notEqual(fullProps.whileTap.rotate, 0);
+  const lensSwitch = getBottomLensMotion(
+    { bounce: true, stretch: true, jiggle: false, ripple: false },
+    false,
+    true,
+    3
+  );
+  assert.ok(lensSwitch.scaleX > 1.12);
+  assert.ok(lensSwitch.scaleY < 1);
 });

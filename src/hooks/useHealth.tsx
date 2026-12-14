@@ -535,20 +535,15 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     unlockedBadges,
   ]);
 
-  // Apply iOS Liquid Glass Theme, Colour Combination Plate, Surface Effect & Motion Physics
+  // Apply iOS Liquid Glass Theme, Colour Combination Plate & Surface Effect
   useEffect(() => {
     const root = document.documentElement;
     const plate = resolveColorPlate(settings.colorPlate, settings.accent);
-    const motion = normalizeMotionEffects(settings.motionEffects);
 
     root.dataset.theme = settings.theme;
     root.dataset.accent = plate.accentAlias;
     root.dataset.colorPlate = plate.id;
     root.dataset.surfaceEffect = resolveSurfaceEffect(settings.surfaceEffect);
-    root.dataset.motionBounce = motion.bounce ? 'true' : 'false';
-    root.dataset.motionStretch = motion.stretch ? 'true' : 'false';
-    root.dataset.motionJiggle = motion.jiggle ? 'true' : 'false';
-    root.dataset.motionRipple = motion.ripple ? 'true' : 'false';
     root.dataset.cardStyle = settings.cardStyle;
     root.dataset.fontScale = settings.fontScale;
     root.dataset.ambientGlow = settings.ambientGlow ? 'true' : 'false';
@@ -581,56 +576,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     settings.accent,
     settings.colorPlate,
     settings.surfaceEffect,
-    settings.motionEffects,
     settings.cardStyle,
     settings.fontScale,
     settings.ambientGlow,
   ]);
-
-  // Global tactile elastic rebound & pure water droplet ripple trigger for taps across interactive UI elements
-  useEffect(() => {
-    const motion = normalizeMotionEffects(settings.motionEffects);
-    const hasTactile = motion.bounce || motion.stretch || motion.jiggle;
-    const hasRipple = motion.ripple || settings.surfaceEffect === 'pure_water';
-    if (!hasTactile && !hasRipple) return;
-
-    const triggerTactilePop = (e: PointerEvent) => {
-      const target = e.target;
-      if (!(target instanceof Element)) return;
-      const interactive = target.closest(
-        '.pebble-spring, .oneui-card-interactive, .liquid-cta, button, [role="switch"]'
-      );
-      if (!interactive || !(interactive instanceof HTMLElement)) return;
-      if ((interactive as HTMLButtonElement).disabled) return;
-
-      if (hasTactile) {
-        interactive.removeAttribute('data-ui-pop');
-        void interactive.offsetWidth;
-        interactive.setAttribute('data-ui-pop', 'true');
-        window.setTimeout(() => {
-          if (interactive.isConnected) {
-            interactive.removeAttribute('data-ui-pop');
-          }
-        }, 460);
-      }
-
-      if (hasRipple && (e.clientX !== 0 || e.clientY !== 0)) {
-        const droplet = document.createElement('span');
-        droplet.className = 'ui-water-ripple';
-        droplet.style.left = `${e.clientX}px`;
-        droplet.style.top = `${e.clientY}px`;
-        document.body.appendChild(droplet);
-        window.setTimeout(() => {
-          droplet.remove();
-        }, 560);
-      }
-    };
-
-    window.addEventListener('pointerup', triggerTactilePop, { passive: true });
-    return () => {
-      window.removeEventListener('pointerup', triggerTactilePop);
-    };
-  }, [settings.motionEffects, settings.surfaceEffect]);
 
   const weekDays = useMemo(() => {
     return getRecentDateEntries(7)

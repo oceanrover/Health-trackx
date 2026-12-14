@@ -47,7 +47,7 @@ export type SurfaceEffectMode =
   | 'crystal_clear'
   | 'satin_matte'
   | 'aqua_mirror';
-export type MotionPresetMode = 'playful' | 'bouncy' | 'stretch' | 'jiggle' | 'crisp';
+export type MotionPresetMode = 'fluid' | 'bouncy' | 'crisp';
 
 export interface MotionEffectsConfig {
   bounce: boolean;

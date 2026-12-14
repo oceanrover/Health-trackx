@@ -143,7 +143,6 @@ export function DetailSheets() {
     updateCardStyle,
     updateFontScale,
     updateQuickWaterMl,
-    updateWeekStart,
     toggleHomeCard,
     moveHomeCard,
     resetHomeLayout,
@@ -232,7 +231,7 @@ export function DetailSheets() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={() => setActiveSheet(null)}
-          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-xl p-0 md:p-4"
+          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/65 backdrop-blur-md p-0 md:p-4"
         >
           <motion.div
             key={`sheet-${activeSheet}`}
@@ -1335,33 +1334,28 @@ export function DetailSheets() {
                       aria-checked={settings.ambientGlow}
                       aria-label="Toggle ambient glow"
                       onClick={() => toggleAmbientGlow(!settings.ambientGlow)}
-                      className={`w-12 h-7 rounded-full p-0.5 transition-colors shrink-0 ${
-                        settings.ambientGlow ? '' : 'bg-white/15 border border-[var(--border-hairline)]'
+                      className={`pebble-spring w-[50px] h-[28px] rounded-full p-[3px] flex items-center transition-colors shrink-0 ${
+                        settings.ambientGlow ? 'bg-[#30D158] shadow-sm' : 'oneui-subsurface'
                       }`}
-                      style={
-                        settings.ambientGlow
-                          ? { backgroundColor: 'var(--accent-primary)' }
-                          : undefined
-                      }
                     >
                       <span
-                        className={`block w-6 h-6 rounded-full bg-white shadow transition-transform ${
-                          settings.ambientGlow ? 'translate-x-5' : 'translate-x-0'
+                        className={`block w-[22px] h-[22px] rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                          settings.ambientGlow ? 'translate-x-[22px]' : 'translate-x-0'
                         }`}
                       />
                     </button>
                   </div>
                 </div>
 
-                {/* Motion Effects (Bouncy / Stretching / Jiggle / Water Ripple) */}
+                {/* Transitions & Dock Glide */}
                 <div className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-label text-[12px] font-semibold oneui-text-secondary">
-                      Motion &amp; Water Ripple Effects
+                      Transition Style
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-5 gap-1 rounded-full oneui-card p-1">
+                  <div className="grid grid-cols-3 gap-1 rounded-full oneui-card p-1">
                     {MOTION_PRESET_OPTIONS.map((preset) => {
                       const active = detectMotionPreset(settings.motionEffects) === preset.id;
                       return (
@@ -1382,10 +1376,8 @@ export function DetailSheets() {
                   <div className="grid grid-cols-2 gap-1.5 pt-0.5">
                     {(
                       [
-                        { key: 'bounce', label: 'Bouncy' },
-                        { key: 'stretch', label: 'Stretching' },
-                        { key: 'jiggle', label: 'Jiggle' },
-                        { key: 'ripple', label: 'Water Ripple' },
+                        { key: 'bounce', label: 'Spring Tabs' },
+                        { key: 'stretch', label: 'Dock Glide' },
                       ] as const
                     ).map((item) => {
                       const enabled = settings.motionEffects[item.key];
@@ -1421,14 +1413,9 @@ export function DetailSheets() {
                           onClick={() => updateCardStyle(opt.id)}
                           className={`flex-1 py-1.5 rounded-full font-label text-[11px] font-semibold ${
                             settings.cardStyle === opt.id
-                              ? 'text-white'
+                              ? 'liquid-cta text-white'
                               : 'oneui-text-secondary'
                           }`}
-                          style={
-                            settings.cardStyle === opt.id
-                              ? { backgroundColor: 'var(--accent-primary)' }
-                              : undefined
-                          }
                         >
                           {opt.label}
                         </button>
@@ -1448,14 +1435,9 @@ export function DetailSheets() {
                           onClick={() => updateFontScale(opt.id)}
                           className={`flex-1 py-1.5 rounded-full font-label text-[11px] font-semibold ${
                             settings.fontScale === opt.id
-                              ? 'text-white'
+                              ? 'liquid-cta text-white'
                               : 'oneui-text-secondary'
                           }`}
-                          style={
-                            settings.fontScale === opt.id
-                              ? { backgroundColor: 'var(--accent-primary)' }
-                              : undefined
-                          }
                         >
                           {opt.label}
                         </button>
@@ -1464,62 +1446,32 @@ export function DetailSheets() {
                   </div>
                 </div>
 
-                {/* Quick Water Preset, Week Start & Ambient Glow */}
-                <div className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-label text-[12px] font-semibold oneui-text-secondary">
-                      Quick Water Tap
-                    </span>
-                    <div className="flex gap-1.5">
-                      {([150, 250, 330, 500] as const).map((ml) => (
-                        <button
-                          key={ml}
-                          type="button"
-                          onClick={() => updateQuickWaterMl(ml)}
-                          className={`px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold ${
-                            settings.quickWaterMl === ml
-                              ? 'text-white'
-                              : 'oneui-card oneui-text-secondary'
-                          }`}
-                          style={
-                            settings.quickWaterMl === ml
-                              ? { backgroundColor: '#0284C7' }
-                              : undefined
-                          }
-                        >
-                          {ml}ml
-                        </button>
-                      ))}
-                    </div>
+                {/* Quick Water Preset */}
+                <div className="rounded-[20px] oneui-subsurface p-4 flex items-center justify-between gap-2">
+                  <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                    Quick Water Tap
+                  </span>
+                  <div className="flex gap-1.5">
+                    {([150, 250, 330, 500] as const).map((ml) => (
+                      <button
+                        key={ml}
+                        type="button"
+                        onClick={() => updateQuickWaterMl(ml)}
+                        className={`px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold ${
+                          settings.quickWaterMl === ml
+                            ? 'text-white'
+                            : 'oneui-card oneui-text-secondary'
+                        }`}
+                        style={
+                          settings.quickWaterMl === ml
+                            ? { backgroundColor: '#0284C7' }
+                            : undefined
+                        }
+                      >
+                        {ml}ml
+                      </button>
+                    ))}
                   </div>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-label text-[12px] font-semibold oneui-text-secondary">
-                      Week Starts On
-                    </span>
-                    <div className="flex rounded-full oneui-card p-0.5">
-                      {(['mon', 'sun'] as const).map((w) => (
-                        <button
-                          key={w}
-                          type="button"
-                          onClick={() => updateWeekStart(w)}
-                          className={`px-3 py-1 rounded-full font-label text-[11px] font-semibold uppercase ${
-                            settings.weekStart === w
-                              ? 'text-white'
-                              : 'oneui-text-secondary'
-                          }`}
-                          style={
-                            settings.weekStart === w
-                              ? { backgroundColor: 'var(--accent-primary)' }
-                              : undefined
-                          }
-                        >
-                          {w}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
                 </div>
 
                 {/* Home Cards Order & Visibility */}
@@ -1576,13 +1528,11 @@ export function DetailSheets() {
                         <button
                           type="button"
                           onClick={() => toggleHomeCard(card.id)}
-                          className="px-2.5 py-1 rounded-full font-label text-[11px] font-semibold ml-1"
-                          style={{
-                            backgroundColor: card.visible
-                              ? 'var(--accent-primary)'
-                              : 'var(--bg-elevated)',
-                            color: card.visible ? '#fff' : 'var(--text-secondary)',
-                          }}
+                          className={`px-2.5 py-1 rounded-full font-label text-[11px] font-semibold ml-1 ${
+                            card.visible
+                              ? 'liquid-cta text-white'
+                              : 'oneui-subsurface oneui-text-secondary'
+                          }`}
                         >
                           {card.visible ? 'Shown' : 'Hidden'}
                         </button>

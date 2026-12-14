@@ -31,6 +31,32 @@ export type UpdateDownloadState =
   | 'error';
 
 const AUTO_CHECK_STORAGE_KEY = 'aether_auto_check_updates_enabled';
+const DISMISSED_TAG_STORAGE_KEY = 'aether_dismissed_update_tag';
+
+function readDismissedTag(): string | null {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      return localStorage.getItem(DISMISSED_TAG_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage error
+  }
+  return null;
+}
+
+function writeDismissedTag(tag: string | null): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      if (tag) {
+        localStorage.setItem(DISMISSED_TAG_STORAGE_KEY, tag);
+      } else {
+        localStorage.removeItem(DISMISSED_TAG_STORAGE_KEY);
+      }
+    }
+  } catch {
+    // Ignore storage error
+  }
+}
 
 interface AppUpdaterContextValue {
   currentVersion: string;
@@ -113,59 +139,70 @@ export function AppUpdaterProvider({
     }
   }, []);
 
-  const checkNow = useCallback(async (opts?: { force?: boolean; silent?: boolean }) => {
-    const force = opts?.force ?? true;
-    const silent = Boolean(opts?.silent);
-    setChecking(true);
-    if (!silent) {
-      setStatusMessage(null);
-    }
-
-    try {
-      const result = await checkForAppUpdate({ force });
-      setCurrentVersion(result.currentVersion);
-      const ts = await getLastCheckTimestamp();
-      if (ts) setLastCheckedAt(ts);
-
-      if (result.status === 'update_available') {
-        setAvailableRelease(result.release);
-        setDownloadState('idle');
-        setDownloadError(null);
-        setProgress({
-          progress: 0,
-          bytesDownloaded: 0,
-          totalBytes: result.release.apkSizeBytes ?? -1,
-        });
-        setSheetOpen(true);
-        setStatusMessage(`Update ${result.release.versionTag} available`);
-        return;
-      }
-
-      if (result.status === 'up_to_date') {
-        if (!silent) {
-          setStatusMessage(`You're up to date (v${result.currentVersion}).`);
-        }
-        return;
-      }
-
-      if (result.status === 'cooldown') {
-        if (!silent) {
-          setStatusMessage(`Checked recently (v${result.currentVersion}).`);
-        }
-        return;
-      }
-
-      if ((result.status === 'offline' || result.status === 'error') && !silent) {
-        setStatusMessage(result.message);
-      }
-    } catch (err) {
+  const checkNow = useCallback(
+    async (opts?: { force?: boolean; silent?: boolean }) => {
+      const force = opts?.force ?? true;
+      const silent = Boolean(opts?.silent);
+      setChecking(true);
       if (!silent) {
-        setStatusMessage(err instanceof Error ? err.message : 'Unable to check for updates.');
+        setStatusMessage(null);
       }
-    } finally {
-      setChecking(false);
-    }
-  }, []);
+
+      try {
+        const result = await checkForAppUpdate({ force });
+        setCurrentVersion(result.currentVersion);
+        const ts = await getLastCheckTimestamp();
+        if (ts) setLastCheckedAt(ts);
+
+        if (result.status === 'update_available') {
+          setAvailableRelease(result.release);
+          setDownloadState('idle');
+          setDownloadError(null);
+          setProgress({
+            progress: 0,
+            bytesDownloaded: 0,
+            totalBytes: result.release.apkSizeBytes ?? -1,
+          });
+          setStatusMessage(`Update ${result.release.versionTag} available`);
+
+          const dismissedTag = readDismissedTag();
+          const shouldAutoPresent =
+            !silent || (isNativeAndroid && dismissedTag !== result.release.versionTag);
+          if (shouldAutoPresent) {
+            setSheetOpen(true);
+          }
+          return;
+        }
+
+        if (result.status === 'up_to_date') {
+          setAvailableRelease(null);
+          writeDismissedTag(null);
+          if (!silent) {
+            setStatusMessage(`You're up to date (v${result.currentVersion}).`);
+          }
+          return;
+        }
+
+        if (result.status === 'cooldown') {
+          if (!silent) {
+            setStatusMessage(`Checked recently (v${result.currentVersion}).`);
+          }
+          return;
+        }
+
+        if ((result.status === 'offline' || result.status === 'error') && !silent) {
+          setStatusMessage(result.message);
+        }
+      } catch (err) {
+        if (!silent) {
+          setStatusMessage(err instanceof Error ? err.message : 'Unable to check for updates.');
+        }
+      } finally {
+        setChecking(false);
+      }
+    },
+    [isNativeAndroid]
+  );
 
   const openUpdateSheet = useCallback(() => {
     if (availableRelease) {
@@ -175,17 +212,17 @@ export function AppUpdaterProvider({
     }
   }, [availableRelease, checkNow]);
 
-  // Automatic check for updates on cold startup (always checks GitHub once per launch)
+  // Automatic silent check on cold startup (respects cooldown; only auto-opens sheet on native Android for unseen releases)
   useEffect(() => {
     if (!autoCheckEnabled || !autoCheckOnLaunch || hasAutoCheckedRef.current) return;
     hasAutoCheckedRef.current = true;
     const timer = window.setTimeout(() => {
-      void checkNow({ force: true, silent: true });
-    }, 900);
+      void checkNow({ force: false, silent: true });
+    }, 1200);
     return () => window.clearTimeout(timer);
   }, [autoCheckEnabled, autoCheckOnLaunch, checkNow]);
 
-  // Automatic check for updates when returning to the app from background
+  // Automatic check when returning to native Android app from background
   useEffect(() => {
     if (!autoCheckOnLaunch) return;
     return subscribeAppResume(() => {
@@ -219,8 +256,11 @@ export function AppUpdaterProvider({
       void cancelApkUpdateDownload();
       setDownloadState('idle');
     }
+    if (availableRelease?.versionTag) {
+      writeDismissedTag(availableRelease.versionTag);
+    }
     setSheetOpen(false);
-  }, [downloadState]);
+  }, [availableRelease, downloadState]);
 
   const startUpdate = useCallback(async () => {
     if (!availableRelease?.apkUrl) {
