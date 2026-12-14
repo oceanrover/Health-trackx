@@ -112,11 +112,19 @@ export function HomeScreen() {
                 Activity
               </span>
               <span
-                className="material-symbols-rounded text-[19px]"
-                style={{ color: 'var(--accent-soft)' }}
-                aria-hidden="true"
+                className="ios-plate-icon w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--accent-primary) 16%, transparent)',
+                  borderColor: 'color-mix(in srgb, var(--accent-primary) 30%, transparent)',
+                }}
               >
-                directions_run
+                <span
+                  className="material-symbols-rounded text-[18px]"
+                  style={{ color: 'var(--accent-soft)' }}
+                  aria-hidden="true"
+                >
+                  directions_run
+                </span>
               </span>
             </div>
 
@@ -185,8 +193,16 @@ export function HomeScreen() {
               <span className="font-label text-[12px] font-semibold oneui-text-secondary">
                 Hydration
               </span>
-              <span className="material-symbols-rounded text-[19px] text-[#32B5F9]" aria-hidden="true">
-                water_drop
+              <span
+                className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
+                style={{
+                  backgroundColor: 'rgba(50, 181, 249, 0.16)',
+                  borderColor: 'rgba(50, 181, 249, 0.32)',
+                }}
+              >
+                <span className="material-symbols-rounded text-[18px] text-[#32B5F9]" aria-hidden="true">
+                  water_drop
+                </span>
               </span>
             </div>
 
@@ -196,8 +212,10 @@ export function HomeScreen() {
               </p>
               <div className="w-full h-1.5 rounded-full oneui-subsurface overflow-hidden mt-2">
                 <div
-                  className="h-full rounded-full bg-[#32B5F9] transition-all duration-300"
-                  style={{ width: `${Math.round(waterProgress * 100)}%` }}
+                  className="h-full rounded-full bg-gradient-to-r from-[#0284C7] to-[#32B5F9] transition-all duration-300"
+                  style={{
+                    width: `${Math.round(waterProgress * 100)}%`,
+                  }}
                 />
               </div>
               <p className="font-label text-[11px] oneui-text-secondary mt-1 tabular-nums">
@@ -211,7 +229,11 @@ export function HomeScreen() {
                 e.stopPropagation();
                 logWater(quickWaterAmount);
               }}
-              className="pebble-spring w-full min-h-[40px] rounded-full text-white font-label text-[12px] font-semibold bg-[#0284C7] hover:bg-[#0369A1] whitespace-nowrap"
+              className="pebble-spring w-full min-h-[40px] rounded-full text-white font-label text-[12px] font-semibold border border-white/25 whitespace-nowrap"
+              style={{
+                background: 'linear-gradient(180deg, #38BDF8 0%, #0284C7 100%)',
+                boxShadow: '0 4px 12px -4px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,0.4)',
+              }}
             >
               {quickWaterLabel}
             </button>
@@ -236,8 +258,16 @@ export function HomeScreen() {
               <span className="font-label text-[12px] font-semibold oneui-text-secondary">
                 Sleep
               </span>
-              <span className="material-symbols-rounded text-[19px] text-[#8B7CFF]" aria-hidden="true">
-                bedtime
+              <span
+                className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
+                style={{
+                  backgroundColor: 'rgba(139, 124, 255, 0.16)',
+                  borderColor: 'rgba(139, 124, 255, 0.32)',
+                }}
+              >
+                <span className="material-symbols-rounded text-[18px] text-[#8B7CFF]" aria-hidden="true">
+                  bedtime
+                </span>
               </span>
             </div>
 
@@ -298,8 +328,16 @@ export function HomeScreen() {
               <span className="font-label text-[12px] font-semibold oneui-text-secondary">
                 Heart Rate
               </span>
-              <span className="material-symbols-rounded text-[19px] text-[#FF5A79]" aria-hidden="true">
-                favorite
+              <span
+                className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
+                style={{
+                  backgroundColor: 'rgba(255, 90, 121, 0.16)',
+                  borderColor: 'rgba(255, 90, 121, 0.32)',
+                }}
+              >
+                <span className="material-symbols-rounded text-[18px] text-[#FF5A79]" aria-hidden="true">
+                  favorite
+                </span>
               </span>
             </div>
 
@@ -354,8 +392,16 @@ export function HomeScreen() {
               <span className="font-label text-[12px] font-semibold oneui-text-secondary">
                 Nutrition
               </span>
-              <span className="material-symbols-rounded text-[19px] text-[#FF7A45]" aria-hidden="true">
-                restaurant
+              <span
+                className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 border"
+                style={{
+                  backgroundColor: 'rgba(255, 122, 69, 0.16)',
+                  borderColor: 'rgba(255, 122, 69, 0.32)',
+                }}
+              >
+                <span className="material-symbols-rounded text-[18px] text-[#FF7A45]" aria-hidden="true">
+                  restaurant
+                </span>
               </span>
             </div>
 
@@ -414,8 +460,9 @@ export function HomeScreen() {
                 </p>
               </div>
             </div>
-            <span className="font-label text-[12px] font-semibold text-[#25C77A] shrink-0 whitespace-nowrap">
-              {permissionMatrix.healthConnect === 'granted' ? 'Manage →' : 'Connect →'}
+            <span className="inline-flex items-center gap-0.5 font-label text-[12px] font-semibold text-[#25C77A] shrink-0 whitespace-nowrap">
+              <span>{permissionMatrix.healthConnect === 'granted' ? 'Manage' : 'Connect'}</span>
+              <span className="material-symbols-rounded text-[16px]" aria-hidden="true">chevron_right</span>
             </span>
           </div>
         );
@@ -498,10 +545,11 @@ export function HomeScreen() {
               <button
                 type="button"
                 onClick={() => setActiveSheet('steps')}
-                className="pebble-spring min-h-[36px] px-2 font-label text-[12px] font-semibold whitespace-nowrap"
+                className="pebble-spring min-h-[36px] px-2 font-label text-[12px] font-semibold whitespace-nowrap inline-flex items-center gap-0.5"
                 style={{ color: 'var(--accent-soft)' }}
               >
-                View All →
+                <span>View All</span>
+                <span className="material-symbols-rounded text-[16px]" aria-hidden="true">chevron_right</span>
               </button>
             </div>
 
@@ -529,13 +577,17 @@ export function HomeScreen() {
                       <motion.div
                         initial={{ height: 0 }}
                         animate={{ height: `${pct}%` }}
-                        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                        transition={
+                          settings.motionEffects.bounce
+                            ? { type: 'spring', stiffness: 360, damping: 16 }
+                            : { duration: 0.4, ease: [0.16, 1, 0.3, 1] }
+                        }
                         className="w-full rounded-full"
                         style={{
-                          backgroundColor: metGoal
-                            ? '#25C77A'
+                          background: metGoal
+                            ? 'linear-gradient(180deg, #34D399 0%, #10B981 100%)'
                             : isSelected
-                            ? 'var(--accent-primary)'
+                            ? 'linear-gradient(180deg, var(--accent-secondary) 0%, var(--accent-primary) 100%)'
                             : 'color-mix(in srgb, var(--accent-primary) 42%, transparent)',
                         }}
                       />
@@ -596,19 +648,24 @@ export function HomeScreen() {
               </p>
             </div>
 
-            <span className="font-label text-[12px] font-semibold oneui-text-secondary whitespace-nowrap shrink-0">
-              {streakDays > 0 ? `${streakDays}d streak · Trends →` : 'Trends →'}
+            <span className="inline-flex items-center gap-0.5 font-label text-[12px] font-semibold oneui-text-secondary whitespace-nowrap shrink-0">
+              <span>{streakDays > 0 ? `${streakDays}d streak · Trends` : 'Trends'}</span>
+              <span className="material-symbols-rounded text-[16px]" aria-hidden="true">chevron_right</span>
             </span>
           </div>
 
           <div className="flex flex-col md:flex-row items-center gap-5 md:gap-8">
-            {/* Animated Ring */}
+            {/* Animated iOS Fitness Ring */}
             <div className="relative w-44 h-44 shrink-0 flex items-center justify-center">
-              <svg className="w-44 h-44 -rotate-90" viewBox="0 0 170 170" aria-hidden="true">
+              <svg
+                className="w-44 h-44 -rotate-90 relative z-10"
+                viewBox="0 0 170 170"
+                aria-hidden="true"
+              >
                 <defs>
                   <linearGradient id="stepsHeroRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="var(--accent-primary)" />
-                    <stop offset="55%" stopColor="#32B5F9" />
+                    <stop offset="55%" stopColor="var(--accent-secondary)" />
                     <stop offset="100%" stopColor="#25C77A" />
                   </linearGradient>
                 </defs>
@@ -618,7 +675,7 @@ export function HomeScreen() {
                   r={HERO_RADIUS}
                   fill="none"
                   stroke="var(--bg-elevated)"
-                  strokeWidth="11"
+                  strokeWidth="12"
                 />
                 <motion.circle
                   cx="85"
@@ -626,7 +683,7 @@ export function HomeScreen() {
                   r={HERO_RADIUS}
                   fill="none"
                   stroke="url(#stepsHeroRingGrad)"
-                  strokeWidth="11"
+                  strokeWidth="12"
                   strokeLinecap="round"
                   strokeDasharray={HERO_CIRCUMFERENCE}
                   initial={{ strokeDashoffset: HERO_CIRCUMFERENCE }}
@@ -688,8 +745,7 @@ export function HomeScreen() {
               <button
                 type="button"
                 onClick={() => void enableMotionSensors()}
-                className="pebble-spring min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-semibold shrink-0 whitespace-nowrap"
-                style={{ backgroundColor: 'var(--accent-primary)' }}
+                className="pebble-spring liquid-cta min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-semibold shrink-0 whitespace-nowrap"
               >
                 Grant Sensor
               </button>

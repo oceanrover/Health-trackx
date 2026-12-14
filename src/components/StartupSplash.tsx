@@ -27,15 +27,6 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
       role="status"
       aria-label="Starting Aether Health"
     >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: [0, 0.6, 0.35], scale: [0.8, 1.08, 1] }}
-        transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute w-64 h-64 rounded-full blur-3xl pointer-events-none"
-        style={{ backgroundColor: 'var(--accent-glow)' }}
-        aria-hidden="true"
-      />
-
       <div className="relative w-32 h-32 flex items-center justify-center mb-6">
         <svg className="w-32 h-32 -rotate-90" viewBox="0 0 124 124" aria-hidden="true">
           <defs>
@@ -50,7 +41,7 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
             cy="62"
             r={OUTER_RADIUS}
             fill="none"
-            stroke="var(--border-hairline)"
+            stroke="var(--glass-border)"
             strokeWidth="5"
           />
           <motion.circle
@@ -72,7 +63,7 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
-          className="absolute w-16 h-16 rounded-full oneui-card flex items-center justify-center"
+          className="absolute w-18 h-18 rounded-full oneui-card oneui-card-hero flex items-center justify-center"
         >
           <svg className="w-9 h-9" viewBox="0 0 44 44" fill="none" aria-hidden="true">
             <motion.path

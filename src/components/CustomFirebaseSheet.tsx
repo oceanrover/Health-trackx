@@ -113,17 +113,16 @@ export function CustomFirebaseSheet({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/65 backdrop-blur-sm p-0 md:p-4"
+          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-xl p-0 md:p-4"
           onClick={onClose}
         >
           <motion.div
             initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] max-h-[88vh] overflow-y-auto rounded-t-[28px] md:rounded-[28px] oneui-card p-5 pb-7 flex flex-col gap-4 border"
-            style={{ borderColor: 'var(--border-subtle)' }}
+            className="w-full max-w-[480px] max-h-[88vh] overflow-y-auto rounded-t-[36px] md:rounded-[36px] liquid-sheet p-5 pb-7 flex flex-col gap-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -302,8 +301,7 @@ export function CustomFirebaseSheet({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSave()}
-                className="pebble-spring w-full min-h-[46px] rounded-full text-white font-label text-[13px] font-semibold disabled:opacity-60"
-                style={{ backgroundColor: 'var(--accent-primary)' }}
+                className="pebble-spring liquid-cta w-full min-h-[46px] rounded-full text-white font-label text-[13px] font-semibold disabled:opacity-60"
               >
                 {saving ? 'Applying Firebase Config...' : 'Save & Switch Firebase Project'}
               </button>

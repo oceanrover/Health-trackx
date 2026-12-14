@@ -163,14 +163,11 @@ export function OnboardingFlow() {
                           key={g.id}
                           type="button"
                           onClick={() => setGender(g.id)}
-                          className={`pebble-spring min-h-[44px] rounded-[14px] px-3 py-2 font-label text-[13px] font-medium transition-colors ${
+                          className={`pebble-spring min-h-[44px] rounded-[16px] px-3 py-2 font-label text-[13px] font-medium transition-colors ${
                             active
-                              ? 'text-white font-semibold'
+                              ? 'liquid-cta text-white font-semibold'
                               : 'oneui-subsurface oneui-text-primary'
                           }`}
-                          style={
-                            active ? { backgroundColor: 'var(--accent-primary)' } : undefined
-                          }
                         >
                           {g.label}
                         </button>
@@ -183,11 +180,7 @@ export function OnboardingFlow() {
               <button
                 type="button"
                 onClick={() => goToStep(1)}
-                className="pebble-spring w-full min-h-[50px] rounded-full text-white px-6 font-label text-[14px] font-semibold whitespace-nowrap"
-                style={{
-                  backgroundColor: 'var(--accent-primary)',
-                  boxShadow: '0 8px 20px var(--accent-glow)',
-                }}
+                className="pebble-spring liquid-cta w-full min-h-[50px] rounded-full text-white px-6 font-label text-[14px] font-semibold whitespace-nowrap"
               >
                 Continue
               </button>
@@ -257,11 +250,7 @@ export function OnboardingFlow() {
                 <button
                   type="button"
                   onClick={() => goToStep(2)}
-                  className="pebble-spring flex-1 min-h-[50px] rounded-full text-white px-6 font-label text-[14px] font-semibold whitespace-nowrap"
-                  style={{
-                    backgroundColor: 'var(--accent-primary)',
-                    boxShadow: '0 8px 20px var(--accent-glow)',
-                  }}
+                  className="pebble-spring liquid-cta flex-1 min-h-[50px] rounded-full text-white px-6 font-label text-[14px] font-semibold whitespace-nowrap"
                 >
                   Next: Goals &amp; Sensors
                 </button>
@@ -393,11 +382,7 @@ export function OnboardingFlow() {
                 <button
                   type="button"
                   onClick={handleFinish}
-                  className="pebble-spring flex-1 min-h-[50px] rounded-full text-white px-6 font-label text-[14px] font-semibold whitespace-nowrap"
-                  style={{
-                    backgroundColor: 'var(--accent-primary)',
-                    boxShadow: '0 8px 20px var(--accent-glow)',
-                  }}
+                  className="pebble-spring liquid-cta flex-1 min-h-[50px] rounded-full text-white px-6 font-label text-[14px] font-semibold whitespace-nowrap"
                 >
                   Start Tracking
                 </button>

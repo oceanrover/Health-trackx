@@ -41,25 +41,20 @@ export function GoogleStartupScreen() {
 
   return (
     <div className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col justify-between px-5 py-4 md:px-10 md:py-8 overflow-x-hidden relative">
-      <div
-        className="absolute -top-28 left-1/2 -translate-x-1/2 w-[26rem] h-[26rem] rounded-full blur-3xl opacity-30 pointer-events-none"
-        style={{ backgroundColor: 'var(--accent-glow)' }}
-        aria-hidden="true"
-      />
-
       {/* Minimal Header — zero pill clutter */}
       <header className="w-full max-w-[440px] md:max-w-4xl mx-auto flex items-center justify-between gap-4 relative z-10">
         <div className="flex items-center gap-2.5">
-          <svg className="w-6 h-6 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect width="32" height="32" rx="10" fill="var(--bg-elevated)" />
-            <path
-              d="M5 17H10.5L13.5 9.5L17 22.5L20.5 13.5L23 17H27"
-              stroke="var(--accent-soft)"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <div className="w-8 h-8 rounded-[11px] oneui-card flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path
+                d="M4 17H10.5L13.5 9.5L17 22.5L20.5 13.5L23 17H28"
+                stroke="var(--accent-soft)"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
           <span className="font-display text-[17px] font-bold tracking-tight oneui-text-primary whitespace-nowrap">
             Aether Health
           </span>
@@ -75,23 +70,15 @@ export function GoogleStartupScreen() {
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="md:col-span-6 flex flex-col items-center md:items-start text-center md:text-left gap-3 md:gap-4"
         >
-          <div className="relative w-14 h-14 md:w-16 md:h-16 flex items-center justify-center">
-            <svg className="w-full h-full" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <circle
-                cx="32"
-                cy="32"
-                r="29"
-                stroke="var(--border-hairline)"
-                strokeWidth="1.5"
-                fill="var(--bg-card)"
-              />
+          <div className="relative w-16 h-16 md:w-[72px] md:h-[72px] rounded-full oneui-card oneui-card-hero flex items-center justify-center">
+            <svg className="w-9 h-9" viewBox="0 0 64 64" fill="none" aria-hidden="true">
               <path
-                d="M12 34H20.5L24.5 22L30.5 42L36.5 26L41 34H52"
+                d="M8 34H18.5L23.5 19L30.5 45L37.5 24L42.5 34H56"
                 stroke="var(--accent-primary)"
-                strokeWidth="3"
+                strokeWidth="3.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -99,7 +86,7 @@ export function GoogleStartupScreen() {
           </div>
 
           <div className="space-y-1.5 md:space-y-2">
-            <h1 className="font-headline text-[28px] md:text-[38px] leading-[1.14] font-extrabold tracking-tight oneui-text-primary">
+            <h1 className="font-headline text-[28px] md:text-[38px] leading-[1.12] font-extrabold tracking-tight oneui-text-primary">
               Your daily vitals, synced cleanly
             </h1>
             <p className="font-body text-[13px] md:text-[15px] oneui-text-secondary leading-relaxed max-w-md">
@@ -113,7 +100,7 @@ export function GoogleStartupScreen() {
               type="button"
               disabled={busy}
               onClick={() => void handleGoogleSignIn()}
-              className="pebble-spring w-full min-h-[50px] px-5 rounded-full bg-white text-[#0F172A] font-label text-[14px] font-bold flex items-center justify-center gap-3 shadow-sm border border-black/10 disabled:opacity-65 whitespace-nowrap"
+              className="pebble-spring w-full min-h-[50px] px-5 rounded-full bg-white/95 text-[#0F172A] font-label text-[14px] font-bold flex items-center justify-center gap-3 shadow-lg border border-white/80 disabled:opacity-65 whitespace-nowrap"
             >
               <GoogleMark />
               <span>{busy ? 'Connecting to Google...' : 'Continue with Google'}</span>
@@ -123,7 +110,7 @@ export function GoogleStartupScreen() {
               type="button"
               disabled={busy}
               onClick={continueWithoutGoogle}
-              className="pebble-spring w-full min-h-[46px] px-5 rounded-full oneui-card font-label text-[13px] font-semibold oneui-text-secondary hover:oneui-text-primary whitespace-nowrap"
+              className="pebble-spring w-full min-h-[46px] px-5 rounded-full oneui-card font-label text-[13px] font-semibold oneui-text-primary hover:bg-[var(--bg-hover)] whitespace-nowrap"
             >
               Continue offline without Google
             </button>
@@ -134,17 +121,21 @@ export function GoogleStartupScreen() {
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.38, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.38, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
           className="md:col-span-6 flex flex-col gap-3.5 md:gap-4 min-w-0"
         >
-          <section className="oneui-card divide-y oneui-divider overflow-hidden">
-            <div className="px-4 py-3 md:py-4 flex items-start gap-3">
+          <section className="oneui-card oneui-card-hero divide-y oneui-divider overflow-hidden">
+            <div className="px-4 py-3.5 md:py-4 flex items-start gap-3">
               <span
-                className="material-symbols-rounded text-[20px] shrink-0 mt-0.5"
-                style={{ color: 'var(--accent-soft)' }}
+                className="w-9 h-9 rounded-[12px] oneui-subsurface flex items-center justify-center shrink-0"
                 aria-hidden="true"
               >
-                cloud_sync
+                <span
+                  className="material-symbols-rounded text-[19px]"
+                  style={{ color: 'var(--accent-soft)' }}
+                >
+                  cloud_sync
+                </span>
               </span>
               <div className="min-w-0">
                 <p className="font-title text-[14px] font-bold oneui-text-primary">
@@ -156,12 +147,14 @@ export function GoogleStartupScreen() {
               </div>
             </div>
 
-            <div className="px-4 py-3 md:py-4 flex items-start gap-3">
+            <div className="px-4 py-3.5 md:py-4 flex items-start gap-3">
               <span
-                className="material-symbols-rounded text-[20px] text-[#25C77A] shrink-0 mt-0.5"
+                className="w-9 h-9 rounded-[12px] oneui-subsurface flex items-center justify-center shrink-0"
                 aria-hidden="true"
               >
-                directions_walk
+                <span className="material-symbols-rounded text-[19px] text-[#25C77A]">
+                  directions_walk
+                </span>
               </span>
               <div className="min-w-0">
                 <p className="font-title text-[14px] font-bold oneui-text-primary">
@@ -173,12 +166,14 @@ export function GoogleStartupScreen() {
               </div>
             </div>
 
-            <div className="px-4 py-3 md:py-4 flex items-start gap-3">
+            <div className="px-4 py-3.5 md:py-4 flex items-start gap-3">
               <span
-                className="material-symbols-rounded text-[20px] text-[#8B7CFF] shrink-0 mt-0.5"
+                className="w-9 h-9 rounded-[12px] oneui-subsurface flex items-center justify-center shrink-0"
                 aria-hidden="true"
               >
-                verified_user
+                <span className="material-symbols-rounded text-[19px] text-[#8B7CFF]">
+                  verified_user
+                </span>
               </span>
               <div className="min-w-0">
                 <p className="font-title text-[14px] font-bold oneui-text-primary">
@@ -192,12 +187,12 @@ export function GoogleStartupScreen() {
           </section>
 
           {/* Mobile Actions */}
-          <div className="flex md:hidden flex-col gap-2">
+          <div className="flex md:hidden flex-col gap-2.5">
             <button
               type="button"
               disabled={busy}
               onClick={() => void handleGoogleSignIn()}
-              className="pebble-spring w-full min-h-[48px] px-5 rounded-full bg-white text-[#0F172A] font-label text-[14px] font-bold flex items-center justify-center gap-3 shadow-sm border border-black/10 disabled:opacity-65 whitespace-nowrap"
+              className="pebble-spring w-full min-h-[50px] px-5 rounded-full bg-white/95 text-[#0F172A] font-label text-[14px] font-bold flex items-center justify-center gap-3 shadow-lg border border-white/80 disabled:opacity-65 whitespace-nowrap"
             >
               <GoogleMark />
               <span>{busy ? 'Connecting to Google...' : 'Continue with Google'}</span>
@@ -207,7 +202,7 @@ export function GoogleStartupScreen() {
               type="button"
               disabled={busy}
               onClick={continueWithoutGoogle}
-              className="pebble-spring w-full min-h-[44px] px-5 rounded-full oneui-card font-label text-[13px] font-semibold oneui-text-secondary hover:oneui-text-primary whitespace-nowrap"
+              className="pebble-spring w-full min-h-[46px] px-5 rounded-full oneui-card font-label text-[13px] font-semibold oneui-text-primary hover:bg-[var(--bg-hover)] whitespace-nowrap"
             >
               Continue offline without Google
             </button>

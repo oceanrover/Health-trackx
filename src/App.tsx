@@ -14,6 +14,7 @@ import { ActivityScreen } from './screens/ActivityScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { InsightsScreen } from './screens/InsightsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { getMotionSpring } from './utils/uiCustomization';
 
 class AppErrorBoundary extends Component<
   { children: React.ReactNode },
@@ -32,7 +33,7 @@ class AppErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <div className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col items-center justify-center p-6 text-center gap-4">
-          <div className="oneui-card rounded-[28px] p-6 max-w-sm w-full flex flex-col gap-3">
+          <div className="liquid-sheet rounded-[32px] p-6 max-w-sm w-full flex flex-col gap-3">
             <h1 className="font-headline text-[20px] font-bold oneui-text-primary">
               Aether Health Recovery
             </h1>
@@ -42,8 +43,7 @@ class AppErrorBoundary extends Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="pebble-spring min-h-[44px] rounded-full text-white font-label text-[13px] font-semibold"
-              style={{ backgroundColor: 'var(--accent-primary)' }}
+              className="pebble-spring liquid-cta min-h-[44px] rounded-full text-white font-label text-[13px] font-semibold"
             >
               Reload App
             </button>
@@ -63,9 +63,18 @@ function AppRoot() {
     authUser,
     authReady,
     guestModeAccepted,
+    settings,
   } = useHealth();
-  const [showSplash, setShowSplash] = useState(true);
-  const autoCheckEnabled = !showSplash && isHydrated && authReady;
+  const [showSplash, setShowSplash] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return new URLSearchParams(window.location.search).get('autostart') !== '1';
+  });
+  const autoCheckEnabled = !showSplash && isHydrated && authReady && hasCompletedSetup;
+  const tabTransition = getMotionSpring(settings.motionEffects, 'default');
+  const tabInitial = settings.motionEffects.stretch
+    ? { opacity: 0, y: 14, scaleX: 1.03, scaleY: 0.96 }
+    : { opacity: 0, y: 12, scale: 0.98 };
+  const tabAnimate = { opacity: 1, y: 0, scale: 1, scaleX: 1, scaleY: 1 };
 
   return (
     <AppUpdaterProvider autoCheckEnabled={autoCheckEnabled}>
@@ -84,10 +93,10 @@ function AppRoot() {
               {activeTab === 'home' && (
                 <motion.div
                   key="tab-home"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
+                  initial={tabInitial}
+                  animate={tabAnimate}
+                  exit={{ opacity: 0, y: -8, scale: 0.99 }}
+                  transition={tabTransition}
                 >
                   <HomeScreen />
                 </motion.div>
@@ -95,10 +104,10 @@ function AppRoot() {
               {activeTab === 'activity' && (
                 <motion.div
                   key="tab-activity"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
+                  initial={tabInitial}
+                  animate={tabAnimate}
+                  exit={{ opacity: 0, y: -8, scale: 0.99 }}
+                  transition={tabTransition}
                 >
                   <ActivityScreen />
                 </motion.div>
@@ -106,10 +115,10 @@ function AppRoot() {
               {activeTab === 'insights' && (
                 <motion.div
                   key="tab-insights"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
+                  initial={tabInitial}
+                  animate={tabAnimate}
+                  exit={{ opacity: 0, y: -8, scale: 0.99 }}
+                  transition={tabTransition}
                 >
                   <InsightsScreen />
                 </motion.div>
@@ -117,10 +126,10 @@ function AppRoot() {
               {activeTab === 'profile' && (
                 <motion.div
                   key="tab-profile"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
+                  initial={tabInitial}
+                  animate={tabAnimate}
+                  exit={{ opacity: 0, y: -8, scale: 0.99 }}
+                  transition={tabTransition}
                 >
                   <SettingsScreen />
                 </motion.div>

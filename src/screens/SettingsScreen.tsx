@@ -7,12 +7,20 @@ import { useHealth } from '../hooks/useHealth';
 import { extractSha1Fingerprint } from '../services/firebase/authErrors';
 import { formatBytes, formatRelativeTime } from '../services/updater/appUpdater';
 import type {
-  AccentTheme,
   CardStyleMode,
+  FontScaleMode,
   GenderOption,
   ThemeMode,
 } from '../types/health';
 import { calculateBmi, formatWater, formatWeight } from '../utils/healthMath';
+import {
+  COLOR_COMBINATION_PLATES,
+  detectMotionPreset,
+  getInteractiveMotionProps,
+  getMotionSpring,
+  MOTION_PRESET_OPTIONS,
+  SURFACE_EFFECT_OPTIONS,
+} from '../utils/uiCustomization';
 
 const THEME_OPTIONS: { id: ThemeMode; label: string }[] = [
   { id: 'amoled', label: 'AMOLED' },
@@ -20,19 +28,16 @@ const THEME_OPTIONS: { id: ThemeMode; label: string }[] = [
   { id: 'light', label: 'Light' },
 ];
 
-const ACCENT_OPTIONS: { id: AccentTheme; label: string; hex: string }[] = [
-  { id: 'blue', label: 'Blue', hex: '#0A84FF' },
-  { id: 'green', label: 'Green', hex: '#12B76A' },
-  { id: 'purple', label: 'Purple', hex: '#7C5CFF' },
-  { id: 'coral', label: 'Coral', hex: '#F56630' },
-  { id: 'teal', label: 'Teal', hex: '#0D9488' },
-  { id: 'amber', label: 'Amber', hex: '#D97706' },
-];
-
 const CARD_STYLE_OPTIONS: { id: CardStyleMode; label: string }[] = [
   { id: 'pillowy', label: 'Pillowy' },
   { id: 'balanced', label: 'Balanced' },
   { id: 'compact', label: 'Compact' },
+];
+
+const FONT_SCALE_OPTIONS: { id: FontScaleMode; label: string }[] = [
+  { id: 'compact', label: 'Compact' },
+  { id: 'standard', label: 'Standard' },
+  { id: 'large', label: 'Large' },
 ];
 
 const GENDER_OPTIONS: { id: GenderOption; label: string }[] = [
@@ -47,6 +52,21 @@ function SectionTitle({ title }: { title: string }) {
     <h2 className="font-label text-[12px] font-semibold oneui-text-secondary px-1 mt-2 mb-1.5">
       {title}
     </h2>
+  );
+}
+
+function IosRowIcon({ icon, color }: { icon: string; color: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="ios-plate-icon w-[30px] h-[30px] rounded-[9px] flex items-center justify-center text-white shrink-0 border border-white/25"
+      style={{
+        background: `linear-gradient(180deg, color-mix(in srgb, #ffffff 18%, ${color}) 0%, ${color} 100%)`,
+        boxShadow: '0 3px 10px -3px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,0.4)',
+      }}
+    >
+      <span className="material-symbols-rounded text-[17px]">{icon}</span>
+    </span>
   );
 }
 
@@ -69,8 +89,12 @@ export function SettingsScreen() {
     updateTargets,
     updateUnits,
     updateTheme,
-    updateAccent,
+    updateColorPlate,
+    updateSurfaceEffect,
+    updateMotionEffects,
+    applyMotionPreset,
     updateCardStyle,
+    updateFontScale,
     toggleAmbientGlow,
     toggleAutoCloudSync,
     updateNotifications,
@@ -83,7 +107,7 @@ export function SettingsScreen() {
     resetAllData,
   } = useHealth();
 
-  const [activeSubTab, setActiveSubTab] = useState<'profile' | 'settings'>('profile');
+  const [activeSubTab, setActiveSubTab] = useState<'profile' | 'customize' | 'settings'>('profile');
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const restoreInputRef = useRef<HTMLInputElement | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -109,6 +133,12 @@ export function SettingsScreen() {
 
   const bmi = calculateBmi(profile.weightKg, profile.heightCm);
   const parsedCloudError = useMemo(() => extractSha1Fingerprint(cloudError), [cloudError]);
+  const activeMotionPreset = detectMotionPreset(settings.motionEffects);
+  const testFeelMotion = useMemo(
+    () => getInteractiveMotionProps(settings.motionEffects, 'button'),
+    [settings.motionEffects]
+  );
+  const [feelPulseCount, setFeelPulseCount] = useState(0);
 
   const handleCopySha1 = async () => {
     if (!parsedCloudError.sha1) return;
@@ -162,46 +192,37 @@ export function SettingsScreen() {
 
   return (
     <div className="flex flex-col gap-3.5">
-      {/* Clean Segmented Sub-Tab Switcher */}
-      <div className="p-1 rounded-[18px] oneui-card grid grid-cols-2 gap-1 max-w-md w-full">
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('profile')}
-          className={`pebble-spring min-h-[42px] rounded-[14px] font-label text-[13px] font-semibold transition-colors whitespace-nowrap ${
-            activeSubTab === 'profile'
-              ? 'text-white'
-              : 'oneui-text-secondary hover:oneui-text-primary'
-          }`}
-          style={
-            activeSubTab === 'profile'
-              ? {
-                  backgroundColor: 'var(--accent-primary)',
-                  boxShadow: '0 4px 12px var(--accent-glow)',
-                }
-              : undefined
-          }
-        >
-          Profile &amp; Cloud
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('settings')}
-          className={`pebble-spring min-h-[42px] rounded-[14px] font-label text-[13px] font-semibold transition-colors whitespace-nowrap ${
-            activeSubTab === 'settings'
-              ? 'text-white'
-              : 'oneui-text-secondary hover:oneui-text-primary'
-          }`}
-          style={
-            activeSubTab === 'settings'
-              ? {
-                  backgroundColor: 'var(--accent-primary)',
-                  boxShadow: '0 4px 12px var(--accent-glow)',
-                }
-              : undefined
-          }
-        >
-          App Settings
-        </button>
+      {/* iOS Liquid Glass 3-Section Switcher: Profile, Customize UI, App Settings */}
+      <div className="p-1.5 rounded-[20px] oneui-card grid grid-cols-3 gap-1 max-w-xl w-full">
+        {(
+          [
+            { id: 'profile', label: 'Profile & Cloud' },
+            { id: 'customize', label: 'Customize UI' },
+            { id: 'settings', label: 'App Settings' },
+          ] as const
+        ).map((tab) => {
+          const active = activeSubTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveSubTab(tab.id)}
+              className={`pebble-spring relative min-h-[42px] px-2 rounded-[15px] font-label text-[12px] sm:text-[13px] font-semibold transition-colors whitespace-nowrap ${
+                active ? 'text-white' : 'oneui-text-secondary hover:oneui-text-primary'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="settings-subtab-pill"
+                  transition={getMotionSpring(settings.motionEffects, 'lens')}
+                  className="absolute inset-0 rounded-[15px] liquid-cta"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {activeSubTab === 'profile' ? (
@@ -274,8 +295,7 @@ export function SettingsScreen() {
                           type="button"
                           disabled={cloudSyncing}
                           onClick={() => void syncNowToCloud()}
-                          className="pebble-spring min-h-[38px] px-3.5 rounded-full text-white font-label text-[12px] font-semibold disabled:opacity-60 whitespace-nowrap"
-                          style={{ backgroundColor: 'var(--accent-primary)' }}
+                          className="pebble-spring liquid-cta min-h-[38px] px-3.5 rounded-full text-white font-label text-[12px] font-semibold disabled:opacity-60 whitespace-nowrap"
                         >
                           {cloudSyncing ? 'Syncing...' : 'Sync Now'}
                         </button>
@@ -318,8 +338,7 @@ export function SettingsScreen() {
                         }
                         setAuthBusy(false);
                       }}
-                      className="pebble-spring min-h-[42px] px-4 rounded-full text-white font-label text-[12px] font-semibold flex items-center gap-2 shrink-0 whitespace-nowrap disabled:opacity-60"
-                      style={{ backgroundColor: 'var(--accent-primary)' }}
+                      className="pebble-spring liquid-cta min-h-[42px] px-4 rounded-full text-white font-label text-[12px] font-semibold flex items-center gap-2 shrink-0 whitespace-nowrap disabled:opacity-60"
                     >
                       <span className="material-symbols-rounded text-[16px]">login</span>
                       <span>{authBusy ? 'Connecting...' : 'Continue with Google'}</span>
@@ -518,14 +537,9 @@ export function SettingsScreen() {
                       onClick={() => updateProfile({ gender: g.id })}
                       className={`min-h-[34px] px-3 rounded-full font-label text-[11px] font-semibold whitespace-nowrap ${
                         profile.gender === g.id
-                          ? 'text-white'
+                          ? 'liquid-cta text-white'
                           : 'oneui-subsurface oneui-text-secondary'
                       }`}
-                      style={
-                        profile.gender === g.id
-                          ? { backgroundColor: 'var(--accent-primary)' }
-                          : undefined
-                      }
                     >
                       {g.label}
                     </button>
@@ -582,44 +596,41 @@ export function SettingsScreen() {
               <button
                 type="button"
                 onClick={() => setActiveSheet('achievements')}
-                className="pebble-spring min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-semibold shrink-0 whitespace-nowrap"
-                style={{ backgroundColor: 'var(--accent-primary)' }}
+                className="pebble-spring liquid-cta min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-semibold shrink-0 whitespace-nowrap"
               >
                 View Badges
               </button>
             </section>
           </div>
         </motion.div>
-      ) : (
+      ) : activeSubTab === 'customize' ? (
         <motion.div
-          key="subtab-settings"
+          key="subtab-customize"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          transition={getMotionSpring(settings.motionEffects, 'default')}
           className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
         >
-          {/* Left Column: Appearance, Units, Reminders */}
+          {/* Left Column: Theme Mode, Colour Plates, Card Radius & Text Size */}
           <div className="lg:col-span-6 flex flex-col gap-3">
-            <SectionTitle title="Appearance & Theme" />
+            <SectionTitle title="Theme & Colour Plates" />
             <section className="oneui-card divide-y oneui-divider overflow-hidden">
-              <div className="px-4 py-3.5 flex items-center justify-between gap-2">
-                <span className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Theme Mode
-                </span>
-                <div className="flex rounded-full oneui-subsurface p-0.5">
+              <div className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="dark_mode" color="#5856D6" />
+                  <span className="font-title text-[14px] font-semibold oneui-text-primary whitespace-nowrap">
+                    Theme Mode
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 sm:flex rounded-full oneui-subsurface p-0.5">
                   {THEME_OPTIONS.map((t) => (
                     <button
                       key={t.id}
                       type="button"
                       onClick={() => updateTheme(t.id)}
-                      className={`min-h-[34px] px-3.5 rounded-full font-label text-[12px] font-semibold whitespace-nowrap ${
-                        settings.theme === t.id ? 'text-white' : 'oneui-text-secondary'
+                      className={`pebble-spring min-h-[36px] px-3.5 rounded-full font-label text-[12px] font-semibold whitespace-nowrap ${
+                        settings.theme === t.id ? 'liquid-cta text-white' : 'oneui-text-secondary'
                       }`}
-                      style={
-                        settings.theme === t.id
-                          ? { backgroundColor: 'var(--accent-primary)' }
-                          : undefined
-                      }
                     >
                       {t.label}
                     </button>
@@ -627,48 +638,79 @@ export function SettingsScreen() {
                 </div>
               </div>
 
-              <div className="px-4 py-3.5 flex items-center justify-between flex-wrap gap-3">
-                <span className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Accent Color
-                </span>
-                <div className="flex items-center gap-2.5">
-                  {ACCENT_OPTIONS.map((acc) => {
-                    const active = settings.accent === acc.id;
+              <div className="px-4 py-3.5 flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <IosRowIcon icon="palette" color="var(--accent-primary)" />
+                    <div>
+                      <span className="font-title text-[14px] font-semibold oneui-text-primary block">
+                        Colour Combination Plates
+                      </span>
+                      <span className="font-label text-[11px] oneui-text-secondary">
+                        Coordinated two-tone gradients across rings &amp; controls
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {COLOR_COMBINATION_PLATES.map((plate) => {
+                    const active = settings.colorPlate === plate.id;
                     return (
                       <button
-                        key={acc.id}
+                        key={plate.id}
                         type="button"
-                        title={acc.label}
-                        aria-label={`Accent ${acc.label}`}
-                        onClick={() => updateAccent(acc.id)}
-                        className={`w-7 h-7 rounded-full transition-transform ${
-                          active ? 'scale-115 ring-2 ring-offset-2 ring-[var(--text-primary)]' : 'opacity-80 hover:opacity-100'
+                        onClick={() => updateColorPlate(plate.id)}
+                        aria-pressed={active}
+                        className={`pebble-spring rounded-[16px] px-3 py-2.5 flex items-center gap-2.5 text-left border transition-colors ${
+                          active
+                            ? 'bg-[var(--bg-hover)] border-[var(--glass-border-strong)]'
+                            : 'oneui-subsurface border-[var(--border-hairline)] hover:border-[var(--glass-border)]'
                         }`}
-                        style={{ backgroundColor: acc.hex }}
-                      />
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="w-8 h-8 rounded-[10px] shrink-0 border border-white/35 flex items-center justify-center relative overflow-hidden"
+                          style={{
+                            background: `linear-gradient(135deg, ${plate.primary} 0%, ${plate.primary} 48%, ${plate.secondary} 52%, ${plate.secondary} 100%)`,
+                          }}
+                        >
+                          {active && (
+                            <span className="material-symbols-rounded text-[16px] text-white drop-shadow-sm">
+                              check
+                            </span>
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="font-title text-[12px] font-bold oneui-text-primary block truncate">
+                            {plate.name}
+                          </span>
+                          <span className="font-label text-[10px] oneui-text-secondary block truncate">
+                            {plate.subtitle}
+                          </span>
+                        </span>
+                      </button>
                     );
                   })}
                 </div>
               </div>
 
-              <div className="px-4 py-3.5 flex items-center justify-between gap-2">
-                <span className="font-title text-[14px] font-semibold oneui-text-primary">
-                  Card Radius
-                </span>
-                <div className="flex rounded-full oneui-subsurface p-0.5">
+              <div className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="rounded_corner" color="#32ADE6" />
+                  <span className="font-title text-[14px] font-semibold oneui-text-primary whitespace-nowrap">
+                    Card Radius
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 sm:flex rounded-full oneui-subsurface p-0.5">
                   {CARD_STYLE_OPTIONS.map((cs) => (
                     <button
                       key={cs.id}
                       type="button"
                       onClick={() => updateCardStyle(cs.id)}
-                      className={`min-h-[34px] px-3 rounded-full font-label text-[12px] font-semibold whitespace-nowrap ${
-                        settings.cardStyle === cs.id ? 'text-white' : 'oneui-text-secondary'
+                      className={`pebble-spring min-h-[36px] px-3 rounded-full font-label text-[12px] font-semibold whitespace-nowrap ${
+                        settings.cardStyle === cs.id ? 'liquid-cta text-white' : 'oneui-text-secondary'
                       }`}
-                      style={
-                        settings.cardStyle === cs.id
-                          ? { backgroundColor: 'var(--accent-primary)' }
-                          : undefined
-                      }
                     >
                       {cs.label}
                     </button>
@@ -676,14 +718,90 @@ export function SettingsScreen() {
                 </div>
               </div>
 
+              <div className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="text_fields" color="#8B5CF6" />
+                  <span className="font-title text-[14px] font-semibold oneui-text-primary whitespace-nowrap">
+                    Text Size
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 sm:flex rounded-full oneui-subsurface p-0.5">
+                  {FONT_SCALE_OPTIONS.map((fs) => (
+                    <button
+                      key={fs.id}
+                      type="button"
+                      onClick={() => updateFontScale(fs.id)}
+                      className={`pebble-spring min-h-[36px] px-3 rounded-full font-label text-[12px] font-semibold whitespace-nowrap ${
+                        settings.fontScale === fs.id ? 'liquid-cta text-white' : 'oneui-text-secondary'
+                      }`}
+                    >
+                      {fs.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </div>
+
+          {/* Right Column: Surface Materials, Ambient Glow & Motion Effects */}
+          <div className="lg:col-span-6 flex flex-col gap-3">
+            <SectionTitle title="Surface & Visual Effects" />
+            <section className="oneui-card divide-y oneui-divider overflow-hidden">
+              <div className="px-4 py-3.5 flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <IosRowIcon icon="water_drop" color="var(--accent-secondary)" />
+                  <div>
+                    <span className="font-title text-[14px] font-semibold oneui-text-primary block">
+                      Glass, Pure Water &amp; Surface Effects
+                    </span>
+                    <span className="font-label text-[11px] oneui-text-secondary">
+                      Optical water meniscus, frost blur, and mirror glass presets
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {SURFACE_EFFECT_OPTIONS.map((fx) => {
+                    const active = settings.surfaceEffect === fx.id;
+                    return (
+                      <button
+                        key={fx.id}
+                        type="button"
+                        onClick={() => updateSurfaceEffect(fx.id)}
+                        aria-pressed={active}
+                        className={`pebble-spring rounded-[16px] p-3 text-left border flex flex-col gap-0.5 transition-colors ${
+                          active
+                            ? 'liquid-cta text-white border-white/35'
+                            : 'oneui-subsurface border-[var(--border-hairline)] oneui-text-primary'
+                        }`}
+                      >
+                        <span className="font-title text-[12px] font-bold whitespace-nowrap">
+                          {fx.label}
+                        </span>
+                        <span
+                          className={`font-label text-[10px] leading-snug ${
+                            active ? 'text-white/85' : 'oneui-text-secondary'
+                          }`}
+                        >
+                          {fx.description}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                    Ambient Glow
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary">
-                    Subtle radial canvas highlight
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="flare" color="#F59E0B" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Ambient Glow
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Optional soft plate aura in background (off by default)
+                    </p>
+                  </div>
                 </div>
                 <ToggleSwitch
                   checked={settings.ambientGlow}
@@ -693,22 +811,179 @@ export function SettingsScreen() {
               </div>
             </section>
 
+            <SectionTitle title="Motion & Tactile Effects" />
+            <section className="oneui-card divide-y oneui-divider overflow-hidden">
+              <div className="px-4 py-3.5 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                    Motion Style Preset
+                  </span>
+                  <span className="font-label text-[11px] font-semibold" style={{ color: 'var(--accent-soft)' }}>
+                    {activeMotionPreset === 'custom'
+                      ? 'Custom Mix'
+                      : MOTION_PRESET_OPTIONS.find((m) => m.id === activeMotionPreset)?.label}
+                  </span>
+                </div>
+                <div className="grid grid-cols-5 gap-1 rounded-full oneui-subsurface p-1">
+                  {MOTION_PRESET_OPTIONS.map((preset) => {
+                    const active = activeMotionPreset === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => applyMotionPreset(preset.id)}
+                        className={`pebble-spring min-h-[34px] px-1.5 rounded-full font-label text-[11px] font-semibold whitespace-nowrap ${
+                          active ? 'liquid-cta text-white' : 'oneui-text-secondary'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="sports_basketball" color="#0A84FF" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Bouncy Physics
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Spring overshoot on tabs, cards &amp; sheets
+                    </p>
+                  </div>
+                </div>
+                <ToggleSwitch
+                  checked={settings.motionEffects.bounce}
+                  label="Toggle bouncy physics"
+                  onToggle={() =>
+                    updateMotionEffects({ bounce: !settings.motionEffects.bounce })
+                  }
+                />
+              </div>
+
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="open_in_full" color="#10B981" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Stretching Effect
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Elastic squash &amp; stretch across taps and dock lens
+                    </p>
+                  </div>
+                </div>
+                <ToggleSwitch
+                  checked={settings.motionEffects.stretch}
+                  label="Toggle stretching effect"
+                  onToggle={() =>
+                    updateMotionEffects({ stretch: !settings.motionEffects.stretch })
+                  }
+                />
+              </div>
+
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="vibration" color="#F56630" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Jiggle Effect
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Playful wobble on buttons, icons &amp; interactive cards
+                    </p>
+                  </div>
+                </div>
+                <ToggleSwitch
+                  checked={settings.motionEffects.jiggle}
+                  label="Toggle jiggle effect"
+                  onToggle={() =>
+                    updateMotionEffects({ jiggle: !settings.motionEffects.jiggle })
+                  }
+                />
+              </div>
+
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="water" color="#32B5F9" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Water Droplet Ripple
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Pure concentric water ripple expanding from every tap
+                    </p>
+                  </div>
+                </div>
+                <ToggleSwitch
+                  checked={settings.motionEffects.ripple}
+                  label="Toggle water droplet ripple"
+                  onToggle={() =>
+                    updateMotionEffects({ ripple: !settings.motionEffects.ripple })
+                  }
+                />
+              </div>
+
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-title text-[13px] font-semibold oneui-text-primary">
+                    Interactive Physics Test
+                  </p>
+                  <p className="font-label text-[11px] oneui-text-secondary">
+                    Tap to preview bounce, stretch, jiggle &amp; water ripple
+                  </p>
+                </div>
+                <motion.button
+                  key={`feel-${feelPulseCount}`}
+                  type="button"
+                  whileHover={testFeelMotion.whileHover}
+                  whileTap={testFeelMotion.whileTap}
+                  transition={testFeelMotion.transition}
+                  onClick={() => setFeelPulseCount((c) => c + 1)}
+                  className="pebble-spring liquid-cta min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5"
+                >
+                  <span className="material-symbols-rounded text-[16px]">touch_app</span>
+                  <span>Test Feel</span>
+                </motion.button>
+              </div>
+            </section>
+          </div>
+        </motion.div>
+      ) : (
+        <motion.div
+          key="subtab-settings"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={getMotionSpring(settings.motionEffects, 'default')}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
+        >
+          {/* Left Column: Units & Reminders */}
+          <div className="lg:col-span-6 flex flex-col gap-3">
             <SectionTitle title="Measurement Units" />
             <section className="oneui-card divide-y oneui-divider overflow-hidden">
               <UnitToggleRow
                 label="Distance"
+                icon="straighten"
+                color="#0A84FF"
                 options={['km', 'mi'] as const}
                 active={settings.units.distance}
                 onSelect={(u) => updateUnits({ distance: u })}
               />
               <UnitToggleRow
                 label="Weight"
+                icon="monitor_weight"
+                color="#30D158"
                 options={['kg', 'lb'] as const}
                 active={settings.units.weight}
                 onSelect={(u) => updateUnits({ weight: u })}
               />
               <UnitToggleRow
                 label="Water"
+                icon="water_drop"
+                color="#32ADE6"
                 options={['ml', 'oz'] as const}
                 active={settings.units.water}
                 onSelect={(u) => updateUnits({ water: u })}
@@ -718,13 +993,16 @@ export function SettingsScreen() {
             <SectionTitle title="Notifications & Reminders" />
             <section className="oneui-card divide-y oneui-divider overflow-hidden">
               <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                    Water Reminder
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary">
-                    Every {settings.notifications.waterIntervalHours} hours
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="notifications_active" color="#32ADE6" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Water Reminder
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Every {settings.notifications.waterIntervalHours} hours
+                    </p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <select
@@ -751,13 +1029,16 @@ export function SettingsScreen() {
               </div>
 
               <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                    Bedtime Reminder
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary">
-                    Wind down notice at {settings.notifications.bedtimeTime}
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="bedtime" color="#5856D6" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Bedtime Reminder
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Wind down notice at {settings.notifications.bedtimeTime}
+                    </p>
+                  </div>
                 </div>
                 <ToggleSwitch
                   checked={settings.notifications.bedtimeEnabled}
@@ -775,13 +1056,16 @@ export function SettingsScreen() {
             <SectionTitle title="Hardware Sensors & Health" />
             <section className="oneui-card divide-y oneui-divider overflow-hidden">
               <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                    Background Step Service
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary">
-                    Keep counting steps when app is closed
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="directions_walk" color="#30D158" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Background Step Service
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Keep counting steps when app is closed
+                    </p>
+                  </div>
                 </div>
                 <ToggleSwitch
                   checked={settings.backgroundStepService}
@@ -791,13 +1075,16 @@ export function SettingsScreen() {
               </div>
 
               <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
-                <div>
-                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                    Google Health Connect
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary">
-                    Sync wearables, heart rate, SpO2 &amp; sleep
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="health_and_safety" color="#FF375F" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Google Health Connect
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Sync wearables, heart rate, SpO2 &amp; sleep
+                    </p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -807,8 +1094,7 @@ export function SettingsScreen() {
                       if (!res.opened && res.error) setHcMessage(res.error);
                       else setHcMessage('Health Connect permissions opened.');
                     }}
-                    className="pebble-spring min-h-[38px] px-3.5 rounded-full text-white font-label text-[12px] font-semibold whitespace-nowrap"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                    className="pebble-spring liquid-cta min-h-[38px] px-3.5 rounded-full text-white font-label text-[12px] font-semibold whitespace-nowrap"
                   >
                     Permissions
                   </button>
@@ -834,13 +1120,16 @@ export function SettingsScreen() {
             <SectionTitle title="Data & Backup" />
             <section className="oneui-card divide-y oneui-divider overflow-hidden">
               <div className="p-4 flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                    Export JSON Backup
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary">
-                    Save all health logs and profile locally
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="download" color="#0A84FF" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Export JSON Backup
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Save all health logs and profile locally
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -852,13 +1141,16 @@ export function SettingsScreen() {
               </div>
 
               <div className="p-4 flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-title text-[14px] font-semibold oneui-text-primary">
-                    Restore from JSON
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary">
-                    Import previously saved backup file
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="upload" color="#30D158" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold oneui-text-primary">
+                      Restore from JSON
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Import previously saved backup file
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -883,13 +1175,16 @@ export function SettingsScreen() {
               )}
 
               <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
-                <div>
-                  <p className="font-title text-[14px] font-semibold text-[#FF7A45]">
-                    Factory Reset All Data
-                  </p>
-                  <p className="font-label text-[11px] oneui-text-secondary">
-                    Wipes local storage and restarts onboarding
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <IosRowIcon icon="restart_alt" color="#FF6B4A" />
+                  <div className="min-w-0">
+                    <p className="font-title text-[14px] font-semibold text-[#FF7A45]">
+                      Factory Reset All Data
+                    </p>
+                    <p className="font-label text-[11px] oneui-text-secondary">
+                      Wipes local storage and restarts onboarding
+                    </p>
+                  </div>
                 </div>
                 {confirmReset ? (
                   <div className="flex items-center gap-2">
@@ -922,25 +1217,16 @@ export function SettingsScreen() {
 
             <SectionTitle title="About & In-App Updates" />
             <section className="oneui-card divide-y oneui-divider overflow-hidden relative">
-              {/* Animated ambient glow when update available */}
-              {availableRelease && (
-                <div
-                  className="absolute -top-16 -right-16 w-36 h-36 rounded-full blur-2xl opacity-20 pointer-events-none animate-pulse"
-                  style={{ backgroundColor: 'var(--accent-glow)' }}
-                  aria-hidden="true"
-                />
-              )}
-
               {/* Version & Main Status Row */}
               <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative w-10 h-10 rounded-2xl oneui-subsurface flex items-center justify-center shrink-0 border border-white/5">
+                  <div className="relative w-10 h-10 rounded-[14px] oneui-subsurface flex items-center justify-center shrink-0">
                     {checkingUpdate ? (
                       <span className="material-symbols-rounded text-[20px] text-[var(--accent-soft)] animate-spin">
                         progress_activity
                       </span>
                     ) : availableRelease ? (
-                      <span className="material-symbols-rounded text-[20px] text-[var(--accent-primary)] animate-bounce">
+                      <span className="material-symbols-rounded text-[20px] text-[var(--accent-primary)]">
                         system_update
                       </span>
                     ) : (
@@ -948,23 +1234,15 @@ export function SettingsScreen() {
                         check_circle
                       </span>
                     )}
-                    {availableRelease && (
-                      <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[var(--accent-primary)] ring-2 ring-[var(--bg-card)] animate-ping" />
-                    )}
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-title text-[14px] font-bold oneui-text-primary">
                         Aether Health
                       </p>
-                      <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full oneui-subsurface text-[var(--accent-soft)] border border-white/5">
-                        v{currentVersion}
+                      <span className="font-mono text-[11px] oneui-text-secondary">
+                        · v{currentVersion}{currentBuild !== 'web' ? ` (b${currentBuild})` : ''}
                       </span>
-                      {currentBuild !== 'web' && (
-                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full oneui-subsurface oneui-text-secondary">
-                          b{currentBuild}
-                        </span>
-                      )}
                     </div>
                     <p className="font-label text-[11px] oneui-text-secondary mt-0.5">
                       {checkingUpdate
@@ -980,8 +1258,7 @@ export function SettingsScreen() {
                   type="button"
                   disabled={checkingUpdate}
                   onClick={() => void checkNow({ force: true })}
-                  className="pebble-spring min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-60 flex items-center gap-1.5 shadow-sm"
-                  style={{ backgroundColor: 'var(--accent-primary)' }}
+                  className="pebble-spring liquid-cta min-h-[40px] px-4 rounded-full text-white font-label text-[12px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-60 flex items-center gap-1.5"
                 >
                   <span
                     className={`material-symbols-rounded text-[16px] ${
@@ -997,25 +1274,27 @@ export function SettingsScreen() {
               {/* Highlighted Update Ready Announcement Card */}
               {availableRelease && (
                 <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  transition={{ duration: 0.3 }}
-                  className="p-4 bg-[var(--bg-elevated)] flex flex-col gap-3 border-l-4"
-                  style={{ borderColor: 'var(--accent-primary)' }}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  className="p-4 flex flex-col gap-3"
+                  style={{
+                    backgroundColor: 'color-mix(in srgb, var(--accent-primary) 10%, transparent)',
+                  }}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-title text-[13px] font-bold oneui-text-primary">
                           New Release {availableRelease.versionTag}
                         </span>
                         {availableRelease.apkSizeBytes && (
-                          <span className="font-mono text-[10px] px-2 py-0.5 rounded-full oneui-subsurface oneui-text-secondary">
-                            {formatBytes(availableRelease.apkSizeBytes)}
+                          <span className="font-mono text-[11px] oneui-text-secondary">
+                            · {formatBytes(availableRelease.apkSizeBytes)}
                           </span>
                         )}
                       </div>
-                      <p className="font-body text-[11px] oneui-text-secondary mt-1 leading-relaxed">
+                      <p className="font-body text-[12px] oneui-text-secondary mt-1 leading-relaxed">
                         Includes latest performance enhancements, sensor telemetry upgrades, and bug fixes.
                       </p>
                     </div>
@@ -1025,8 +1304,7 @@ export function SettingsScreen() {
                     <button
                       type="button"
                       onClick={openUpdateSheet}
-                      className="pebble-spring min-h-[38px] px-4 rounded-full text-white font-label text-[12px] font-bold flex items-center gap-1.5 shadow-sm"
-                      style={{ backgroundColor: 'var(--accent-primary)' }}
+                      className="pebble-spring liquid-cta min-h-[38px] px-4 rounded-full text-white font-label text-[12px] font-bold flex items-center gap-1.5"
                     >
                       <span className="material-symbols-rounded text-[16px]">download</span>
                       <span>View &amp; Install Update</span>
@@ -1146,18 +1424,25 @@ function TargetStepperRow({
 
 function UnitToggleRow<T extends string>({
   label,
+  icon,
+  color,
   options,
   active,
   onSelect,
 }: {
   label: string;
+  icon: string;
+  color: string;
   options: readonly T[];
   active: T;
   onSelect: (val: T) => void;
 }) {
   return (
     <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-      <span className="font-title text-[14px] font-semibold oneui-text-primary">{label}</span>
+      <div className="flex items-center gap-3 min-w-0">
+        <IosRowIcon icon={icon} color={color} />
+        <span className="font-title text-[14px] font-semibold oneui-text-primary truncate">{label}</span>
+      </div>
       <div className="flex rounded-full oneui-subsurface p-0.5">
         {options.map((u) => (
           <button
@@ -1165,9 +1450,8 @@ function UnitToggleRow<T extends string>({
             type="button"
             onClick={() => onSelect(u)}
             className={`min-h-[34px] px-3.5 rounded-full font-label text-[12px] font-semibold whitespace-nowrap ${
-              active === u ? 'text-white' : 'oneui-text-secondary'
+              active === u ? 'liquid-cta text-white' : 'oneui-text-secondary'
             }`}
-            style={active === u ? { backgroundColor: 'var(--accent-primary)' } : undefined}
           >
             {u}
           </button>
@@ -1186,22 +1470,33 @@ function ToggleSwitch({
   label: string;
   onToggle: () => void;
 }) {
+  const { settings } = useHealth();
   return (
-    <button
+    <motion.button
       type="button"
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      whileTap={{
+        scaleX: settings.motionEffects.stretch ? 1.12 : 0.94,
+        scaleY: settings.motionEffects.stretch ? 0.86 : 0.94,
+        rotate: settings.motionEffects.jiggle ? -3 : 0,
+      }}
+      transition={getMotionSpring(settings.motionEffects, 'lens')}
       onClick={onToggle}
-      className={`w-12 h-7 rounded-full transition-colors relative p-1 shrink-0 ${
-        checked ? 'bg-[var(--accent-primary)]' : 'oneui-subsurface'
+      className={`pebble-spring w-[50px] h-[30px] rounded-full transition-colors duration-200 relative p-[3px] shrink-0 border ${
+        checked
+          ? 'bg-[#30D158] border-white/30 shadow-sm'
+          : 'oneui-subsurface border-[var(--glass-border)]'
       }`}
     >
-      <div
-        className={`w-5 h-5 rounded-full bg-white transition-transform ${
-          checked ? 'translate-x-5' : 'translate-x-0'
+      <motion.div
+        layout
+        transition={getMotionSpring(settings.motionEffects, 'lens')}
+        className={`w-[22px] h-[22px] rounded-full bg-white shadow-md ${
+          checked ? 'translate-x-[20px]' : 'translate-x-0'
         }`}
       />
-    </button>
+    </motion.button>
   );
 }

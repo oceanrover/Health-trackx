@@ -9,6 +9,7 @@ import {
   formatWater,
   formatWeight,
 } from '../utils/healthMath';
+import { resolveColorPlate, SURFACE_EFFECT_OPTIONS } from '../utils/uiCustomization';
 
 export function InsightsScreen() {
   const {
@@ -118,10 +119,10 @@ export function InsightsScreen() {
       title: 'Dashboard Style',
       icon: 'tune',
       color: 'var(--accent-soft)',
-      value: `${settings.accent.charAt(0).toUpperCase() + settings.accent.slice(1)} · ${
-        settings.cardStyle.charAt(0).toUpperCase() + settings.cardStyle.slice(1)
-      }`,
-      sub: 'Edit Home cards, radius, font scale & accent',
+      value: resolveColorPlate(settings.colorPlate, settings.accent).name,
+      sub: `${
+        SURFACE_EFFECT_OPTIONS.find((s) => s.id === settings.surfaceEffect)?.label ?? 'Liquid Glass'
+      } · Cards, effects & motion`,
     },
   ];
 
@@ -139,11 +140,19 @@ export function InsightsScreen() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-1.5">
                   <span
-                    className="material-symbols-rounded text-[18px] shrink-0"
-                    style={{ color: c.color }}
-                    aria-hidden="true"
+                    className="w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 border"
+                    style={{
+                      backgroundColor: `color-mix(in srgb, ${c.color} 16%, transparent)`,
+                      borderColor: `color-mix(in srgb, ${c.color} 30%, transparent)`,
+                    }}
                   >
-                    {c.icon}
+                    <span
+                      className="material-symbols-rounded text-[16px]"
+                      style={{ color: c.color }}
+                      aria-hidden="true"
+                    >
+                      {c.icon}
+                    </span>
                   </span>
                   <span className="font-label text-[12px] font-semibold oneui-text-secondary truncate">
                     {c.title}
@@ -259,10 +268,7 @@ export function InsightsScreen() {
             className="oneui-card-interactive w-full h-full p-5 flex items-center justify-between gap-4 text-left"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div
-                className="w-12 h-12 rounded-[16px] flex items-center justify-center text-white shrink-0"
-                style={{ backgroundColor: 'var(--accent-primary)' }}
-              >
+              <div className="w-12 h-12 rounded-[16px] liquid-cta flex items-center justify-center text-white shrink-0">
                 <span className="material-symbols-rounded text-[24px]">summarize</span>
               </div>
               <div className="min-w-0">

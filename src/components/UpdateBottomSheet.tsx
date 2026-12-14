@@ -1,7 +1,9 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAppUpdater } from '../hooks/useAppUpdater';
+import { useHealth } from '../hooks/useHealth';
 import { formatBytes } from '../services/updater/appUpdater';
+import { getMotionSpring } from '../utils/uiCustomization';
 
 export function UpdateBottomSheet() {
   const {
@@ -18,6 +20,7 @@ export function UpdateBottomSheet() {
     openInstallPermissionSettings,
     retryInstallCached,
   } = useAppUpdater();
+  const { settings } = useHealth();
 
   const totalLabel = formatBytes(
     progress.totalBytes > 0 ? progress.totalBytes : availableRelease?.apkSizeBytes ?? null
@@ -48,24 +51,17 @@ export function UpdateBottomSheet() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-md p-0 md:p-4"
+          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-xl p-0 md:p-4"
           onClick={dismissSheet}
         >
           <motion.div
             initial={{ y: '100%', opacity: 0.8 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0.8 }}
-            transition={{ type: 'spring', damping: 30, stiffness: 340 }}
+            transition={getMotionSpring(settings.motionEffects, 'sheet')}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[500px] max-h-[88vh] overflow-y-auto rounded-t-[36px] md:rounded-[36px] oneui-card p-5 md:p-6 pb-8 flex flex-col gap-4 border-t md:border border-white/10 relative shadow-2xl"
+            className="w-full max-w-[500px] max-h-[88vh] overflow-y-auto rounded-t-[38px] md:rounded-[38px] liquid-sheet p-5 md:p-6 pb-8 flex flex-col gap-4 relative"
           >
-            {/* Ambient Background Flare */}
-            <div
-              className="absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full blur-3xl opacity-35 pointer-events-none"
-              style={{ backgroundColor: 'var(--accent-glow)' }}
-              aria-hidden="true"
-            />
-
             {/* Drag handle */}
             <div className="flex flex-col items-center gap-3 relative z-10">
               <div
@@ -91,7 +87,7 @@ export function UpdateBottomSheet() {
                       }}
                     />
                     <div
-                      className="relative z-10 w-11 h-11 rounded-[16px] flex items-center justify-center border border-white/10 shadow-sm"
+                      className="relative z-10 w-11 h-11 rounded-[16px] flex items-center justify-center border border-[var(--glass-border)] shadow-sm"
                       style={{
                         backgroundColor:
                           downloadState === 'downloading'
@@ -157,7 +153,7 @@ export function UpdateBottomSheet() {
             </div>
 
             {/* Version comparison + APK file info strip */}
-            <div className="rounded-[22px] oneui-subsurface px-4 py-3 flex items-center justify-between gap-3 flex-wrap relative z-10 border border-white/5">
+            <div className="rounded-[22px] oneui-subsurface px-4 py-3 flex items-center justify-between gap-3 flex-wrap relative z-10">
               <div className="flex items-center gap-2.5">
                 <span className="font-mono text-[12px] oneui-text-secondary">
                   v{currentVersion}
@@ -166,11 +162,8 @@ export function UpdateBottomSheet() {
                   arrow_forward
                 </span>
                 <span
-                  className="font-mono text-[13px] font-bold px-2 py-0.5 rounded-full"
-                  style={{
-                    color: 'var(--accent-soft)',
-                    backgroundColor: 'color-mix(in srgb, var(--accent-primary) 14%, transparent)',
-                  }}
+                  className="font-mono text-[13px] font-bold"
+                  style={{ color: 'var(--accent-soft)' }}
                 >
                   {availableRelease.versionTag}
                 </span>
@@ -180,15 +173,15 @@ export function UpdateBottomSheet() {
                   <span className="truncate max-w-[140px]">{availableRelease.apkName}</span>
                 )}
                 {totalLabel && (
-                  <span className="px-2 py-0.5 rounded-full oneui-card font-mono text-[10px] font-bold text-[#25C77A]">
-                    {totalLabel}
+                  <span className="font-mono text-[11px] font-bold text-[#25C77A]">
+                    · {totalLabel}
                   </span>
                 )}
               </div>
             </div>
 
             {/* Release notes */}
-            <div className="rounded-[22px] oneui-subsurface p-4 flex flex-col gap-2 relative z-10 border border-white/5">
+            <div className="rounded-[22px] oneui-subsurface p-4 flex flex-col gap-2 relative z-10">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <span className="material-symbols-rounded text-[16px] text-[#32B5F9]">
@@ -221,21 +214,18 @@ export function UpdateBottomSheet() {
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-[22px] oneui-subsurface p-4 flex flex-col gap-3 relative z-10 border border-white/5"
+                className="rounded-[22px] oneui-subsurface p-4 flex flex-col gap-3 relative z-10"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#32B5F9] animate-ping" />
-                    <span className="font-title text-[13px] font-bold oneui-text-primary">
-                      Downloading APK update...
-                    </span>
-                  </div>
+                  <span className="font-title text-[13px] font-bold oneui-text-primary">
+                    Downloading APK update...
+                  </span>
                   <span className="font-mono text-[14px] font-extrabold text-[#32B5F9] tabular-nums">
                     {clampedPct}%
                   </span>
                 </div>
 
-                <div className="w-full h-3 rounded-full overflow-hidden oneui-card p-0.5 border border-white/5 relative">
+                <div className="w-full h-3 rounded-full overflow-hidden oneui-card p-0.5 relative">
                   <motion.div
                     className="h-full rounded-full"
                     initial={{ width: 0 }}
@@ -243,7 +233,6 @@ export function UpdateBottomSheet() {
                     transition={{ duration: 0.22, ease: 'easeOut' }}
                     style={{
                       background: 'linear-gradient(90deg, var(--accent-primary) 0%, #32B5F9 50%, #25C77A 100%)',
-                      boxShadow: '0 0 10px rgba(50, 181, 249, 0.4)',
                     }}
                   />
                 </div>
@@ -386,7 +375,7 @@ export function UpdateBottomSheet() {
                 <button
                   type="button"
                   onClick={() => void cancelUpdate()}
-                  className="pebble-spring w-full min-h-[50px] rounded-full oneui-subsurface font-label text-[14px] font-bold oneui-text-primary border border-white/5"
+                  className="pebble-spring w-full min-h-[50px] rounded-full oneui-subsurface font-label text-[14px] font-bold oneui-text-primary"
                 >
                   Cancel Download
                 </button>
@@ -395,7 +384,7 @@ export function UpdateBottomSheet() {
                   <button
                     type="button"
                     onClick={dismissSheet}
-                    className="pebble-spring min-h-[50px] rounded-full oneui-subsurface font-label text-[14px] font-bold oneui-text-primary border border-white/5"
+                    className="pebble-spring min-h-[50px] rounded-full oneui-subsurface font-label text-[14px] font-bold oneui-text-primary"
                   >
                     Later
                   </button>
@@ -403,8 +392,7 @@ export function UpdateBottomSheet() {
                     href={availableRelease.apkUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pebble-spring min-h-[50px] rounded-full text-white font-label text-[14px] font-bold flex items-center justify-center gap-2 shadow-lg"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                    className="pebble-spring liquid-cta min-h-[50px] rounded-full text-white font-label text-[14px] font-bold flex items-center justify-center gap-2"
                   >
                     <span className="material-symbols-rounded text-[19px]">download</span>
                     <span>Download APK</span>
@@ -415,7 +403,7 @@ export function UpdateBottomSheet() {
                   <button
                     type="button"
                     onClick={dismissSheet}
-                    className="pebble-spring min-h-[50px] rounded-full oneui-subsurface font-label text-[14px] font-bold oneui-text-primary border border-white/5"
+                    className="pebble-spring min-h-[50px] rounded-full oneui-subsurface font-label text-[14px] font-bold oneui-text-primary"
                   >
                     Close
                   </button>
@@ -423,8 +411,7 @@ export function UpdateBottomSheet() {
                     href={availableRelease.releaseUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pebble-spring min-h-[50px] rounded-full text-white font-label text-[14px] font-bold flex items-center justify-center gap-2 shadow-lg"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                    className="pebble-spring liquid-cta min-h-[50px] rounded-full text-white font-label text-[14px] font-bold flex items-center justify-center gap-2"
                   >
                     <span className="material-symbols-rounded text-[19px]">open_in_new</span>
                     <span>GitHub Release</span>
@@ -435,15 +422,14 @@ export function UpdateBottomSheet() {
                   <button
                     type="button"
                     onClick={dismissSheet}
-                    className="pebble-spring min-h-[50px] rounded-full oneui-subsurface font-label text-[14px] font-bold oneui-text-primary border border-white/5"
+                    className="pebble-spring min-h-[50px] rounded-full oneui-subsurface font-label text-[14px] font-bold oneui-text-primary"
                   >
                     Done
                   </button>
                   <button
                     type="button"
                     onClick={() => void retryInstallCached()}
-                    className="pebble-spring min-h-[50px] rounded-full text-white font-label text-[14px] font-bold flex items-center justify-center gap-2 shadow-lg"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                    className="pebble-spring liquid-cta min-h-[50px] rounded-full text-white font-label text-[14px] font-bold flex items-center justify-center gap-2"
                   >
                     <span className="material-symbols-rounded text-[19px]">install_mobile</span>
                     <span>Open Installer</span>
@@ -454,7 +440,7 @@ export function UpdateBottomSheet() {
                   <button
                     type="button"
                     onClick={dismissSheet}
-                    className="pebble-spring min-h-[50px] rounded-full oneui-subsurface font-label text-[14px] font-bold oneui-text-primary border border-white/5"
+                    className="pebble-spring min-h-[50px] rounded-full oneui-subsurface font-label text-[14px] font-bold oneui-text-primary"
                   >
                     Later
                   </button>
@@ -462,8 +448,7 @@ export function UpdateBottomSheet() {
                     type="button"
                     disabled={!availableRelease.apkUrl}
                     onClick={() => void startUpdate()}
-                    className="pebble-spring min-h-[50px] rounded-full text-white font-label text-[14px] font-bold flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                    className="pebble-spring liquid-cta min-h-[50px] rounded-full text-white font-label text-[14px] font-bold flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <span className="material-symbols-rounded text-[19px]">download</span>
                     <span>{downloadState === 'error' ? 'Retry Update' : 'Update Now'}</span>

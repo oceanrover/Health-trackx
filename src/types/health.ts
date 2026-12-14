@@ -31,6 +31,31 @@ export type SensorPermissionState =
 
 export type ThemeMode = 'amoled' | 'dark' | 'light';
 export type AccentTheme = 'blue' | 'green' | 'purple' | 'coral' | 'teal' | 'amber';
+export type ColorPlateId =
+  | 'ocean_sky'
+  | 'emerald_mint'
+  | 'violet_rose'
+  | 'sunset_coral'
+  | 'lagoon_teal'
+  | 'cobalt_gold'
+  | 'berry_plum'
+  | 'crimson_ember';
+export type SurfaceEffectMode =
+  | 'liquid_glass'
+  | 'pure_water'
+  | 'heavy_frost'
+  | 'crystal_clear'
+  | 'satin_matte'
+  | 'aqua_mirror';
+export type MotionPresetMode = 'playful' | 'bouncy' | 'stretch' | 'jiggle' | 'crisp';
+
+export interface MotionEffectsConfig {
+  bounce: boolean;
+  stretch: boolean;
+  jiggle: boolean;
+  ripple: boolean;
+}
+
 export type CardStyleMode = 'pillowy' | 'balanced' | 'compact';
 export type FontScaleMode = 'compact' | 'standard' | 'large';
 export type HomeCardId =
@@ -146,6 +171,9 @@ export interface AppSettings {
   units: UnitPreferences;
   theme: ThemeMode;
   accent: AccentTheme;
+  colorPlate: ColorPlateId;
+  surfaceEffect: SurfaceEffectMode;
+  motionEffects: MotionEffectsConfig;
   cardStyle: CardStyleMode;
   fontScale: FontScaleMode;
   ambientGlow: boolean;

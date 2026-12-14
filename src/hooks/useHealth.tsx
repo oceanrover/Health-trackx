@@ -53,6 +53,7 @@ import type {
   AppSettings,
   AppTab,
   CardStyleMode,
+  ColorPlateId,
   DailyLog,
   DailyTargets,
   DetailSheetType,
@@ -62,11 +63,14 @@ import type {
   HomeCardConfig,
   HomeCardId,
   LiveWorkoutSession,
+  MotionEffectsConfig,
+  MotionPresetMode,
   NotificationSettings,
   PermissionMatrix,
   PersistedHealthData,
   SensorPermissionState,
   StepSource,
+  SurfaceEffectMode,
   ThemeMode,
   UndoToastItem,
   UnitPreferences,
@@ -83,6 +87,16 @@ import {
   getRecentDateEntries,
   getTodayDateKey,
 } from '../utils/healthMath';
+import {
+  DEFAULT_COLOR_PLATE,
+  DEFAULT_MOTION_EFFECTS,
+  DEFAULT_SURFACE_EFFECT,
+  getPresetEffects,
+  normalizeMotionEffects,
+  resolveColorPlate,
+  resolvePlateIdFromAccent,
+  resolveSurfaceEffect,
+} from '../utils/uiCustomization';
 
 export interface AuthUserSummary {
   uid: string;
@@ -168,6 +182,10 @@ interface HealthContextValue {
   updateUnits: (next: Partial<UnitPreferences>) => void;
   updateTheme: (theme: ThemeMode) => void;
   updateAccent: (accent: AccentTheme) => void;
+  updateColorPlate: (plateId: ColorPlateId) => void;
+  updateSurfaceEffect: (effect: SurfaceEffectMode) => void;
+  updateMotionEffects: (partial: Partial<MotionEffectsConfig>) => void;
+  applyMotionPreset: (preset: MotionPresetMode) => void;
   updateCardStyle: (cardStyle: CardStyleMode) => void;
   updateFontScale: (fontScale: FontScaleMode) => void;
   toggleAmbientGlow: (enabled: boolean) => void;
@@ -223,9 +241,12 @@ const DEFAULT_SETTINGS: AppSettings = {
   },
   theme: 'amoled',
   accent: 'blue',
+  colorPlate: DEFAULT_COLOR_PLATE,
+  surfaceEffect: DEFAULT_SURFACE_EFFECT,
+  motionEffects: { ...DEFAULT_MOTION_EFFECTS },
   cardStyle: 'pillowy',
   fontScale: 'standard',
-  ambientGlow: true,
+  ambientGlow: false,
   quickWaterMl: 250,
   weekStart: 'mon',
   homeCards: DEFAULT_HOME_CARDS,
@@ -407,9 +428,17 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
           setTargets({ ...DEFAULT_TARGETS, ...saved.targets });
         }
         if (saved.settings) {
+          const resolvedPlate = resolveColorPlate(
+            saved.settings.colorPlate,
+            saved.settings.accent
+          );
           setSettings({
             ...DEFAULT_SETTINGS,
             ...saved.settings,
+            accent: resolvedPlate.accentAlias,
+            colorPlate: resolvedPlate.id,
+            surfaceEffect: resolveSurfaceEffect(saved.settings.surfaceEffect),
+            motionEffects: normalizeMotionEffects(saved.settings.motionEffects),
             units: { ...DEFAULT_SETTINGS.units, ...(saved.settings.units ?? {}) },
             notifications: {
               ...DEFAULT_SETTINGS.notifications,
@@ -506,14 +535,31 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     unlockedBadges,
   ]);
 
-  // Apply One UI Theme, Accent, Card Radius, Font Scale & Ambient Glow
+  // Apply iOS Liquid Glass Theme, Colour Combination Plate, Surface Effect & Motion Physics
   useEffect(() => {
     const root = document.documentElement;
+    const plate = resolveColorPlate(settings.colorPlate, settings.accent);
+    const motion = normalizeMotionEffects(settings.motionEffects);
+
     root.dataset.theme = settings.theme;
-    root.dataset.accent = settings.accent;
+    root.dataset.accent = plate.accentAlias;
+    root.dataset.colorPlate = plate.id;
+    root.dataset.surfaceEffect = resolveSurfaceEffect(settings.surfaceEffect);
+    root.dataset.motionBounce = motion.bounce ? 'true' : 'false';
+    root.dataset.motionStretch = motion.stretch ? 'true' : 'false';
+    root.dataset.motionJiggle = motion.jiggle ? 'true' : 'false';
+    root.dataset.motionRipple = motion.ripple ? 'true' : 'false';
     root.dataset.cardStyle = settings.cardStyle;
     root.dataset.fontScale = settings.fontScale;
     root.dataset.ambientGlow = settings.ambientGlow ? 'true' : 'false';
+
+    root.style.setProperty('--accent-primary', plate.primary);
+    root.style.setProperty('--accent-secondary', plate.secondary);
+    root.style.setProperty(
+      '--accent-soft',
+      settings.theme === 'light' ? plate.softLight : plate.softDark
+    );
+
     if (settings.theme === 'light') {
       root.classList.remove('dark');
     } else {
@@ -524,19 +570,67 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       metaTheme.setAttribute(
         'content',
         settings.theme === 'light'
-          ? '#F2F4F8'
+          ? '#EAF1FC'
           : settings.theme === 'dark'
-          ? '#0D0F14'
-          : '#000000'
+          ? '#081222'
+          : '#02040a'
       );
     }
   }, [
     settings.theme,
     settings.accent,
+    settings.colorPlate,
+    settings.surfaceEffect,
+    settings.motionEffects,
     settings.cardStyle,
     settings.fontScale,
     settings.ambientGlow,
   ]);
+
+  // Global tactile elastic rebound & pure water droplet ripple trigger for taps across interactive UI elements
+  useEffect(() => {
+    const motion = normalizeMotionEffects(settings.motionEffects);
+    const hasTactile = motion.bounce || motion.stretch || motion.jiggle;
+    const hasRipple = motion.ripple || settings.surfaceEffect === 'pure_water';
+    if (!hasTactile && !hasRipple) return;
+
+    const triggerTactilePop = (e: PointerEvent) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      const interactive = target.closest(
+        '.pebble-spring, .oneui-card-interactive, .liquid-cta, button, [role="switch"]'
+      );
+      if (!interactive || !(interactive instanceof HTMLElement)) return;
+      if ((interactive as HTMLButtonElement).disabled) return;
+
+      if (hasTactile) {
+        interactive.removeAttribute('data-ui-pop');
+        void interactive.offsetWidth;
+        interactive.setAttribute('data-ui-pop', 'true');
+        window.setTimeout(() => {
+          if (interactive.isConnected) {
+            interactive.removeAttribute('data-ui-pop');
+          }
+        }, 460);
+      }
+
+      if (hasRipple && (e.clientX !== 0 || e.clientY !== 0)) {
+        const droplet = document.createElement('span');
+        droplet.className = 'ui-water-ripple';
+        droplet.style.left = `${e.clientX}px`;
+        droplet.style.top = `${e.clientY}px`;
+        document.body.appendChild(droplet);
+        window.setTimeout(() => {
+          droplet.remove();
+        }, 560);
+      }
+    };
+
+    window.addEventListener('pointerup', triggerTactilePop, { passive: true });
+    return () => {
+      window.removeEventListener('pointerup', triggerTactilePop);
+    };
+  }, [settings.motionEffects, settings.surfaceEffect]);
 
   const weekDays = useMemo(() => {
     return getRecentDateEntries(7)
@@ -1221,7 +1315,41 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const updateAccent = useCallback((accent: AccentTheme) => {
-    setSettings((prev) => ({ ...prev, accent }));
+    setSettings((prev) => ({
+      ...prev,
+      accent,
+      colorPlate: resolvePlateIdFromAccent(accent),
+    }));
+  }, []);
+
+  const updateColorPlate = useCallback((colorPlate: ColorPlateId) => {
+    const plate = resolveColorPlate(colorPlate);
+    setSettings((prev) => ({
+      ...prev,
+      colorPlate: plate.id,
+      accent: plate.accentAlias,
+    }));
+  }, []);
+
+  const updateSurfaceEffect = useCallback((surfaceEffect: SurfaceEffectMode) => {
+    setSettings((prev) => ({
+      ...prev,
+      surfaceEffect: resolveSurfaceEffect(surfaceEffect),
+    }));
+  }, []);
+
+  const updateMotionEffects = useCallback((partial: Partial<MotionEffectsConfig>) => {
+    setSettings((prev) => ({
+      ...prev,
+      motionEffects: normalizeMotionEffects({ ...prev.motionEffects, ...partial }),
+    }));
+  }, []);
+
+  const applyMotionPreset = useCallback((preset: MotionPresetMode) => {
+    setSettings((prev) => ({
+      ...prev,
+      motionEffects: getPresetEffects(preset),
+    }));
   }, []);
 
   const updateCardStyle = useCallback((cardStyle: CardStyleMode) => {
@@ -1694,9 +1822,17 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       if (parsed.profile) setProfile({ ...DEFAULT_PROFILE, ...parsed.profile });
       if (parsed.targets) setTargets({ ...DEFAULT_TARGETS, ...parsed.targets });
       if (parsed.settings) {
+        const resolvedPlate = resolveColorPlate(
+          parsed.settings.colorPlate,
+          parsed.settings.accent
+        );
         setSettings({
           ...DEFAULT_SETTINGS,
           ...parsed.settings,
+          accent: resolvedPlate.accentAlias,
+          colorPlate: resolvedPlate.id,
+          surfaceEffect: resolveSurfaceEffect(parsed.settings.surfaceEffect),
+          motionEffects: normalizeMotionEffects(parsed.settings.motionEffects),
           units: { ...DEFAULT_SETTINGS.units, ...(parsed.settings.units ?? {}) },
           notifications: {
             ...DEFAULT_SETTINGS.notifications,
@@ -1866,6 +2002,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       updateUnits,
       updateTheme,
       updateAccent,
+      updateColorPlate,
+      updateSurfaceEffect,
+      updateMotionEffects,
+      applyMotionPreset,
       updateCardStyle,
       updateFontScale,
       toggleAmbientGlow,
@@ -1949,6 +2089,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       updateUnits,
       updateTheme,
       updateAccent,
+      updateColorPlate,
+      updateSurfaceEffect,
+      updateMotionEffects,
+      applyMotionPreset,
       updateCardStyle,
       updateFontScale,
       toggleAmbientGlow,

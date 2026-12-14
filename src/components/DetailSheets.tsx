@@ -87,19 +87,16 @@ function StatusPill({ status }: { status: string }) {
 }
 
 import type {
-  AccentTheme,
   CardStyleMode,
   FontScaleMode,
 } from '../types/health';
-
-const SHEET_ACCENTS: { id: AccentTheme; label: string; hex: string }[] = [
-  { id: 'blue', label: 'Blue', hex: '#0381FE' },
-  { id: 'green', label: 'Green', hex: '#12B76A' },
-  { id: 'purple', label: 'Purple', hex: '#7C5CFF' },
-  { id: 'coral', label: 'Coral', hex: '#F56630' },
-  { id: 'teal', label: 'Teal', hex: '#0D9488' },
-  { id: 'amber', label: 'Amber', hex: '#D97706' },
-];
+import {
+  COLOR_COMBINATION_PLATES,
+  detectMotionPreset,
+  getMotionSpring,
+  MOTION_PRESET_OPTIONS,
+  SURFACE_EFFECT_OPTIONS,
+} from '../utils/uiCustomization';
 
 const CARD_STYLE_OPTIONS: { id: CardStyleMode; label: string }[] = [
   { id: 'pillowy', label: 'Pillowy' },
@@ -137,10 +134,14 @@ export function DetailSheets() {
     enableMotionSensors,
     openAppSettings,
     updateNotifications,
-    updateAccent,
+    updateTheme,
+    toggleAmbientGlow,
+    updateColorPlate,
+    updateSurfaceEffect,
+    updateMotionEffects,
+    applyMotionPreset,
     updateCardStyle,
     updateFontScale,
-    toggleAmbientGlow,
     updateQuickWaterMl,
     updateWeekStart,
     toggleHomeCard,
@@ -231,7 +232,7 @@ export function DetailSheets() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={() => setActiveSheet(null)}
-          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 backdrop-blur-sm p-0 md:p-4"
+          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50 backdrop-blur-xl p-0 md:p-4"
         >
           <motion.div
             key={`sheet-${activeSheet}`}
@@ -241,12 +242,12 @@ export function DetailSheets() {
             initial={{ y: '100%', opacity: 0.7 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0.6 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            transition={getMotionSpring(settings.motionEffects, 'sheet')}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[460px] md:max-w-lg max-h-[88vh] overflow-y-auto rounded-t-[30px] md:rounded-[30px] oneui-card p-5 md:p-6 shadow-2xl"
+            className="w-full max-w-[460px] md:max-w-lg max-h-[88vh] overflow-y-auto rounded-t-[36px] md:rounded-[36px] liquid-sheet p-5 md:p-6"
           >
             <div
-              className="w-10 h-1 rounded-full oneui-subsurface mx-auto mb-3 md:hidden"
+              className="w-10 h-1 rounded-full bg-[var(--text-secondary)]/30 mx-auto mb-3 md:hidden"
               aria-hidden="true"
             />
 
@@ -357,13 +358,8 @@ export function DetailSheets() {
                           type="button"
                           onClick={() => setStepsRange(r)}
                           className={`px-3 py-1 rounded-full font-label text-[11px] font-semibold capitalize ${
-                            stepsRange === r ? 'text-white' : 'oneui-text-secondary'
+                            stepsRange === r ? 'liquid-cta text-white' : 'oneui-text-secondary'
                           }`}
-                          style={
-                            stepsRange === r
-                              ? { backgroundColor: 'var(--accent-primary)' }
-                              : undefined
-                          }
                         >
                           {r}
                         </button>
@@ -721,8 +717,7 @@ export function DetailSheets() {
                     />
                     <button
                       type="submit"
-                      className="pebble-spring px-4 rounded-full text-white font-label text-[12px] font-semibold"
-                      style={{ backgroundColor: 'var(--accent-primary)' }}
+                      className="pebble-spring liquid-cta px-4 rounded-full text-white font-label text-[12px] font-semibold"
                     >
                       Log ({settings.units.weight})
                     </button>
@@ -939,7 +934,7 @@ export function DetailSheets() {
                       <div
                         key={b.id}
                         className={`rounded-[20px] oneui-subsurface p-3.5 flex flex-col gap-1.5 border ${
-                          earned ? 'border-white/15' : 'border-transparent opacity-60'
+                          earned ? 'border-[var(--glass-border)]' : 'border-transparent opacity-60'
                         }`}
                       >
                         <span
@@ -986,13 +981,8 @@ export function DetailSheets() {
                       type="button"
                       onClick={() => setReportRange(r)}
                       className={`flex-1 py-2 rounded-full font-label text-[12px] font-semibold ${
-                        reportRange === r ? 'text-white' : 'oneui-text-secondary'
+                        reportRange === r ? 'liquid-cta text-white' : 'oneui-text-secondary'
                       }`}
-                      style={
-                        reportRange === r
-                          ? { backgroundColor: 'var(--accent-primary)' }
-                          : undefined
-                      }
                     >
                       {r === 'week' ? 'Weekly (7 Days)' : 'Monthly (30 Days)'}
                     </button>
@@ -1039,8 +1029,7 @@ export function DetailSheets() {
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="pebble-spring min-h-[48px] rounded-full text-white font-label text-[13px] font-semibold flex items-center justify-center gap-2"
-                  style={{ backgroundColor: 'var(--accent-primary)' }}
+                  className="pebble-spring liquid-cta min-h-[48px] rounded-full text-white font-label text-[13px] font-semibold flex items-center justify-center gap-2"
                 >
                   <span className="material-symbols-rounded text-[19px]">download</span>
                   <span>Export Full 30-Day CSV</span>
@@ -1229,31 +1218,189 @@ export function DetailSheets() {
             {/* 10. CUSTOMIZE HOME & APPEARANCE SHEET */}
             {activeSheet === 'customize_home' && (
               <div className="flex flex-col gap-4">
-                {/* Accent Swatches */}
+                {/* Colour Combination Plates */}
                 <div className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-2.5">
                   <span className="font-label text-[12px] font-semibold oneui-text-secondary">
-                    Accent Color
+                    Colour Combination Plates
                   </span>
-                  <div className="flex items-center justify-between gap-2">
-                    {SHEET_ACCENTS.map((a) => {
-                      const active = settings.accent === a.id;
+                  <div className="grid grid-cols-2 gap-2">
+                    {COLOR_COMBINATION_PLATES.map((plate) => {
+                      const active = settings.colorPlate === plate.id;
                       return (
                         <button
-                          key={a.id}
+                          key={plate.id}
                           type="button"
-                          onClick={() => updateAccent(a.id)}
-                          aria-label={`${a.label} accent`}
-                          className="pebble-spring w-9 h-9 rounded-full flex items-center justify-center border-2"
-                          style={{
-                            backgroundColor: a.hex,
-                            borderColor: active ? '#FFFFFF' : 'transparent',
-                          }}
+                          onClick={() => updateColorPlate(plate.id)}
+                          aria-pressed={active}
+                          className={`pebble-spring rounded-[14px] p-2.5 flex items-center gap-2.5 text-left border ${
+                            active
+                              ? 'oneui-card border-[var(--glass-border-strong)]'
+                              : 'border-[var(--border-hairline)] bg-transparent'
+                          }`}
                         >
-                          {active && (
-                            <span className="material-symbols-rounded text-[16px] text-white">
-                              check
+                          <span
+                            aria-hidden="true"
+                            className="w-7 h-7 rounded-[9px] shrink-0 border border-white/35 flex items-center justify-center"
+                            style={{
+                              background: `linear-gradient(135deg, ${plate.primary} 0%, ${plate.primary} 48%, ${plate.secondary} 52%, ${plate.secondary} 100%)`,
+                            }}
+                          >
+                            {active && (
+                              <span className="material-symbols-rounded text-[15px] text-white">
+                                check
+                              </span>
+                            )}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="font-title text-[12px] font-bold oneui-text-primary block truncate">
+                              {plate.name}
                             </span>
-                          )}
+                            <span className="font-label text-[10px] oneui-text-secondary block truncate">
+                              {plate.subtitle}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Theme Mode */}
+                <div className="rounded-[20px] oneui-subsurface p-4 flex items-center justify-between gap-2">
+                  <span className="font-label text-[12px] font-semibold oneui-text-secondary whitespace-nowrap">
+                    Theme Mode
+                  </span>
+                  <div className="flex rounded-full oneui-card p-0.5">
+                    {(
+                      [
+                        { id: 'amoled', label: 'AMOLED' },
+                        { id: 'dark', label: 'Dark' },
+                        { id: 'light', label: 'Light' },
+                      ] as const
+                    ).map((mode) => (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        onClick={() => updateTheme(mode.id)}
+                        className={`pebble-spring px-3 py-1.5 rounded-full font-label text-[11px] font-semibold whitespace-nowrap ${
+                          settings.theme === mode.id ? 'liquid-cta text-white' : 'oneui-text-secondary'
+                        }`}
+                      >
+                        {mode.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Glass, Pure Water & Surface Effects + Ambient Glow */}
+                <div className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-3">
+                  <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                    Glass, Pure Water &amp; Surface Effects
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    {SURFACE_EFFECT_OPTIONS.map((fx) => {
+                      const active = settings.surfaceEffect === fx.id;
+                      return (
+                        <button
+                          key={fx.id}
+                          type="button"
+                          onClick={() => updateSurfaceEffect(fx.id)}
+                          aria-pressed={active}
+                          className={`pebble-spring rounded-[14px] px-3 py-2 text-left border ${
+                            active
+                              ? 'liquid-cta text-white border-white/35'
+                              : 'oneui-card oneui-text-primary border-[var(--border-hairline)]'
+                          }`}
+                        >
+                          <span className="font-title text-[12px] font-bold block whitespace-nowrap">
+                            {fx.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="pt-2 border-t oneui-divider flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="font-title text-[12px] font-bold oneui-text-primary block">
+                        Ambient Glow
+                      </span>
+                      <span className="font-label text-[10px] oneui-text-secondary block">
+                        Optional soft plate aura in background (off by default)
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={settings.ambientGlow}
+                      aria-label="Toggle ambient glow"
+                      onClick={() => toggleAmbientGlow(!settings.ambientGlow)}
+                      className={`w-12 h-7 rounded-full p-0.5 transition-colors shrink-0 ${
+                        settings.ambientGlow ? '' : 'bg-white/15 border border-[var(--border-hairline)]'
+                      }`}
+                      style={
+                        settings.ambientGlow
+                          ? { backgroundColor: 'var(--accent-primary)' }
+                          : undefined
+                      }
+                    >
+                      <span
+                        className={`block w-6 h-6 rounded-full bg-white shadow transition-transform ${
+                          settings.ambientGlow ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Motion Effects (Bouncy / Stretching / Jiggle / Water Ripple) */}
+                <div className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-label text-[12px] font-semibold oneui-text-secondary">
+                      Motion &amp; Water Ripple Effects
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-5 gap-1 rounded-full oneui-card p-1">
+                    {MOTION_PRESET_OPTIONS.map((preset) => {
+                      const active = detectMotionPreset(settings.motionEffects) === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => applyMotionPreset(preset.id)}
+                          className={`pebble-spring py-1.5 rounded-full font-label text-[11px] font-semibold whitespace-nowrap ${
+                            active ? 'liquid-cta text-white' : 'oneui-text-secondary'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                    {(
+                      [
+                        { key: 'bounce', label: 'Bouncy' },
+                        { key: 'stretch', label: 'Stretching' },
+                        { key: 'jiggle', label: 'Jiggle' },
+                        { key: 'ripple', label: 'Water Ripple' },
+                      ] as const
+                    ).map((item) => {
+                      const enabled = settings.motionEffects[item.key];
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => updateMotionEffects({ [item.key]: !enabled })}
+                          className={`pebble-spring min-h-[38px] px-2.5 rounded-[12px] font-label text-[12px] font-semibold border whitespace-nowrap ${
+                            enabled
+                              ? 'liquid-cta text-white border-white/35'
+                              : 'oneui-card oneui-text-secondary border-[var(--border-hairline)]'
+                          }`}
+                        >
+                          {item.label}: {enabled ? 'On' : 'Off'}
                         </button>
                       );
                     })}
@@ -1373,24 +1520,6 @@ export function DetailSheets() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-label text-[12px] font-semibold oneui-text-secondary">
-                      Ambient Canvas Glow
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => toggleAmbientGlow(!settings.ambientGlow)}
-                      className="pebble-spring px-3.5 py-1 rounded-full font-label text-[11px] font-semibold"
-                      style={{
-                        backgroundColor: settings.ambientGlow
-                          ? '#25C77A'
-                          : 'var(--bg-card)',
-                        color: settings.ambientGlow ? '#fff' : 'var(--text-secondary)',
-                      }}
-                    >
-                      {settings.ambientGlow ? 'On' : 'Off'}
-                    </button>
-                  </div>
                 </div>
 
                 {/* Home Cards Order & Visibility */}
