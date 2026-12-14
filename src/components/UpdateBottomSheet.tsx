@@ -55,6 +55,9 @@ export function UpdateBottomSheet() {
           onClick={dismissSheet}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="App Update"
             initial={{ y: '100%', opacity: 0.8 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0.8 }}
@@ -69,55 +72,40 @@ export function UpdateBottomSheet() {
                 style={{ backgroundColor: 'var(--text-secondary)' }}
               />
 
-              {/* Header with animated beacon */}
+              {/* Header */}
               <div className="w-full flex items-center justify-between gap-3 pt-1">
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
-                    <motion.div
-                      animate={{ scale: [1, 1.2, 1], opacity: [0.35, 0.7, 0.35] }}
-                      transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-                      className="absolute inset-0 rounded-[18px]"
-                      style={{
-                        backgroundColor:
-                          downloadState === 'downloading'
-                            ? 'rgba(50, 181, 249, 0.28)'
-                            : downloadState === 'installing'
-                            ? 'rgba(37, 199, 122, 0.28)'
-                            : 'color-mix(in srgb, var(--accent-primary) 30%, transparent)',
-                      }}
-                    />
-                    <div
-                      className="relative z-10 w-11 h-11 rounded-[16px] flex items-center justify-center border border-[var(--glass-border)] shadow-sm"
-                      style={{
-                        backgroundColor:
-                          downloadState === 'downloading'
-                            ? 'rgba(50, 181, 249, 0.18)'
-                            : downloadState === 'installing'
-                            ? 'rgba(37, 199, 122, 0.18)'
-                            : 'color-mix(in srgb, var(--accent-primary) 18%, var(--bg-card))',
-                      }}
-                    >
-                      <span
-                        className={`material-symbols-rounded text-[24px] ${
-                          downloadState === 'downloading'
-                            ? 'text-[#32B5F9] animate-pulse'
-                            : downloadState === 'installing'
-                            ? 'text-[#25C77A]'
-                            : ''
-                        }`}
-                        style={
-                          downloadState !== 'downloading' && downloadState !== 'installing'
-                            ? { color: 'var(--accent-primary)' }
-                            : undefined
-                        }
-                      >
-                        {downloadState === 'downloading'
-                          ? 'downloading'
+                  <div
+                    className="w-11 h-11 rounded-full flex items-center justify-center shrink-0"
+                    style={{
+                      backgroundColor:
+                        downloadState === 'downloading'
+                          ? 'rgba(50, 181, 249, 0.14)'
                           : downloadState === 'installing'
-                          ? 'check_circle'
-                          : 'system_update'}
-                      </span>
-                    </div>
+                          ? 'rgba(37, 199, 122, 0.14)'
+                          : 'color-mix(in srgb, var(--accent-primary) 14%, transparent)',
+                    }}
+                  >
+                    <span
+                      className={`material-symbols-rounded text-[22px] ${
+                        downloadState === 'downloading'
+                          ? 'text-[#32B5F9]'
+                          : downloadState === 'installing'
+                          ? 'text-[#25C77A]'
+                          : ''
+                      }`}
+                      style={
+                        downloadState !== 'downloading' && downloadState !== 'installing'
+                          ? { color: 'var(--accent-primary)' }
+                          : undefined
+                      }
+                    >
+                      {downloadState === 'downloading'
+                        ? 'downloading'
+                        : downloadState === 'installing'
+                        ? 'check_circle'
+                        : 'system_update'}
+                    </span>
                   </div>
 
                   <div className="min-w-0">

@@ -112,12 +112,12 @@ export const SURFACE_EFFECT_OPTIONS: SurfaceEffectOption[] = [
   {
     id: 'liquid_glass',
     label: 'Liquid Glass',
-    description: 'Specular rim catchlights with balanced iOS refraction',
+    description: 'Pure frosted iOS glass with subtle hairline edge',
   },
   {
     id: 'pure_water',
     label: 'Pure Water Liquid',
-    description: 'Fluid meniscus dome sheen & translucent aquatic tint',
+    description: 'Clear aquatic tint with calm translucent depth',
   },
   {
     id: 'heavy_frost',
@@ -127,12 +127,12 @@ export const SURFACE_EFFECT_OPTIONS: SurfaceEffectOption[] = [
   {
     id: 'crystal_clear',
     label: 'Crystal Clear',
-    description: 'High-transparency prism glass with sharp edges',
+    description: 'High-transparency clear glass with crisp hairline',
   },
   {
     id: 'aqua_mirror',
     label: 'Aqua Mirror',
-    description: 'High-gloss dual specular reflection & mirror finish',
+    description: 'Cool tinted studio glass with balanced clarity',
   },
   {
     id: 'satin_matte',

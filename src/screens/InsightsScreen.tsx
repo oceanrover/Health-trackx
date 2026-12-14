@@ -32,97 +32,99 @@ export function InsightsScreen() {
     [monthDays, targets]
   );
 
+  const isLight = settings.theme === 'light';
+
   const cards = [
     {
       id: 'steps' as const,
       title: 'Steps & Cadence',
       icon: 'footprint',
-      color: '#25C77A',
+      color: isLight ? '#047857' : '#25C77A',
       value: `${currentDay.stepsCount.toLocaleString()} steps`,
       sub: bestStepsDay
         ? `Best: ${bestStepsDay.stepsCount.toLocaleString()} · ${formatDistance(
             stepsDistanceKm,
             settings.units.distance
           )}`
-        : 'Hourly, weekly & 30-day charts',
+        : 'Hourly & 30-day trends',
     },
     {
       id: 'sleep' as const,
-      title: 'Sleep & Consistency',
+      title: 'Sleep',
       icon: 'bedtime',
-      color: '#8B7CFF',
+      color: isLight ? '#6D28D9' : '#9B8CFF',
       value:
         currentDay.sleepMins > 0
           ? formatSleepMinutes(currentDay.sleepMins)
-          : 'No sleep data',
+          : 'No data',
       sub:
         currentDay.bedtimeLabel && currentDay.wakeLabel
           ? `${currentDay.bedtimeLabel} – ${currentDay.wakeLabel}`
-          : 'Overnight screen-off estimate',
+          : 'Overnight screen estimate',
     },
     {
       id: 'heart_body' as const,
-      title: 'Heart, SpO2 & Body',
+      title: 'Heart & Body',
       icon: 'favorite',
-      color: '#FF5A79',
+      color: isLight ? '#BE123C' : '#FF5A79',
       value:
         currentDay.heartRateBpm !== null
           ? `${currentDay.heartRateBpm} bpm`
-          : 'No device connected',
-      sub: `BMI ${bmi.value} (${bmi.category}) · ${formatWeight(
+          : 'No wearable',
+      sub: `BMI ${bmi.value} · ${formatWeight(
         profile.weightKg,
         settings.units.weight
       )}`,
     },
     {
       id: 'water' as const,
-      title: 'Hydration Log',
+      title: 'Hydration',
       icon: 'water_drop',
-      color: '#32B5F9',
+      color: isLight ? '#0369A1' : '#38BDF8',
       value: formatWater(currentDay.waterMl, settings.units.water),
-      sub: `Daily target ${formatWater(targets.waterMl, settings.units.water)}`,
+      sub: `Goal ${formatWater(targets.waterMl, settings.units.water)}`,
     },
     {
       id: 'nutrition' as const,
-      title: 'Nutrition & Protein',
+      title: 'Nutrition',
       icon: 'restaurant',
-      color: '#FF7A45',
+      color: isLight ? '#C2410C' : '#FF824E',
       value: `${currentDay.calories.toLocaleString()} kcal`,
       sub: `${currentDay.proteinG}g / ${targets.proteinG}g protein`,
     },
     {
       id: 'achievements' as const,
-      title: 'Badges & Streaks',
+      title: 'Badges',
       icon: 'emoji_events',
-      color: '#FACC15',
+      color: isLight ? '#B45309' : '#FACC15',
       value: `${unlockedBadges.length} / 6 badges`,
-      sub: `${streakDays} day active streak`,
+      sub: `${streakDays}d active streak`,
     },
     {
       id: 'google_health' as const,
-      title: 'Google Health Connect',
+      title: 'Health Connect',
       icon: 'health_and_safety',
-      color: '#25C77A',
+      color: isLight ? '#047857' : '#25C77A',
       value: currentDay.wearableDeviceName
         ? 'Connected'
         : permissionMatrix.healthConnect === 'granted'
         ? 'Ready'
-        : 'Not connected',
+        : 'Not linked',
       sub: currentDay.wearableDeviceName
-        ? `RHR ${currentDay.restingHeartRateBpm ?? '--'} bpm · Synced ${
-            currentDay.lastWearableSyncAt ?? 'today'
+        ? `RHR ${currentDay.restingHeartRateBpm ?? '--'} bpm · ${
+            currentDay.lastWearableSyncAt ?? 'Today'
           }`
-        : 'Steps, Sleep, Distance, Weight & Vitals',
+        : 'Steps, sleep & vitals sync',
     },
     {
       id: 'customize_home' as const,
-      title: 'Dashboard Style',
+      title: 'Appearance',
       icon: 'tune',
-      color: 'var(--accent-soft)',
+      color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)',
       value: resolveColorPlate(settings.colorPlate, settings.accent).name,
       sub: `${
         SURFACE_EFFECT_OPTIONS.find((s) => s.id === settings.surfaceEffect)?.label ?? 'Liquid Glass'
-      } · Cards, effects & motion`,
+      } · Cards & style`,
     },
   ];
 
@@ -135,15 +137,14 @@ export function InsightsScreen() {
             <button
               type="button"
               onClick={() => setActiveSheet(c.id)}
-              className="oneui-card-interactive w-full h-full p-4 md:p-5 flex items-center justify-between gap-3 text-left"
+              className="oneui-card-interactive w-full h-full p-4 md:p-5 flex items-center justify-between gap-2.5 text-left"
             >
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-1.5">
                   <span
-                    className="w-7 h-7 rounded-[9px] flex items-center justify-center shrink-0 border"
+                    className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
                     style={{
-                      backgroundColor: `color-mix(in srgb, ${c.color} 16%, transparent)`,
-                      borderColor: `color-mix(in srgb, ${c.color} 30%, transparent)`,
+                      backgroundColor: `color-mix(in srgb, ${c.color} 14%, transparent)`,
                     }}
                   >
                     <span
@@ -158,7 +159,7 @@ export function InsightsScreen() {
                     {c.title}
                   </span>
                 </div>
-                <p className="font-mono text-[20px] font-bold oneui-text-primary tabular-nums truncate">
+                <p className="font-mono text-[18px] xl:text-[20px] font-bold oneui-text-primary tabular-nums truncate">
                   {c.value}
                 </p>
                 <p className="font-body text-[12px] oneui-text-secondary mt-0.5 truncate">
@@ -268,8 +269,14 @@ export function InsightsScreen() {
             className="oneui-card-interactive w-full h-full p-5 flex items-center justify-between gap-4 text-left"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-12 h-12 rounded-[16px] liquid-cta flex items-center justify-center text-white shrink-0">
-                <span className="material-symbols-rounded text-[24px]">summarize</span>
+              <div
+                className="w-11 h-11 rounded-full flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--accent-primary) 14%, transparent)',
+                  color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)',
+                }}
+              >
+                <span className="material-symbols-rounded text-[22px]">summarize</span>
               </div>
               <div className="min-w-0">
                 <h2 className="font-title text-[16px] font-bold oneui-text-primary">

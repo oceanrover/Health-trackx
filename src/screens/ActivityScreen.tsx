@@ -210,13 +210,13 @@ export function ActivityScreen() {
                   key={w.type}
                   type="button"
                   onClick={() => startWorkout(w.type)}
-                  className="pebble-spring rounded-[22px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-1.5 hover:bg-[var(--bg-hover)] min-h-[124px] justify-center"
+                  className="pebble-spring rounded-[20px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-1.5 hover:bg-[var(--bg-hover)] min-h-[124px] justify-center"
                 >
                   <span
-                    className="w-11 h-11 rounded-full flex items-center justify-center text-white border border-white/35 shadow-md"
+                    className="w-11 h-11 rounded-full flex items-center justify-center"
                     style={{
-                      backgroundColor: w.color,
-                      boxShadow: '0 6px 14px -4px rgba(0, 0, 0, 0.32), inset 0 1.5px 0 rgba(255,255,255,0.45)',
+                      backgroundColor: `color-mix(in srgb, ${w.color} 15%, transparent)`,
+                      color: w.color,
                     }}
                   >
                     <span className="material-symbols-rounded text-[22px]">{w.icon}</span>
@@ -382,15 +382,14 @@ export function ActivityScreen() {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span
-                    className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 border"
+                    className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
                     style={{
-                      backgroundColor: 'color-mix(in srgb, var(--accent-primary) 16%, transparent)',
-                      borderColor: 'color-mix(in srgb, var(--accent-primary) 30%, transparent)',
+                      backgroundColor: 'color-mix(in srgb, var(--accent-primary) 14%, transparent)',
                     }}
                   >
                     <span
                       className="material-symbols-rounded text-[19px]"
-                      style={{ color: 'var(--accent-soft)' }}
+                      style={{ color: settings.theme === 'light' ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
                     >
                       {w.icon}
                     </span>

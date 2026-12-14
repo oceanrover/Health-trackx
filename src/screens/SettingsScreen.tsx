@@ -58,10 +58,10 @@ function IosRowIcon({ icon, color }: { icon: string; color: string }) {
   return (
     <span
       aria-hidden="true"
-      className="ios-plate-icon w-[30px] h-[30px] rounded-[9px] flex items-center justify-center text-white shrink-0 border border-white/25"
+      className="ios-plate-icon w-[30px] h-[30px] rounded-[8px] flex items-center justify-center text-white shrink-0"
       style={{
-        background: `linear-gradient(180deg, color-mix(in srgb, #ffffff 18%, ${color}) 0%, ${color} 100%)`,
-        boxShadow: '0 3px 10px -3px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,0.4)',
+        backgroundColor: color,
+        boxShadow: '0 1px 4px rgba(0, 0, 0, 0.14)',
       }}
     >
       <span className="material-symbols-rounded text-[17px]">{icon}</span>

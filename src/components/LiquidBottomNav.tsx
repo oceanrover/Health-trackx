@@ -116,26 +116,6 @@ export function LiquidBottomNav() {
         aria-label="Primary navigation"
         className="oneui-dock rounded-full p-1.5 select-none touch-pan-y relative overflow-hidden"
       >
-        {/* Specular top rim catchlight */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 top-0 h-px opacity-85"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.68) 50%, transparent 100%)',
-          }}
-        />
-
-        {/* Subtle inner bottom glass edge */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-8 bottom-0 h-px opacity-45"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.38) 50%, transparent 100%)',
-          }}
-        />
-
         <div
           ref={trackRef}
           onPointerDown={handlePointerDown}
@@ -144,7 +124,7 @@ export function LiquidBottomNav() {
           onPointerCancel={() => finishGesture()}
           className="relative grid grid-cols-4 items-center"
         >
-          {/* Floating Liquid Glass / Pure Water Refractive Droplet Lens */}
+          {/* Calm iOS Floating Capsule Indicator */}
           <motion.div
             aria-hidden="true"
             animate={{
@@ -156,40 +136,17 @@ export function LiquidBottomNav() {
             className="absolute inset-y-0 left-0 w-1/4 p-0.5 pointer-events-none will-change-transform"
           >
             <div
-              className="w-full h-full rounded-full relative overflow-hidden"
+              className="w-full h-full rounded-full"
               style={{
                 background: isPureWater
-                  ? 'linear-gradient(155deg, color-mix(in srgb, #ffffff 34%, var(--accent-primary)) 0%, color-mix(in srgb, var(--accent-primary) 82%, transparent) 52%, color-mix(in srgb, var(--accent-secondary) 88%, transparent) 100%)'
-                  : 'linear-gradient(148deg, color-mix(in srgb, #ffffff 24%, var(--accent-primary)) 0%, var(--accent-primary) 54%, var(--accent-secondary) 100%)',
-                border: isPureWater
-                  ? '1px solid rgba(255, 255, 255, 0.56)'
-                  : '1px solid rgba(255, 255, 255, 0.44)',
-                boxShadow:
-                  '0 7px 18px -5px rgba(0, 0, 0, 0.34), inset 0 1.5px 0 rgba(255, 255, 255, 0.62)',
+                  ? 'color-mix(in srgb, var(--accent-primary) 86%, var(--accent-secondary) 14%)'
+                  : isAquaMirror
+                  ? 'color-mix(in srgb, var(--accent-primary) 90%, #ffffff 10%)'
+                  : 'var(--accent-primary)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                boxShadow: '0 2px 10px -3px rgba(0, 0, 0, 0.28)',
               }}
-            >
-              {/* Curved upper glass / water dome specular catchlight */}
-              <div
-                className="pointer-events-none absolute inset-x-2 top-[2px] h-[44%] rounded-full"
-                style={{
-                  background: isAquaMirror
-                    ? 'linear-gradient(180deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.06) 100%)'
-                    : isPureWater
-                    ? 'linear-gradient(180deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0.04) 100%)'
-                    : 'linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 100%)',
-                }}
-              />
-
-              {/* Bottom meniscus caustic refraction edge */}
-              <div
-                className="pointer-events-none absolute inset-x-3 bottom-[2px] h-[2.5px] rounded-full"
-                style={{
-                  background: isPureWater || isAquaMirror
-                    ? 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.58) 50%, transparent 100%)'
-                    : 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.34) 50%, transparent 100%)',
-                }}
-              />
-            </div>
+            />
           </motion.div>
 
           {NAV_ITEMS.map((item) => {
