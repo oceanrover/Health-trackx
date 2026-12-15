@@ -38,7 +38,7 @@
 
   --glass-dock-bg: rgba(15, 22, 38, 0.85);
   --glass-sheet-bg: rgba(13, 19, 34, 0.92);
-  --glass-sticky-bg: rgba(8, 13, 24, 0.86);
+  --glass-sticky-bg: rgba(8, 13, 24, 0.92);
   --glass-segment-bg: rgba(255, 255, 255, 0.06);
   --glass-segment-thumb: linear-gradient(
     180deg,
@@ -75,7 +75,7 @@
   --bg-canvas: #020307;
   --glass-base-rgb: 14, 16, 22;
   --glass-sheet-bg: rgba(8, 10, 15, 0.94);
-  --glass-sticky-bg: rgba(2, 3, 7, 0.9);
+  --glass-sticky-bg: rgba(2, 3, 7, 0.94);
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
 }
@@ -86,7 +86,7 @@
   --glass-base-rgb: 255, 255, 255;
   --glass-dock-bg: rgba(255, 255, 255, 0.9);
   --glass-sheet-bg: rgba(252, 253, 255, 0.95);
-  --glass-sticky-bg: rgba(240, 245, 253, 0.9);
+  --glass-sticky-bg: rgba(240, 245, 253, 0.94);
   --glass-segment-bg: rgba(15, 23, 42, 0.06);
   --glass-segment-thumb: linear-gradient(
     180deg,
@@ -205,16 +205,14 @@
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     border-radius: var(--card-radius);
     border: 0;
+    contain: layout style;
     box-shadow:
       inset 0 1px 0 var(--glass-top-refraction),
       var(--glass-ambient-shadow);
     transition:
-      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      backdrop-filter 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      -webkit-backdrop-filter 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-radius 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease,
+      opacity 160ms ease;
   }
 
   .ios-glass-card::before,
@@ -270,6 +268,7 @@
     background-image: var(--glass-sheen);
     backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(200%);
     -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(200%);
+    transform: translateZ(0);
     box-shadow:
       inset 0 1px 0 var(--glass-top-refraction),
       0 20px 44px -12px rgba(0, 0, 0, 0.56);
@@ -283,8 +282,8 @@
 
   .ios-sticky-header {
     background-color: var(--glass-sticky-bg);
-    backdrop-filter: blur(30px) saturate(195%);
-    -webkit-backdrop-filter: blur(30px) saturate(195%);
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
     border-bottom: 1px solid var(--border-hairline);
   }
 
@@ -399,18 +398,19 @@
   /* Liquid Hydration Wave Animation */
   @keyframes waterWaveDrift {
     0% {
-      transform: translateX(0);
+      transform: translate3d(0, 0, 0);
     }
     50% {
-      transform: translateX(-25%);
+      transform: translate3d(-25%, 0, 0);
     }
     100% {
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 0, 0);
     }
   }
 
   .water-wave-animate {
     animation: waterWaveDrift 7s linear infinite;
+    will-change: transform;
   }
 
   @keyframes meshFloatSlow {
@@ -424,6 +424,7 @@
 
   .ambient-mesh-orb {
     animation: meshFloatSlow 18s ease-in-out infinite;
+    will-change: transform;
   }
 
   @keyframes studioOrbFloat {
@@ -437,24 +438,26 @@
 
   .studio-orb-float {
     animation: studioOrbFloat 7.5s ease-in-out infinite;
+    will-change: transform;
   }
 
   @keyframes studioShimmerSweep {
     0% {
-      transform: translateX(-130%) skewX(-18deg);
+      transform: translate3d(-130%, 0, 0) skewX(-18deg);
       opacity: 0;
     }
     25% {
       opacity: 0.75;
     }
     100% {
-      transform: translateX(230%) skewX(-18deg);
+      transform: translate3d(230%, 0, 0) skewX(-18deg);
       opacity: 0;
     }
   }
 
   .studio-shimmer-sweep {
     animation: studioShimmerSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
   }
 
   .material-symbols-rounded,

@@ -708,26 +708,26 @@ export function SettingsScreen() {
                 background: isLight ? '#E7EFFC' : '#060B16',
               }}
             >
-              {/* Animated ambient mesh orbs inside preview */}
+              {/* Animated ambient mesh orbs inside preview (multi-stop gradient avoids blur-2xl pass) */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute -left-8 -top-10 w-44 h-44 rounded-full blur-2xl ${
+                className={`pointer-events-none absolute -left-8 -top-10 w-44 h-44 rounded-full ${
                   settings.ambientGlow && !settings.reduceMotion ? 'studio-orb-float' : ''
                 }`}
                 style={{
                   opacity: settings.ambientGlow ? (isLight ? 0.42 : 0.56) : 0,
-                  background: `radial-gradient(circle, ${activeAccent.tokens.primary}, transparent 72%)`,
+                  background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, color-mix(in srgb, ${activeAccent.tokens.primary} 28%, transparent) 44%, transparent 72%)`,
                 }}
               />
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute -right-8 -bottom-10 w-44 h-44 rounded-full blur-2xl ${
+                className={`pointer-events-none absolute -right-8 -bottom-10 w-44 h-44 rounded-full ${
                   settings.ambientGlow && !settings.reduceMotion ? 'studio-orb-float' : ''
                 }`}
                 style={{
                   opacity: settings.ambientGlow ? (isLight ? 0.36 : 0.48) : 0,
                   animationDelay: '-3.6s',
-                  background: `radial-gradient(circle, ${activeAccent.tokens.secondary}, transparent 72%)`,
+                  background: `radial-gradient(circle, ${activeAccent.tokens.secondary} 0%, color-mix(in srgb, ${activeAccent.tokens.secondary} 26%, transparent) 44%, transparent 72%)`,
                 }}
               />
 
@@ -818,15 +818,16 @@ export function SettingsScreen() {
                     <div className="w-36 max-w-full h-1.5 rounded-full oneui-subsurface overflow-hidden mt-1.5">
                       <motion.div
                         key={`bar-${previewPulseKey}`}
-                        initial={settings.reduceMotion ? { width: '74%' } : { width: '18%' }}
-                        animate={{ width: '74%' }}
+                        initial={settings.reduceMotion ? { scaleX: 1 } : { scaleX: 0.24 }}
+                        animate={{ scaleX: 1 }}
                         transition={getMotionSpring(
                           settings.motionEffects,
                           'default',
                           settings.reduceMotion
                         )}
-                        className="h-full rounded-full"
+                        className="h-full w-[74%] rounded-full"
                         style={{
+                          transformOrigin: 'left center',
                           background: `linear-gradient(90deg, ${activeAccent.tokens.primary}, ${activeAccent.tokens.secondary})`,
                         }}
                       />

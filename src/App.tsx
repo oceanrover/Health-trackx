@@ -76,8 +76,8 @@ function AppRoot() {
   const tabTransition = settings.reduceMotion
     ? { duration: 0.01 }
     : settings.motionEffects.bounce
-    ? { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const }
-    : { duration: 0.14, ease: [0.22, 1, 0.36, 1] as const };
+    ? { duration: 0.18, ease: [0.22, 1, 0.36, 1] as const }
+    : { duration: 0.12, ease: [0.22, 1, 0.36, 1] as const };
 
   return (
     <MotionConfig reducedMotion={settings.reduceMotion ? 'always' : 'user'}>
@@ -103,7 +103,7 @@ function AppRoot() {
               initial={settings.reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{
-                duration: settings.reduceMotion ? 0.01 : 0.32,
+                duration: settings.reduceMotion ? 0.01 : 0.24,
                 ease: [0.22, 1, 0.36, 1],
               }}
             >
@@ -116,9 +116,10 @@ function AppRoot() {
                   <AppShell>
                     <motion.div
                       key={activeTab}
-                      initial={settings.reduceMotion ? false : { opacity: 0, y: 6 }}
+                      initial={settings.reduceMotion ? false : { opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={tabTransition}
+                      style={{ willChange: 'transform, opacity' }}
                     >
                       {activeTab === 'home' && <HomeScreen />}
                       {activeTab === 'activity' && <ActivityScreen />}

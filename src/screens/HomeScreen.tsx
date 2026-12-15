@@ -218,9 +218,10 @@ export function HomeScreen() {
                     </div>
                     <div className="h-2 rounded-full oneui-subsurface overflow-hidden">
                       <div
-                        className="h-full rounded-full transition-all duration-500"
+                        className="h-full w-full rounded-full transition-transform duration-300 ease-out"
                         style={{
-                          width: `${Math.min(100, Math.round((currentDay.stepsCount / Math.max(1, targets.steps)) * 100))}%`,
+                          transformOrigin: 'left center',
+                          transform: `scaleX(${Math.min(1, currentDay.stepsCount / Math.max(1, targets.steps))})`,
                           background: 'linear-gradient(90deg, var(--accent-primary), var(--accent-secondary))',
                         }}
                       />
@@ -243,9 +244,10 @@ export function HomeScreen() {
                     </div>
                     <div className="h-2 rounded-full oneui-subsurface overflow-hidden">
                       <div
-                        className="h-full rounded-full transition-all duration-500"
+                        className="h-full w-full rounded-full transition-transform duration-300 ease-out"
                         style={{
-                          width: `${Math.min(100, Math.round((stepsCaloriesKcal / Math.max(1, caloriesTarget)) * 100))}%`,
+                          transformOrigin: 'left center',
+                          transform: `scaleX(${Math.min(1, stepsCaloriesKcal / Math.max(1, caloriesTarget))})`,
                           background: 'linear-gradient(90deg, #FF375F, #FF7A59)',
                         }}
                       />
@@ -266,9 +268,10 @@ export function HomeScreen() {
                     </div>
                     <div className="h-2 rounded-full oneui-subsurface overflow-hidden">
                       <div
-                        className="h-full rounded-full transition-all duration-500"
+                        className="h-full w-full rounded-full transition-transform duration-300 ease-out"
                         style={{
-                          width: `${Math.min(100, Math.round((activeMinutesToday / activeTarget) * 100))}%`,
+                          transformOrigin: 'left center',
+                          transform: `scaleX(${Math.min(1, activeMinutesToday / Math.max(1, activeTarget))})`,
                           background: 'linear-gradient(90deg, #30D158, #A3E635)',
                         }}
                       />
@@ -395,7 +398,7 @@ export function HomeScreen() {
             {/* Animated Liquid Water-Fill Level Indicator */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 transition-all duration-700 ease-out overflow-hidden rounded-b-[inherit]"
+              className="pointer-events-none absolute inset-x-0 bottom-0 transition-[height] duration-500 ease-out overflow-hidden rounded-b-[inherit]"
               style={{ height: `${waterVisualHeight}%`, zIndex: 0 }}
             >
               <svg
@@ -450,9 +453,9 @@ export function HomeScreen() {
               <button
                 type="button"
                 onClick={() => logWater(250)}
-                className="pebble-spring min-h-[38px] rounded-full text-[11px] font-bold whitespace-nowrap border backdrop-blur-md tabular-nums"
+                className="pebble-spring min-h-[38px] rounded-full text-[11px] font-bold whitespace-nowrap border tabular-nums"
                 style={{
-                  backgroundColor: 'rgba(56, 189, 248, 0.18)',
+                  backgroundColor: 'rgba(56, 189, 248, 0.2)',
                   borderColor: 'rgba(56, 189, 248, 0.34)',
                   color: waterColor,
                 }}
@@ -462,9 +465,9 @@ export function HomeScreen() {
               <button
                 type="button"
                 onClick={() => logWater(500)}
-                className="pebble-spring min-h-[38px] rounded-full text-[11px] font-bold whitespace-nowrap border backdrop-blur-md tabular-nums"
+                className="pebble-spring min-h-[38px] rounded-full text-[11px] font-bold whitespace-nowrap border tabular-nums"
                 style={{
-                  backgroundColor: 'rgba(56, 189, 248, 0.24)',
+                  backgroundColor: 'rgba(56, 189, 248, 0.26)',
                   borderColor: 'rgba(56, 189, 248, 0.42)',
                   color: waterColor,
                 }}
@@ -758,17 +761,19 @@ export function HomeScreen() {
                     </span>
                     <div className="w-full max-w-[24px] h-16 rounded-full oneui-subsurface flex items-end overflow-hidden p-0.5">
                       <motion.div
-                        initial={settings.reduceMotion ? false : { height: 0 }}
-                        animate={{ height: `${pct}%` }}
+                        initial={settings.reduceMotion ? false : { scaleY: 0 }}
+                        animate={{ scaleY: 1 }}
                         transition={
                           settings.reduceMotion
                             ? { duration: 0.01 }
                             : settings.motionEffects.bounce
-                            ? { type: 'spring', stiffness: 360, damping: 20 }
-                            : { duration: 0.35, ease: [0.16, 1, 0.3, 1] }
+                            ? { type: 'spring', stiffness: 360, damping: 22 }
+                            : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
                         }
                         className="w-full rounded-full"
                         style={{
+                          height: `${pct}%`,
+                          transformOrigin: 'bottom center',
                           background: metGoal
                             ? 'linear-gradient(180deg, #30D158, #22C55E)'
                             : isSelected
@@ -803,7 +808,7 @@ export function HomeScreen() {
         {visibleCards.map((card, idx) => (
           <RevealOnScroll
             key={card.id}
-            delayMs={settings.reduceMotion ? 0 : Math.min(idx * 35, 180)}
+            delayMs={settings.reduceMotion ? 0 : Math.min(idx * 18, 72)}
             className={getGridSpanClass(card.id)}
           >
             {renderCard(card.id)}

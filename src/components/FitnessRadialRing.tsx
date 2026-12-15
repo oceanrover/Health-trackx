@@ -85,13 +85,6 @@ export function FitnessRadialRing({
               <stop offset="100%" stopColor={ring.cEnd} />
             </linearGradient>
           ))}
-          <filter id={`ring-glow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="3.2" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
         </defs>
 
         {rings.map((ring) => {
@@ -108,6 +101,23 @@ export function FitnessRadialRing({
                 stroke={ring.track}
                 strokeWidth={ring.stroke}
               />
+              {/* Lightweight vector halo instead of expensive SVG feGaussianBlur */}
+              {ring.id === 'steps' && !isLight && ring.ratio > 0 && (
+                <motion.circle
+                  cx="106"
+                  cy="106"
+                  r={ring.r}
+                  fill="none"
+                  stroke={`url(#${ring.gradId})`}
+                  strokeWidth={ring.stroke + 5}
+                  strokeOpacity={0.16}
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  initial={reduceMotion ? false : { strokeDashoffset: circumference }}
+                  animate={{ strokeDashoffset: dashOffset }}
+                  transition={transitionSpec}
+                />
+              )}
               {/* Specular Filled Arc */}
               {ring.ratio > 0 && (
                 <motion.circle
@@ -122,7 +132,6 @@ export function FitnessRadialRing({
                   initial={reduceMotion ? false : { strokeDashoffset: circumference }}
                   animate={{ strokeDashoffset: dashOffset }}
                   transition={transitionSpec}
-                  filter={ring.id === 'steps' && !isLight ? `url(#ring-glow-${uid})` : undefined}
                 />
               )}
             </g>

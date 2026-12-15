@@ -18,13 +18,14 @@ export function RevealOnScroll({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.24,
-        delay: Math.min(delayMs, 240) / 1000,
+        duration: 0.16,
+        delay: Math.min(delayMs, 75) / 1000,
         ease: [0.22, 1, 0.36, 1],
       }}
+      style={{ willChange: 'transform, opacity' }}
       className={className}
     >
       {children}

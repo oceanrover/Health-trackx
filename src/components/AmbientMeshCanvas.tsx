@@ -87,32 +87,35 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = ({
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-colors duration-700"
       style={{ background: baseGradient }}
     >
-      {/* Primary organic atmospheric bloom */}
+      {/* Primary organic atmospheric bloom (multi-stop gradient avoids heavy GPU Gaussian blur) */}
       <div
-        className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -left-[18%] -top-[12%] h-[62vw] max-h-[540px] w-[62vw] max-w-[540px] rounded-full blur-[90px] transition-all duration-1000`}
+        className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -left-[18%] -top-[12%] h-[62vw] max-h-[540px] w-[62vw] max-w-[540px] rounded-full transition-opacity duration-500`}
         style={{
           opacity: orbOpacity,
-          background: `radial-gradient(circle at 40% 40%, ${palette.primary}, color-mix(in srgb, var(--accent-primary) 16%, transparent) 55%, transparent 75%)`,
+          willChange: reduceMotion ? undefined : 'transform',
+          background: `radial-gradient(circle at 42% 42%, ${palette.primary} 0%, color-mix(in srgb, var(--accent-primary) 16%, transparent) 38%, color-mix(in srgb, var(--accent-primary) 6%, transparent) 60%, transparent 76%)`,
         }}
       />
 
       {/* Secondary counterweight bloom */}
       <div
-        className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -right-[14%] top-[22%] h-[54vw] max-h-[480px] w-[54vw] max-w-[480px] rounded-full blur-[95px] transition-all duration-1000`}
+        className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -right-[14%] top-[22%] h-[54vw] max-h-[480px] w-[54vw] max-w-[480px] rounded-full transition-opacity duration-500`}
         style={{
           opacity: orbOpacity,
           animationDelay: '-6s',
-          background: `radial-gradient(circle at 55% 45%, ${palette.secondary}, color-mix(in srgb, var(--accent-secondary) 14%, transparent) 58%, transparent 78%)`,
+          willChange: reduceMotion ? undefined : 'transform',
+          background: `radial-gradient(circle at 55% 45%, ${palette.secondary} 0%, color-mix(in srgb, var(--accent-secondary) 14%, transparent) 40%, color-mix(in srgb, var(--accent-secondary) 5%, transparent) 62%, transparent 78%)`,
         }}
       />
 
       {/* Lower horizon bloom so floating glass dock catches subtle depth */}
       <div
-        className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute bottom-[-16%] left-[18%] h-[48vw] max-h-[420px] w-[66vw] max-w-[620px] rounded-full blur-[100px] transition-all duration-1000`}
+        className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute bottom-[-16%] left-[18%] h-[48vw] max-h-[420px] w-[66vw] max-w-[620px] rounded-full transition-opacity duration-500`}
         style={{
           opacity: orbOpacity * 0.8,
           animationDelay: '-11s',
-          background: `radial-gradient(circle at 50% 50%, ${palette.tertiary}, transparent 74%)`,
+          willChange: reduceMotion ? undefined : 'transform',
+          background: `radial-gradient(circle at 50% 50%, ${palette.tertiary} 0%, color-mix(in srgb, var(--accent-soft) 10%, transparent) 44%, transparent 74%)`,
         }}
       />
     </div>

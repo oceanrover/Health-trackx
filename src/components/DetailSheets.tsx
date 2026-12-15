@@ -110,6 +110,18 @@ const FONT_SCALE_OPTIONS: { id: FontScaleMode; label: string }[] = [
 ];
 
 export function DetailSheets() {
+  const { activeSheet } = useHealth();
+
+  return (
+    <AnimatePresence>
+      {activeSheet && (
+        <DetailSheetModal key="detail-sheet-backdrop" />
+      )}
+    </AnimatePresence>
+  );
+}
+
+function DetailSheetModal() {
   const {
     activeSheet,
     setActiveSheet,
@@ -202,38 +214,45 @@ export function DetailSheets() {
   };
 
   const reportDays = reportRange === 'week' ? weekDays : monthDays;
-  const totalReportSteps = reportDays.reduce((s, d) => s + d.stepsCount, 0);
-  const totalReportDist = reportDays.reduce(
-    (s, d) =>
-      s +
-      Math.max(
-        d.sensorDistanceKm,
-        calculateStepDistanceKm(d.stepsCount, profile.heightCm, profile.gender)
-      ),
-    0
-  );
-  const sleepLoggedDays = reportDays.filter((d) => d.sleepMins > 0);
-  const avgReportSleepMins =
-    sleepLoggedDays.length > 0
-      ? Math.round(
-          sleepLoggedDays.reduce((s, d) => s + d.sleepMins, 0) /
-            sleepLoggedDays.length
-        )
-      : 0;
-  const totalWorkoutsCount = reportDays.reduce((s, d) => s + d.workouts.length, 0);
+  const { totalReportSteps, totalReportDist, avgReportSleepMins, totalWorkoutsCount } = useMemo(() => {
+    if (activeSheet !== 'reports') {
+      return { totalReportSteps: 0, totalReportDist: 0, avgReportSleepMins: 0, totalWorkoutsCount: 0 };
+    }
+    const steps = reportDays.reduce((s, d) => s + d.stepsCount, 0);
+    const dist = reportDays.reduce(
+      (s, d) =>
+        s +
+        Math.max(
+          d.sensorDistanceKm,
+          calculateStepDistanceKm(d.stepsCount, profile.heightCm, profile.gender)
+        ),
+      0
+    );
+    const sleepLogged = reportDays.filter((d) => d.sleepMins > 0);
+    const avgSleep =
+      sleepLogged.length > 0
+        ? Math.round(sleepLogged.reduce((s, d) => s + d.sleepMins, 0) / sleepLogged.length)
+        : 0;
+    const workouts = reportDays.reduce((s, d) => s + d.workouts.length, 0);
+    return {
+      totalReportSteps: steps,
+      totalReportDist: dist,
+      avgReportSleepMins: avgSleep,
+      totalWorkoutsCount: workouts,
+    };
+  }, [activeSheet, reportDays, profile.heightCm, profile.gender]);
+
+  if (!activeSheet) return null;
 
   return (
-    <AnimatePresence>
-      {activeSheet && (
-        <motion.div
-          key="detail-sheet-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={() => setActiveSheet(null)}
-          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/65 backdrop-blur-md p-0 md:p-4"
-        >
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.16 }}
+      onClick={() => setActiveSheet(null)}
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/72 p-0 md:p-4"
+    >
           <motion.div
             key={`sheet-${activeSheet}`}
             role="dialog"
@@ -740,7 +759,7 @@ export function DetailSheets() {
                   </div>
                   <div className="w-full h-2.5 rounded-full oneui-card overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#32B5F9] transition-all duration-300"
+                      className="h-full rounded-full bg-[#32B5F9] transition-[width] duration-300"
                       style={{
                         width: `${Math.min(
                           100,
@@ -1553,7 +1572,5 @@ export function DetailSheets() {
             )}
           </motion.div>
         </motion.div>
-      )}
-    </AnimatePresence>
   );
 }

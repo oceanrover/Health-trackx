@@ -152,30 +152,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Frosted Sticky Translucent Header Bar (Title + Avatar Pill + 7-Day Circular Strip) */}
         <header
-          className={`sticky top-0 z-30 w-full transition-all duration-300 ${
+          className={`sticky top-0 z-30 w-full transition-[background-color,border-color,box-shadow] duration-200 ${
             isScrolled
               ? 'ios-sticky-header shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)]'
               : 'bg-transparent border-b border-transparent'
           }`}
         >
           <div className="w-full max-w-[460px] md:max-w-4xl lg:max-w-5xl mx-auto px-4 md:px-6">
-            {/* Top Bar: Collapsible iOS Navigation Title + Status / Avatar Pill */}
-            <div
-              className={`flex items-center justify-between gap-3 transition-all duration-200 ${
-                isScrolled ? 'h-[50px]' : 'h-[58px] pt-1'
-              }`}
-            >
+            {/* Top Bar: Stable iOS Navigation Title + Status / Avatar Pill */}
+            <div className="flex items-center justify-between gap-3 h-[58px] pt-1">
               <div className="min-w-0 flex flex-col justify-center">
-                {!isScrolled && (
-                  <span className="ios-micro-label oneui-text-secondary leading-none mb-1 truncate whitespace-nowrap block">
-                    {getGreeting()}, {profile.firstName}
-                  </span>
-                )}
-                <h1
-                  className={`ios-display-title font-extrabold oneui-text-primary leading-none truncate transition-all duration-200 ${
-                    isScrolled ? 'text-[20px] md:text-[22px]' : 'text-[25px] sm:text-[26px] md:text-[30px]'
-                  }`}
-                >
+                <span className="ios-micro-label oneui-text-secondary leading-none mb-1 truncate whitespace-nowrap block">
+                  {getGreeting()}, {profile.firstName}
+                </span>
+                <h1 className="ios-display-title font-extrabold oneui-text-primary leading-none truncate text-[24px] sm:text-[26px] md:text-[28px]">
                   {activeTab === 'profile' ? (
                     <>
                       <span className="sm:hidden">Profile</span>
