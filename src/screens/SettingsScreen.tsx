@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CustomFirebaseSheet } from '../components/CustomFirebaseSheet';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 import { useAppUpdater } from '../hooks/useAppUpdater';
 import { useHealth } from '../hooks/useHealth';
@@ -90,7 +89,6 @@ export function SettingsScreen() {
     cloudSyncing,
     cloudError,
     lastCloudSyncAt,
-    activeFirebaseSummary,
     signInGoogle,
     signOutAccount,
     syncNowToCloud,
@@ -136,7 +134,6 @@ export function SettingsScreen() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authCancelled, setAuthCancelled] = useState(false);
   const [copiedSha1, setCopiedSha1] = useState(false);
-  const [firebaseSheetOpen, setFirebaseSheetOpen] = useState(false);
   const [hexDraft, setHexDraft] = useState<string>(
     () =>
       settings.customAccentHex ||
@@ -442,49 +439,10 @@ export function SettingsScreen() {
                       </div>
                     )}
 
-                    {!authCancelled && (
-                      <div className="flex items-center justify-between gap-2 pt-0.5">
-                        <span className="text-[11px] oneui-text-secondary truncate">
-                          Project: <span className="font-mono">{activeFirebaseSummary.projectId}</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setFirebaseSheetOpen(true)}
-                          className="pebble-spring shrink-0 px-3 py-1 rounded-full oneui-subsurface text-[11px] font-semibold whitespace-nowrap"
-                          style={{ color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
-                        >
-                          Configure Firebase
-                        </button>
-                      </div>
-                    )}
                   </div>
                 )}
-
-                <div className="px-4 py-3 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[12px] font-semibold oneui-text-primary">Firebase Project</p>
-                    <p className="font-mono text-[11px] oneui-text-secondary truncate">
-                      {activeFirebaseSummary.projectId} ·{' '}
-                      {activeFirebaseSummary.isCustom ? 'Custom config' : 'AI Studio default'}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setFirebaseSheetOpen(true)}
-                    className="pebble-spring min-h-[36px] px-3.5 rounded-full oneui-subsurface text-[12px] font-semibold shrink-0 whitespace-nowrap"
-                    style={{ color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
-                  >
-                    Configure
-                  </button>
-                </div>
               </section>
             </RevealOnScroll>
-
-            <CustomFirebaseSheet
-              open={firebaseSheetOpen}
-              onClose={() => setFirebaseSheetOpen(false)}
-              fallbackSha1={parsedCloudError.sha1}
-            />
 
             <SectionTitle title="Personal Details & Metrics" />
             <section className="ios-glass-card divide-y oneui-divider overflow-hidden">

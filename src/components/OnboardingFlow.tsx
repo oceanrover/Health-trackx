@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useHealth } from '../hooks/useHealth';
 import type { DailyTargets, GenderOption } from '../types/health';
+import { BrandIcon } from './BrandIcon';
 
 const GENDER_OPTIONS: { id: GenderOption; label: string }[] = [
   { id: 'female', label: 'Female' },
@@ -78,9 +79,12 @@ export function OnboardingFlow() {
   return (
     <div className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col justify-between px-4 py-6 md:px-10 md:py-10 overflow-x-hidden">
       <header className="w-full max-w-[440px] md:max-w-xl mx-auto flex items-center justify-between gap-4">
-        <span className="font-display text-[17px] font-bold tracking-tight oneui-text-primary whitespace-nowrap">
-          Aether Health
-        </span>
+        <div className="flex items-center gap-2">
+          <BrandIcon size={28} className="shrink-0" />
+          <span className="font-display text-[17px] font-bold tracking-tight oneui-text-primary whitespace-nowrap">
+            Aether Health
+          </span>
+        </div>
 
         {/* Thin continuous progress track */}
         <div

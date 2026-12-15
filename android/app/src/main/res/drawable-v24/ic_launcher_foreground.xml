@@ -1,34 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportHeight="108"
-    android:viewportWidth="108">
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Frosted outer glass disc halo (safe zone radius 31) -->
     <path
-        android:fillType="evenOdd"
-        android:pathData="M32,64C32,64 38.39,52.99 44.13,50.95C51.37,48.37 70.14,49.57 70.14,49.57L108.26,87.69L108,109.01L75.97,107.97L32,64Z"
-        android:strokeColor="#00000000"
-        android:strokeWidth="1">
-        <aapt:attr name="android:fillColor">
+        android:pathData="M54,23A31,31 0 1,1 53.99,23Z"
+        android:fillColor="#0DFFFFFF"
+        android:strokeColor="#28FFFFFF"
+        android:strokeWidth="0.9" />
+
+    <!-- Subtle circular tracks -->
+    <path
+        android:pathData="M54,28A26,26 0 1,1 53.99,28Z"
+        android:strokeColor="#1AFFFFFF"
+        android:strokeWidth="3.2" />
+    <path
+        android:pathData="M54,32.7A21.3,21.3 0 1,1 53.99,32.7Z"
+        android:strokeColor="#17FFFFFF"
+        android:strokeWidth="3.2" />
+    <path
+        android:pathData="M54,37.4A16.6,16.6 0 1,1 53.99,37.4Z"
+        android:strokeColor="#14FFFFFF"
+        android:strokeWidth="3.2" />
+
+    <!-- Outer Electric Blue Arc (86%) -->
+    <path
+        android:pathData="M54,28A26,26 0 1,1 34,37.5"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
             <gradient
-                android:endX="78.5885"
-                android:endY="90.9159"
-                android:startX="48.7653"
-                android:startY="61.0927"
-                android:type="linear">
-                <item
-                    android:color="#44000000"
-                    android:offset="0.0" />
-                <item
-                    android:color="#00000000"
-                    android:offset="1.0" />
-            </gradient>
+                android:type="linear"
+                android:startX="28"
+                android:startY="28"
+                android:endX="80"
+                android:endY="80"
+                android:startColor="#0A84FF"
+                android:endColor="#38BDF8" />
         </aapt:attr>
     </path>
+
+    <!-- Middle Coral Pulse Arc (78%) -->
     <path
-        android:fillColor="#FFFFFF"
-        android:fillType="nonZero"
-        android:pathData="M66.94,46.02L66.94,46.02C72.44,50.07 76,56.61 76,64L32,64C32,56.61 35.56,50.11 40.98,46.06L36.18,41.19C35.45,40.45 35.45,39.3 36.18,38.56C36.91,37.81 38.05,37.81 38.78,38.56L44.25,44.05C47.18,42.57 50.48,41.71 54,41.71C57.48,41.71 60.78,42.57 63.68,44.05L69.11,38.56C69.84,37.81 70.98,37.81 71.71,38.56C72.44,39.3 72.44,40.45 71.71,41.19L66.94,46.02ZM62.94,56.92C64.08,56.92 65,56.01 65,54.88C65,53.76 64.08,52.85 62.94,52.85C61.8,52.85 60.88,53.76 60.88,54.88C60.88,56.01 61.8,56.92 62.94,56.92ZM45.06,56.92C46.2,56.92 47.13,56.01 47.13,54.88C47.13,53.76 46.2,52.85 45.06,52.85C43.92,52.85 43,53.76 43,54.88C43,56.01 43.92,56.92 45.06,56.92Z"
-        android:strokeColor="#00000000"
-        android:strokeWidth="1" />
+        android:pathData="M54,32.7A21.3,21.3 0 1,1 33.1,50"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="32"
+                android:startY="32"
+                android:endX="76"
+                android:endY="76"
+                android:startColor="#FF375F"
+                android:endColor="#FF7A59" />
+        </aapt:attr>
+    </path>
+
+    <!-- Inner Volt Green Arc (82%) -->
+    <path
+        android:pathData="M54,37.4A16.6,16.6 0 1,1 39,47"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="37"
+                android:startY="37"
+                android:endX="71"
+                android:endY="71"
+                android:startColor="#30D158"
+                android:endColor="#34D399" />
+        </aapt:attr>
+    </path>
+
+    <!-- Center Dark Frosted Droplet Sphere (r=12) -->
+    <path
+        android:pathData="M54,42A12,12 0 1,1 53.99,42Z"
+        android:fillColor="#DE0B1429" />
+
+    <!-- Rising Water Wave inside Center Sphere -->
+    <path android:pathData="M42.2,52.8 C46.2,50.5 50.2,55.1 54,52.8 C57.8,50.5 61.8,55.1 65.8,52.8 A12,12 0 0,1 42.2,52.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="50"
+                android:endX="54"
+                android:endY="66"
+                android:startColor="#E038BDF8"
+                android:endColor="#F50A84FF" />
+        </aapt:attr>
+    </path>
+
+    <!-- Inner Specular Crescent & Hairline Rim -->
+    <path
+        android:pathData="M54,42A12,12 0 1,1 53.99,42Z"
+        android:strokeColor="#3DFFFFFF"
+        android:strokeWidth="0.7" />
+
+    <!-- Crisp ECG Pulse Path -->
+    <path
+        android:pathData="M44.5,54.6H49.1L51.3,49.4L53.8,58.1L56.2,51.2L58.4,54.6H63.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

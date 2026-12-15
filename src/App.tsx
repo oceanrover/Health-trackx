@@ -89,35 +89,52 @@ function AppRoot() {
         reduceMotion={settings.reduceMotion}
       />
 
-      {showSplash || !isHydrated || !authReady ? (
         <AnimatePresence mode="wait">
-          <StartupSplash key="startup-splash" onComplete={() => setShowSplash(false)} />
-        </AnimatePresence>
-      ) : !authUser && !guestModeAccepted ? (
-        <GoogleStartupScreen />
-      ) : !hasCompletedSetup ? (
-        <OnboardingFlow />
-      ) : (
-        <>
-          <AppShell>
+          {showSplash || !isHydrated || !authReady ? (
+            <StartupSplash
+              key="startup-splash"
+              onComplete={() => setShowSplash(false)}
+              effectiveTheme={effectiveTheme}
+              reduceMotion={settings.reduceMotion}
+            />
+          ) : (
             <motion.div
-              key={activeTab}
-              initial={settings.reduceMotion ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={tabTransition}
+              key="app-main-stage"
+              initial={settings.reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{
+                duration: settings.reduceMotion ? 0.01 : 0.32,
+                ease: [0.22, 1, 0.36, 1],
+              }}
             >
-              {activeTab === 'home' && <HomeScreen />}
-              {activeTab === 'activity' && <ActivityScreen />}
-              {activeTab === 'insights' && <InsightsScreen />}
-              {activeTab === 'profile' && <SettingsScreen />}
-            </motion.div>
-          </AppShell>
+              {!authUser && !guestModeAccepted ? (
+                <GoogleStartupScreen />
+              ) : !hasCompletedSetup ? (
+                <OnboardingFlow />
+              ) : (
+                <>
+                  <AppShell>
+                    <motion.div
+                      key={activeTab}
+                      initial={settings.reduceMotion ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={tabTransition}
+                    >
+                      {activeTab === 'home' && <HomeScreen />}
+                      {activeTab === 'activity' && <ActivityScreen />}
+                      {activeTab === 'insights' && <InsightsScreen />}
+                      {activeTab === 'profile' && <SettingsScreen />}
+                    </motion.div>
+                  </AppShell>
 
-          <DetailSheets />
-          <ConfettiBurst />
-          <UndoToast />
-        </>
-      )}
+                  <DetailSheets />
+                  <ConfettiBurst />
+                  <UndoToast />
+                </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {!showSplash && isHydrated && <UpdateBottomSheet />}
       </AppUpdaterProvider>

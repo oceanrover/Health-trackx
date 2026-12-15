@@ -4,6 +4,7 @@ import { useHealth } from '../hooks/useHealth';
 import { useScrollSentinel } from '../hooks/useIntersectionObserver';
 import type { AppTab } from '../types/health';
 import { getMotionSpring } from '../utils/uiCustomization';
+import { BrandIcon } from './BrandIcon';
 import { LiquidBottomNav } from './LiquidBottomNav';
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: string }[] = [
@@ -61,17 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="ios-glass-card ios-glass-hero flex-1 p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 px-2 pt-1 mb-7">
-              <div className="w-10 h-10 rounded-[13px] liquid-cta flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 19.5H11L15 10L19.5 26L24 14.5L26.8 19.5H32"
-                    stroke="#ffffff"
-                    strokeWidth="2.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
+              <BrandIcon size={40} className="shrink-0 shadow-md" />
               <div className="min-w-0">
                 <h2 className="ios-display-title text-[17px] font-bold oneui-text-primary leading-tight whitespace-nowrap">
                   Aether Health

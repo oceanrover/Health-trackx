@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { useHealth } from '../hooks/useHealth';
 import { extractSha1Fingerprint } from '../services/firebase/authErrors';
+import { BrandIcon } from './BrandIcon';
 import { CustomFirebaseSheet } from './CustomFirebaseSheet';
 
 export function GoogleStartupScreen() {
@@ -44,17 +45,7 @@ export function GoogleStartupScreen() {
       {/* Minimal Header — zero pill clutter */}
       <header className="w-full max-w-[440px] md:max-w-4xl mx-auto flex items-center justify-between gap-4 relative z-10">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[11px] oneui-card flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <path
-                d="M4 17H10.5L13.5 9.5L17 22.5L20.5 13.5L23 17H28"
-                stroke="var(--accent-soft)"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
+          <BrandIcon size={32} className="shrink-0 shadow-sm" />
           <span className="font-display text-[17px] font-bold tracking-tight oneui-text-primary whitespace-nowrap">
             Aether Health
           </span>
@@ -73,17 +64,11 @@ export function GoogleStartupScreen() {
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="md:col-span-6 flex flex-col items-center md:items-start text-center md:text-left gap-3 md:gap-4"
         >
-          <div className="relative w-16 h-16 md:w-[72px] md:h-[72px] rounded-full oneui-card oneui-card-hero flex items-center justify-center">
-            <svg className="w-9 h-9" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <path
-                d="M8 34H18.5L23.5 19L30.5 45L37.5 24L42.5 34H56"
-                stroke="var(--accent-primary)"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
+          <BrandIcon
+            size={68}
+            rounded="circle"
+            className="shrink-0 shadow-lg md:w-[76px] md:h-[76px]"
+          />
 
           <div className="space-y-1.5 md:space-y-2">
             <h1 className="font-headline text-[28px] md:text-[38px] leading-[1.12] font-extrabold tracking-tight oneui-text-primary">

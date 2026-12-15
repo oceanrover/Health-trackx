@@ -7,6 +7,8 @@ import {
   DEFAULT_COLOR_PLATE,
   DEFAULT_MOTION_EFFECTS,
   DEFAULT_SURFACE_EFFECT,
+  SPLASH_DURATION_MS,
+  SPLASH_REDUCED_DURATION_MS,
   clampGlassBlurPx,
   clampGlassOpacity,
   computeGlassCssTokens,
@@ -17,6 +19,7 @@ import {
   getCardRadiusTokens,
   getMotionSpring,
   getPresetEffects,
+  getSplashDurationMs,
   normalizeHexColor,
   normalizeMotionEffects,
   resolveAccentTokens,
@@ -183,4 +186,11 @@ test('normalizeMotionEffects & reduceMotion control spring physics cleanly', () 
   );
   assert.ok(lensSwitch.scaleX > 1.12);
   assert.ok(lensSwitch.scaleY < 1);
+});
+
+test('getSplashDurationMs returns 5000ms for dynamic launch and shortened timing for reduceMotion', () => {
+  assert.equal(SPLASH_DURATION_MS, 5000);
+  assert.equal(SPLASH_REDUCED_DURATION_MS, 320);
+  assert.equal(getSplashDurationMs(false), 5000);
+  assert.equal(getSplashDurationMs(true), 320);
 });
