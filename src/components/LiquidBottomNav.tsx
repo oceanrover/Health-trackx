@@ -31,8 +31,6 @@ export function LiquidBottomNav() {
   const [travelSteps, setTravelSteps] = useState(1);
 
   const motionFx = settings.motionEffects;
-  const isPureWater = settings.surfaceEffect === 'pure_water';
-  const isAquaMirror = settings.surfaceEffect === 'aqua_mirror';
   const displayIndex = dragFraction ?? activeIndex;
 
   useEffect(() => {
@@ -40,16 +38,22 @@ export function LiquidBottomNav() {
       const steps = Math.max(1, Math.abs(activeIndex - prevIndexRef.current));
       prevIndexRef.current = activeIndex;
       setTravelSteps(steps);
-      if (!isDragging) {
+      if (!isDragging && !settings.reduceMotion) {
         setIsSwitching(true);
-        const timer = window.setTimeout(() => setIsSwitching(false), 190);
+        const timer = window.setTimeout(() => setIsSwitching(false), 200);
         return () => window.clearTimeout(timer);
       }
     }
     return undefined;
-  }, [activeIndex, isDragging]);
+  }, [activeIndex, isDragging, settings.reduceMotion]);
 
-  const lensMotion = getBottomLensMotion(motionFx, isDragging, isSwitching, travelSteps);
+  const lensMotion = getBottomLensMotion(
+    motionFx,
+    isDragging,
+    isSwitching,
+    travelSteps,
+    settings.reduceMotion
+  );
 
   const selectTabWithHaptic = (tab: AppTab) => {
     if (tab !== activeTab) {
@@ -83,7 +87,7 @@ export function LiquidBottomNav() {
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
         } catch {
-          // Ignore on synthetic events
+          // Ignore on synthetic pointer events
         }
       }
       const nextFrac = resolveFractionFromClientX(e.clientX);
@@ -111,10 +115,13 @@ export function LiquidBottomNav() {
   };
 
   return (
-    <div className="fixed bottom-3.5 left-1/2 -translate-x-1/2 w-[calc(100%-28px)] max-w-[412px] md:hidden z-40">
+    <div
+      className="fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[424px] md:hidden z-40"
+      style={{ bottom: 'max(14px, env(safe-area-inset-bottom))' }}
+    >
       <nav
         aria-label="Primary navigation"
-        className="oneui-dock rounded-full p-1.5 select-none touch-pan-y relative overflow-hidden"
+        className="ios-glass-pill-frame rounded-full p-1.5 select-none touch-pan-y overflow-hidden"
       >
         <div
           ref={trackRef}
@@ -124,7 +131,7 @@ export function LiquidBottomNav() {
           onPointerCancel={() => finishGesture()}
           className="relative grid grid-cols-4 items-center"
         >
-          {/* Calm iOS Floating Capsule Indicator */}
+          {/* Spring-physics Sliding Liquid Glass Indicator Pill */}
           <motion.div
             aria-hidden="true"
             animate={{
@@ -138,13 +145,11 @@ export function LiquidBottomNav() {
             <div
               className="w-full h-full rounded-full"
               style={{
-                background: isPureWater
-                  ? 'color-mix(in srgb, var(--accent-primary) 86%, var(--accent-secondary) 14%)'
-                  : isAquaMirror
-                  ? 'color-mix(in srgb, var(--accent-primary) 90%, #ffffff 10%)'
-                  : 'var(--accent-primary)',
-                border: '1px solid rgba(255, 255, 255, 0.14)',
-                boxShadow: '0 2px 10px -3px rgba(0, 0, 0, 0.28)',
+                background:
+                  'linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 86%, #ffffff 14%) 0%, var(--accent-primary) 100%)',
+                border: '1px solid rgba(255, 255, 255, 0.28)',
+                boxShadow:
+                  'inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 18px -6px color-mix(in srgb, var(--accent-primary) 55%, transparent)',
               }}
             />
           </motion.div>
@@ -152,20 +157,20 @@ export function LiquidBottomNav() {
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (
-              <button
+              <motion.button
                 key={item.id}
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
+                whileTap={settings.reduceMotion ? undefined : { scale: 0.92 }}
                 onClick={() => {
                   if (!didSwipeRef.current) {
                     selectTabWithHaptic(item.id);
                   }
                 }}
-                className={`pebble-spring relative z-10 flex flex-col items-center justify-center gap-0.5 h-[50px] rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] ${
-                  isActive
-                    ? 'text-white'
-                    : 'oneui-text-secondary hover:oneui-text-primary'
-                }`}
+                style={{
+                  color: isActive ? '#ffffff' : 'var(--text-secondary)',
+                }}
+                className="relative z-10 flex flex-col items-center justify-center gap-0.5 h-[50px] rounded-full transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] hover:opacity-100"
               >
                 <span
                   className={`material-symbols-rounded text-[21px] transition-transform duration-200 ${
@@ -179,13 +184,13 @@ export function LiquidBottomNav() {
                   {item.icon}
                 </span>
                 <span
-                  className={`font-label text-[10px] leading-none font-semibold tracking-tight whitespace-nowrap transition-opacity duration-200 ${
-                    isActive ? 'opacity-100' : 'opacity-85'
+                  className={`text-[10px] leading-none font-semibold tracking-tight whitespace-nowrap transition-opacity duration-200 ${
+                    isActive ? 'opacity-100' : 'opacity-90'
                   }`}
                 >
                   {item.label}
                 </span>
-              </button>
+              </motion.button>
             );
           })}
         </div>

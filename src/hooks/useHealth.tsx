@@ -52,6 +52,7 @@ import type {
   AccentTheme,
   AppSettings,
   AppTab,
+  CardDensityMode,
   CardStyleMode,
   ColorPlateId,
   DailyLog,
@@ -68,7 +69,9 @@ import type {
   NotificationSettings,
   PermissionMatrix,
   PersistedHealthData,
+  ResolvedThemeMode,
   SensorPermissionState,
+  SpecularPreset,
   StepSource,
   SurfaceEffectMode,
   ThemeMode,
@@ -88,14 +91,32 @@ import {
   getTodayDateKey,
 } from '../utils/healthMath';
 import {
+  DEFAULT_APPEARANCE_PREFERENCES,
   DEFAULT_COLOR_PLATE,
   DEFAULT_MOTION_EFFECTS,
+  DEFAULT_SPECULAR_PRESET,
   DEFAULT_SURFACE_EFFECT,
+  clampGlassBlurPx,
+  clampGlassOpacity,
+  computeGlassCssTokens,
+  getCardDensityTokens,
+  getCardRadiusTokens,
   getPresetEffects,
+  getSpecularPresetConfig,
+  loadAppearanceFromLocalStorage,
+  normalizeCardDensity,
+  normalizeCardStyle,
+  normalizeFontScale,
+  normalizeHexColor,
   normalizeMotionEffects,
+  resolveAccentTokens,
   resolveColorPlate,
+  resolveEffectiveTheme,
   resolvePlateIdFromAccent,
+  resolveSpecularPreset,
   resolveSurfaceEffect,
+  resolveThemeMode,
+  saveAppearanceToLocalStorage,
 } from '../utils/uiCustomization';
 
 export interface AuthUserSummary {
@@ -122,6 +143,7 @@ interface HealthContextValue {
   profile: UserProfile;
   targets: DailyTargets;
   settings: AppSettings;
+  effectiveTheme: ResolvedThemeMode;
   weightHistory: WeightEntry[];
   unlockedBadges: string[];
   confettiBurstId: number;
@@ -183,12 +205,20 @@ interface HealthContextValue {
   updateTheme: (theme: ThemeMode) => void;
   updateAccent: (accent: AccentTheme) => void;
   updateColorPlate: (plateId: ColorPlateId) => void;
+  updateCustomAccentHex: (hex: string | null) => void;
   updateSurfaceEffect: (effect: SurfaceEffectMode) => void;
+  updateGlassBlur: (blurPx: number) => void;
+  updateGlassOpacity: (opacityPct: number) => void;
+  updateSpecularPreset: (preset: SpecularPreset) => void;
   updateMotionEffects: (partial: Partial<MotionEffectsConfig>) => void;
   applyMotionPreset: (preset: MotionPresetMode) => void;
   updateCardStyle: (cardStyle: CardStyleMode) => void;
+  updateCardDensity: (density: CardDensityMode) => void;
   updateFontScale: (fontScale: FontScaleMode) => void;
   toggleAmbientGlow: (enabled: boolean) => void;
+  toggleReduceMotion: (enabled: boolean) => void;
+  toggleHighContrastBorders: (enabled: boolean) => void;
+  resetAppearanceDefaults: () => void;
   updateQuickWaterMl: (ml: 150 | 250 | 330 | 500) => void;
   updateWeekStart: (weekStart: 'mon' | 'sun') => void;
   toggleHomeCard: (id: HomeCardId) => void;
@@ -204,6 +234,7 @@ interface HealthContextValue {
 }
 
 export const DEFAULT_HOME_CARDS: HomeCardConfig[] = [
+  { id: 'steps_hero', label: 'Daily Steps Ring', visible: true },
   { id: 'activity', label: 'Today Activity', visible: true },
   { id: 'water', label: 'Water Hydration', visible: true },
   { id: 'sleep', label: 'Sleep & Bedtime', visible: true },
@@ -239,14 +270,21 @@ const DEFAULT_SETTINGS: AppSettings = {
     weight: 'kg',
     water: 'ml',
   },
-  theme: 'amoled',
+  theme: DEFAULT_APPEARANCE_PREFERENCES.theme,
   accent: 'blue',
   colorPlate: DEFAULT_COLOR_PLATE,
+  customAccentHex: null,
   surfaceEffect: DEFAULT_SURFACE_EFFECT,
+  glassBlurPx: DEFAULT_APPEARANCE_PREFERENCES.glassBlurPx,
+  glassOpacity: DEFAULT_APPEARANCE_PREFERENCES.glassOpacity,
+  specularPreset: DEFAULT_SPECULAR_PRESET,
   motionEffects: { ...DEFAULT_MOTION_EFFECTS },
-  cardStyle: 'pillowy',
-  fontScale: 'standard',
-  ambientGlow: false,
+  cardStyle: DEFAULT_APPEARANCE_PREFERENCES.cardStyle,
+  cardDensity: DEFAULT_APPEARANCE_PREFERENCES.cardDensity,
+  fontScale: DEFAULT_APPEARANCE_PREFERENCES.fontScale,
+  ambientGlow: DEFAULT_APPEARANCE_PREFERENCES.ambientGlow,
+  reduceMotion: DEFAULT_APPEARANCE_PREFERENCES.reduceMotion,
+  highContrastBorders: DEFAULT_APPEARANCE_PREFERENCES.highContrastBorders,
   quickWaterMl: 250,
   weekStart: 'mon',
   homeCards: DEFAULT_HOME_CARDS,
@@ -428,17 +466,29 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
           setTargets({ ...DEFAULT_TARGETS, ...saved.targets });
         }
         if (saved.settings) {
-          const resolvedPlate = resolveColorPlate(
-            saved.settings.colorPlate,
-            saved.settings.accent
-          );
+          const localMirror = loadAppearanceFromLocalStorage();
+          const mergedRaw = {
+            ...saved.settings,
+            ...(localMirror ?? {}),
+          };
+          const resolvedPlate = resolveColorPlate(mergedRaw.colorPlate, mergedRaw.accent);
           setSettings({
             ...DEFAULT_SETTINGS,
-            ...saved.settings,
+            ...mergedRaw,
+            theme: resolveThemeMode(mergedRaw.theme),
             accent: resolvedPlate.accentAlias,
             colorPlate: resolvedPlate.id,
-            surfaceEffect: resolveSurfaceEffect(saved.settings.surfaceEffect),
-            motionEffects: normalizeMotionEffects(saved.settings.motionEffects),
+            customAccentHex: normalizeHexColor(mergedRaw.customAccentHex),
+            surfaceEffect: resolveSurfaceEffect(mergedRaw.surfaceEffect),
+            glassBlurPx: clampGlassBlurPx(mergedRaw.glassBlurPx),
+            glassOpacity: clampGlassOpacity(mergedRaw.glassOpacity),
+            specularPreset: resolveSpecularPreset(mergedRaw.specularPreset),
+            cardStyle: normalizeCardStyle(mergedRaw.cardStyle),
+            cardDensity: normalizeCardDensity(mergedRaw.cardDensity),
+            fontScale: normalizeFontScale(mergedRaw.fontScale),
+            reduceMotion: Boolean(mergedRaw.reduceMotion),
+            highContrastBorders: Boolean(mergedRaw.highContrastBorders),
+            motionEffects: normalizeMotionEffects(mergedRaw.motionEffects),
             units: { ...DEFAULT_SETTINGS.units, ...(saved.settings.units ?? {}) },
             notifications: {
               ...DEFAULT_SETTINGS.notifications,
@@ -446,6 +496,32 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
             },
             homeCards: mergeHomeCards(saved.settings.homeCards),
           });
+        } else {
+          const localMirror = loadAppearanceFromLocalStorage();
+          if (localMirror) {
+            const resolvedPlate = resolveColorPlate(localMirror.colorPlate, undefined);
+            setSettings((prev) => ({
+              ...prev,
+              theme: resolveThemeMode(localMirror.theme),
+              colorPlate: resolvedPlate.id,
+              accent: resolvedPlate.accentAlias,
+              customAccentHex: normalizeHexColor(localMirror.customAccentHex),
+              surfaceEffect: resolveSurfaceEffect(localMirror.surfaceEffect),
+              glassBlurPx: clampGlassBlurPx(localMirror.glassBlurPx),
+              glassOpacity: clampGlassOpacity(localMirror.glassOpacity),
+              specularPreset: resolveSpecularPreset(localMirror.specularPreset),
+              cardStyle: normalizeCardStyle(localMirror.cardStyle),
+              cardDensity: normalizeCardDensity(localMirror.cardDensity),
+              fontScale: normalizeFontScale(localMirror.fontScale),
+              ambientGlow:
+                typeof localMirror.ambientGlow === 'boolean'
+                  ? localMirror.ambientGlow
+                  : prev.ambientGlow,
+              reduceMotion: Boolean(localMirror.reduceMotion),
+              highContrastBorders: Boolean(localMirror.highContrastBorders),
+              motionEffects: normalizeMotionEffects(localMirror.motionEffects),
+            }));
+          }
         }
         setDays(createCalendarWindow(saved.days, 30));
         if (Array.isArray(saved.weightHistory)) {
@@ -508,9 +584,44 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Persist offline changes after hydration
+  const [prefersLightSystem, setPrefersLightSystem] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-color-scheme: light)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const onChange = (e: MediaQueryListEvent) => setPrefersLightSystem(e.matches);
+    setPrefersLightSystem(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const effectiveTheme = useMemo(
+    () => resolveEffectiveTheme(settings.theme, prefersLightSystem),
+    [settings.theme, prefersLightSystem]
+  );
+
+  // Persist offline changes after hydration (+ instant mirror of UI Appearance preferences)
   useEffect(() => {
     if (!isHydrated) return;
+    saveAppearanceToLocalStorage({
+      theme: settings.theme,
+      colorPlate: settings.colorPlate,
+      customAccentHex: settings.customAccentHex,
+      surfaceEffect: settings.surfaceEffect,
+      glassBlurPx: settings.glassBlurPx,
+      glassOpacity: settings.glassOpacity,
+      specularPreset: settings.specularPreset,
+      cardStyle: settings.cardStyle,
+      cardDensity: settings.cardDensity,
+      fontScale: settings.fontScale,
+      ambientGlow: settings.ambientGlow,
+      reduceMotion: settings.reduceMotion,
+      highContrastBorders: settings.highContrastBorders,
+      motionEffects: settings.motionEffects,
+    });
     const payload: PersistedHealthData = {
       hasCompletedSetup,
       profile,
@@ -535,27 +646,70 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     unlockedBadges,
   ]);
 
-  // Apply iOS Liquid Glass Theme, Colour Combination Plate & Surface Effect
+  // Apply iOS 26 Liquid Glass Theme, Accent Palette, Blur/Opacity, Specular Edge, Radius & Density
   useEffect(() => {
     const root = document.documentElement;
-    const plate = resolveColorPlate(settings.colorPlate, settings.accent);
+    const { plate, tokens, isCustom } = resolveAccentTokens(
+      settings.colorPlate,
+      settings.accent,
+      settings.customAccentHex
+    );
+    const surfaceEffect = resolveSurfaceEffect(settings.surfaceEffect);
+    const specularPreset = resolveSpecularPreset(settings.specularPreset);
+    const cardStyle = normalizeCardStyle(settings.cardStyle);
+    const cardDensity = normalizeCardDensity(settings.cardDensity);
+    const fontScale = normalizeFontScale(settings.fontScale);
 
-    root.dataset.theme = settings.theme;
+    const glass = computeGlassCssTokens({
+      effectiveTheme,
+      glassBlurPx: settings.glassBlurPx,
+      glassOpacity: settings.glassOpacity,
+      specularPreset,
+      surfaceEffect,
+      highContrastBorders: settings.highContrastBorders,
+    });
+    const radii = getCardRadiusTokens(cardStyle);
+    const density = getCardDensityTokens(cardDensity);
+
+    root.dataset.theme = effectiveTheme;
+    root.dataset.themeMode = settings.theme;
     root.dataset.accent = plate.accentAlias;
-    root.dataset.colorPlate = plate.id;
-    root.dataset.surfaceEffect = resolveSurfaceEffect(settings.surfaceEffect);
-    root.dataset.cardStyle = settings.cardStyle;
-    root.dataset.fontScale = settings.fontScale;
+    root.dataset.colorPlate = isCustom ? 'custom' : plate.id;
+    root.dataset.surfaceEffect = surfaceEffect;
+    root.dataset.specularPreset = specularPreset;
+    root.dataset.cardStyle = cardStyle;
+    root.dataset.cardDensity = cardDensity;
+    root.dataset.fontScale = fontScale;
     root.dataset.ambientGlow = settings.ambientGlow ? 'true' : 'false';
+    root.dataset.reduceMotion = settings.reduceMotion ? 'true' : 'false';
+    root.dataset.highContrast = settings.highContrastBorders ? 'true' : 'false';
 
-    root.style.setProperty('--accent-primary', plate.primary);
-    root.style.setProperty('--accent-secondary', plate.secondary);
+    root.style.setProperty('--accent-primary', tokens.primary);
+    root.style.setProperty('--accent-secondary', tokens.secondary);
     root.style.setProperty(
       '--accent-soft',
-      settings.theme === 'light' ? plate.softLight : plate.softDark
+      effectiveTheme === 'light' ? tokens.softLight : tokens.softDark
     );
+    root.style.setProperty('--accent-rgb', tokens.rgbTuple);
 
-    if (settings.theme === 'light') {
+    root.style.setProperty('--glass-blur', `${glass.blurPx}px`);
+    root.style.setProperty('--glass-surface-alpha', String(glass.surfaceAlpha));
+    root.style.setProperty('--glass-surface-strong-alpha', String(glass.surfaceStrongAlpha));
+    root.style.setProperty('--glass-subsurface-alpha', String(glass.subsurfaceAlpha));
+    root.style.setProperty('--glass-edge-tl', glass.edgeTopLeft);
+    root.style.setProperty('--glass-edge-mid', glass.edgeMid);
+    root.style.setProperty('--glass-edge-br', glass.edgeBottomRight);
+    root.style.setProperty('--glass-top-refraction', glass.topRefraction);
+    root.style.setProperty('--glass-ambient-shadow', glass.ambientShadow);
+    root.style.setProperty('--glass-dock-bg', glass.dockBg);
+
+    root.style.setProperty('--card-radius', `${radii.cardRadiusPx}px`);
+    root.style.setProperty('--card-radius-hero', `${radii.heroRadiusPx}px`);
+    root.style.setProperty('--card-radius-inner', `${radii.innerRadiusPx}px`);
+    root.style.setProperty('--card-padding', `${density.cardPadPx}px`);
+    root.style.setProperty('--bento-gap', `${density.gridGapPx}px`);
+
+    if (effectiveTheme === 'light') {
       root.classList.remove('dark');
     } else {
       root.classList.add('dark');
@@ -564,21 +718,29 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     if (metaTheme) {
       metaTheme.setAttribute(
         'content',
-        settings.theme === 'light'
-          ? '#EAF1FC'
-          : settings.theme === 'dark'
-          ? '#081222'
-          : '#02040a'
+        effectiveTheme === 'light'
+          ? '#EFF4FC'
+          : effectiveTheme === 'dark'
+          ? '#090F1E'
+          : '#020307'
       );
     }
   }, [
+    effectiveTheme,
     settings.theme,
     settings.accent,
     settings.colorPlate,
+    settings.customAccentHex,
     settings.surfaceEffect,
+    settings.glassBlurPx,
+    settings.glassOpacity,
+    settings.specularPreset,
     settings.cardStyle,
+    settings.cardDensity,
     settings.fontScale,
     settings.ambientGlow,
+    settings.reduceMotion,
+    settings.highContrastBorders,
   ]);
 
   const weekDays = useMemo(() => {
@@ -1260,7 +1422,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const updateTheme = useCallback((theme: ThemeMode) => {
-    setSettings((prev) => ({ ...prev, theme }));
+    setSettings((prev) => ({ ...prev, theme: resolveThemeMode(theme) }));
   }, []);
 
   const updateAccent = useCallback((accent: AccentTheme) => {
@@ -1268,6 +1430,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       ...prev,
       accent,
       colorPlate: resolvePlateIdFromAccent(accent),
+      customAccentHex: null,
     }));
   }, []);
 
@@ -1277,6 +1440,15 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       ...prev,
       colorPlate: plate.id,
       accent: plate.accentAlias,
+      customAccentHex: null,
+    }));
+  }, []);
+
+  const updateCustomAccentHex = useCallback((hex: string | null) => {
+    const normalized = normalizeHexColor(hex);
+    setSettings((prev) => ({
+      ...prev,
+      customAccentHex: normalized,
     }));
   }, []);
 
@@ -1284,6 +1456,31 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     setSettings((prev) => ({
       ...prev,
       surfaceEffect: resolveSurfaceEffect(surfaceEffect),
+    }));
+  }, []);
+
+  const updateGlassBlur = useCallback((blurPx: number) => {
+    setSettings((prev) => ({
+      ...prev,
+      glassBlurPx: clampGlassBlurPx(blurPx),
+    }));
+  }, []);
+
+  const updateGlassOpacity = useCallback((opacityPct: number) => {
+    setSettings((prev) => ({
+      ...prev,
+      glassOpacity: clampGlassOpacity(opacityPct),
+    }));
+  }, []);
+
+  const updateSpecularPreset = useCallback((specularPreset: SpecularPreset) => {
+    const resolved = resolveSpecularPreset(specularPreset);
+    const config = getSpecularPresetConfig(resolved);
+    setSettings((prev) => ({
+      ...prev,
+      specularPreset: resolved,
+      glassBlurPx: config.defaultBlurPx,
+      glassOpacity: config.defaultOpacityPct,
     }));
   }, []);
 
@@ -1302,15 +1499,49 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const updateCardStyle = useCallback((cardStyle: CardStyleMode) => {
-    setSettings((prev) => ({ ...prev, cardStyle }));
+    setSettings((prev) => ({ ...prev, cardStyle: normalizeCardStyle(cardStyle) }));
+  }, []);
+
+  const updateCardDensity = useCallback((cardDensity: CardDensityMode) => {
+    setSettings((prev) => ({ ...prev, cardDensity: normalizeCardDensity(cardDensity) }));
   }, []);
 
   const updateFontScale = useCallback((fontScale: FontScaleMode) => {
-    setSettings((prev) => ({ ...prev, fontScale }));
+    setSettings((prev) => ({ ...prev, fontScale: normalizeFontScale(fontScale) }));
   }, []);
 
   const toggleAmbientGlow = useCallback((enabled: boolean) => {
     setSettings((prev) => ({ ...prev, ambientGlow: enabled }));
+  }, []);
+
+  const toggleReduceMotion = useCallback((enabled: boolean) => {
+    setSettings((prev) => ({ ...prev, reduceMotion: enabled }));
+  }, []);
+
+  const toggleHighContrastBorders = useCallback((enabled: boolean) => {
+    setSettings((prev) => ({ ...prev, highContrastBorders: enabled }));
+  }, []);
+
+  const resetAppearanceDefaults = useCallback(() => {
+    setSettings((prev) => ({
+      ...prev,
+      theme: DEFAULT_APPEARANCE_PREFERENCES.theme,
+      accent: 'blue',
+      colorPlate: DEFAULT_APPEARANCE_PREFERENCES.colorPlate,
+      customAccentHex: null,
+      surfaceEffect: DEFAULT_APPEARANCE_PREFERENCES.surfaceEffect,
+      glassBlurPx: DEFAULT_APPEARANCE_PREFERENCES.glassBlurPx,
+      glassOpacity: DEFAULT_APPEARANCE_PREFERENCES.glassOpacity,
+      specularPreset: DEFAULT_APPEARANCE_PREFERENCES.specularPreset,
+      cardStyle: DEFAULT_APPEARANCE_PREFERENCES.cardStyle,
+      cardDensity: DEFAULT_APPEARANCE_PREFERENCES.cardDensity,
+      fontScale: DEFAULT_APPEARANCE_PREFERENCES.fontScale,
+      ambientGlow: DEFAULT_APPEARANCE_PREFERENCES.ambientGlow,
+      reduceMotion: DEFAULT_APPEARANCE_PREFERENCES.reduceMotion,
+      highContrastBorders: DEFAULT_APPEARANCE_PREFERENCES.highContrastBorders,
+      motionEffects: { ...DEFAULT_APPEARANCE_PREFERENCES.motionEffects },
+      homeCards: DEFAULT_HOME_CARDS,
+    }));
   }, []);
 
   const updateQuickWaterMl = useCallback((ml: 150 | 250 | 330 | 500) => {
@@ -1364,7 +1595,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         const snapshot = await fetchCloudSnapshot(user);
         let activeProfile = overrideProfile ?? profile;
         let activeTargets = targets;
-        let activeTheme = settings.theme;
+        let activeTheme: ResolvedThemeMode = effectiveTheme;
         let activeAccent = settings.accent;
         let activeCardStyle = settings.cardStyle;
 
@@ -1558,7 +1789,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       hasCompletedSetup,
       profile,
       targets,
-      settings.theme,
+      effectiveTheme,
       settings.accent,
       settings.cardStyle,
       todayDateKey,
@@ -1663,7 +1894,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     const timer = window.setTimeout(() => {
       const todayLog = days[todayDateKey];
       void syncUserAccountToCloud(firebaseUser, profile, targets, {
-        theme: settings.theme,
+        theme: effectiveTheme,
         accent: settings.accent,
         cardStyle: settings.cardStyle,
       })
@@ -1683,7 +1914,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     isHydrated,
     firebaseUser,
     settings.autoCloudSync,
-    settings.theme,
+    effectiveTheme,
     settings.accent,
     settings.cardStyle,
     profile,
@@ -1778,9 +2009,17 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         setSettings({
           ...DEFAULT_SETTINGS,
           ...parsed.settings,
+          theme: resolveThemeMode(parsed.settings.theme),
           accent: resolvedPlate.accentAlias,
           colorPlate: resolvedPlate.id,
+          customAccentHex: normalizeHexColor(parsed.settings.customAccentHex),
           surfaceEffect: resolveSurfaceEffect(parsed.settings.surfaceEffect),
+          glassBlurPx: clampGlassBlurPx(parsed.settings.glassBlurPx),
+          glassOpacity: clampGlassOpacity(parsed.settings.glassOpacity),
+          specularPreset: resolveSpecularPreset(parsed.settings.specularPreset),
+          cardStyle: normalizeCardStyle(parsed.settings.cardStyle),
+          cardDensity: normalizeCardDensity(parsed.settings.cardDensity),
+          fontScale: normalizeFontScale(parsed.settings.fontScale),
           motionEffects: normalizeMotionEffects(parsed.settings.motionEffects),
           units: { ...DEFAULT_SETTINGS.units, ...(parsed.settings.units ?? {}) },
           notifications: {
@@ -1898,6 +2137,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       profile,
       targets,
       settings,
+      effectiveTheme,
       weightHistory,
       unlockedBadges,
       confettiBurstId,
@@ -1952,12 +2192,20 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       updateTheme,
       updateAccent,
       updateColorPlate,
+      updateCustomAccentHex,
       updateSurfaceEffect,
+      updateGlassBlur,
+      updateGlassOpacity,
+      updateSpecularPreset,
       updateMotionEffects,
       applyMotionPreset,
       updateCardStyle,
+      updateCardDensity,
       updateFontScale,
       toggleAmbientGlow,
+      toggleReduceMotion,
+      toggleHighContrastBorders,
+      resetAppearanceDefaults,
       updateQuickWaterMl,
       updateWeekStart,
       toggleHomeCard,
@@ -1985,6 +2233,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       profile,
       targets,
       settings,
+      effectiveTheme,
       weightHistory,
       unlockedBadges,
       confettiBurstId,
@@ -2039,12 +2288,20 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       updateTheme,
       updateAccent,
       updateColorPlate,
+      updateCustomAccentHex,
       updateSurfaceEffect,
+      updateGlassBlur,
+      updateGlassOpacity,
+      updateSpecularPreset,
       updateMotionEffects,
       applyMotionPreset,
       updateCardStyle,
+      updateCardDensity,
       updateFontScale,
       toggleAmbientGlow,
+      toggleReduceMotion,
+      toggleHighContrastBorders,
+      resetAppearanceDefaults,
       updateQuickWaterMl,
       updateWeekStart,
       toggleHomeCard,

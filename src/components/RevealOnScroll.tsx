@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 
 interface RevealOnScrollProps {
   children: React.ReactNode;
@@ -8,7 +9,25 @@ interface RevealOnScrollProps {
 
 export function RevealOnScroll({
   children,
+  delayMs = 0,
   className = '',
 }: RevealOnScrollProps) {
-  return <div className={className}>{children}</div>;
+  if (delayMs <= 0) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: 0.24,
+        delay: Math.min(delayMs, 240) / 1000,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 }

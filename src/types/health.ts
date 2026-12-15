@@ -29,7 +29,8 @@ export type SensorPermissionState =
   | 'unavailable'
   | 'denied';
 
-export type ThemeMode = 'amoled' | 'dark' | 'light';
+export type ThemeMode = 'dark' | 'amoled' | 'light' | 'auto';
+export type ResolvedThemeMode = 'dark' | 'amoled' | 'light';
 export type AccentTheme = 'blue' | 'green' | 'purple' | 'coral' | 'teal' | 'amber';
 export type ColorPlateId =
   | 'ocean_sky'
@@ -39,7 +40,8 @@ export type ColorPlateId =
   | 'lagoon_teal'
   | 'cobalt_gold'
   | 'berry_plum'
-  | 'crimson_ember';
+  | 'crimson_ember'
+  | 'monochrome_titanium';
 export type SurfaceEffectMode =
   | 'liquid_glass'
   | 'pure_water'
@@ -47,6 +49,7 @@ export type SurfaceEffectMode =
   | 'crystal_clear'
   | 'satin_matte'
   | 'aqua_mirror';
+export type SpecularPreset = 'subtle' | 'liquid_glass' | 'crystal';
 export type MotionPresetMode = 'fluid' | 'bouncy' | 'crisp';
 
 export interface MotionEffectsConfig {
@@ -57,8 +60,10 @@ export interface MotionEffectsConfig {
 }
 
 export type CardStyleMode = 'pillowy' | 'balanced' | 'compact';
+export type CardDensityMode = 'compact' | 'standard' | 'spacious';
 export type FontScaleMode = 'compact' | 'standard' | 'large';
 export type HomeCardId =
+  | 'steps_hero'
   | 'activity'
   | 'water'
   | 'sleep'
@@ -172,11 +177,18 @@ export interface AppSettings {
   theme: ThemeMode;
   accent: AccentTheme;
   colorPlate: ColorPlateId;
+  customAccentHex: string | null;
   surfaceEffect: SurfaceEffectMode;
+  glassBlurPx: number;
+  glassOpacity: number;
+  specularPreset: SpecularPreset;
   motionEffects: MotionEffectsConfig;
   cardStyle: CardStyleMode;
+  cardDensity: CardDensityMode;
   fontScale: FontScaleMode;
   ambientGlow: boolean;
+  reduceMotion: boolean;
+  highContrastBorders: boolean;
   quickWaterMl: 150 | 250 | 330 | 500;
   weekStart: 'mon' | 'sun';
   homeCards: HomeCardConfig[];

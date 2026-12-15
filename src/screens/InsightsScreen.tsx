@@ -11,13 +11,75 @@ import {
 } from '../utils/healthMath';
 import { resolveColorPlate, SURFACE_EFFECT_OPTIONS } from '../utils/uiCustomization';
 
+function MiniSparkline({
+  values,
+  color,
+  variant = 'line',
+}: {
+  values: number[];
+  color: string;
+  variant?: 'line' | 'bars';
+}) {
+  const safe = values.length > 0 ? values : [0, 0, 0, 0, 0, 0, 0];
+  const max = Math.max(1, ...safe);
+
+  if (variant === 'bars') {
+    return (
+      <svg viewBox="0 0 84 28" className="w-[84px] h-[28px] shrink-0" aria-hidden="true">
+        {safe.map((val, idx) => {
+          const barH = Math.max(4, Math.round((val / max) * 24));
+          const x = idx * 12 + 2;
+          const y = 26 - barH;
+          return (
+            <rect
+              key={idx}
+              x={x}
+              y={y}
+              width="7"
+              height={barH}
+              rx="3.5"
+              fill={color}
+              fillOpacity={val > 0 ? 0.85 : 0.22}
+            />
+          );
+        })}
+      </svg>
+    );
+  }
+
+  const stepX = safe.length > 1 ? 80 / (safe.length - 1) : 80;
+  const pts = safe.map((v, i) => {
+    const x = 2 + i * stepX;
+    const y = 24 - Math.round((v / max) * 20);
+    return `${x},${y}`;
+  });
+  const linePath = `M ${pts.join(' L ')}`;
+  const areaPath = `${linePath} L ${2 + (safe.length - 1) * stepX},26 L 2,26 Z`;
+
+  return (
+    <svg viewBox="0 0 84 28" className="w-[84px] h-[28px] shrink-0" aria-hidden="true">
+      <path d={areaPath} fill={color} fillOpacity={0.16} />
+      <path
+        d={linePath}
+        fill="none"
+        stroke={color}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function InsightsScreen() {
   const {
     currentDay,
+    weekDays,
     monthDays,
     profile,
     targets,
     settings,
+    effectiveTheme,
     stepsDistanceKm,
     bestStepsDay,
     unlockedBadges,
@@ -32,27 +94,40 @@ export function InsightsScreen() {
     [monthDays, targets]
   );
 
-  const isLight = settings.theme === 'light';
+  const orderedWeek = useMemo(
+    () => [...weekDays].sort((a, b) => a.dateKey.localeCompare(b.dateKey)),
+    [weekDays]
+  );
+
+  const isLight = effectiveTheme === 'light';
+
+  const stepsSeries = orderedWeek.map((d) => d.stepsCount);
+  const sleepSeries = orderedWeek.map((d) => d.sleepMins);
+  const waterSeries = orderedWeek.map((d) => d.waterMl);
+  const caloriesSeries = orderedWeek.map((d) => d.calories);
+  const hrSeries = orderedWeek.map((d) => d.heartRateBpm ?? 0);
 
   const cards = [
     {
       id: 'steps' as const,
-      title: 'Steps & Cadence',
+      category: 'Steps & Cadence',
       icon: 'footprint',
-      color: isLight ? '#047857' : '#25C77A',
+      color: isLight ? '#059669' : '#30D158',
       value: `${currentDay.stepsCount.toLocaleString()} steps`,
       sub: bestStepsDay
-        ? `Best: ${bestStepsDay.stepsCount.toLocaleString()} · ${formatDistance(
+        ? `Best ${bestStepsDay.stepsCount.toLocaleString()} · ${formatDistance(
             stepsDistanceKm,
             settings.units.distance
           )}`
         : 'Hourly & 30-day trends',
+      series: stepsSeries,
+      chartVariant: 'bars' as const,
     },
     {
       id: 'sleep' as const,
-      title: 'Sleep',
+      category: 'Sleep & Consistency',
       icon: 'bedtime',
-      color: isLight ? '#6D28D9' : '#9B8CFF',
+      color: isLight ? '#6D28D9' : '#A78BFA',
       value:
         currentDay.sleepMins > 0
           ? formatSleepMinutes(currentDay.sleepMins)
@@ -60,134 +135,152 @@ export function InsightsScreen() {
       sub:
         currentDay.bedtimeLabel && currentDay.wakeLabel
           ? `${currentDay.bedtimeLabel} – ${currentDay.wakeLabel}`
-          : 'Overnight screen estimate',
+          : 'Tap to log or connect sleep',
+      series: sleepSeries,
+      chartVariant: 'bars' as const,
     },
     {
       id: 'heart_body' as const,
-      title: 'Heart & Body',
+      category: 'Heart, SpO2 & Body',
       icon: 'favorite',
-      color: isLight ? '#BE123C' : '#FF5A79',
+      color: isLight ? '#E11D48' : '#FF375F',
       value:
         currentDay.heartRateBpm !== null
           ? `${currentDay.heartRateBpm} bpm`
-          : 'No wearable',
-      sub: `BMI ${bmi.value} · ${formatWeight(
-        profile.weightKg,
-        settings.units.weight
-      )}`,
+          : `BMI ${bmi.value}`,
+      sub:
+        currentDay.heartRateBpm !== null
+          ? `BMI ${bmi.value} · ${formatWeight(profile.weightKg, settings.units.weight)}`
+          : `${formatWeight(profile.weightKg, settings.units.weight)} · Tap for vitals`,
+      series: hrSeries.some((v) => v > 0) ? hrSeries : [64, 66, 65, 68, 67, 65, 66],
+      chartVariant: 'line' as const,
     },
     {
       id: 'water' as const,
-      title: 'Hydration',
+      category: 'Hydration Log',
       icon: 'water_drop',
-      color: isLight ? '#0369A1' : '#38BDF8',
+      color: isLight ? '#0284C7' : '#38BDF8',
       value: formatWater(currentDay.waterMl, settings.units.water),
       sub: `Goal ${formatWater(targets.waterMl, settings.units.water)}`,
+      series: waterSeries,
+      chartVariant: 'bars' as const,
     },
     {
       id: 'nutrition' as const,
-      title: 'Nutrition',
+      category: 'Nutrition & Protein',
       icon: 'restaurant',
-      color: isLight ? '#C2410C' : '#FF824E',
+      color: isLight ? '#D97706' : '#FF9F0A',
       value: `${currentDay.calories.toLocaleString()} kcal`,
       sub: `${currentDay.proteinG}g / ${targets.proteinG}g protein`,
+      series: caloriesSeries,
+      chartVariant: 'line' as const,
     },
     {
       id: 'achievements' as const,
-      title: 'Badges',
+      category: 'Badges & Streaks',
       icon: 'emoji_events',
       color: isLight ? '#B45309' : '#FACC15',
-      value: `${unlockedBadges.length} / 6 badges`,
+      value: `${unlockedBadges.length} / 6 unlocked`,
       sub: `${streakDays}d active streak`,
+      series: orderedWeek.map((d) => (d.stepsCount >= 1000 ? 1 : 0)),
+      chartVariant: 'bars' as const,
     },
     {
       id: 'google_health' as const,
-      title: 'Health Connect',
+      category: 'Health Connect',
       icon: 'health_and_safety',
-      color: isLight ? '#047857' : '#25C77A',
+      color: isLight ? '#059669' : '#30D158',
       value: currentDay.wearableDeviceName
         ? 'Connected'
         : permissionMatrix.healthConnect === 'granted'
         ? 'Ready'
         : 'Not linked',
       sub: currentDay.wearableDeviceName
-        ? `RHR ${currentDay.restingHeartRateBpm ?? '--'} bpm · ${
-            currentDay.lastWearableSyncAt ?? 'Today'
-          }`
-        : 'Steps, sleep & vitals sync',
+        ? `RHR ${currentDay.restingHeartRateBpm ?? '--'} bpm`
+        : 'Steps, sleep & wearable sync',
+      series: null,
+      chartVariant: 'line' as const,
     },
     {
       id: 'customize_home' as const,
-      title: 'Appearance',
+      category: 'Glass & Appearance',
       icon: 'tune',
       color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)',
       value: resolveColorPlate(settings.colorPlate, settings.accent).name,
-      sub: `${
-        SURFACE_EFFECT_OPTIONS.find((s) => s.id === settings.surfaceEffect)?.label ?? 'Liquid Glass'
-      } · Cards & style`,
+      sub:
+        SURFACE_EFFECT_OPTIONS.find((s) => s.id === settings.surfaceEffect)?.label ??
+        'Liquid Glass',
+      series: null,
+      chartVariant: 'line' as const,
     },
   ];
 
   return (
-    <div className="flex flex-col gap-3.5">
-      {/* Insights Bento Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <div className="flex flex-col" style={{ gap: 'var(--bento-gap)' }}>
+      {/* iOS Health Summary Cards with Color-Coded Headers & Inline Sparklines */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" style={{ gap: 'var(--bento-gap)' }}>
         {cards.map((c, idx) => (
-          <RevealOnScroll key={c.id} delayMs={Math.min(idx * 30, 180)}>
+          <RevealOnScroll key={c.id} delayMs={settings.reduceMotion ? 0 : Math.min(idx * 25, 160)}>
             <button
               type="button"
               onClick={() => setActiveSheet(c.id)}
-              className="oneui-card-interactive w-full h-full p-4 md:p-5 flex items-center justify-between gap-2.5 text-left"
+              className="ios-glass-card ios-glass-interactive w-full h-full flex flex-col justify-between gap-3 text-left"
+              style={{ padding: 'var(--card-padding)' }}
             >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 mb-1.5">
+              <div className="flex items-center justify-between gap-2 w-full">
+                <span className="inline-flex items-center gap-1.5 min-w-0">
                   <span
-                    className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
-                    style={{
-                      backgroundColor: `color-mix(in srgb, ${c.color} 14%, transparent)`,
-                    }}
+                    className="material-symbols-rounded text-[16px] shrink-0"
+                    style={{ color: c.color }}
+                    aria-hidden="true"
                   >
-                    <span
-                      className="material-symbols-rounded text-[16px]"
-                      style={{ color: c.color }}
-                      aria-hidden="true"
-                    >
-                      {c.icon}
-                    </span>
+                    {c.icon}
                   </span>
-                  <span className="font-label text-[12px] font-semibold oneui-text-secondary truncate">
-                    {c.title}
+                  <span
+                    className="ios-micro-label truncate"
+                    style={{ color: c.color }}
+                  >
+                    {c.category}
                   </span>
-                </div>
-                <p className="font-mono text-[18px] xl:text-[20px] font-bold oneui-text-primary tabular-nums truncate">
-                  {c.value}
-                </p>
-                <p className="font-body text-[12px] oneui-text-secondary mt-0.5 truncate">
-                  {c.sub}
-                </p>
+                </span>
+                <span className="material-symbols-rounded text-[18px] oneui-text-secondary shrink-0">
+                  chevron_right
+                </span>
               </div>
-              <span className="material-symbols-rounded text-[20px] oneui-text-secondary shrink-0">
-                chevron_right
-              </span>
+
+              <div className="flex items-end justify-between gap-3 w-full">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[20px] font-bold oneui-text-primary tabular-nums truncate leading-tight">
+                    {c.value}
+                  </p>
+                  <p className="text-[11px] oneui-text-secondary mt-1 truncate">
+                    {c.sub}
+                  </p>
+                </div>
+
+                {c.series && (
+                  <MiniSparkline values={c.series} color={c.color} variant={c.chartVariant} />
+                )}
+              </div>
             </button>
           </RevealOnScroll>
         ))}
       </div>
 
       {/* Live Cross-Metric Health Intersection Matrix + Reports Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-        <RevealOnScroll delayMs={100} className="lg:col-span-7">
-          <section className="oneui-card h-full p-5 flex flex-col gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12" style={{ gap: 'var(--bento-gap)' }}>
+        <RevealOnScroll delayMs={settings.reduceMotion ? 0 : 80} className="lg:col-span-7">
+          <section className="ios-glass-card h-full flex flex-col gap-4" style={{ padding: 'var(--card-padding)' }}>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="material-symbols-rounded text-[20px] text-[#32B5F9]" aria-hidden="true">
+                <span className="material-symbols-rounded text-[20px] text-[#38BDF8]" aria-hidden="true">
                   hub
                 </span>
                 <div>
-                  <h2 className="font-title text-[15px] font-bold oneui-text-primary">
+                  <h2 className="text-[15px] font-bold oneui-text-primary">
                     Health Intersection Matrix
                   </h2>
-                  <p className="font-label text-[11px] oneui-text-secondary">
+                  <p className="text-[11px] oneui-text-secondary">
                     30-day overlap across {intersections.sampleDays} logged days
                   </p>
                 </div>
@@ -196,31 +289,31 @@ export function InsightsScreen() {
 
             <div className="grid grid-cols-3 divide-x oneui-divider border-t border-b oneui-divider py-3.5">
               <div className="pr-3">
-                <p className="font-label text-[11px] oneui-text-secondary">All 3 Goals</p>
-                <p className="font-mono text-[22px] font-bold text-[#25C77A] tabular-nums mt-0.5">
+                <p className="ios-micro-label oneui-text-secondary">All 3 Goals</p>
+                <p className="text-[22px] font-bold text-[#30D158] tabular-nums mt-0.5">
                   {intersections.allThreeGoalsDays}d
                 </p>
-                <p className="font-label text-[10px] oneui-text-secondary mt-0.5">
+                <p className="text-[10px] oneui-text-secondary mt-0.5">
                   Steps ∩ Water ∩ Sleep
                 </p>
               </div>
 
               <div className="px-3">
-                <p className="font-label text-[11px] oneui-text-secondary">Rested &amp; Active</p>
-                <p className="font-mono text-[22px] font-bold text-[#8B7CFF] tabular-nums mt-0.5">
+                <p className="ios-micro-label oneui-text-secondary">Rest &amp; Active</p>
+                <p className="text-[22px] font-bold text-[#A78BFA] tabular-nums mt-0.5">
                   {intersections.sleepAndStepsGoodDays}d
                 </p>
-                <p className="font-label text-[10px] oneui-text-secondary mt-0.5">
+                <p className="text-[10px] oneui-text-secondary mt-0.5">
                   Sleep ∩ Step Goal
                 </p>
               </div>
 
               <div className="pl-3">
-                <p className="font-label text-[11px] oneui-text-secondary">Hydrated Motion</p>
-                <p className="font-mono text-[22px] font-bold text-[#32B5F9] tabular-nums mt-0.5">
+                <p className="ios-micro-label oneui-text-secondary">Hydrated</p>
+                <p className="text-[22px] font-bold text-[#38BDF8] tabular-nums mt-0.5">
                   {intersections.hydrationAndActivityDays}d
                 </p>
-                <p className="font-label text-[10px] oneui-text-secondary mt-0.5">
+                <p className="text-[10px] oneui-text-secondary mt-0.5">
                   Water ∩ Workout
                 </p>
               </div>
@@ -228,26 +321,26 @@ export function InsightsScreen() {
 
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <p className="font-title text-[13px] font-semibold oneui-text-primary">
+                <p className="text-[13px] font-semibold oneui-text-primary">
                   Sleep × Next-Day Steps
                 </p>
-                <p className="font-label text-[11px] oneui-text-secondary">
+                <p className="text-[11px] oneui-text-secondary">
                   Next-day activity after ≥{targets.sleepHrs.toFixed(1)}h sleep vs shorter nights
                 </p>
               </div>
-              <div className="flex items-center gap-4 font-mono text-[13px] tabular-nums">
+              <div className="flex items-center gap-4 text-[13px] tabular-nums">
                 <div className="text-right">
-                  <span className="font-label text-[10px] oneui-text-secondary block">
+                  <span className="ios-micro-label oneui-text-secondary block">
                     Goal Sleep
                   </span>
-                  <span className="font-bold text-[#25C77A]">
+                  <span className="font-bold text-[#30D158]">
                     {intersections.avgStepsAfterGoodSleep !== null
                       ? `${intersections.avgStepsAfterGoodSleep.toLocaleString()} steps`
                       : 'Need data'}
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="font-label text-[10px] oneui-text-secondary block">
+                  <span className="ios-micro-label oneui-text-secondary block">
                     Short Sleep
                   </span>
                   <span className="font-bold oneui-text-primary">
@@ -262,27 +355,29 @@ export function InsightsScreen() {
         </RevealOnScroll>
 
         {/* Weekly & Monthly Reports Card */}
-        <RevealOnScroll delayMs={140} className="lg:col-span-5">
+        <RevealOnScroll delayMs={settings.reduceMotion ? 0 : 120} className="lg:col-span-5">
           <button
             type="button"
             onClick={() => setActiveSheet('reports')}
-            className="oneui-card-interactive w-full h-full p-5 flex items-center justify-between gap-4 text-left"
+            className="ios-glass-card ios-glass-interactive w-full h-full flex items-center justify-between gap-4 text-left"
+            style={{ padding: 'var(--card-padding)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div
-                className="w-11 h-11 rounded-full flex items-center justify-center shrink-0"
+                className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 border"
                 style={{
                   backgroundColor: 'color-mix(in srgb, var(--accent-primary) 14%, transparent)',
+                  borderColor: 'color-mix(in srgb, var(--accent-primary) 26%, transparent)',
                   color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)',
                 }}
               >
                 <span className="material-symbols-rounded text-[22px]">summarize</span>
               </div>
               <div className="min-w-0">
-                <h2 className="font-title text-[16px] font-bold oneui-text-primary">
+                <h2 className="text-[16px] font-bold oneui-text-primary">
                   Weekly &amp; Monthly Reports
                 </h2>
-                <p className="font-body text-[12px] oneui-text-secondary mt-1 leading-relaxed">
+                <p className="text-[12px] oneui-text-secondary mt-1 leading-relaxed">
                   Compare 7-day vs 30-day averages and export your full health history as CSV.
                 </p>
               </div>

@@ -1,5 +1,6 @@
 import React, { Component, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { AmbientMeshCanvas } from './components/AmbientMeshCanvas';
 import { AppShell } from './components/AppShell';
 import { ConfettiBurst } from './components/ConfettiBurst';
 import { DetailSheets } from './components/DetailSheets';
@@ -33,16 +34,16 @@ class AppErrorBoundary extends Component<
       return (
         <div className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col items-center justify-center p-6 text-center gap-4">
           <div className="liquid-sheet rounded-[32px] p-6 max-w-sm w-full flex flex-col gap-3">
-            <h1 className="font-headline text-[20px] font-bold oneui-text-primary">
+            <h1 className="ios-display-title text-[22px] font-bold oneui-text-primary">
               Aether Health Recovery
             </h1>
-            <p className="font-body text-[13px] oneui-text-secondary">
+            <p className="text-[13px] oneui-text-secondary">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="pebble-spring liquid-cta min-h-[44px] rounded-full text-white font-label text-[13px] font-semibold"
+              className="pebble-spring liquid-cta min-h-[44px] rounded-full text-white text-[13px] font-semibold"
             >
               Reload App
             </button>
@@ -63,18 +64,31 @@ function AppRoot() {
     authReady,
     guestModeAccepted,
     settings,
+    effectiveTheme,
   } = useHealth();
+
   const [showSplash, setShowSplash] = useState(() => {
     if (typeof window === 'undefined') return true;
     return new URLSearchParams(window.location.search).get('autostart') !== '1';
   });
+
   const autoCheckEnabled = !showSplash && isHydrated && authReady && hasCompletedSetup;
-  const tabTransition = settings.motionEffects.bounce
-    ? { duration: 0.18, ease: [0.22, 1, 0.36, 1] as const }
-    : { duration: 0.12, ease: [0.22, 1, 0.36, 1] as const };
+  const tabTransition = settings.reduceMotion
+    ? { duration: 0.01 }
+    : settings.motionEffects.bounce
+    ? { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const }
+    : { duration: 0.14, ease: [0.22, 1, 0.36, 1] as const };
 
   return (
-    <AppUpdaterProvider autoCheckEnabled={autoCheckEnabled}>
+    <MotionConfig reducedMotion={settings.reduceMotion ? 'always' : 'user'}>
+      <AppUpdaterProvider autoCheckEnabled={autoCheckEnabled}>
+      <AmbientMeshCanvas
+        activeTab={activeTab}
+        effectiveTheme={effectiveTheme}
+        enabled={settings.ambientGlow}
+        reduceMotion={settings.reduceMotion}
+      />
+
       {showSplash || !isHydrated || !authReady ? (
         <AnimatePresence mode="wait">
           <StartupSplash key="startup-splash" onComplete={() => setShowSplash(false)} />
@@ -88,7 +102,7 @@ function AppRoot() {
           <AppShell>
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0, y: 6 }}
+              initial={settings.reduceMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={tabTransition}
             >
@@ -105,8 +119,9 @@ function AppRoot() {
         </>
       )}
 
-      {!showSplash && isHydrated && <UpdateBottomSheet />}
-    </AppUpdaterProvider>
+        {!showSplash && isHydrated && <UpdateBottomSheet />}
+      </AppUpdaterProvider>
+    </MotionConfig>
   );
 }
 

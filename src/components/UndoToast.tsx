@@ -17,7 +17,7 @@ export function UndoToast() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.95 }}
             transition={{ duration: 0.24, ease: [0.34, 1.56, 0.64, 1] }}
-            className="pointer-events-auto flex items-center justify-between gap-3 rounded-full oneui-dock pl-4 pr-2 py-2"
+            className="pointer-events-auto flex items-center justify-between gap-3 rounded-full ios-glass-pill-frame pl-4 pr-2 py-2"
           >
             <div className="flex items-center gap-2 min-w-0">
               <span

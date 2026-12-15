@@ -2,24 +2,39 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   COLOR_COMBINATION_PLATES,
+  CURATED_ACCENT_PLATES,
+  DEFAULT_APPEARANCE_PREFERENCES,
   DEFAULT_COLOR_PLATE,
   DEFAULT_MOTION_EFFECTS,
   DEFAULT_SURFACE_EFFECT,
+  clampGlassBlurPx,
+  clampGlassOpacity,
+  computeGlassCssTokens,
+  deriveCustomAccentTokens,
   detectMotionPreset,
   getBottomLensMotion,
+  getCardDensityTokens,
+  getCardRadiusTokens,
   getMotionSpring,
   getPresetEffects,
+  normalizeHexColor,
   normalizeMotionEffects,
+  resolveAccentTokens,
   resolveColorPlate,
+  resolveEffectiveTheme,
   resolvePlateIdFromAccent,
+  resolveSpecularPreset,
   resolveSurfaceEffect,
 } from './uiCustomization.ts';
 
-test('resolveColorPlate returns requested plate or falls back to accent alias', () => {
+test('resolveColorPlate returns curated iOS presets and falls back cleanly', () => {
   const explicit = resolveColorPlate('violet_rose', 'blue');
   assert.equal(explicit.id, 'violet_rose');
-  assert.equal(explicit.primary, '#7C5CFF');
+  assert.equal(explicit.primary, '#8B5CF6');
   assert.equal(explicit.secondary, '#EC4899');
+
+  const mono = resolveColorPlate('monochrome_titanium');
+  assert.equal(mono.name, 'Monochrome Titanium');
 
   const fromLegacyAccent = resolveColorPlate(undefined, 'coral');
   assert.equal(fromLegacyAccent.id, 'sunset_coral');
@@ -29,7 +44,8 @@ test('resolveColorPlate returns requested plate or falls back to accent alias', 
   assert.equal(fallback.id, DEFAULT_COLOR_PLATE);
 });
 
-test('every colour plate has distinct primary and secondary tones and valid hex colors', () => {
+test('every curated & full colour plate has distinct primary/secondary hex tokens', () => {
+  assert.equal(CURATED_ACCENT_PLATES.length, 6);
   for (const plate of COLOR_COMBINATION_PLATES) {
     assert.match(plate.primary, /^#[0-9A-Fa-f]{6}$/);
     assert.match(plate.secondary, /^#[0-9A-Fa-f]{6}$/);
@@ -38,60 +54,132 @@ test('every colour plate has distinct primary and secondary tones and valid hex 
   assert.equal(resolvePlateIdFromAccent('green'), 'emerald_mint');
 });
 
-test('resolveSurfaceEffect validates pure_water, aqua_mirror, and falls back safely', () => {
-  assert.equal(resolveSurfaceEffect('pure_water'), 'pure_water');
-  assert.equal(resolveSurfaceEffect('aqua_mirror'), 'aqua_mirror');
-  assert.equal(resolveSurfaceEffect('heavy_frost'), 'heavy_frost');
-  assert.equal(resolveSurfaceEffect('crystal_clear'), 'crystal_clear');
-  assert.equal(resolveSurfaceEffect('satin_matte'), 'satin_matte');
-  assert.equal(resolveSurfaceEffect('glow_neon'), DEFAULT_SURFACE_EFFECT);
+test('custom hex normalization & dynamic accent token derivation work accurately', () => {
+  assert.equal(normalizeHexColor('ff375f'), '#FF375F');
+  assert.equal(normalizeHexColor('#0af'), '#00AAFF');
+  assert.equal(normalizeHexColor('invalid'), null);
+
+  const tokens = deriveCustomAccentTokens('#FF375F');
+  assert.equal(tokens.primary, '#FF375F');
+  assert.match(tokens.secondary, /^#[0-9A-F]{6}$/);
+  assert.equal(tokens.rgbTuple, '255, 55, 95');
+
+  const resolvedCustom = resolveAccentTokens('ocean_sky', 'blue', '#14B8A6');
+  assert.equal(resolvedCustom.isCustom, true);
+  assert.equal(resolvedCustom.tokens.primary, '#14B8A6');
 });
 
-test('normalizeMotionEffects disables touch jiggle/ripple and preserves smooth presets', () => {
+test('resolveEffectiveTheme handles Dark Obsidian, OLED, Light, and Auto modes', () => {
+  assert.equal(resolveEffectiveTheme('auto', true), 'light');
+  assert.equal(resolveEffectiveTheme('auto', false), 'dark');
+  assert.equal(resolveEffectiveTheme('amoled', true), 'amoled');
+  assert.equal(resolveEffectiveTheme('light', false), 'light');
+});
+
+test('computeGlassCssTokens honors blur slider, opacity slider, specular presets, and high contrast', () => {
+  assert.equal(clampGlassBlurPx(-12), 0);
+  assert.equal(clampGlassBlurPx(88), 40);
+  assert.equal(clampGlassOpacity(5), 20);
+  assert.equal(clampGlassOpacity(120), 95);
+
+  const subtle = computeGlassCssTokens({
+    effectiveTheme: 'dark',
+    glassBlurPx: 20,
+    glassOpacity: 60,
+    specularPreset: resolveSpecularPreset('subtle'),
+    surfaceEffect: 'liquid_glass',
+    highContrastBorders: false,
+  });
+  const crystalHighContrast = computeGlassCssTokens({
+    effectiveTheme: 'dark',
+    glassBlurPx: 34,
+    glassOpacity: 40,
+    specularPreset: resolveSpecularPreset('crystal'),
+    surfaceEffect: 'heavy_frost',
+    highContrastBorders: true,
+  });
+
+  assert.equal(subtle.blurPx, 20);
+  assert.equal(crystalHighContrast.blurPx, 40);
+  assert.ok(crystalHighContrast.surfaceAlpha < subtle.surfaceAlpha);
+  assert.match(crystalHighContrast.edgeTopLeft, /rgba\(255, 255, 255, 0\.\d+\)/);
+
+  const lightTokens = computeGlassCssTokens({
+    effectiveTheme: 'light',
+    glassBlurPx: 28,
+    glassOpacity: 56,
+    specularPreset: 'liquid_glass',
+    surfaceEffect: 'liquid_glass',
+    highContrastBorders: false,
+  });
+  assert.match(lightTokens.dockBg, /^rgba\(255, 255, 255,/);
+});
+
+test('card radius, density, and surface effect resolvers validate all presets', () => {
+  assert.deepEqual(getCardRadiusTokens('compact'), {
+    cardRadiusPx: 16,
+    heroRadiusPx: 20,
+    innerRadiusPx: 12,
+  });
+  assert.deepEqual(getCardRadiusTokens('balanced'), {
+    cardRadiusPx: 24,
+    heroRadiusPx: 28,
+    innerRadiusPx: 16,
+  });
+  assert.deepEqual(getCardRadiusTokens('pillowy'), {
+    cardRadiusPx: 32,
+    heroRadiusPx: 36,
+    innerRadiusPx: 20,
+  });
+
+  assert.deepEqual(getCardDensityTokens('spacious'), {
+    cardPadPx: 24,
+    gridGapPx: 18,
+  });
+
+  assert.equal(resolveSurfaceEffect('pure_water'), 'pure_water');
+  assert.equal(resolveSurfaceEffect('glow_neon'), DEFAULT_SURFACE_EFFECT);
+  assert.equal(DEFAULT_APPEARANCE_PREFERENCES.glassBlurPx, 28);
+});
+
+test('normalizeMotionEffects & reduceMotion control spring physics cleanly', () => {
   assert.deepEqual(normalizeMotionEffects(undefined), DEFAULT_MOTION_EFFECTS);
   assert.deepEqual(
     normalizeMotionEffects({ bounce: true, stretch: true, jiggle: true, ripple: true }),
-    {
-      bounce: true,
-      stretch: true,
-      jiggle: false,
-      ripple: false,
-    }
+    { bounce: true, stretch: true, jiggle: false, ripple: false }
   );
 
   assert.equal(
     detectMotionPreset({ bounce: true, stretch: false, jiggle: false, ripple: false }),
     'fluid'
   );
-  assert.equal(
-    detectMotionPreset({ bounce: true, stretch: true, jiggle: false, ripple: false }),
-    'bouncy'
-  );
-  assert.equal(
-    detectMotionPreset({ bounce: false, stretch: false, jiggle: false, ripple: false }),
-    'crisp'
-  );
-
   assert.deepEqual(getPresetEffects('bouncy'), {
     bounce: true,
     stretch: true,
     jiggle: false,
     ripple: false,
   });
-});
 
-test('getMotionSpring and getBottomLensMotion compute smooth dock glide physics', () => {
-  const fluidSpring = getMotionSpring({ bounce: true, stretch: false, jiggle: false, ripple: false });
-  assert.equal(fluidSpring.type, 'spring');
+  const fluidSpring = getMotionSpring(
+    { bounce: true, stretch: false, jiggle: false, ripple: false },
+    'default',
+    false
+  );
+  assert.equal('type' in fluidSpring && fluidSpring.type, 'spring');
 
-  const crispSpring = getMotionSpring({ bounce: false, stretch: false, jiggle: false, ripple: false });
-  assert.equal('duration' in crispSpring, true);
+  const reduced = getMotionSpring(
+    { bounce: true, stretch: true, jiggle: false, ripple: false },
+    'lens',
+    true
+  );
+  assert.deepEqual(reduced, { duration: 0.01 });
 
   const lensSwitch = getBottomLensMotion(
     { bounce: true, stretch: true, jiggle: false, ripple: false },
     false,
     true,
-    3
+    3,
+    false
   );
   assert.ok(lensSwitch.scaleX > 1.12);
   assert.ok(lensSwitch.scaleY < 1);

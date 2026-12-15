@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useHealth } from '../hooks/useHealth';
 import { formatDistance, formatPace } from '../utils/healthMath';
 import type { WorkoutType } from '../types/health';
@@ -10,27 +10,31 @@ const GPS_WORKOUTS: {
   subtitle: string;
   icon: string;
   color: string;
+  colorEnd: string;
 }[] = [
   {
     type: 'walk',
     label: 'Walk',
-    subtitle: 'GPS + step physics',
+    subtitle: 'Outdoor GPS',
     icon: 'directions_walk',
-    color: '#25C77A',
+    color: '#30D158',
+    colorEnd: '#34D399',
   },
   {
     type: 'run',
     label: 'Run',
-    subtitle: 'Live pace & route',
+    subtitle: 'Pace & route',
     icon: 'directions_run',
-    color: 'var(--accent-primary)',
+    color: '#FF375F',
+    colorEnd: '#FF7A59',
   },
   {
     type: 'cycle',
     label: 'Cycle',
-    subtitle: 'GPS speed & distance',
+    subtitle: 'Speed & km',
     icon: 'directions_bike',
-    color: '#32B5F9',
+    color: '#0A84FF',
+    colorEnd: '#38BDF8',
   },
 ];
 
@@ -47,7 +51,7 @@ const INDOOR_WORKOUTS: {
     label: 'Gym',
     defaultTitle: 'Strength & Gym',
     icon: 'fitness_center',
-    color: '#FF7A45',
+    color: '#FF9F0A',
     defaultMins: 45,
   },
   {
@@ -55,7 +59,7 @@ const INDOOR_WORKOUTS: {
     label: 'Yoga',
     defaultTitle: 'Yoga & Mobility',
     icon: 'self_improvement',
-    color: '#8B7CFF',
+    color: '#A78BFA',
     defaultMins: 25,
   },
 ];
@@ -65,7 +69,9 @@ export function ActivityScreen() {
     currentDay,
     weekDays,
     settings,
+    effectiveTheme,
     liveWorkout,
+    permissionMatrix,
     startWorkout,
     pauseWorkout,
     resumeWorkout,
@@ -78,7 +84,9 @@ export function ActivityScreen() {
   const [indoorTitle, setIndoorTitle] = useState('Strength & Gym');
   const [indoorMins, setIndoorMins] = useState(45);
   const [showIndoorForm, setShowIndoorForm] = useState(false);
+  const [expandedWorkoutId, setExpandedWorkoutId] = useState<string | null>(null);
 
+  const isLight = effectiveTheme === 'light';
   const recentWorkouts = weekDays.flatMap((d) => d.workouts).slice(0, 12);
 
   const handleOpenIndoor = (preset: (typeof INDOOR_WORKOUTS)[number]) => {
@@ -100,29 +108,40 @@ export function ActivityScreen() {
 
   const elapsedMins = liveWorkout ? Math.floor(liveWorkout.elapsedSeconds / 60) : 0;
   const elapsedSecs = liveWorkout ? liveWorkout.elapsedSeconds % 60 : 0;
+  const gpsReady = permissionMatrix.location !== 'denied';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <div className="lg:col-span-7 flex flex-col gap-3.5">
+      <div className="lg:col-span-7 flex flex-col" style={{ gap: 'var(--bento-gap)' }}>
         {liveWorkout?.active ? (
           <motion.section
-            initial={{ opacity: 0, scale: 0.98 }}
+            initial={settings.reduceMotion ? false : { opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="oneui-card oneui-card-hero p-5 border"
-            style={{ borderColor: 'var(--accent-primary)' }}
+            className="ios-glass-card ios-glass-hero border"
+            style={{
+              padding: 'var(--card-padding)',
+              borderColor: 'var(--accent-primary)',
+            }}
           >
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
-                <p
-                  className="font-label text-[11px] font-bold tracking-wider uppercase"
-                  style={{ color: liveWorkout.paused ? '#F59E0B' : '#25C77A' }}
-                >
-                  {liveWorkout.paused ? 'Paused' : 'Live Session'}
-                </p>
-                <p className="font-headline text-[20px] font-bold oneui-text-primary capitalize mt-0.5">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      liveWorkout.paused ? 'bg-[#FF9F0A]' : 'bg-[#30D158] animate-pulse'
+                    }`}
+                  />
+                  <span
+                    className="ios-micro-label"
+                    style={{ color: liveWorkout.paused ? '#FF9F0A' : '#30D158' }}
+                  >
+                    {liveWorkout.paused ? 'Paused' : 'Live Session'}
+                  </span>
+                </div>
+                <p className="ios-display-title text-[22px] font-bold oneui-text-primary capitalize mt-1">
                   {liveWorkout.activityType} Workout
                 </p>
-                <p className="font-label text-[12px] oneui-text-secondary mt-0.5">
+                <p className="text-[12px] oneui-text-secondary mt-0.5">
                   {liveWorkout.gpsError
                     ? liveWorkout.gpsError
                     : liveWorkout.gpsActive
@@ -133,7 +152,7 @@ export function ActivityScreen() {
                 </p>
               </div>
 
-              <span className="font-mono text-[30px] font-extrabold oneui-text-primary tabular-nums leading-none">
+              <span className="ios-display-title text-[32px] font-extrabold oneui-text-primary tabular-nums leading-none">
                 {String(elapsedMins).padStart(2, '0')}:{String(elapsedSecs).padStart(2, '0')}
               </span>
             </div>
@@ -143,19 +162,15 @@ export function ActivityScreen() {
               liveWorkout.activityType === 'cycle') && (
               <div className="grid grid-cols-2 divide-x oneui-divider border-t border-b oneui-divider py-3.5 mb-4">
                 <div className="pr-4">
-                  <span className="font-label text-[11px] oneui-text-secondary">
-                    Live Distance
-                  </span>
-                  <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums mt-0.5">
+                  <span className="ios-micro-label oneui-text-secondary">Live Distance</span>
+                  <p className="text-[22px] font-bold oneui-text-primary tabular-nums mt-0.5">
                     {formatDistance(liveWorkout.distanceKm, settings.units.distance)}
                   </p>
                 </div>
 
                 <div className="pl-4">
-                  <span className="font-label text-[11px] oneui-text-secondary">
-                    Average Pace
-                  </span>
-                  <p className="font-mono text-[22px] font-bold oneui-text-primary tabular-nums mt-0.5">
+                  <span className="ios-micro-label oneui-text-secondary">Average Pace</span>
+                  <p className="text-[22px] font-bold oneui-text-primary tabular-nums mt-0.5">
                     {formatPace(liveWorkout.paceMinPerKm, settings.units.distance)}
                   </p>
                 </div>
@@ -167,7 +182,7 @@ export function ActivityScreen() {
                 <button
                   type="button"
                   onClick={resumeWorkout}
-                  className="pebble-spring liquid-cta min-h-[48px] rounded-full text-white font-label text-[13px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
+                  className="pebble-spring liquid-cta min-h-[48px] rounded-full text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
                   <span className="material-symbols-rounded text-[19px]">play_arrow</span>
                   <span>Resume</span>
@@ -176,7 +191,7 @@ export function ActivityScreen() {
                 <button
                   type="button"
                   onClick={pauseWorkout}
-                  className="pebble-spring min-h-[48px] rounded-full oneui-subsurface oneui-text-primary font-label text-[13px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
+                  className="pebble-spring min-h-[48px] rounded-full oneui-subsurface oneui-text-primary text-[13px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
                   <span className="material-symbols-rounded text-[19px]">pause</span>
                   <span>Pause</span>
@@ -186,7 +201,7 @@ export function ActivityScreen() {
               <button
                 type="button"
                 onClick={stopWorkout}
-                className="pebble-spring min-h-[48px] rounded-full bg-[#EF4444] text-white font-label text-[13px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="pebble-spring min-h-[48px] rounded-full bg-[#FF375F] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <span className="material-symbols-rounded text-[19px]">stop</span>
                 <span>Stop &amp; Save</span>
@@ -194,14 +209,31 @@ export function ActivityScreen() {
             </div>
           </motion.section>
         ) : (
-          <section className="oneui-card oneui-card-hero p-5">
-            <div className="mb-4">
-              <h2 className="font-title text-[16px] font-bold oneui-text-primary">
-                Start GPS Workout
-              </h2>
-              <p className="font-label text-[12px] oneui-text-secondary mt-0.5">
-                Measures live distance, pace, and duration via device GPS
-              </p>
+          <section className="ios-glass-card ios-glass-hero" style={{ padding: 'var(--card-padding)' }}>
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <h2 className="text-[17px] font-bold oneui-text-primary">
+                  Start GPS Workout
+                </h2>
+                <p className="text-[12px] oneui-text-secondary mt-0.5">
+                  Measures distance, pace, and duration via device GPS
+                </p>
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full oneui-subsurface shrink-0">
+                <span className="relative flex h-2 w-2">
+                  {gpsReady && !settings.reduceMotion && (
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#30D158] opacity-75" />
+                  )}
+                  <span
+                    className={`relative inline-flex rounded-full h-2 w-2 ${
+                      gpsReady ? 'bg-[#30D158]' : 'bg-[#FF9F0A]'
+                    }`}
+                  />
+                </span>
+                <span className="ios-micro-label oneui-text-primary">
+                  {gpsReady ? 'GPS Ready' : 'GPS Prompt'}
+                </span>
+              </div>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5">
@@ -210,31 +242,32 @@ export function ActivityScreen() {
                   key={w.type}
                   type="button"
                   onClick={() => startWorkout(w.type)}
-                  className="pebble-spring rounded-[20px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-1.5 hover:bg-[var(--bg-hover)] min-h-[124px] justify-center"
+                  className="pebble-spring active:scale-[0.97] rounded-[20px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-2 hover:bg-white/10 min-h-[132px] justify-center transition-transform"
                 >
                   <span
-                    className="w-11 h-11 rounded-full flex items-center justify-center"
+                    className="w-12 h-12 rounded-full flex items-center justify-center shadow-sm"
                     style={{
-                      backgroundColor: `color-mix(in srgb, ${w.color} 15%, transparent)`,
-                      color: w.color,
+                      background: `linear-gradient(145deg, ${w.color}, ${w.colorEnd})`,
+                      boxShadow: `inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 18px -6px color-mix(in srgb, ${w.color} 55%, transparent)`,
+                      color: '#ffffff',
                     }}
                   >
-                    <span className="material-symbols-rounded text-[22px]">{w.icon}</span>
+                    <span className="material-symbols-rounded text-[23px]">{w.icon}</span>
                   </span>
-                  <span className="font-title text-[14px] font-bold oneui-text-primary mt-1">
-                    {w.label}
-                  </span>
-                  <span className="font-label text-[10px] oneui-text-secondary leading-tight">
-                    {w.subtitle}
-                  </span>
+                  <div>
+                    <span className="text-[14px] font-bold oneui-text-primary block leading-tight">
+                      {w.label}
+                    </span>
+                    <span className="text-[10px] oneui-text-secondary leading-tight block mt-0.5">
+                      {w.subtitle}
+                    </span>
+                  </div>
                 </button>
               ))}
             </div>
 
             <div className="mt-4 pt-4 border-t oneui-divider flex items-center justify-between gap-2 flex-wrap">
-              <span className="font-label text-[12px] font-medium oneui-text-secondary">
-                Indoor &amp; Mindful
-              </span>
+              <span className="ios-micro-label oneui-text-secondary">Indoor &amp; Mindful</span>
               <div className="flex items-center gap-2 flex-wrap">
                 {INDOOR_WORKOUTS.map((preset) => (
                   <button
@@ -245,7 +278,7 @@ export function ActivityScreen() {
                       e.preventDefault();
                       handleOpenIndoor(preset);
                     }}
-                    className="pebble-spring min-h-[40px] px-3.5 rounded-full oneui-subsurface flex items-center gap-1.5 font-label text-[12px] font-semibold oneui-text-primary whitespace-nowrap"
+                    className="pebble-spring active:scale-[0.97] min-h-[42px] px-4 rounded-full oneui-subsurface flex items-center gap-1.5 text-[12px] font-semibold oneui-text-primary whitespace-nowrap"
                   >
                     <span
                       className="material-symbols-rounded text-[16px]"
@@ -259,7 +292,7 @@ export function ActivityScreen() {
                 <button
                   type="button"
                   onClick={() => handleOpenIndoor(INDOOR_WORKOUTS[0])}
-                  className="pebble-spring min-h-[40px] px-3.5 rounded-full oneui-subsurface font-label text-[12px] font-medium oneui-text-secondary hover:oneui-text-primary whitespace-nowrap"
+                  className="pebble-spring active:scale-[0.97] min-h-[42px] px-4 rounded-full oneui-subsurface text-[12px] font-semibold oneui-text-secondary hover:oneui-text-primary whitespace-nowrap"
                 >
                   + Manual
                 </button>
@@ -281,16 +314,11 @@ export function ActivityScreen() {
                         setIndoorTitle(p.defaultTitle);
                         setIndoorMins(p.defaultMins);
                       }}
-                      className={`pebble-spring min-h-[38px] px-4 rounded-full font-label text-[12px] font-semibold whitespace-nowrap ${
+                      className={`pebble-spring min-h-[38px] px-4 rounded-full text-[12px] font-semibold whitespace-nowrap ${
                         indoorType === p.type
-                          ? 'text-white'
+                          ? 'text-white liquid-cta'
                           : 'oneui-subsurface oneui-text-secondary'
                       }`}
-                      style={
-                        indoorType === p.type
-                          ? { backgroundColor: 'var(--accent-primary)' }
-                          : undefined
-                      }
                     >
                       {p.label}
                     </button>
@@ -302,10 +330,10 @@ export function ActivityScreen() {
                   onChange={(e) => setIndoorTitle(e.target.value)}
                   maxLength={40}
                   required
-                  className="w-full rounded-[14px] oneui-subsurface px-3.5 py-2.5 font-body text-[14px] oneui-text-primary focus:outline-2 focus:outline-[var(--accent-primary)]"
+                  className="w-full rounded-[14px] oneui-subsurface px-3.5 py-2.5 text-[14px] oneui-text-primary focus:outline-2 focus:outline-[var(--accent-primary)]"
                 />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-label text-[13px] oneui-text-secondary tabular-nums">
+                  <span className="text-[13px] oneui-text-secondary tabular-nums">
                     Duration: <strong className="oneui-text-primary">{indoorMins} min</strong>
                   </span>
                   <div className="flex items-center gap-2">
@@ -331,13 +359,13 @@ export function ActivityScreen() {
                   <button
                     type="button"
                     onClick={() => setShowIndoorForm(false)}
-                    className="pebble-spring flex-1 min-h-[44px] rounded-full oneui-subsurface font-label text-[13px] font-medium oneui-text-secondary"
+                    className="pebble-spring flex-1 min-h-[44px] rounded-full oneui-subsurface text-[13px] font-medium oneui-text-secondary"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="pebble-spring liquid-cta flex-1 min-h-[44px] rounded-full text-white font-label text-[13px] font-semibold"
+                    className="pebble-spring liquid-cta flex-1 min-h-[44px] rounded-full text-white text-[13px] font-semibold"
                   >
                     Save Session
                   </button>
@@ -349,85 +377,188 @@ export function ActivityScreen() {
       </div>
 
       {/* Workout History Column */}
-      <section className="lg:col-span-5 oneui-card p-5">
+      <section className="lg:col-span-5 ios-glass-card" style={{ padding: 'var(--card-padding)' }}>
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h2 className="font-title text-[16px] font-bold oneui-text-primary">
-              Workout History
-            </h2>
-            <p className="font-label text-[11px] oneui-text-secondary">
-              {currentDay.fullDateLabel} · {currentDay.workouts.length} logged
+            <h2 className="text-[17px] font-bold oneui-text-primary">Workout History</h2>
+            <p className="text-[11px] oneui-text-secondary tabular-nums">
+              {currentDay.fullDateLabel} · {currentDay.workouts.length}{' '}
+              {currentDay.workouts.length === 1 ? 'session' : 'sessions'}
             </p>
           </div>
+          {currentDay.workouts.length > 0 && (
+            <span className="ios-micro-label oneui-text-secondary">Tap row to inspect</span>
+          )}
         </div>
 
         {currentDay.workouts.length === 0 ? (
-          <div className="py-6 border-t oneui-divider text-center">
-            <span className="material-symbols-rounded text-[26px] oneui-text-secondary opacity-70">
-              directions_run
-            </span>
-            <p className="font-title text-[14px] font-semibold oneui-text-primary mt-1.5">
+          <div className="py-7 border-t oneui-divider text-center flex flex-col items-center">
+            {/* Custom Clean Apple Fitness-style Empty State SVG */}
+            <svg
+              viewBox="0 0 88 88"
+              className="w-20 h-20 mb-2"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="44"
+                cy="44"
+                r="34"
+                stroke={isLight ? 'rgba(10,132,255,0.18)' : 'rgba(255,255,255,0.1)'}
+                strokeWidth="7"
+              />
+              <path
+                d="M44 10 A34 34 0 0 1 74 28"
+                stroke="var(--accent-primary)"
+                strokeWidth="7"
+                strokeLinecap="round"
+              />
+              <circle
+                cx="44"
+                cy="44"
+                r="23"
+                stroke={isLight ? 'rgba(48,209,88,0.18)' : 'rgba(48,209,88,0.16)'}
+                strokeWidth="6"
+              />
+              <path
+                d="M44 21 A23 23 0 0 1 65 53"
+                stroke="#30D158"
+                strokeWidth="6"
+                strokeLinecap="round"
+              />
+              <circle
+                cx="44"
+                cy="44"
+                r="7"
+                fill="var(--accent-primary)"
+                opacity="0.85"
+              />
+            </svg>
+            <p className="text-[14px] font-semibold oneui-text-primary">
               No sessions on {currentDay.dayShort}
             </p>
-            <p className="font-body text-[12px] oneui-text-secondary mt-1 max-w-xs mx-auto">
-              Launch a Walk, Run, Cycle, Gym, or Yoga session to capture real duration and pace.
+            <p className="text-[12px] oneui-text-secondary mt-1 max-w-xs mx-auto leading-relaxed">
+              Launch a Walk, Run, Cycle, Gym, or Yoga session to capture distance, pace, and calories.
             </p>
           </div>
         ) : (
           <div className="divide-y oneui-divider">
-            {currentDay.workouts.map((w) => (
-              <div
-                key={w.id}
-                className="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-                    style={{
-                      backgroundColor: 'color-mix(in srgb, var(--accent-primary) 14%, transparent)',
-                    }}
+            {currentDay.workouts.map((w) => {
+              const isExpanded = expandedWorkoutId === w.id;
+              return (
+                <div key={w.id} className="py-3 first:pt-1 last:pb-1">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedWorkoutId(isExpanded ? null : w.id)}
+                    aria-expanded={isExpanded}
+                    className="w-full flex items-center justify-between gap-3 text-left min-h-[48px] rounded-[14px] focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)]"
                   >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className="w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0 border"
+                        style={{
+                          backgroundColor: 'color-mix(in srgb, var(--accent-primary) 14%, transparent)',
+                          borderColor: 'color-mix(in srgb, var(--accent-primary) 26%, transparent)',
+                        }}
+                      >
+                        <span
+                          className="material-symbols-rounded text-[19px]"
+                          style={{ color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
+                        >
+                          {w.icon}
+                        </span>
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[14px] font-semibold oneui-text-primary truncate">
+                          {w.title}
+                        </p>
+                        <p className="text-[11px] oneui-text-secondary tabular-nums truncate mt-0.5">
+                          {w.timeLabel} · {w.durationMin}m
+                          {typeof w.distanceKm === 'number'
+                            ? ` · ${formatDistance(w.distanceKm, settings.units.distance)}`
+                            : ''}
+                          {typeof w.calories === 'number' ? ` · ${w.calories} kcal` : ''}
+                        </p>
+                      </div>
+                    </div>
+
                     <span
-                      className="material-symbols-rounded text-[19px]"
-                      style={{ color: settings.theme === 'light' ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
+                      className={`material-symbols-rounded text-[20px] oneui-text-secondary shrink-0 transition-transform duration-200 ${
+                        isExpanded ? 'rotate-180' : ''
+                      }`}
                     >
-                      {w.icon}
+                      expand_more
                     </span>
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-title text-[14px] font-semibold oneui-text-primary truncate">
-                      {w.title}
-                    </p>
-                    <p className="font-mono text-[11px] oneui-text-secondary tabular-nums truncate">
-                      {w.timeLabel} · {w.durationMin}m
-                      {typeof w.distanceKm === 'number'
-                        ? ` · ${formatDistance(w.distanceKm, settings.units.distance)}`
-                        : ''}
-                      {typeof w.paceMinPerKm === 'number'
-                        ? ` · ${formatPace(w.paceMinPerKm, settings.units.distance)}`
-                        : ''}
-                      {typeof w.calories === 'number' ? ` · ${w.calories} kcal` : ''}
-                    </p>
-                  </div>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        initial={settings.reduceMotion ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={settings.reduceMotion ? undefined : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="mt-2.5 oneui-subsurface p-3 flex flex-col gap-2.5">
+                          <div className="grid grid-cols-3 gap-2">
+                            <div>
+                              <span className="ios-micro-label oneui-text-secondary block">
+                                Duration
+                              </span>
+                              <span className="text-[13px] font-bold oneui-text-primary tabular-nums">
+                                {w.durationMin} min
+                              </span>
+                            </div>
+                            <div>
+                              <span className="ios-micro-label oneui-text-secondary block">
+                                Pace / Rate
+                              </span>
+                              <span className="text-[13px] font-bold oneui-text-primary tabular-nums">
+                                {typeof w.paceMinPerKm === 'number'
+                                  ? formatPace(w.paceMinPerKm, settings.units.distance)
+                                  : w.calories
+                                  ? `${Math.round((w.calories / Math.max(1, w.durationMin)) * 10) / 10} kcal/m`
+                                  : '--'}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="ios-micro-label oneui-text-secondary block">
+                                Source
+                              </span>
+                              <span className="text-[13px] font-semibold oneui-text-primary">
+                                {w.source === 'gps_sensor' ? 'Live GPS' : 'Manual'}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-2 border-t oneui-divider">
+                            <span className="text-[11px] oneui-text-secondary tabular-nums">
+                              {w.calories ? `${w.calories} kcal burned` : 'Session saved'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => deleteWorkout(w.id)}
+                              aria-label={`Delete ${w.title}`}
+                              className="pebble-spring min-h-[34px] px-3 rounded-full bg-[#FF375F]/15 text-[#FF375F] text-[11px] font-semibold inline-flex items-center gap-1"
+                            >
+                              <span className="material-symbols-rounded text-[15px]">delete</span>
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => deleteWorkout(w.id)}
-                  aria-label={`Delete ${w.title}`}
-                  className="pebble-spring w-10 h-10 rounded-full oneui-subsurface flex items-center justify-center oneui-text-secondary hover:text-[#EF4444] shrink-0"
-                >
-                  <span className="material-symbols-rounded text-[17px]">delete</span>
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
         {recentWorkouts.length > 0 && currentDay.workouts.length === 0 && (
           <div className="pt-3 border-t oneui-divider">
-            <p className="font-label text-[11px] font-medium oneui-text-secondary mb-2">
-              Recent this week
-            </p>
+            <p className="ios-micro-label oneui-text-secondary mb-2">Recent this week</p>
             <div className="divide-y oneui-divider">
               {recentWorkouts.slice(0, 3).map((w) => (
                 <div
@@ -435,7 +566,7 @@ export function ActivityScreen() {
                   className="py-2.5 flex items-center justify-between text-[12px]"
                 >
                   <span className="font-semibold oneui-text-primary truncate">{w.title}</span>
-                  <span className="font-mono oneui-text-secondary tabular-nums shrink-0 ml-2">
+                  <span className="oneui-text-secondary tabular-nums shrink-0 ml-2">
                     {w.dateKey} · {w.durationMin}m
                   </span>
                 </div>
