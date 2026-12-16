@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { useHealth } from '../hooks/useHealth';
 import { useScrollSentinel } from '../hooks/useIntersectionObserver';
 import type { AppTab } from '../types/health';
+import { sanitizeImageSrc } from '../utils/inputSecurity';
 import { getMotionSpring } from '../utils/uiCustomization';
 import { BrandIcon } from './BrandIcon';
 import { LiquidBottomNav } from './LiquidBottomNav';
@@ -44,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return sorted;
   }, [weekDays]);
 
-  const avatarSrc = profile.photoDataUrl || authUser?.photoURL || null;
+  const avatarSrc = sanitizeImageSrc(profile.photoDataUrl || authUser?.photoURL);
 
   const pageTitle =
     activeTab === 'home'

@@ -5,6 +5,12 @@ import {
   CI_DEFAULT_APK_SHA1,
   parseFirebaseConfigInput,
 } from '../services/firebase/customFirebaseConfig';
+import {
+  ACTION_COOLDOWN_MS,
+  CONFIG_MAX_TEXT_LENGTH,
+  GENERIC_SERVICE_ERROR,
+  isWhitespaceOnly,
+} from '../utils/inputSecurity';
 
 interface CustomFirebaseSheetProps {
   open: boolean;
@@ -31,10 +37,16 @@ export function CustomFirebaseSheet({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [cooldownActive, setCooldownActive] = useState(false);
   const [copiedSha1, setCopiedSha1] = useState(false);
   const [importedFileName, setImportedFileName] = useState<string | null>(null);
 
   const displayedSha1 = nativeSignatureInfo.sha1 || fallbackSha1 || CI_DEFAULT_APK_SHA1;
+
+  const triggerCooldown = () => {
+    setCooldownActive(true);
+    window.setTimeout(() => setCooldownActive(false), ACTION_COOLDOWN_MS);
+  };
 
   const handleCopySha1 = async () => {
     if (!displayedSha1) return;
@@ -53,11 +65,16 @@ export function CustomFirebaseSheet({
     if (!file) return;
     setErrorMsg(null);
     setWarningMsg(null);
+    if (file.size > 128 * 1024) {
+      setErrorMsg('Configuration file is too large. Please select a valid Firebase JSON file.');
+      return;
+    }
     try {
       const text = await file.text();
-      setConfigText(text);
-      setImportedFileName(file.name);
-      const preview = parseFirebaseConfigInput(text, webClientId, databaseId, displayedSha1);
+      const boundedText = text.slice(0, CONFIG_MAX_TEXT_LENGTH);
+      setConfigText(boundedText);
+      setImportedFileName(file.name.slice(0, 80));
+      const preview = parseFirebaseConfigInput(boundedText, webClientId, databaseId, displayedSha1);
       if (preview.ok && preview.warning) {
         setWarningMsg(preview.warning);
       }
@@ -67,9 +84,19 @@ export function CustomFirebaseSheet({
   };
 
   const handleSave = async () => {
+    if (saving || cooldownActive) return;
     setErrorMsg(null);
     setWarningMsg(null);
-    const parsed = parseFirebaseConfigInput(configText, webClientId, databaseId, displayedSha1);
+    if (isWhitespaceOnly(configText)) {
+      setErrorMsg('Paste or import your Firebase config JSON first.');
+      return;
+    }
+    const parsed = parseFirebaseConfigInput(
+      configText.slice(0, CONFIG_MAX_TEXT_LENGTH),
+      webClientId.trim().slice(0, 256),
+      databaseId.trim().slice(0, 120),
+      displayedSha1
+    );
     if (!parsed.ok) {
       setErrorMsg(parsed.error);
       return;
@@ -86,10 +113,11 @@ export function CustomFirebaseSheet({
         return;
       }
       onClose();
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to apply Firebase configuration.');
+    } catch {
+      setErrorMsg(GENERIC_SERVICE_ERROR);
     } finally {
       setSaving(false);
+      triggerCooldown();
     }
   };
 
@@ -235,6 +263,7 @@ export function CustomFirebaseSheet({
 
               <textarea
                 rows={4}
+                maxLength={CONFIG_MAX_TEXT_LENGTH}
                 value={configText}
                 onChange={(e) => {
                   setConfigText(e.target.value);
@@ -251,6 +280,7 @@ export function CustomFirebaseSheet({
                 </span>
                 <input
                   type="text"
+                  maxLength={256}
                   value={webClientId}
                   onChange={(e) => setWebClientId(e.target.value)}
                   placeholder="123456789-xxxx.apps.googleusercontent.com"
@@ -264,6 +294,7 @@ export function CustomFirebaseSheet({
                 </span>
                 <input
                   type="text"
+                  maxLength={120}
                   value={databaseId}
                   onChange={(e) => setDatabaseId(e.target.value)}
                   placeholder="(default)"
@@ -299,11 +330,15 @@ export function CustomFirebaseSheet({
             <div className="flex flex-col gap-2 pt-1">
               <button
                 type="button"
-                disabled={saving}
+                disabled={saving || cooldownActive}
                 onClick={() => void handleSave()}
                 className="pebble-spring liquid-cta w-full min-h-[46px] rounded-full text-white font-label text-[13px] font-semibold disabled:opacity-60"
               >
-                {saving ? 'Applying Firebase Config...' : 'Save & Switch Firebase Project'}
+                {saving
+                  ? 'Applying Firebase Config...'
+                  : cooldownActive
+                  ? 'Please wait...'
+                  : 'Save & Switch Firebase Project'}
               </button>
 
               {activeFirebaseSummary.isCustom && (

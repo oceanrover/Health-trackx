@@ -92,6 +92,7 @@ import {
   getRecentDateEntries,
   getTodayDateKey,
 } from '../utils/healthMath';
+import { sanitizeBoundedText, sanitizeImageSrc } from '../utils/inputSecurity';
 import {
   DEFAULT_APPEARANCE_PREFERENCES,
   DEFAULT_COLOR_PLATE,
@@ -465,7 +466,11 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       if (saved) {
         setHasCompletedSetup(Boolean(saved.hasCompletedSetup));
         if (saved.profile) {
-          setProfile({ ...DEFAULT_PROFILE, ...saved.profile });
+          setProfile({
+            ...DEFAULT_PROFILE,
+            ...saved.profile,
+            photoDataUrl: sanitizeImageSrc(saved.profile.photoDataUrl),
+          });
         }
         if (saved.targets) {
           setTargets({ ...DEFAULT_TARGETS, ...saved.targets });
@@ -1370,7 +1375,9 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
   const addManualWorkout = useCallback(
     (input: { type: 'gym' | 'yoga'; title: string; durationMin: number }) => {
-      const safeTitle = input.title.trim() || (input.type === 'gym' ? 'Gym Workout' : 'Yoga Session');
+      const safeTitle =
+        sanitizeBoundedText(input.title, 40) ||
+        (input.type === 'gym' ? 'Gym Workout' : 'Yoga Session');
       const safeMins = Math.max(5, Math.min(240, Math.round(input.durationMin)));
       const met = input.type === 'gym' ? 5.5 : 2.8;
       const calories = Math.round((met * 3.5 * profile.weightKg) / 200 * safeMins);
@@ -1429,9 +1436,15 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile = useCallback((partial: Partial<UserProfile>) => {
     setProfile((prev) => {
-      const merged = { ...prev, ...partial };
+      const nextPhoto =
+        partial.photoDataUrl !== undefined
+          ? sanitizeImageSrc(partial.photoDataUrl)
+          : prev.photoDataUrl;
+      const merged = { ...prev, ...partial, photoDataUrl: nextPhoto };
       if (typeof partial.name === 'string') {
-        const { firstName, initials } = computeInitials(partial.name);
+        const boundedName = partial.name.slice(0, 36);
+        merged.name = boundedName;
+        const { firstName, initials } = computeInitials(boundedName);
         merged.firstName = firstName;
         merged.initials = initials;
       }
@@ -2039,7 +2052,18 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       if (!parsed || typeof parsed !== 'object' || !parsed.days) {
         return { ok: false, error: 'Invalid Aether Health backup file.' };
       }
-      if (parsed.profile) setProfile({ ...DEFAULT_PROFILE, ...parsed.profile });
+      if (parsed.profile) {
+        const cleanName = sanitizeBoundedText(parsed.profile.name, 36) || DEFAULT_PROFILE.name;
+        const { firstName, initials } = computeInitials(cleanName);
+        setProfile({
+          ...DEFAULT_PROFILE,
+          ...parsed.profile,
+          name: cleanName,
+          firstName,
+          initials,
+          photoDataUrl: sanitizeImageSrc(parsed.profile.photoDataUrl),
+        });
+      }
       if (parsed.targets) setTargets({ ...DEFAULT_TARGETS, ...parsed.targets });
       if (parsed.settings) {
         const resolvedPlate = resolveColorPlate(

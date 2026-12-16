@@ -10,6 +10,7 @@ import {
   formatWeight,
   generateHealthCsv,
 } from '../utils/healthMath';
+import { isWhitespaceOnly, sanitizeBoundedText } from '../utils/inputSecurity';
 
 const BADGE_CATALOG = [
   {
@@ -174,6 +175,7 @@ function DetailSheetModal() {
       ? (profile.weightKg * 2.20462).toFixed(1)
       : profile.weightKg.toFixed(1)
   );
+  const [sleepInputError, setSleepInputError] = useState<string | null>(null);
   const [hcFeedback, setHcFeedback] = useState<string | null>(null);
 
   const bmi = useMemo(
@@ -522,24 +524,46 @@ function DetailSheetModal() {
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       type="text"
+                      maxLength={24}
                       value={bedLabel}
-                      onChange={(e) => setBedLabel(e.target.value)}
+                      onChange={(e) => {
+                        setBedLabel(e.target.value);
+                        setSleepInputError(null);
+                      }}
                       placeholder="Bedtime"
                       className="rounded-[14px] oneui-card px-3 py-2 font-body text-[13px] oneui-text-primary"
                     />
                     <input
                       type="text"
+                      maxLength={24}
                       value={wakeLabel}
-                      onChange={(e) => setWakeLabel(e.target.value)}
+                      onChange={(e) => {
+                        setWakeLabel(e.target.value);
+                        setSleepInputError(null);
+                      }}
                       placeholder="Wake time"
                       className="rounded-[14px] oneui-card px-3 py-2 font-body text-[13px] oneui-text-primary"
                     />
                   </div>
+                  {sleepInputError && (
+                    <p className="font-body text-[12px] text-[#EF4444]">
+                      {sleepInputError}
+                    </p>
+                  )}
                   <button
                     type="button"
-                    onClick={() =>
-                      logSleep(Math.round(manualSleepHrs * 60), bedLabel, wakeLabel)
-                    }
+                    onClick={() => {
+                      if (isWhitespaceOnly(bedLabel) || isWhitespaceOnly(wakeLabel)) {
+                        setSleepInputError('Enter both a bedtime and wake time.');
+                        return;
+                      }
+                      setSleepInputError(null);
+                      logSleep(
+                        Math.round(manualSleepHrs * 60),
+                        sanitizeBoundedText(bedLabel, 24),
+                        sanitizeBoundedText(wakeLabel, 24)
+                      );
+                    }}
                     className="pebble-spring min-h-[44px] rounded-full bg-[#8B7CFF] text-white font-label text-[13px] font-semibold"
                   >
                     Save Sleep Entry
@@ -720,8 +744,9 @@ function DetailSheetModal() {
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
+                      if (isWhitespaceOnly(newWeightInput)) return;
                       const val = Number(newWeightInput);
-                      if (!Number.isFinite(val) || val <= 0) return;
+                      if (!Number.isFinite(val) || val < 20 || val > 650) return;
                       const kg = settings.units.weight === 'lb' ? val / 2.20462 : val;
                       addWeightEntry(kg);
                     }}
@@ -729,6 +754,8 @@ function DetailSheetModal() {
                   >
                     <input
                       type="number"
+                      min={20}
+                      max={650}
                       step="0.1"
                       value={newWeightInput}
                       onChange={(e) => setNewWeightInput(e.target.value)}
@@ -888,7 +915,11 @@ function DetailSheetModal() {
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    logFuel(Number(customMealKcal) || 0, Number(customMealProtein) || 0);
+                    if (isWhitespaceOnly(customMealKcal)) return;
+                    const kcal = Number(customMealKcal);
+                    const prot = Number(customMealProtein);
+                    if (!Number.isFinite(kcal) || kcal <= 0) return;
+                    logFuel(kcal, Number.isFinite(prot) && prot >= 0 ? prot : 0);
                   }}
                   className="rounded-[20px] oneui-subsurface p-4 flex flex-col gap-3"
                 >
@@ -902,6 +933,8 @@ function DetailSheetModal() {
                       </span>
                       <input
                         type="number"
+                        min={10}
+                        max={3000}
                         value={customMealKcal}
                         onChange={(e) => setCustomMealKcal(e.target.value)}
                         className="rounded-[14px] oneui-card px-3 py-2 font-mono text-[14px] oneui-text-primary"
@@ -913,6 +946,8 @@ function DetailSheetModal() {
                       </span>
                       <input
                         type="number"
+                        min={0}
+                        max={200}
                         value={customMealProtein}
                         onChange={(e) => setCustomMealProtein(e.target.value)}
                         className="rounded-[14px] oneui-card px-3 py-2 font-mono text-[14px] oneui-text-primary"

@@ -8,7 +8,7 @@ import {
 test('parses JS-style Firebase web config snippet with separate Web OAuth Client ID and optional DB ID', () => {
   const snippet = `
     const firebaseConfig = {
-      apiKey: "AIzaFakeKey123",
+      apiKey: "TEST_ONLY_KEY_123",
       authDomain: "my-health-app.firebaseapp.com",
       projectId: "my-health-app",
       storageBucket: "my-health-app.firebasestorage.app",
@@ -49,7 +49,7 @@ test('parses Android google-services.json and extracts client_type 3 Web Client 
             client_type: 1,
           },
         ],
-        api_key: [{ current_key: 'AIzaCustomAndroidKey' }],
+        api_key: [{ current_key: 'TEST_ONLY_ANDROID_KEY' }],
       },
       {
         client_info: {
@@ -66,7 +66,7 @@ test('parses Android google-services.json and extracts client_type 3 Web Client 
             ],
           },
         },
-        api_key: [{ current_key: 'AIzaOtherKey' }],
+        api_key: [{ current_key: 'TEST_ONLY_OTHER_KEY' }],
       },
     ],
   });
@@ -75,7 +75,7 @@ test('parses Android google-services.json and extracts client_type 3 Web Client 
   assert.equal(result.ok, true);
   if (result.ok) {
     assert.equal(result.config.projectId, 'aether-custom');
-    assert.equal(result.config.apiKey, 'AIzaCustomAndroidKey');
+    assert.equal(result.config.apiKey, 'TEST_ONLY_ANDROID_KEY');
     assert.equal(result.config.oAuthClientId, '11223344-web.apps.googleusercontent.com');
     assert.equal(result.config.firestoreDatabaseId, '(default)');
     assert.equal(result.warning, undefined);
@@ -97,7 +97,7 @@ test('warns cleanly when google-services.json has Web Client ID (type 3) but lac
             client_type: 3,
           },
         ],
-        api_key: [{ current_key: 'AIzaFakeAndroidKey' }],
+        api_key: [{ current_key: 'TEST_ONLY_ANDROID_KEY_2' }],
       },
     ],
   });
@@ -133,7 +133,7 @@ test('warns when google-services.json certificate_hash does not match active APK
             client_type: 3,
           },
         ],
-        api_key: [{ current_key: 'AIzaFakeAndroidKey' }],
+        api_key: [{ current_key: 'TEST_ONLY_ANDROID_KEY_3' }],
       },
     ],
   });
@@ -167,7 +167,7 @@ test('rejects google-services.json cleanly when Web Client ID (client_type 3) is
           android_client_info: { package_name: 'com.aetherhealth.app' },
         },
         oauth_client: [{ client_id: '111-android.apps.googleusercontent.com', client_type: 1 }],
-        api_key: [{ current_key: 'AIzaNoWebClient' }],
+        api_key: [{ current_key: 'TEST_ONLY_NO_WEB_KEY' }],
       },
     ],
   });

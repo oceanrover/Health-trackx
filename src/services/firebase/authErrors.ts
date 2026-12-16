@@ -68,32 +68,33 @@ export function mapFirebaseAuthError(error: unknown, hostname = 'this domain'): 
   if (code === 'auth/invalid-credential' || /invalid[_ ]?id[_ ]?token/i.test(msg)) {
     return 'Google ID token could not be verified by Firebase. Verify your Web OAuth Client ID matches the active Firebase project.';
   }
+  const shaMatch = msg.match(/APK SHA-1:\s*([0-9A-F:]+)/i);
+  const safeShaSuffix = shaMatch ? ` (APK SHA-1: ${shaMatch[1].toUpperCase()})` : '';
+
   if (code === 'PROVIDER_CONFIG') {
-    return msg || 'Google Play Services is unavailable or needs updating on this phone.';
+    return 'Google Play Services is unavailable or needs updating on this phone.';
   }
   if (code === 'SIGN_IN_FAILED' || msg.includes('12500')) {
-    return msg.includes('SHA-1')
-      ? msg
-      : 'Google Sign-In failed (code 12500). Enable Google Sign-In and set a Support Email in Firebase Console -> Project Settings.';
+    return `Google Sign-In failed (code 12500). Enable Google Sign-In and set a Support Email in Firebase Console -> Project Settings.${safeShaSuffix}`;
   }
   if (code === 'NO_CREDENTIAL' || msg.includes('NO_CREDENTIAL')) {
-    return msg.includes('SHA-1')
-      ? msg
-      : 'No Google account credential available on this phone, or your APK SHA-1 fingerprint is not yet added in Firebase Console.';
+    return shaMatch
+      ? `No Google account credential available on this phone${safeShaSuffix}.`
+      : 'No Google account credential available on this device.';
   }
   if (
     code === 'DEVELOPER_ERROR' ||
     msg.includes('28444') ||
     /developer[_ ]?error/i.test(msg)
   ) {
-    return msg.includes('SHA-1')
-      ? msg
-      : `Google Play Services Developer Error: package com.aetherhealth.app, APK SHA-1, or Web OAuth Client ID do not match in Firebase Console. ${msg}`;
+    const devCodeMatch = msg.match(/Developer Error\s*\((\d+)\)/i);
+    const codeLabel = devCodeMatch ? `Developer Error (${devCodeMatch[1]})` : 'Developer Error';
+    return `Google Play Services ${codeLabel}: verify package com.aetherhealth.app, APK SHA-1, and Web OAuth Client ID in Firebase Console.${safeShaSuffix}`;
   }
   if (code === 'auth/api-key-not-valid' || /api-key-not-valid/i.test(msg)) {
-    return 'Firebase API key is invalid for this project. Check your Firebase configuration in Profile & Settings.';
+    return 'Authentication configuration is invalid. Check your project settings.';
   }
-  return msg || 'Google Sign-In failed.';
+  return 'Service temporarily unavailable. Try again.';
 }
 
 export function extractSha1Fingerprint(message: string | null | undefined): {

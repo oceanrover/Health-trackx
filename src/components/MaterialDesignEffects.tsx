@@ -77,9 +77,7 @@ export const MaterialDesignEffects: React.FC<MaterialDesignEffectsProps> = ({ en
     document.addEventListener('pointerdown', handlePointerDown, { passive: true });
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown);
-      if (overlayRef.current) {
-        overlayRef.current.innerHTML = '';
-      }
+      overlayRef.current?.replaceChildren();
     };
   }, [enabled]);
 

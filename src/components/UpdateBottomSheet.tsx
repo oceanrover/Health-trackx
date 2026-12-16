@@ -2,7 +2,8 @@ import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAppUpdater } from '../hooks/useAppUpdater';
 import { useHealth } from '../hooks/useHealth';
-import { formatBytes } from '../services/updater/appUpdater';
+import { formatBytes, GITHUB_RELEASES_WEB_URL } from '../services/updater/appUpdater';
+import { sanitizeExternalUrl } from '../utils/inputSecurity';
 import { getMotionSpring } from '../utils/uiCustomization';
 
 export function UpdateBottomSheet() {
@@ -41,6 +42,14 @@ export function UpdateBottomSheet() {
         day: 'numeric',
         year: 'numeric',
       })
+    : null;
+
+  const safeReleaseUrl = sanitizeExternalUrl(
+    availableRelease?.releaseUrl,
+    GITHUB_RELEASES_WEB_URL
+  );
+  const safeApkUrl = availableRelease?.apkUrl
+    ? sanitizeExternalUrl(availableRelease.apkUrl, safeReleaseUrl)
     : null;
 
   return (
@@ -180,7 +189,7 @@ export function UpdateBottomSheet() {
                   </span>
                 </div>
                 <a
-                  href={availableRelease.releaseUrl}
+                  href={safeReleaseUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-label text-[11px] font-semibold flex items-center gap-1 hover:underline"
@@ -307,7 +316,7 @@ export function UpdateBottomSheet() {
                   </div>
                 </div>
                 <a
-                  href={availableRelease.apkUrl || availableRelease.releaseUrl}
+                  href={safeApkUrl || safeReleaseUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="pebble-spring min-h-[44px] rounded-full text-white font-label text-[12px] font-bold px-4 flex items-center justify-center gap-1.5 shadow-sm"
@@ -377,7 +386,7 @@ export function UpdateBottomSheet() {
                     Later
                   </button>
                   <a
-                    href={availableRelease.apkUrl}
+                    href={safeApkUrl ?? safeReleaseUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="pebble-spring liquid-cta min-h-[50px] rounded-full text-white font-label text-[14px] font-bold flex items-center justify-center gap-2"
@@ -396,7 +405,7 @@ export function UpdateBottomSheet() {
                     Close
                   </button>
                   <a
-                    href={availableRelease.releaseUrl}
+                    href={safeReleaseUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="pebble-spring liquid-cta min-h-[50px] rounded-full text-white font-label text-[14px] font-bold flex items-center justify-center gap-2"

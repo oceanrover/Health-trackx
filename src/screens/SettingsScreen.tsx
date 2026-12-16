@@ -14,6 +14,11 @@ import type {
 } from '../types/health';
 import { calculateBmi, formatWater, formatWeight } from '../utils/healthMath';
 import {
+  ACTION_COOLDOWN_MS,
+  sanitizeExternalUrl,
+  sanitizeImageSrc,
+} from '../utils/inputSecurity';
+import {
   CURATED_ACCENT_PLATES,
   DESIGN_THEME_OPTIONS,
   MOTION_PRESET_OPTIONS,
@@ -135,6 +140,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
   const [dataMessage, setDataMessage] = useState<string | null>(null);
   const [hcMessage, setHcMessage] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
+  const [syncCooldownActive, setSyncCooldownActive] = useState(false);
   const [authCancelled, setAuthCancelled] = useState(false);
   const [copiedSha1, setCopiedSha1] = useState(false);
   const [hexDraft, setHexDraft] = useState<string>(
@@ -150,6 +156,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
     currentVersion,
     currentBuild,
     checking: checkingUpdate,
+    manualCooldownActive: updateCooldownActive,
     statusMessage: updateStatusMessage,
     availableRelease,
     lastCheckedAt,
@@ -185,11 +192,21 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setDataMessage('Photo must be under 5 MB.');
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        updateProfile({ photoDataUrl: reader.result });
+        const safeSrc = sanitizeImageSrc(reader.result);
+        if (safeSrc) {
+          updateProfile({ photoDataUrl: safeSrc });
+        } else {
+          setDataMessage('Unsupported image format. Choose PNG, JPG, GIF, or WebP.');
+        }
       }
     };
     reader.readAsDataURL(file);
@@ -211,7 +228,12 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
 
   const handleRestoreJson = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setDataMessage('Backup file is too large (max 5 MB).');
+      return;
+    }
     const reader = new FileReader();
     reader.onload = async () => {
       if (typeof reader.result === 'string') {
@@ -301,9 +323,9 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                   <>
                     <div className="p-4 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        {authUser.photoURL ? (
+                        {sanitizeImageSrc(authUser.photoURL) ? (
                           <img
-                            src={authUser.photoURL}
+                            src={sanitizeImageSrc(authUser.photoURL)!}
                             alt={authUser.displayName || 'Google User'}
                             referrerPolicy="no-referrer"
                             className="w-11 h-11 rounded-full object-cover shrink-0 ring-1 ring-white/25"
@@ -351,11 +373,19 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
-                          disabled={cloudSyncing}
-                          onClick={() => void syncNowToCloud()}
+                          disabled={cloudSyncing || syncCooldownActive}
+                          onClick={async () => {
+                            if (cloudSyncing || syncCooldownActive) return;
+                            try {
+                              await syncNowToCloud();
+                            } finally {
+                              setSyncCooldownActive(true);
+                              window.setTimeout(() => setSyncCooldownActive(false), ACTION_COOLDOWN_MS);
+                            }
+                          }}
                           className="pebble-spring liquid-cta min-h-[38px] px-3.5 rounded-full text-white text-[12px] font-semibold disabled:opacity-60 whitespace-nowrap"
                         >
-                          {cloudSyncing ? 'Syncing...' : 'Sync Now'}
+                          {cloudSyncing ? 'Syncing...' : syncCooldownActive ? 'Synced' : 'Sync Now'}
                         </button>
                         <button
                           type="button"
@@ -462,9 +492,9 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                     aria-label="Upload profile photo"
                     className="pebble-spring relative w-14 h-14 rounded-full overflow-hidden oneui-subsurface flex items-center justify-center shrink-0"
                   >
-                    {profile.photoDataUrl ? (
+                    {sanitizeImageSrc(profile.photoDataUrl) ? (
                       <img
-                        src={profile.photoDataUrl}
+                        src={sanitizeImageSrc(profile.photoDataUrl)!}
                         alt={profile.name}
                         className="w-full h-full object-cover"
                       />
@@ -489,6 +519,11 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                       type="text"
                       value={profile.name}
                       onChange={(e) => updateProfile({ name: e.target.value })}
+                      onBlur={(e) => {
+                        if (!e.target.value.trim()) {
+                          updateProfile({ name: 'Aether Member' });
+                        }
+                      }}
                       maxLength={36}
                       aria-label="Full name"
                       className="w-full bg-transparent text-[16px] font-bold oneui-text-primary focus:outline-none border-b border-transparent focus:border-[var(--accent-primary)]"
@@ -2135,7 +2170,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
 
                 <button
                   type="button"
-                  disabled={checkingUpdate}
+                  disabled={checkingUpdate || updateCooldownActive}
                   onClick={() => void checkNow({ force: true })}
                   className="pebble-spring liquid-cta min-h-[40px] px-4 rounded-full text-white text-[12px] font-semibold whitespace-nowrap shrink-0 disabled:opacity-60 flex items-center gap-1.5"
                 >
@@ -2146,7 +2181,13 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                   >
                     refresh
                   </span>
-                  <span>{checkingUpdate ? 'Checking...' : 'Check Now'}</span>
+                  <span>
+                    {checkingUpdate
+                      ? 'Checking...'
+                      : updateCooldownActive
+                      ? 'Please wait...'
+                      : 'Check Now'}
+                  </span>
                 </button>
               </div>
 
@@ -2183,7 +2224,10 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                       <span>View &amp; Install Update</span>
                     </button>
                     <a
-                      href={availableRelease.releaseUrl}
+                      href={sanitizeExternalUrl(
+                        availableRelease.releaseUrl,
+                        'https://github.com/oceanrover/Health-trackx/releases'
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="pebble-spring min-h-[38px] px-3.5 rounded-full oneui-subsurface text-[12px] font-semibold oneui-text-primary flex items-center gap-1.5"

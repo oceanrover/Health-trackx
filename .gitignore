@@ -4,8 +4,17 @@ dist/
 coverage/
 .DS_Store
 *.log
+.env
+.env.local
+.env.*.local
 .env*
 !.env.example
+.npmrc
+.firebase/
+.playwright-cli/
+*service-account*.json
+*.pem
+*.key
 android/.gradle/
 android/app/build/
 android/build/

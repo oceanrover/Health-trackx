@@ -238,58 +238,50 @@ export interface FirestoreErrorInfo {
 export function handleFirestoreError(
   error: unknown,
   operationType: OperationType,
-  path: string | null
+  _path: string | null
 ): never {
-  const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
-      providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
-    },
-    operationType,
-    path,
-  };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+  const raw = error instanceof Error ? error.message.toLowerCase() : String(error ?? '').toLowerCase();
+  const category = raw.includes('offline')
+    ? 'offline'
+    : raw.includes('permission')
+    ? 'permission'
+    : 'unavailable';
+  throw new Error(JSON.stringify({ category, operationType }));
 }
 
 export function formatFirestoreErrorMessage(err: unknown): string {
   const raw = err instanceof Error ? err.message : String(err ?? '');
-  if (!raw) return 'Cloud sync unavailable right now.';
+  if (!raw) return 'Service temporarily unavailable. Try again.';
   try {
-    const parsed = JSON.parse(raw) as Partial<FirestoreErrorInfo>;
-    if (parsed && typeof parsed.error === 'string') {
-      if (parsed.error.toLowerCase().includes('offline')) {
-        return 'Device is offline. Local data is saved and will sync once online.';
-      }
-      if (parsed.error.toLowerCase().includes('permission')) {
-        return activeConfig.source === 'custom'
-          ? 'Firestore permission denied on this custom Firebase project. Enable Cloud Firestore and deploy firestore.rules for your project.'
-          : 'Firestore permission denied for this account.';
-      }
-      return parsed.error;
+    const parsed = JSON.parse(raw) as { category?: string };
+    if (parsed?.category === 'offline') {
+      return 'Device is offline. Local data is saved and will sync once online.';
+    }
+    if (parsed?.category === 'permission') {
+      return activeConfig.source === 'custom'
+        ? 'Cloud sync permission denied on custom Firebase project. Check Firestore rules.'
+        : 'Cloud sync permission denied for this account.';
     }
   } catch {
-    // Plain error message
+    // Non-JSON error handled with generic safe message below
   }
-  return raw;
+  const lower = raw.toLowerCase();
+  if (lower.includes('offline')) {
+    return 'Device is offline. Local data is saved and will sync once online.';
+  }
+  if (lower.includes('permission')) {
+    return activeConfig.source === 'custom'
+      ? 'Cloud sync permission denied on custom Firebase project. Check Firestore rules.'
+      : 'Cloud sync permission denied for this account.';
+  }
+  return 'Service temporarily unavailable. Try again.';
 }
 
 async function testConnection() {
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-    }
+  } catch {
+    // Offline or unconfigured initial check fails silently
   }
 }
 void testConnection();

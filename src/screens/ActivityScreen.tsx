@@ -4,6 +4,7 @@ import { ActivityRouteMap } from '../components/ActivityRouteMap';
 import { useHealth } from '../hooks/useHealth';
 import { shouldShowActivityRouteMap } from '../utils/activityMap';
 import { formatDistance, formatPace } from '../utils/healthMath';
+import { isWhitespaceOnly, sanitizeBoundedText } from '../utils/inputSecurity';
 import type { WorkoutType } from '../types/health';
 
 const GPS_WORKOUTS: {
@@ -85,6 +86,7 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
   const [indoorType, setIndoorType] = useState<'gym' | 'yoga'>('gym');
   const [indoorTitle, setIndoorTitle] = useState('Strength & Gym');
   const [indoorMins, setIndoorMins] = useState(45);
+  const [indoorFormError, setIndoorFormError] = useState<string | null>(null);
   const [showIndoorForm, setShowIndoorForm] = useState(false);
   const [expandedWorkoutId, setExpandedWorkoutId] = useState<string | null>(null);
 
@@ -95,14 +97,20 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
     setIndoorType(preset.type);
     setIndoorTitle(preset.defaultTitle);
     setIndoorMins(preset.defaultMins);
+    setIndoorFormError(null);
     setShowIndoorForm(true);
   };
 
   const handleSaveIndoor = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isWhitespaceOnly(indoorTitle)) {
+      setIndoorFormError('Enter a workout title to save this session.');
+      return;
+    }
+    setIndoorFormError(null);
     addManualWorkout({
       type: indoorType,
-      title: indoorTitle,
+      title: sanitizeBoundedText(indoorTitle, 40),
       durationMin: indoorMins,
     });
     setShowIndoorForm(false);
@@ -335,11 +343,17 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                 <input
                   type="text"
                   value={indoorTitle}
-                  onChange={(e) => setIndoorTitle(e.target.value)}
+                  onChange={(e) => {
+                    setIndoorTitle(e.target.value);
+                    setIndoorFormError(null);
+                  }}
                   maxLength={40}
                   required
                   className="w-full rounded-[14px] oneui-subsurface px-3.5 py-2.5 text-[14px] oneui-text-primary focus:outline-2 focus:outline-[var(--accent-primary)]"
                 />
+                {indoorFormError && (
+                  <p className="text-[12px] text-[#EF4444]">{indoorFormError}</p>
+                )}
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] oneui-text-secondary tabular-nums">
                     Duration: <strong className="oneui-text-primary">{indoorMins} min</strong>

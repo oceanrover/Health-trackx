@@ -21,6 +21,11 @@ import {
   openUnknownAppsSettings,
   subscribeAppResume,
 } from '../services/updater/appUpdater';
+import {
+  ACTION_COOLDOWN_MS,
+  GENERIC_SERVICE_ERROR,
+  isCooldownActive,
+} from '../utils/inputSecurity';
 
 export type UpdateDownloadState =
   | 'idle'
@@ -63,6 +68,7 @@ interface AppUpdaterContextValue {
   currentBuild: string;
   isNativeAndroid: boolean;
   checking: boolean;
+  manualCooldownActive: boolean;
   statusMessage: string | null;
   availableRelease: AppReleaseInfo | null;
   sheetOpen: boolean;
@@ -115,8 +121,19 @@ export function AppUpdaterProvider({
     totalBytes: -1,
   });
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [manualCooldownActive, setManualCooldownActive] = useState(false);
+  const lastManualCheckAtRef = useRef<number | null>(null);
+  const cooldownTimerRef = useRef<number | null>(null);
   const hasAutoCheckedRef = useRef(false);
   const isNativeAndroid = Capacitor.isNativePlatform();
+
+  useEffect(() => {
+    return () => {
+      if (cooldownTimerRef.current) {
+        window.clearTimeout(cooldownTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     void getCurrentAppVersion().then(({ version, build }) => {
@@ -143,6 +160,11 @@ export function AppUpdaterProvider({
     async (opts?: { force?: boolean; silent?: boolean }) => {
       const force = opts?.force ?? true;
       const silent = Boolean(opts?.silent);
+      if (!silent) {
+        if (checking || isCooldownActive(lastManualCheckAtRef.current)) {
+          return;
+        }
+      }
       setChecking(true);
       if (!silent) {
         setStatusMessage(null);
@@ -193,15 +215,23 @@ export function AppUpdaterProvider({
         if ((result.status === 'offline' || result.status === 'error') && !silent) {
           setStatusMessage(result.message);
         }
-      } catch (err) {
+      } catch {
         if (!silent) {
-          setStatusMessage(err instanceof Error ? err.message : 'Unable to check for updates.');
+          setStatusMessage(GENERIC_SERVICE_ERROR);
         }
       } finally {
         setChecking(false);
+        if (!silent) {
+          lastManualCheckAtRef.current = Date.now();
+          setManualCooldownActive(true);
+          if (cooldownTimerRef.current) window.clearTimeout(cooldownTimerRef.current);
+          cooldownTimerRef.current = window.setTimeout(() => {
+            setManualCooldownActive(false);
+          }, ACTION_COOLDOWN_MS);
+        }
       }
     },
-    [isNativeAndroid]
+    [checking, isNativeAndroid]
   );
 
   const openUpdateSheet = useCallback(() => {
@@ -302,11 +332,9 @@ export function AppUpdaterProvider({
       } else {
         setDownloadState('installing');
       }
-    } catch (err) {
+    } catch {
       setDownloadState('error');
-      setDownloadError(
-        err instanceof Error ? err.message : 'Unable to download the update APK.'
-      );
+      setDownloadError(GENERIC_SERVICE_ERROR);
     }
   }, [availableRelease, isNativeAndroid]);
 
@@ -350,6 +378,7 @@ export function AppUpdaterProvider({
       currentBuild,
       isNativeAndroid,
       checking,
+      manualCooldownActive,
       statusMessage,
       availableRelease,
       sheetOpen,
@@ -372,6 +401,7 @@ export function AppUpdaterProvider({
       currentBuild,
       isNativeAndroid,
       checking,
+      manualCooldownActive,
       statusMessage,
       availableRelease,
       sheetOpen,
