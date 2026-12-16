@@ -39,7 +39,7 @@ function DuotoneBadge({
   );
 }
 
-export function HomeScreen() {
+export const HomeScreen = React.memo(function HomeScreen() {
   const {
     currentDay,
     weekDays,
@@ -829,4 +829,4 @@ export function HomeScreen() {
       </RevealOnScroll>
     </div>
   );
-}
+});

@@ -31,6 +31,7 @@ export type SensorPermissionState =
 
 export type ThemeMode = 'dark' | 'amoled' | 'light' | 'auto';
 export type ResolvedThemeMode = 'dark' | 'amoled' | 'light';
+export type DesignThemeMode = 'liquid_glass' | 'material_design' | 'snow_animated';
 export type AccentTheme = 'blue' | 'green' | 'purple' | 'coral' | 'teal' | 'amber';
 export type ColorPlateId =
   | 'ocean_sky'
@@ -105,6 +106,12 @@ export interface DailyTargets {
 
 export type WorkoutType = 'walk' | 'run' | 'cycle' | 'gym' | 'yoga';
 
+export interface RouteCoordinate {
+  lat: number;
+  lng: number;
+  timestampMs?: number;
+}
+
 export interface WorkoutEntry {
   id: string;
   dateKey: string;
@@ -119,6 +126,7 @@ export interface WorkoutEntry {
   icon: string;
   tone: AccentTone;
   source: 'gps_sensor' | 'manual';
+  routePoints?: RouteCoordinate[];
 }
 
 export interface WeightEntry {
@@ -175,6 +183,7 @@ export interface UserProfile {
 export interface AppSettings {
   units: UnitPreferences;
   theme: ThemeMode;
+  designTheme: DesignThemeMode;
   accent: AccentTheme;
   colorPlate: ColorPlateId;
   customAccentHex: string | null;
@@ -219,6 +228,8 @@ export interface LiveWorkoutSession {
   paceMinPerKm: number | null;
   gpsActive: boolean;
   gpsError: string | null;
+  currentGpsPosition?: RouteCoordinate | null;
+  routePoints?: RouteCoordinate[];
 }
 
 export interface DeviceBatterySnapshot {

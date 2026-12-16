@@ -3,6 +3,7 @@ import type {
   CardDensityMode,
   CardStyleMode,
   ColorPlateId,
+  DesignThemeMode,
   FontScaleMode,
   MotionEffectsConfig,
   MotionPresetMode,
@@ -229,7 +230,44 @@ export const MOTION_PRESET_OPTIONS: MotionPresetOption[] = [
   },
 ];
 
+export interface DesignThemeOption {
+  id: DesignThemeMode;
+  label: string;
+  shortLabel: string;
+  subtitle: string;
+  description: string;
+  icon: string;
+}
+
+export const DESIGN_THEME_OPTIONS: DesignThemeOption[] = [
+  {
+    id: 'liquid_glass',
+    label: 'iOS Liquid Glass',
+    shortLabel: 'Liquid Glass',
+    subtitle: 'Specular Frost',
+    description: 'Translucent multi-layer refraction with drifting ambient glow',
+    icon: 'blur_on',
+  },
+  {
+    id: 'material_design',
+    label: 'Google Material Design',
+    shortLabel: 'Material 3',
+    subtitle: 'Material You Tonal',
+    description: 'Crisp Material Design 3 tonal elevation, ink ripple waves, and emphasized motion',
+    icon: 'layers',
+  },
+  {
+    id: 'snow_animated',
+    label: 'Snow Animated',
+    shortLabel: 'Snow Animated',
+    subtitle: 'Live Winter Drift',
+    description: 'Glacial frost, live falling snow, and bottom bar drift you can shake to clear',
+    icon: 'ac_unit',
+  },
+];
+
 export const DEFAULT_THEME_MODE: ThemeMode = 'dark';
+export const DEFAULT_DESIGN_THEME: DesignThemeMode = 'liquid_glass';
 export const DEFAULT_COLOR_PLATE: ColorPlateId = 'ocean_sky';
 export const DEFAULT_SURFACE_EFFECT: SurfaceEffectMode = 'liquid_glass';
 export const DEFAULT_SPECULAR_PRESET: SpecularPreset = 'liquid_glass';
@@ -254,6 +292,7 @@ export function getSplashDurationMs(reduceMotion = false): number {
 
 export interface AppearancePreferencesSnapshot {
   theme: ThemeMode;
+  designTheme: DesignThemeMode;
   colorPlate: ColorPlateId;
   customAccentHex: string | null;
   surfaceEffect: SurfaceEffectMode;
@@ -271,6 +310,7 @@ export interface AppearancePreferencesSnapshot {
 
 export const DEFAULT_APPEARANCE_PREFERENCES: AppearancePreferencesSnapshot = {
   theme: DEFAULT_THEME_MODE,
+  designTheme: DEFAULT_DESIGN_THEME,
   colorPlate: DEFAULT_COLOR_PLATE,
   customAccentHex: null,
   surfaceEffect: DEFAULT_SURFACE_EFFECT,
@@ -420,6 +460,13 @@ export function resolvePlateIdFromAccent(accent: AccentTheme): ColorPlateId {
   return ACCENT_TO_DEFAULT_PLATE[accent] ?? DEFAULT_COLOR_PLATE;
 }
 
+export function resolveDesignTheme(raw?: unknown): DesignThemeMode {
+  if (raw === 'liquid_glass' || raw === 'material_design' || raw === 'snow_animated') {
+    return raw;
+  }
+  return DEFAULT_DESIGN_THEME;
+}
+
 export function resolveThemeMode(raw?: unknown): ThemeMode {
   if (raw === 'dark' || raw === 'amoled' || raw === 'light' || raw === 'auto') {
     return raw;
@@ -490,15 +537,52 @@ export interface ComputedGlassCssTokens {
 
 export function computeGlassCssTokens(input: {
   effectiveTheme: ResolvedThemeMode;
+  designTheme?: DesignThemeMode;
   glassBlurPx: number;
   glassOpacity: number;
   specularPreset: SpecularPreset;
   surfaceEffect: SurfaceEffectMode;
   highContrastBorders: boolean;
 }): ComputedGlassCssTokens {
+  const designTheme = resolveDesignTheme(input.designTheme);
   const blur = clampGlassBlurPx(input.glassBlurPx);
   const opacityNorm = clampGlassOpacity(input.glassOpacity) / 100;
   const spec = getSpecularPresetConfig(input.specularPreset);
+
+  const isLight = input.effectiveTheme === 'light';
+  const isOled = input.effectiveTheme === 'amoled';
+  const contrastMult = input.highContrastBorders ? 1.75 : 1;
+  const clampA = (a: number) => Number(Math.min(0.85, a * contrastMult).toFixed(3));
+
+  // Google Material Design 3: crisp solid/tonal elevation containers without glass blur
+  if (designTheme === 'material_design') {
+    const outlineAlpha = isLight
+      ? clampA(0.14)
+      : isOled
+      ? clampA(0.16)
+      : clampA(0.13);
+    const outlineEdge = isLight
+      ? `rgba(68, 71, 78, ${outlineAlpha})`
+      : `rgba(142, 145, 153, ${outlineAlpha})`;
+    return {
+      blurPx: 0,
+      surfaceAlpha: isLight ? 0.98 : isOled ? 0.96 : 0.95,
+      surfaceStrongAlpha: 0.99,
+      subsurfaceAlpha: isLight ? 0.92 : 0.9,
+      edgeTopLeft: outlineEdge,
+      edgeMid: outlineEdge,
+      edgeBottomRight: outlineEdge,
+      topRefraction: isLight ? 'rgba(255, 255, 255, 0.7)' : 'rgba(255, 255, 255, 0.04)',
+      ambientShadow: isLight
+        ? '0 2px 8px -2px rgba(15, 23, 42, 0.08), 0 1px 3px 0 rgba(15, 23, 42, 0.05)'
+        : '0 4px 12px -2px rgba(0, 0, 0, 0.45), 0 1px 4px 0 rgba(0, 0, 0, 0.28)',
+      dockBg: isLight
+        ? 'rgba(240, 244, 249, 0.98)'
+        : isOled
+        ? 'rgba(20, 22, 27, 0.98)'
+        : 'rgba(30, 33, 40, 0.98)',
+    };
+  }
 
   // Subtle adjustments based on surface effect preset while honoring user sliders
   const blurBoost =
@@ -508,8 +592,7 @@ export function computeGlassCssTokens(input: {
       ? Math.max(8, Math.round(blur * 0.5))
       : blur;
 
-  const isLight = input.effectiveTheme === 'light';
-  const isOled = input.effectiveTheme === 'amoled';
+  const isSnow = designTheme === 'snow_animated';
 
   // Map 20%-95% user slider into visually authentic glass surface alpha
   const surfaceAlpha = isLight
@@ -523,48 +606,54 @@ export function computeGlassCssTokens(input: {
     ? Number(Math.max(0.28, surfaceAlpha - 0.14).toFixed(3))
     : Number(Math.max(0.18, surfaceAlpha - 0.12).toFixed(3));
 
-  const contrastMult = input.highContrastBorders ? 1.75 : 1;
-  const clampA = (a: number) => Number(Math.min(0.85, a * contrastMult).toFixed(3));
-
   if (isLight) {
     const tl = clampA(Math.max(0.45, spec.edgeTopLeftAlpha * 2.1));
     const mid = clampA(Math.max(0.18, spec.edgeMidAlpha * 2.2));
     const br = clampA(Math.max(0.14, spec.edgeBottomRightAlpha * 2.4));
     const topRef = clampA(Math.max(0.55, spec.topRefractionAlpha * 1.9));
     return {
-      blurPx: blurBoost,
-      surfaceAlpha,
+      blurPx: isSnow ? Math.max(20, blurBoost) : blurBoost,
+      surfaceAlpha: isSnow ? Number(Math.min(0.84, surfaceAlpha + 0.04).toFixed(3)) : surfaceAlpha,
       surfaceStrongAlpha,
       subsurfaceAlpha,
-      edgeTopLeft: `rgba(255, 255, 255, ${tl})`,
-      edgeMid: `rgba(15, 23, 42, ${Number((mid * 0.42).toFixed(3))})`,
-      edgeBottomRight: `rgba(15, 23, 42, ${Number((br * 0.72).toFixed(3))})`,
+      edgeTopLeft: isSnow ? `rgba(255, 255, 255, ${tl})` : `rgba(255, 255, 255, ${tl})`,
+      edgeMid: isSnow
+        ? `rgba(100, 149, 214, ${Number((mid * 0.55).toFixed(3))})`
+        : `rgba(15, 23, 42, ${Number((mid * 0.42).toFixed(3))})`,
+      edgeBottomRight: isSnow
+        ? `rgba(71, 118, 184, ${Number((br * 0.85).toFixed(3))})`
+        : `rgba(15, 23, 42, ${Number((br * 0.72).toFixed(3))})`,
       topRefraction: `rgba(255, 255, 255, ${topRef})`,
-      ambientShadow:
-        '0 18px 42px -18px rgba(15, 23, 42, 0.16), 0 4px 14px -4px rgba(15, 23, 42, 0.08)',
+      ambientShadow: isSnow
+        ? '0 18px 42px -18px rgba(30, 64, 125, 0.18), 0 4px 14px -4px rgba(56, 130, 214, 0.1)'
+        : '0 18px 42px -18px rgba(15, 23, 42, 0.16), 0 4px 14px -4px rgba(15, 23, 42, 0.08)',
       dockBg: `rgba(255, 255, 255, ${Number(Math.min(0.95, Math.max(0.86, surfaceStrongAlpha + 0.08)).toFixed(3))})`,
     };
   }
 
-  const tl = clampA(spec.edgeTopLeftAlpha);
-  const mid = clampA(spec.edgeMidAlpha);
+  const tl = clampA(isSnow ? Math.max(0.28, spec.edgeTopLeftAlpha + 0.06) : spec.edgeTopLeftAlpha);
+  const mid = clampA(isSnow ? spec.edgeMidAlpha + 0.04 : spec.edgeMidAlpha);
   const br = clampA(spec.edgeBottomRightAlpha);
-  const topRef = clampA(spec.topRefractionAlpha);
+  const topRef = clampA(isSnow ? Math.max(0.32, spec.topRefractionAlpha + 0.06) : spec.topRefractionAlpha);
 
   return {
-    blurPx: blurBoost,
-    surfaceAlpha,
+    blurPx: isSnow ? Math.max(20, blurBoost) : blurBoost,
+    surfaceAlpha: isSnow ? Number(Math.max(0.34, surfaceAlpha - 0.04).toFixed(3)) : surfaceAlpha,
     surfaceStrongAlpha,
     subsurfaceAlpha,
-    edgeTopLeft: `rgba(255, 255, 255, ${tl})`,
-    edgeMid: `rgba(255, 255, 255, ${mid})`,
-    edgeBottomRight: `rgba(255, 255, 255, ${br})`,
-    topRefraction: `rgba(255, 255, 255, ${topRef})`,
+    edgeTopLeft: isSnow ? `rgba(218, 240, 255, ${tl})` : `rgba(255, 255, 255, ${tl})`,
+    edgeMid: isSnow ? `rgba(186, 230, 253, ${mid})` : `rgba(255, 255, 255, ${mid})`,
+    edgeBottomRight: isSnow ? `rgba(147, 197, 253, ${br})` : `rgba(255, 255, 255, ${br})`,
+    topRefraction: isSnow ? `rgba(224, 242, 254, ${topRef})` : `rgba(255, 255, 255, ${topRef})`,
     ambientShadow: isOled
       ? '0 22px 46px -20px rgba(0, 0, 0, 0.92), 0 6px 18px -6px rgba(0, 0, 0, 0.65)'
+      : isSnow
+      ? '0 22px 48px -20px rgba(4, 18, 38, 0.78), 0 6px 18px -6px rgba(14, 52, 92, 0.34)'
       : '0 22px 48px -20px rgba(2, 6, 23, 0.72), 0 6px 18px -6px rgba(2, 6, 23, 0.42)',
     dockBg: isOled
       ? `rgba(12, 13, 18, ${Number(Math.min(0.94, Math.max(0.86, surfaceStrongAlpha + 0.12)).toFixed(3))})`
+      : isSnow
+      ? `rgba(12, 26, 46, ${Number(Math.min(0.92, Math.max(0.82, surfaceStrongAlpha + 0.1)).toFixed(3))})`
       : `rgba(15, 22, 38, ${Number(Math.min(0.92, Math.max(0.84, surfaceStrongAlpha + 0.12)).toFixed(3))})`,
   };
 }
@@ -642,26 +731,55 @@ export function getPresetEffects(preset: MotionPresetMode): MotionEffectsConfig 
   return found ? { ...found.effects } : { ...DEFAULT_MOTION_EFFECTS };
 }
 
+export const MATERIAL_EMPHASIZED_EASE = [0.2, 0, 0, 1] as const;
+export const MATERIAL_DECELERATE_EASE = [0.05, 0.7, 0.1, 1] as const;
+
 export function getMotionSpring(
   effects: MotionEffectsConfig,
   variant: 'default' | 'lens' | 'sheet' = 'default',
-  reduceMotion = false
+  reduceMotion = false,
+  designTheme: DesignThemeMode = DEFAULT_DESIGN_THEME
 ) {
   if (reduceMotion) {
     return { duration: 0.01 };
   }
+  if (designTheme === 'material_design') {
+    if (variant === 'lens') {
+      return { duration: 0.2, ease: MATERIAL_EMPHASIZED_EASE };
+    }
+    if (variant === 'sheet') {
+      return { duration: 0.24, ease: MATERIAL_DECELERATE_EASE };
+    }
+    return { duration: 0.18, ease: MATERIAL_DECELERATE_EASE };
+  }
   if (!effects.bounce && !effects.stretch) {
-    return { duration: 0.16, ease: [0.22, 1, 0.36, 1] as const };
+    return { duration: 0.14, ease: [0.22, 1, 0.36, 1] as const };
   }
   if (variant === 'lens') {
     return effects.stretch
-      ? { type: 'spring' as const, stiffness: 460, damping: 24, mass: 0.7 }
-      : { type: 'spring' as const, stiffness: 480, damping: 32, mass: 0.68 };
+      ? { type: 'spring' as const, stiffness: 540, damping: 28, mass: 0.56 }
+      : { type: 'spring' as const, stiffness: 580, damping: 36, mass: 0.52 };
   }
   if (variant === 'sheet') {
-    return { type: 'spring' as const, stiffness: 400, damping: 32, mass: 0.78 };
+    return { type: 'spring' as const, stiffness: 440, damping: 34, mass: 0.7 };
   }
-  return { type: 'spring' as const, stiffness: 440, damping: 30, mass: 0.72 };
+  return { type: 'spring' as const, stiffness: 520, damping: 34, mass: 0.62 };
+}
+
+export function getTabSwitchTransition(
+  effects: MotionEffectsConfig,
+  reduceMotion = false,
+  designTheme: DesignThemeMode = DEFAULT_DESIGN_THEME
+) {
+  if (reduceMotion) {
+    return { duration: 0.01 };
+  }
+  if (designTheme === 'material_design') {
+    return { duration: 0.14, ease: MATERIAL_DECELERATE_EASE };
+  }
+  return effects.bounce
+    ? { duration: 0.13, ease: [0.22, 1, 0.36, 1] as const }
+    : { duration: 0.1, ease: [0.22, 1, 0.36, 1] as const };
 }
 
 export function getBottomLensMotion(
@@ -669,13 +787,23 @@ export function getBottomLensMotion(
   isDragging: boolean,
   isSwitching: boolean,
   travelSteps: number,
-  reduceMotion = false
+  reduceMotion = false,
+  designTheme: DesignThemeMode = DEFAULT_DESIGN_THEME
 ) {
   if (reduceMotion) {
     return {
       scaleX: 1,
       scaleY: 1,
       transition: { duration: 0.01 },
+    };
+  }
+  if (designTheme === 'material_design') {
+    return {
+      scaleX: 1,
+      scaleY: 1,
+      transition: isDragging
+        ? { duration: 0.08, ease: MATERIAL_EMPHASIZED_EASE }
+        : { duration: 0.2, ease: MATERIAL_EMPHASIZED_EASE },
     };
   }
   const distanceBoost = Math.min(0.08, Math.max(0, travelSteps - 1) * 0.03);
@@ -688,8 +816,8 @@ export function getBottomLensMotion(
     scaleX,
     scaleY,
     transition: isDragging
-      ? { type: 'spring' as const, stiffness: 640, damping: 34, mass: 0.45 }
-      : getMotionSpring(effects, 'lens', reduceMotion),
+      ? { type: 'spring' as const, stiffness: 680, damping: 36, mass: 0.42 }
+      : getMotionSpring(effects, 'lens', reduceMotion, designTheme),
   };
 }
 

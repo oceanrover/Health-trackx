@@ -7,6 +7,7 @@ import type {
   DeviceBatterySnapshot,
   NotificationSettings,
   PermissionMatrix,
+  RouteCoordinate,
   SensorPermissionState,
   StepSource,
 } from '../../types/health';
@@ -391,6 +392,49 @@ export async function watchLiveGps(
   return async () => {
     navigator.geolocation.clearWatch(watchId);
   };
+}
+
+export async function getCurrentGpsPosition(): Promise<RouteCoordinate | null> {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const check = await Geolocation.checkPermissions();
+      if (check.location !== 'granted') {
+        const req = await Geolocation.requestPermissions();
+        if (req.location !== 'granted') {
+          return null;
+        }
+      }
+      const pos = await Geolocation.getCurrentPosition({
+        enableHighAccuracy: true,
+        timeout: 8000,
+        maximumAge: 10000,
+      });
+      return {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        timestampMs: Date.now(),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    return null;
+  }
+
+  return new Promise<RouteCoordinate | null>((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        resolve({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          timestampMs: Date.now(),
+        }),
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 }
+    );
+  });
 }
 
 export class HardwareSensorManager {

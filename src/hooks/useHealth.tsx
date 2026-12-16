@@ -48,6 +48,7 @@ import {
   writeHealthConnectWater,
   writeHealthConnectWeight,
 } from '../services/sensors/sensorBridge';
+import { appendRoutePoint, isLiveMapGpsWorkout } from '../utils/activityMap';
 import type {
   AccentTheme,
   AppSettings,
@@ -57,6 +58,7 @@ import type {
   ColorPlateId,
   DailyLog,
   DailyTargets,
+  DesignThemeMode,
   DetailSheetType,
   DeviceBatterySnapshot,
   FontScaleMode,
@@ -111,6 +113,7 @@ import {
   normalizeMotionEffects,
   resolveAccentTokens,
   resolveColorPlate,
+  resolveDesignTheme,
   resolveEffectiveTheme,
   resolvePlateIdFromAccent,
   resolveSpecularPreset,
@@ -203,6 +206,7 @@ interface HealthContextValue {
   updateTargets: (next: Partial<DailyTargets>) => void;
   updateUnits: (next: Partial<UnitPreferences>) => void;
   updateTheme: (theme: ThemeMode) => void;
+  updateDesignTheme: (designTheme: DesignThemeMode) => void;
   updateAccent: (accent: AccentTheme) => void;
   updateColorPlate: (plateId: ColorPlateId) => void;
   updateCustomAccentHex: (hex: string | null) => void;
@@ -271,6 +275,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     water: 'ml',
   },
   theme: DEFAULT_APPEARANCE_PREFERENCES.theme,
+  designTheme: DEFAULT_APPEARANCE_PREFERENCES.designTheme,
   accent: 'blue',
   colorPlate: DEFAULT_COLOR_PLATE,
   customAccentHex: null,
@@ -476,6 +481,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
             ...DEFAULT_SETTINGS,
             ...mergedRaw,
             theme: resolveThemeMode(mergedRaw.theme),
+            designTheme: resolveDesignTheme(mergedRaw.designTheme),
             accent: resolvedPlate.accentAlias,
             colorPlate: resolvedPlate.id,
             customAccentHex: normalizeHexColor(mergedRaw.customAccentHex),
@@ -503,6 +509,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
             setSettings((prev) => ({
               ...prev,
               theme: resolveThemeMode(localMirror.theme),
+              designTheme: resolveDesignTheme(localMirror.designTheme),
               colorPlate: resolvedPlate.id,
               accent: resolvedPlate.accentAlias,
               customAccentHex: normalizeHexColor(localMirror.customAccentHex),
@@ -608,6 +615,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     if (!isHydrated) return;
     saveAppearanceToLocalStorage({
       theme: settings.theme,
+      designTheme: settings.designTheme,
       colorPlate: settings.colorPlate,
       customAccentHex: settings.customAccentHex,
       surfaceEffect: settings.surfaceEffect,
@@ -654,6 +662,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       settings.accent,
       settings.customAccentHex
     );
+    const designTheme = resolveDesignTheme(settings.designTheme);
     const surfaceEffect = resolveSurfaceEffect(settings.surfaceEffect);
     const specularPreset = resolveSpecularPreset(settings.specularPreset);
     const cardStyle = normalizeCardStyle(settings.cardStyle);
@@ -662,6 +671,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
     const glass = computeGlassCssTokens({
       effectiveTheme,
+      designTheme,
       glassBlurPx: settings.glassBlurPx,
       glassOpacity: settings.glassOpacity,
       specularPreset,
@@ -673,6 +683,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
     root.dataset.theme = effectiveTheme;
     root.dataset.themeMode = settings.theme;
+    root.dataset.designTheme = designTheme;
     root.dataset.accent = plate.accentAlias;
     root.dataset.colorPlate = isCustom ? 'custom' : plate.id;
     root.dataset.surfaceEffect = surfaceEffect;
@@ -718,7 +729,15 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     if (metaTheme) {
       metaTheme.setAttribute(
         'content',
-        effectiveTheme === 'light'
+        designTheme === 'material_design'
+          ? effectiveTheme === 'light'
+            ? '#F4F7FC'
+            : '#111318'
+          : designTheme === 'snow_animated'
+          ? effectiveTheme === 'light'
+            ? '#DCEBFF'
+            : '#061222'
+          : effectiveTheme === 'light'
           ? '#EFF4FC'
           : effectiveTheme === 'dark'
           ? '#090F1E'
@@ -728,6 +747,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   }, [
     effectiveTheme,
     settings.theme,
+    settings.designTheme,
     settings.accent,
     settings.colorPlate,
     settings.customAccentHex,
@@ -1182,18 +1202,25 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
             deltaKm = d;
           }
         }
+        const pointTimestamp = Date.now();
+        const nextCoord = { lat, lng: lon, timestampMs: pointTimestamp };
         lastGpsCoordRef.current = { lat, lon };
         setLiveWorkout((prev) => {
           if (!prev || !prev.active || prev.paused) return prev;
           const nextDist = Math.round((prev.distanceKm + deltaKm) * 1000) / 1000;
           const paceMinPerKm =
             nextDist >= 0.03 ? prev.elapsedSeconds / 60 / nextDist : null;
+          const trackMapRoute = isLiveMapGpsWorkout(prev.activityType);
           return {
             ...prev,
             distanceKm: nextDist,
             paceMinPerKm,
             gpsActive: true,
             gpsError: null,
+            currentGpsPosition: trackMapRoute ? nextCoord : null,
+            routePoints: trackMapRoute
+              ? appendRoutePoint(prev.routePoints, nextCoord)
+              : undefined,
           };
         });
       },
@@ -1223,6 +1250,8 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         paceMinPerKm: null,
         gpsActive: false,
         gpsError: null,
+        currentGpsPosition: null,
+        routePoints: [],
       });
 
       if (type === 'walk' || type === 'run' || type === 'cycle') {
@@ -1315,6 +1344,12 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       icon: meta.icon,
       tone: meta.tone,
       source: isGpsType ? 'gps_sensor' : 'manual',
+      routePoints:
+        isLiveMapGpsWorkout(active.activityType) &&
+        active.routePoints &&
+        active.routePoints.length > 0
+          ? active.routePoints
+          : undefined,
     };
 
     setDays((prev) => {
@@ -1425,6 +1460,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     setSettings((prev) => ({ ...prev, theme: resolveThemeMode(theme) }));
   }, []);
 
+  const updateDesignTheme = useCallback((designTheme: DesignThemeMode) => {
+    setSettings((prev) => ({ ...prev, designTheme: resolveDesignTheme(designTheme) }));
+  }, []);
+
   const updateAccent = useCallback((accent: AccentTheme) => {
     setSettings((prev) => ({
       ...prev,
@@ -1526,6 +1565,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     setSettings((prev) => ({
       ...prev,
       theme: DEFAULT_APPEARANCE_PREFERENCES.theme,
+      designTheme: DEFAULT_APPEARANCE_PREFERENCES.designTheme,
       accent: 'blue',
       colorPlate: DEFAULT_APPEARANCE_PREFERENCES.colorPlate,
       customAccentHex: null,
@@ -2010,6 +2050,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
           ...DEFAULT_SETTINGS,
           ...parsed.settings,
           theme: resolveThemeMode(parsed.settings.theme),
+          designTheme: resolveDesignTheme(parsed.settings.designTheme),
           accent: resolvedPlate.accentAlias,
           colorPlate: resolvedPlate.id,
           customAccentHex: normalizeHexColor(parsed.settings.customAccentHex),
@@ -2190,6 +2231,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       updateTargets,
       updateUnits,
       updateTheme,
+      updateDesignTheme,
       updateAccent,
       updateColorPlate,
       updateCustomAccentHex,
@@ -2286,6 +2328,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       updateTargets,
       updateUnits,
       updateTheme,
+      updateDesignTheme,
       updateAccent,
       updateColorPlate,
       updateCustomAccentHex,

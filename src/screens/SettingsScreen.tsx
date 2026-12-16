@@ -15,11 +15,13 @@ import type {
 import { calculateBmi, formatWater, formatWeight } from '../utils/healthMath';
 import {
   CURATED_ACCENT_PLATES,
+  DESIGN_THEME_OPTIONS,
   MOTION_PRESET_OPTIONS,
   SPECULAR_PRESET_OPTIONS,
   SURFACE_EFFECT_OPTIONS,
   detectMotionPreset,
   getMotionSpring,
+  getTabSwitchTransition,
   normalizeHexColor,
   resolveAccentTokens,
 } from '../utils/uiCustomization';
@@ -77,7 +79,7 @@ function IosRowIcon({ icon, color }: { icon: string; color: string }) {
   );
 }
 
-export function SettingsScreen() {
+export const SettingsScreen = React.memo(function SettingsScreen() {
   const {
     profile,
     targets,
@@ -96,6 +98,7 @@ export function SettingsScreen() {
     updateTargets,
     updateUnits,
     updateTheme,
+    updateDesignTheme,
     updateColorPlate,
     updateCustomAccentHex,
     updateSurfaceEffect,
@@ -260,7 +263,8 @@ export function SettingsScreen() {
                   transition={getMotionSpring(
                     settings.motionEffects,
                     'lens',
-                    settings.reduceMotion
+                    settings.reduceMotion,
+                    settings.designTheme
                   )}
                   className="absolute inset-0 rounded-full ios-segment-thumb"
                   aria-hidden="true"
@@ -275,9 +279,13 @@ export function SettingsScreen() {
       {activeSubTab === 'profile' ? (
         <motion.div
           key="subtab-profile"
-          initial={settings.reduceMotion ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={getMotionSpring(settings.motionEffects, 'default', settings.reduceMotion)}
+          initial={settings.reduceMotion ? false : { y: 5 }}
+          animate={{ y: 0 }}
+          transition={getTabSwitchTransition(
+            settings.motionEffects,
+            settings.reduceMotion,
+            settings.designTheme
+          )}
           className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
         >
           {/* Left Column: Cloud + Personal Details */}
@@ -647,9 +655,13 @@ export function SettingsScreen() {
       ) : activeSubTab === 'customize' ? (
         <motion.div
           key="subtab-customize"
-          initial={settings.reduceMotion ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={getMotionSpring(settings.motionEffects, 'default', settings.reduceMotion)}
+          initial={settings.reduceMotion ? false : { y: 5 }}
+          animate={{ y: 0 }}
+          transition={getTabSwitchTransition(
+            settings.motionEffects,
+            settings.reduceMotion,
+            settings.designTheme
+          )}
           className="flex flex-col gap-4"
         >
           {/* LIVE ANIMATED APPEARANCE STUDIO PREVIEW + ONE-TAP RESET */}
@@ -657,10 +669,14 @@ export function SettingsScreen() {
             <div className="flex items-center justify-between gap-2.5 flex-wrap mb-3.5">
               <div>
                 <span className="ios-micro-label oneui-text-secondary block">
-                  Interactive Glass &amp; Motion Stage
+                  Interactive Theme &amp; Motion Stage
                 </span>
                 <h2 className="text-[16px] font-bold oneui-text-primary">
-                  iOS 26 Appearance Studio
+                  {settings.designTheme === 'material_design'
+                    ? 'Google Material Design Studio'
+                    : settings.designTheme === 'snow_animated'
+                    ? 'Snow Animated Winter Studio'
+                    : 'iOS 26 Appearance Studio'}
                 </h2>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -700,36 +716,85 @@ export function SettingsScreen() {
               </div>
             </div>
 
-            {/* Live Animated Miniature Surface Over Drifting Mesh Backdrop */}
+            {/* Live Animated Miniature Surface Over Drifting Mesh / Material / Snow Backdrop */}
             <div
               className="relative rounded-[22px] p-4 overflow-hidden border"
               style={{
                 borderColor: 'var(--border-subtle)',
-                background: isLight ? '#E7EFFC' : '#060B16',
+                background:
+                  settings.designTheme === 'material_design'
+                    ? isLight
+                      ? '#E8EEF8'
+                      : '#171A21'
+                    : settings.designTheme === 'snow_animated'
+                    ? isLight
+                      ? 'linear-gradient(180deg, #D8E9FF 0%, #EEF5FF 100%)'
+                      : 'linear-gradient(180deg, #061529 0%, #0D223D 100%)'
+                    : isLight
+                    ? '#E7EFFC'
+                    : '#060B16',
               }}
             >
-              {/* Animated ambient mesh orbs inside preview (multi-stop gradient avoids blur-2xl pass) */}
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute -left-8 -top-10 w-44 h-44 rounded-full ${
-                  settings.ambientGlow && !settings.reduceMotion ? 'studio-orb-float' : ''
-                }`}
-                style={{
-                  opacity: settings.ambientGlow ? (isLight ? 0.42 : 0.56) : 0,
-                  background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, color-mix(in srgb, ${activeAccent.tokens.primary} 28%, transparent) 44%, transparent 72%)`,
-                }}
-              />
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute -right-8 -bottom-10 w-44 h-44 rounded-full ${
-                  settings.ambientGlow && !settings.reduceMotion ? 'studio-orb-float' : ''
-                }`}
-                style={{
-                  opacity: settings.ambientGlow ? (isLight ? 0.36 : 0.48) : 0,
-                  animationDelay: '-3.6s',
-                  background: `radial-gradient(circle, ${activeAccent.tokens.secondary} 0%, color-mix(in srgb, ${activeAccent.tokens.secondary} 26%, transparent) 44%, transparent 72%)`,
-                }}
-              />
+              {/* Animated ambient mesh orbs inside preview (hidden in Material Design 3) */}
+              {settings.designTheme !== 'material_design' && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -left-8 -top-10 w-44 h-44 rounded-full ${
+                      settings.ambientGlow && !settings.reduceMotion ? 'studio-orb-float' : ''
+                    }`}
+                    style={{
+                      opacity: settings.ambientGlow ? (isLight ? 0.42 : 0.56) : 0,
+                      background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, color-mix(in srgb, ${activeAccent.tokens.primary} 28%, transparent) 44%, transparent 72%)`,
+                    }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -right-8 -bottom-10 w-44 h-44 rounded-full ${
+                      settings.ambientGlow && !settings.reduceMotion ? 'studio-orb-float' : ''
+                    }`}
+                    style={{
+                      opacity: settings.ambientGlow ? (isLight ? 0.36 : 0.48) : 0,
+                      animationDelay: '-3.6s',
+                      background: `radial-gradient(circle, ${activeAccent.tokens.secondary} 0%, color-mix(in srgb, ${activeAccent.tokens.secondary} 26%, transparent) 44%, transparent 72%)`,
+                    }}
+                  />
+                </>
+              )}
+
+              {/* Live preview snowfall particles when Snow Animated theme is active */}
+              {settings.designTheme === 'snow_animated' && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  {[
+                    { left: '8%', size: 4, dur: '3.4s', delay: '-0.4s' },
+                    { left: '21%', size: 3, dur: '4.1s', delay: '-1.8s' },
+                    { left: '36%', size: 5, dur: '3.8s', delay: '-0.9s' },
+                    { left: '52%', size: 3.5, dur: '4.4s', delay: '-2.2s' },
+                    { left: '68%', size: 4.5, dur: '3.2s', delay: '-1.3s' },
+                    { left: '83%', size: 3, dur: '3.9s', delay: '-2.7s' },
+                    { left: '92%', size: 4, dur: '4.2s', delay: '-0.7s' },
+                  ].map((flake, idx) => (
+                    <span
+                      key={idx}
+                      className={`${settings.reduceMotion ? '' : 'snow-mini-flake'} absolute top-0 rounded-full`}
+                      style={
+                        {
+                          left: flake.left,
+                          width: `${flake.size}px`,
+                          height: `${flake.size}px`,
+                          top: settings.reduceMotion ? `${18 + idx * 12}%` : undefined,
+                          backgroundColor: isLight ? 'rgba(255,255,255,0.95)' : 'rgba(224,242,254,0.9)',
+                          boxShadow: isLight
+                            ? '0 0 6px rgba(96,165,250,0.45)'
+                            : '0 0 8px rgba(186,230,253,0.65)',
+                          '--snow-dur': flake.dur,
+                          '--snow-delay': flake.delay,
+                        } as React.CSSProperties
+                      }
+                    />
+                  ))}
+                </div>
+              )}
 
               <motion.div
                 key={`studio-card-${previewPulseKey}`}
@@ -746,13 +811,25 @@ export function SettingsScreen() {
                 transition={getMotionSpring(
                   settings.motionEffects,
                   'default',
-                  settings.reduceMotion
+                  settings.reduceMotion,
+                  settings.designTheme
                 )}
                 className="ios-glass-card relative overflow-hidden flex items-center justify-between gap-3.5"
                 style={{ padding: 'var(--card-padding)' }}
               >
-                {/* Specular light shimmer sweep */}
-                {!settings.reduceMotion && (
+                {/* Specular light shimmer sweep or Material 3 tonal wave */}
+                {!settings.reduceMotion && settings.designTheme === 'material_design' && (
+                  <span
+                    key={`md-wave-${previewPulseKey}`}
+                    data-testid="material-studio-motion"
+                    aria-hidden="true"
+                    className="md-studio-wave pointer-events-none absolute -left-8 -top-8 w-44 h-44 rounded-full"
+                    style={{
+                      background: `radial-gradient(circle, color-mix(in srgb, ${activeAccent.tokens.primary} 32%, transparent) 0%, transparent 72%)`,
+                    }}
+                  />
+                )}
+                {!settings.reduceMotion && settings.designTheme !== 'material_design' && (
                   <span
                     key={`shimmer-${previewPulseKey}`}
                     aria-hidden="true"
@@ -795,19 +872,28 @@ export function SettingsScreen() {
                       transition={getMotionSpring(
                         settings.motionEffects,
                         'default',
-                        settings.reduceMotion
+                        settings.reduceMotion,
+                        settings.designTheme
                       )}
                     />
                   </svg>
 
                   <div className="min-w-0">
                     <span className="ios-micro-label oneui-text-secondary block truncate">
-                      <span className="sm:hidden">
-                        Live · {settings.glassBlurPx}px · {settings.glassOpacity}%
-                      </span>
-                      <span className="hidden sm:inline">
-                        Live Sample · {settings.glassBlurPx}px Blur · {settings.glassOpacity}% Fill
-                      </span>
+                      {settings.designTheme === 'material_design' ? (
+                        <span>Material 3 · Tonal Elevation</span>
+                      ) : settings.designTheme === 'snow_animated' ? (
+                        <span>Snow Animated · Alpine Frost</span>
+                      ) : (
+                        <>
+                          <span className="sm:hidden">
+                            Live · {settings.glassBlurPx}px · {settings.glassOpacity}%
+                          </span>
+                          <span className="hidden sm:inline">
+                            Live Sample · {settings.glassBlurPx}px Blur · {settings.glassOpacity}% Fill
+                          </span>
+                        </>
+                      )}
                     </span>
                     <p className="text-[17px] sm:text-[18px] font-bold oneui-text-primary tabular-nums mt-0.5 whitespace-nowrap">
                       7,420{' '}
@@ -823,7 +909,8 @@ export function SettingsScreen() {
                         transition={getMotionSpring(
                           settings.motionEffects,
                           'default',
-                          settings.reduceMotion
+                          settings.reduceMotion,
+                          settings.designTheme
                         )}
                         className="h-full w-[74%] rounded-full"
                         style={{
@@ -842,7 +929,8 @@ export function SettingsScreen() {
                   transition={getMotionSpring(
                     settings.motionEffects,
                     'lens',
-                    settings.reduceMotion
+                    settings.reduceMotion,
+                    settings.designTheme
                   )}
                   className="relative z-10 px-3 py-1.5 rounded-full text-white text-[12px] font-bold tabular-nums shrink-0"
                   style={{
@@ -882,7 +970,8 @@ export function SettingsScreen() {
                           transition={getMotionSpring(
                             settings.motionEffects,
                             'lens',
-                            settings.reduceMotion
+                            settings.reduceMotion,
+                            settings.designTheme
                           )}
                           className="absolute inset-0 rounded-full liquid-cta"
                           aria-hidden="true"
@@ -901,6 +990,183 @@ export function SettingsScreen() {
               </div>
             </div>
           </section>
+
+          {/* THEME SECTION: Liquid Glass | Google Material Design | Snow Animated */}
+          <div>
+            <SectionTitle title="Theme" />
+            <section
+              aria-label="Theme selection"
+              className="ios-glass-card p-4 flex flex-col gap-3"
+            >
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <h3 className="text-[14px] font-bold oneui-text-primary">Visual Design Theme</h3>
+                  <p className="text-[11px] oneui-text-secondary">
+                    Switch between translucent Liquid Glass, Google Material Design 3, or live Snow Animated atmosphere
+                  </p>
+                </div>
+                <span className="ios-micro-label oneui-text-secondary">
+                  {DESIGN_THEME_OPTIONS.find((t) => t.id === settings.designTheme)?.shortLabel}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {DESIGN_THEME_OPTIONS.map((themeOpt) => {
+                  const active = settings.designTheme === themeOpt.id;
+                  const isMaterialOpt = themeOpt.id === 'material_design';
+                  const isSnowOpt = themeOpt.id === 'snow_animated';
+                  return (
+                    <motion.button
+                      key={themeOpt.id}
+                      type="button"
+                      whileHover={settings.reduceMotion ? undefined : { y: -1 }}
+                      whileTap={settings.reduceMotion ? undefined : { scale: 0.98 }}
+                      onClick={() => {
+                        updateDesignTheme(themeOpt.id);
+                        setPreviewPulseKey((k) => k + 1);
+                      }}
+                      aria-pressed={active}
+                      className={`pebble-spring relative rounded-[18px] p-3 text-left border flex flex-row sm:flex-col items-center sm:items-stretch gap-3 sm:gap-2.5 overflow-hidden ${
+                        active
+                          ? 'border-[var(--accent-primary)] bg-white/10'
+                          : 'oneui-subsurface border-transparent hover:border-white/15'
+                      }`}
+                    >
+                      {/* Theme Visual Swatch Thumbnail */}
+                      <div
+                        aria-hidden="true"
+                        className="relative w-[92px] h-[60px] shrink-0 sm:w-full sm:h-[68px] rounded-[12px] overflow-hidden border p-2 flex flex-col justify-between"
+                        style={{
+                          borderColor: isMaterialOpt
+                            ? 'rgba(142,145,153,0.32)'
+                            : isSnowOpt
+                            ? 'rgba(186,230,253,0.38)'
+                            : 'rgba(255,255,255,0.2)',
+                          background: isMaterialOpt
+                            ? isLight
+                              ? '#EFF3FA'
+                              : '#181B22'
+                            : isSnowOpt
+                            ? isLight
+                              ? 'linear-gradient(160deg, #CFE4FF 0%, #EDF5FF 100%)'
+                              : 'linear-gradient(160deg, #07192E 0%, #102B4A 100%)'
+                            : isLight
+                            ? 'linear-gradient(145deg, #DCEBFF 0%, #F1F6FF 100%)'
+                            : 'linear-gradient(145deg, #0C1A32 0%, #070E1C 100%)',
+                        }}
+                      >
+                        {isSnowOpt && (
+                          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                            {[
+                              { left: '16%', size: 3.5, dur: '2.9s', delay: '-0.4s' },
+                              { left: '42%', size: 4.5, dur: '3.4s', delay: '-1.5s' },
+                              { left: '68%', size: 3, dur: '2.7s', delay: '-0.9s' },
+                              { left: '84%', size: 4, dur: '3.1s', delay: '-2.1s' },
+                            ].map((f, i) => (
+                              <span
+                                key={i}
+                                className={`${settings.reduceMotion ? '' : 'snow-mini-flake'} absolute top-0 rounded-full`}
+                                style={
+                                  {
+                                    left: f.left,
+                                    width: `${f.size}px`,
+                                    height: `${f.size}px`,
+                                    top: settings.reduceMotion ? `${24 + i * 16}%` : undefined,
+                                    backgroundColor: '#FFFFFF',
+                                    boxShadow: '0 0 6px rgba(186,230,253,0.8)',
+                                    '--snow-dur': f.dur,
+                                    '--snow-delay': f.delay,
+                                  } as React.CSSProperties
+                                }
+                              />
+                            ))}
+                          </div>
+                        )}
+
+                        {!isMaterialOpt && !isSnowOpt && (
+                          <div
+                            className="absolute -right-3 -top-3 w-14 h-14 rounded-full"
+                            style={{
+                              background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, transparent 72%)`,
+                              opacity: 0.6,
+                            }}
+                          />
+                        )}
+
+                        <div className="relative z-10 flex items-center justify-between">
+                          <span
+                            className="material-symbols-rounded text-[16px]"
+                            style={{
+                              color: isMaterialOpt
+                                ? activeAccent.tokens.primary
+                                : isSnowOpt
+                                ? isLight
+                                  ? '#0284C7'
+                                  : '#BAE6FD'
+                                : activeAccent.tokens.primary,
+                            }}
+                          >
+                            {themeOpt.icon}
+                          </span>
+                          {active && (
+                            <span
+                              className="w-5 h-5 rounded-full flex items-center justify-center text-white"
+                              style={{ backgroundColor: activeAccent.tokens.primary }}
+                            >
+                              <span className="material-symbols-rounded text-[13px]">check</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <div
+                          className="relative z-10 h-5 rounded-[8px] px-2 flex items-center justify-between"
+                          style={{
+                            background: isMaterialOpt
+                              ? isLight
+                                ? '#FFFFFF'
+                                : '#262A34'
+                              : isSnowOpt
+                              ? isLight
+                                ? 'rgba(255,255,255,0.75)'
+                                : 'rgba(15, 36, 62, 0.72)'
+                              : isLight
+                              ? 'rgba(255,255,255,0.72)'
+                              : 'rgba(255,255,255,0.12)',
+                            border: isMaterialOpt
+                              ? '1px solid rgba(142,145,153,0.28)'
+                              : '1px solid rgba(255,255,255,0.24)',
+                          }}
+                        >
+                          <span
+                            className="h-1.5 w-12 rounded-full"
+                            style={{
+                              backgroundColor: isSnowOpt
+                                ? isLight
+                                  ? '#0284C7'
+                                  : '#BAE6FD'
+                                : activeAccent.tokens.primary,
+                            }}
+                          />
+                          <span className="h-1.5 w-4 rounded-full bg-current opacity-30" />
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-[13px] font-bold oneui-text-primary truncate">
+                            {themeOpt.label}
+                          </span>
+                        </div>
+                        <span className="text-[11px] oneui-text-secondary block leading-snug mt-0.5">
+                          {themeOpt.description}
+                        </span>
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* LEFT COLUMN: Theme Mode, Liquid Glass Intensity, Specular Finish & Corner/Density */}
@@ -1567,9 +1833,13 @@ export function SettingsScreen() {
       ) : (
         <motion.div
           key="subtab-settings"
-          initial={settings.reduceMotion ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={getMotionSpring(settings.motionEffects, 'default', settings.reduceMotion)}
+          initial={settings.reduceMotion ? false : { y: 5 }}
+          animate={{ y: 0 }}
+          transition={getTabSwitchTransition(
+            settings.motionEffects,
+            settings.reduceMotion,
+            settings.designTheme
+          )}
           className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
         >
           {/* Left Column: Units & Reminders */}
@@ -1978,7 +2248,7 @@ export function SettingsScreen() {
       )}
     </div>
   );
-}
+});
 
 function TargetStepperRow({
   title,

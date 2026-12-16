@@ -5,8 +5,11 @@ import {
   CURATED_ACCENT_PLATES,
   DEFAULT_APPEARANCE_PREFERENCES,
   DEFAULT_COLOR_PLATE,
+  DEFAULT_DESIGN_THEME,
   DEFAULT_MOTION_EFFECTS,
   DEFAULT_SURFACE_EFFECT,
+  DESIGN_THEME_OPTIONS,
+  MATERIAL_EMPHASIZED_EASE,
   SPLASH_DURATION_MS,
   SPLASH_REDUCED_DURATION_MS,
   clampGlassBlurPx,
@@ -20,10 +23,12 @@ import {
   getMotionSpring,
   getPresetEffects,
   getSplashDurationMs,
+  getTabSwitchTransition,
   normalizeHexColor,
   normalizeMotionEffects,
   resolveAccentTokens,
   resolveColorPlate,
+  resolveDesignTheme,
   resolveEffectiveTheme,
   resolvePlateIdFromAccent,
   resolveSpecularPreset,
@@ -193,4 +198,65 @@ test('getSplashDurationMs returns 5000ms for dynamic launch and shortened timing
   assert.equal(SPLASH_REDUCED_DURATION_MS, 320);
   assert.equal(getSplashDurationMs(false), 5000);
   assert.equal(getSplashDurationMs(true), 320);
+});
+
+test('resolveDesignTheme and computeGlassCssTokens handle Liquid Glass, Google Material Design, and Snow Animated', () => {
+  assert.equal(DEFAULT_DESIGN_THEME, 'liquid_glass');
+  assert.equal(DESIGN_THEME_OPTIONS.length, 3);
+  assert.deepEqual(
+    DESIGN_THEME_OPTIONS.map((t) => t.id),
+    ['liquid_glass', 'material_design', 'snow_animated']
+  );
+
+  assert.equal(resolveDesignTheme('material_design'), 'material_design');
+  assert.equal(resolveDesignTheme('snow_animated'), 'snow_animated');
+  assert.equal(resolveDesignTheme('unknown'), 'liquid_glass');
+
+  const materialDark = computeGlassCssTokens({
+    effectiveTheme: 'dark',
+    designTheme: 'material_design',
+    glassBlurPx: 28,
+    glassOpacity: 56,
+    specularPreset: 'liquid_glass',
+    surfaceEffect: 'liquid_glass',
+    highContrastBorders: false,
+  });
+  assert.equal(materialDark.blurPx, 0);
+  assert.ok(materialDark.surfaceAlpha >= 0.94);
+
+  const snowDark = computeGlassCssTokens({
+    effectiveTheme: 'dark',
+    designTheme: 'snow_animated',
+    glassBlurPx: 14,
+    glassOpacity: 56,
+    specularPreset: 'liquid_glass',
+    surfaceEffect: 'liquid_glass',
+    highContrastBorders: false,
+  });
+  assert.ok(snowDark.blurPx >= 20);
+  assert.match(snowDark.edgeTopLeft, /^rgba\(218, 240, 255,/);
+});
+
+test('Material Design 3 uses emphasized easing curves without rubber-band lens stretch', () => {
+  const m3Lens = getMotionSpring(DEFAULT_MOTION_EFFECTS, 'lens', false, 'material_design');
+  assert.equal('ease' in m3Lens, true);
+  if ('ease' in m3Lens) {
+    assert.deepEqual(m3Lens.ease, MATERIAL_EMPHASIZED_EASE);
+  }
+
+  const m3Bottom = getBottomLensMotion(
+    { bounce: true, stretch: true, jiggle: false, ripple: false },
+    false,
+    true,
+    2,
+    false,
+    'material_design'
+  );
+  assert.equal(m3Bottom.scaleX, 1);
+  assert.equal(m3Bottom.scaleY, 1);
+
+  const fastTab = getTabSwitchTransition(DEFAULT_MOTION_EFFECTS, false, 'liquid_glass');
+  assert.ok('duration' in fastTab && fastTab.duration <= 0.15);
+  const reducedTab = getTabSwitchTransition(DEFAULT_MOTION_EFFECTS, true, 'material_design');
+  assert.equal(reducedTab.duration, 0.01);
 });

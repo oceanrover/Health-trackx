@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { ActivityRouteMap } from '../components/ActivityRouteMap';
 import { useHealth } from '../hooks/useHealth';
+import { shouldShowActivityRouteMap } from '../utils/activityMap';
 import { formatDistance, formatPace } from '../utils/healthMath';
 import type { WorkoutType } from '../types/health';
 
@@ -15,7 +17,7 @@ const GPS_WORKOUTS: {
   {
     type: 'walk',
     label: 'Walk',
-    subtitle: 'Outdoor GPS',
+    subtitle: 'Live GPS Map',
     icon: 'directions_walk',
     color: '#30D158',
     colorEnd: '#34D399',
@@ -23,7 +25,7 @@ const GPS_WORKOUTS: {
   {
     type: 'run',
     label: 'Run',
-    subtitle: 'Pace & route',
+    subtitle: 'Live GPS Map',
     icon: 'directions_run',
     color: '#FF375F',
     colorEnd: '#FF7A59',
@@ -64,7 +66,7 @@ const INDOOR_WORKOUTS: {
   },
 ];
 
-export function ActivityScreen() {
+export const ActivityScreen = React.memo(function ActivityScreen() {
   const {
     currentDay,
     weekDays,
@@ -109,6 +111,12 @@ export function ActivityScreen() {
   const elapsedMins = liveWorkout ? Math.floor(liveWorkout.elapsedSeconds / 60) : 0;
   const elapsedSecs = liveWorkout ? liveWorkout.elapsedSeconds % 60 : 0;
   const gpsReady = permissionMatrix.location !== 'denied';
+
+  const expandedWorkout = useMemo(
+    () => currentDay.workouts.find((w) => w.id === expandedWorkoutId) ?? null,
+    [currentDay.workouts, expandedWorkoutId]
+  );
+  const showRouteMap = shouldShowActivityRouteMap(liveWorkout, expandedWorkout);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -374,6 +382,27 @@ export function ActivityScreen() {
             )}
           </section>
         )}
+
+        <AnimatePresence initial={false}>
+          {showRouteMap && (
+            <motion.div
+              key="activity-route-map-panel"
+              initial={settings.reduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={settings.reduceMotion ? undefined : { opacity: 0, y: 6 }}
+              transition={{ duration: settings.reduceMotion ? 0.01 : 0.2 }}
+            >
+              <ActivityRouteMap
+                effectiveTheme={effectiveTheme}
+                liveWorkout={liveWorkout}
+                selectedWorkout={expandedWorkout}
+                distanceUnit={settings.units.distance}
+                reduceMotion={settings.reduceMotion}
+                gpsReady={gpsReady}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Workout History Column */}
@@ -535,6 +564,9 @@ export function ActivityScreen() {
                           <div className="flex items-center justify-between pt-2 border-t oneui-divider">
                             <span className="text-[11px] oneui-text-secondary tabular-nums">
                               {w.calories ? `${w.calories} kcal burned` : 'Session saved'}
+                              {w.routePoints && w.routePoints.length > 0
+                                ? ` · ${w.routePoints.length} GPS pts`
+                                : ''}
                             </span>
                             <button
                               type="button"
@@ -577,4 +609,4 @@ export function ActivityScreen() {
       </section>
     </div>
   );
-}
+});

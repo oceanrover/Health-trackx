@@ -93,7 +93,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         transition={getMotionSpring(
                           settings.motionEffects,
                           'lens',
-                          settings.reduceMotion
+                          settings.reduceMotion,
+                          settings.designTheme
                         )}
                         className="absolute inset-0 rounded-[16px] liquid-cta"
                         aria-hidden="true"
@@ -259,7 +260,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             transition={getMotionSpring(
                               settings.motionEffects,
                               'lens',
-                              settings.reduceMotion
+                              settings.reduceMotion,
+                              settings.designTheme
                             )}
                             className="absolute inset-0.5 rounded-full liquid-cta"
                             aria-hidden="true"

@@ -71,7 +71,7 @@ function MiniSparkline({
   );
 }
 
-export function InsightsScreen() {
+export const InsightsScreen = React.memo(function InsightsScreen() {
   const {
     currentDay,
     weekDays,
@@ -390,4 +390,4 @@ export function InsightsScreen() {
       </div>
     </div>
   );
-}
+});

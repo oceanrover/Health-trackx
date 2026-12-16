@@ -105,6 +105,175 @@
   --border-subtle: rgba(15, 23, 42, 0.14);
 }
 
+/* ============================================================================
+   Google Material Design 3 (Material You Tonal Elevation)
+   ============================================================================ */
+:root[data-design-theme="material_design"] {
+  --bg-canvas: #111318;
+  --glass-base-rgb: 29, 32, 38;
+  --glass-saturate: 100%;
+  --glass-sheen: none;
+  --glass-sheet-bg: #1B1E25;
+  --glass-sticky-bg: #14171D;
+  --glass-segment-bg: #272B33;
+  --glass-segment-thumb: linear-gradient(180deg, #353B46 0%, #303640 100%);
+  --border-hairline: rgba(142, 145, 153, 0.22);
+  --border-subtle: rgba(142, 145, 153, 0.3);
+}
+
+:root[data-design-theme="material_design"][data-theme="amoled"] {
+  --bg-canvas: #050608;
+  --glass-base-rgb: 18, 20, 24;
+  --glass-sheet-bg: #121418;
+  --glass-sticky-bg: #08090C;
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --bg-canvas: #F4F7FC;
+  --glass-base-rgb: 255, 255, 255;
+  --glass-sheet-bg: #FFFFFF;
+  --glass-sticky-bg: #F1F5FB;
+  --glass-segment-bg: #E3E8F2;
+  --glass-segment-thumb: linear-gradient(180deg, #FFFFFF 0%, #F9FBFF 100%);
+  --text-primary: #1B1C1E;
+  --text-secondary: #5C616B;
+  --border-hairline: rgba(68, 71, 78, 0.14);
+  --border-subtle: rgba(68, 71, 78, 0.2);
+}
+
+:root[data-design-theme="material_design"] .ios-glass-card,
+:root[data-design-theme="material_design"] .oneui-card,
+:root[data-design-theme="material_design"] .ios-glass-interactive,
+:root[data-design-theme="material_design"] .oneui-card-interactive,
+:root[data-design-theme="material_design"] .ios-glass-pill-frame,
+:root[data-design-theme="material_design"] .liquid-sheet,
+:root[data-design-theme="material_design"] .ios-sticky-header {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-design-theme="material_design"] .oneui-subsurface {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(142, 145, 153, 0.22);
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] .oneui-subsurface {
+  background-color: #EDF1F8;
+  border-color: rgba(68, 71, 78, 0.12);
+}
+
+:root[data-design-theme="material_design"] .pebble-spring,
+:root[data-design-theme="material_design"] .ios-glass-interactive,
+:root[data-design-theme="material_design"] .oneui-card-interactive {
+  transition:
+    transform 190ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 200ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (hover: hover) {
+  :root[data-design-theme="material_design"] .ios-glass-interactive:hover,
+  :root[data-design-theme="material_design"] .oneui-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 6px 16px -4px color-mix(in srgb, var(--accent-primary) 22%, rgba(0, 0, 0, 0.36)),
+      0 2px 6px 0 rgba(0, 0, 0, 0.18);
+  }
+}
+
+:root[data-design-theme="material_design"] .pebble-spring:active,
+:root[data-design-theme="material_design"] .ios-glass-interactive:active,
+:root[data-design-theme="material_design"] .oneui-card-interactive:active {
+  transform: scale(0.985);
+}
+
+.md-ripple-clip {
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.md-ripple-wave {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent-soft) 52%, #ffffff 48%) 0%,
+    color-mix(in srgb, var(--accent-primary) 34%, transparent) 58%,
+    transparent 100%
+  );
+  transform: translate(-50%, -50%) scale(0);
+  animation: mdRippleExpand 460ms cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes mdRippleExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.08);
+    opacity: 0.48;
+  }
+  70% {
+    opacity: 0.24;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes mdStudioWave {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.md-studio-wave {
+  animation: mdStudioWave 760ms cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* ============================================================================
+   Snow Animated Theme (Arctic Frost & Winter Sky)
+   ============================================================================ */
+:root[data-design-theme="snow_animated"] {
+  --bg-canvas: #061222;
+  --glass-base-rgb: 15, 31, 52;
+  --glass-sheet-bg: rgba(11, 24, 42, 0.92);
+  --glass-sticky-bg: rgba(7, 18, 34, 0.88);
+  --glass-sheen: linear-gradient(
+    165deg,
+    rgba(219, 234, 254, 0.13) 0%,
+    rgba(186, 230, 253, 0.04) 48%,
+    rgba(147, 197, 253, 0.015) 100%
+  );
+}
+
+:root[data-design-theme="snow_animated"][data-theme="amoled"] {
+  --bg-canvas: #030914;
+  --glass-base-rgb: 10, 20, 36;
+  --glass-sticky-bg: rgba(3, 9, 20, 0.92);
+}
+
+:root[data-design-theme="snow_animated"][data-theme="light"] {
+  --bg-canvas: #E6F0FD;
+  --glass-base-rgb: 250, 253, 255;
+  --glass-sheet-bg: rgba(248, 252, 255, 0.94);
+  --glass-sticky-bg: rgba(230, 240, 253, 0.9);
+  --glass-sheen: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(219, 234, 254, 0.42) 55%,
+    rgba(191, 219, 254, 0.22) 100%
+  );
+}
+
 /* Surface Finish Modifiers */
 :root[data-surface-effect="pure_water"] {
   --glass-saturate: 205%;
@@ -210,9 +379,9 @@
       inset 0 1px 0 var(--glass-top-refraction),
       var(--glass-ambient-shadow);
     transition:
-      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 180ms ease,
-      opacity 160ms ease;
+      transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 120ms ease,
+      opacity 120ms ease;
   }
 
   .ios-glass-card::before,
@@ -460,6 +629,60 @@
     will-change: transform, opacity;
   }
 
+  @keyframes snowMiniFall {
+    0% {
+      transform: translate3d(0, -12px, 0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.92;
+    }
+    85% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translate3d(8px, 120px, 0);
+      opacity: 0;
+    }
+  }
+
+  .snow-mini-flake {
+    animation: snowMiniFall var(--snow-dur, 4s) linear infinite;
+    animation-delay: var(--snow-delay, 0s);
+    will-change: transform, opacity;
+  }
+
+  @keyframes snowScatterPuff {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0.96;
+    }
+    100% {
+      transform: translate3d(var(--puff-dx, 24px), var(--puff-dy, -32px), 0) scale(0.25);
+      opacity: 0;
+    }
+  }
+
+  .snow-scatter-puff {
+    animation: snowScatterPuff 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: var(--puff-delay, 0ms);
+    will-change: transform, opacity;
+  }
+
+  @keyframes fastTabStageEnter {
+    0% {
+      transform: translate3d(0, 5px, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .fast-tab-stage {
+    animation: fastTabStageEnter 115ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform;
+  }
+
   .material-symbols-rounded,
   .material-symbols-outlined {
     font-family: "Material Symbols Rounded";
@@ -483,6 +706,11 @@
   :root[data-reduce-motion="true"] .ambient-mesh-orb,
   :root[data-reduce-motion="true"] .studio-orb-float,
   :root[data-reduce-motion="true"] .studio-shimmer-sweep,
+  :root[data-reduce-motion="true"] .snow-mini-flake,
+  :root[data-reduce-motion="true"] .snow-scatter-puff,
+  :root[data-reduce-motion="true"] .md-ripple-wave,
+  :root[data-reduce-motion="true"] .md-studio-wave,
+  :root[data-reduce-motion="true"] .fast-tab-stage,
   :root[data-reduce-motion="true"] .pebble-spring,
   :root[data-reduce-motion="true"] .ios-glass-card,
   :root[data-reduce-motion="true"] .oneui-card,
