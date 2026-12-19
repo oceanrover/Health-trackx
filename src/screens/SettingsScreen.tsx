@@ -1064,9 +1064,18 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                       aria-pressed={active}
                       className={`pebble-spring relative rounded-[18px] p-3 text-left border flex flex-row sm:flex-col items-center sm:items-stretch gap-3 sm:gap-2.5 overflow-hidden ${
                         active
-                          ? 'border-[var(--accent-primary)] bg-white/10'
+                          ? 'border-[var(--accent-primary)]'
                           : 'oneui-subsurface border-transparent hover:border-white/15'
                       }`}
+                      style={
+                        active
+                          ? {
+                              backgroundColor: isLight
+                                ? 'color-mix(in srgb, var(--accent-primary) 9%, #FFFFFF)'
+                                : 'color-mix(in srgb, var(--accent-primary) 12%, rgba(255,255,255,0.04))',
+                            }
+                          : undefined
+                      }
                     >
                       {/* Theme Visual Swatch Thumbnail */}
                       <div
@@ -1155,37 +1164,61 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                           )}
                         </div>
 
-                        <div
-                          className="relative z-10 h-5 rounded-[8px] px-2 flex items-center justify-between"
-                          style={{
-                            background: isMaterialOpt
-                              ? isLight
-                                ? '#FFFFFF'
-                                : '#262A34'
-                              : isSnowOpt
-                              ? isLight
-                                ? 'rgba(255,255,255,0.75)'
-                                : 'rgba(15, 36, 62, 0.72)'
-                              : isLight
-                              ? 'rgba(255,255,255,0.72)'
-                              : 'rgba(255,255,255,0.12)',
-                            border: isMaterialOpt
-                              ? '1px solid rgba(142,145,153,0.28)'
-                              : '1px solid rgba(255,255,255,0.24)',
-                          }}
-                        >
-                          <span
-                            className="h-1.5 w-12 rounded-full"
+                        {isMaterialOpt ? (
+                          <div
+                            className="relative z-10 h-5 -mx-2 -mb-2 px-2.5 flex items-center justify-between border-t"
                             style={{
-                              backgroundColor: isSnowOpt
-                                ? isLight
-                                  ? '#0284C7'
-                                  : '#BAE6FD'
-                                : activeAccent.tokens.primary,
+                              backgroundColor: isLight ? '#E6EDF8' : '#222630',
+                              borderColor: 'rgba(142,145,153,0.22)',
                             }}
-                          />
-                          <span className="h-1.5 w-4 rounded-full bg-current opacity-30" />
-                        </div>
+                          >
+                            <span
+                              className="h-3 w-7 rounded-full flex items-center justify-center"
+                              style={{
+                                backgroundColor: isLight
+                                  ? `color-mix(in srgb, ${activeAccent.tokens.primary} 24%, #FFFFFF)`
+                                  : `color-mix(in srgb, ${activeAccent.tokens.primary} 34%, #1E2430)`,
+                              }}
+                            >
+                              <span
+                                className="w-1.5 h-1.5 rounded-full"
+                                style={{
+                                  backgroundColor: isLight
+                                    ? activeAccent.tokens.primary
+                                    : `color-mix(in srgb, ${activeAccent.tokens.primary} 52%, #FFFFFF)`,
+                                }}
+                              />
+                            </span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-current opacity-30" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-current opacity-30" />
+                          </div>
+                        ) : (
+                          <div
+                            className="relative z-10 h-5 rounded-[8px] px-2 flex items-center justify-between"
+                            style={{
+                              background: isSnowOpt
+                                ? isLight
+                                  ? 'rgba(255,255,255,0.75)'
+                                  : 'rgba(15, 36, 62, 0.72)'
+                                : isLight
+                                ? 'rgba(255,255,255,0.72)'
+                                : 'rgba(255,255,255,0.12)',
+                              border: '1px solid rgba(255,255,255,0.24)',
+                            }}
+                          >
+                            <span
+                              className="h-1.5 w-12 rounded-full"
+                              style={{
+                                backgroundColor: isSnowOpt
+                                  ? isLight
+                                    ? '#0284C7'
+                                    : '#BAE6FD'
+                                  : activeAccent.tokens.primary,
+                              }}
+                            />
+                            <span className="h-1.5 w-4 rounded-full bg-current opacity-30" />
+                          </div>
+                        )}
                       </div>
 
                       <div className="min-w-0">

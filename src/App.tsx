@@ -12,7 +12,7 @@ import { StartupSplash } from './components/StartupSplash';
 import { UndoToast } from './components/UndoToast';
 import { UpdateBottomSheet } from './components/UpdateBottomSheet';
 import { AppUpdaterProvider } from './hooks/useAppUpdater';
-import { HealthProvider, useHealth } from './hooks/useHealth';
+import { HealthProvider, useActiveTab, useHealth } from './hooks/useHealth';
 import { ActivityScreen } from './screens/ActivityScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { InsightsScreen } from './screens/InsightsScreen';
@@ -59,8 +59,8 @@ class AppErrorBoundary extends Component<
 }
 
 function AppRoot() {
+  const { activeTab } = useActiveTab();
   const {
-    activeTab,
     hasCompletedSetup,
     isHydrated,
     authUser,
@@ -84,13 +84,6 @@ function AppRoot() {
 
   useEffect(() => {
     setVisitedTabs((prev) => (prev[activeTab] ? prev : { ...prev, [activeTab]: true }));
-    if (activeTab === 'activity') {
-      const raf = window.requestAnimationFrame(() => {
-        window.dispatchEvent(new Event('resize'));
-      });
-      return () => window.cancelAnimationFrame(raf);
-    }
-    return undefined;
   }, [activeTab]);
 
   useEffect(() => {
@@ -177,13 +170,7 @@ function AppRoot() {
                   <AppShell>
                     {visitedTabs.home && (
                       <div
-                        className={
-                          activeTab === 'home'
-                            ? settings.reduceMotion
-                              ? 'block'
-                              : 'block fast-tab-stage'
-                            : 'hidden'
-                        }
+                        className={activeTab === 'home' ? 'block' : 'hidden'}
                         aria-hidden={activeTab !== 'home'}
                       >
                         <HomeScreen />
@@ -192,13 +179,7 @@ function AppRoot() {
 
                     {visitedTabs.activity && (
                       <div
-                        className={
-                          activeTab === 'activity'
-                            ? settings.reduceMotion
-                              ? 'block'
-                              : 'block fast-tab-stage'
-                            : 'hidden'
-                        }
+                        className={activeTab === 'activity' ? 'block' : 'hidden'}
                         aria-hidden={activeTab !== 'activity'}
                       >
                         <ActivityScreen />
@@ -207,13 +188,7 @@ function AppRoot() {
 
                     {visitedTabs.insights && (
                       <div
-                        className={
-                          activeTab === 'insights'
-                            ? settings.reduceMotion
-                              ? 'block'
-                              : 'block fast-tab-stage'
-                            : 'hidden'
-                        }
+                        className={activeTab === 'insights' ? 'block' : 'hidden'}
                         aria-hidden={activeTab !== 'insights'}
                       >
                         <InsightsScreen />
@@ -222,13 +197,7 @@ function AppRoot() {
 
                     {visitedTabs.profile && (
                       <div
-                        className={
-                          activeTab === 'profile'
-                            ? settings.reduceMotion
-                              ? 'block'
-                              : 'block fast-tab-stage'
-                            : 'hidden'
-                        }
+                        className={activeTab === 'profile' ? 'block' : 'hidden'}
                         aria-hidden={activeTab !== 'profile'}
                       >
                         <SettingsScreen />

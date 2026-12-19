@@ -106,41 +106,97 @@
 }
 
 /* ============================================================================
-   Google Material Design 3 (Material You Tonal Elevation)
+   Google Material Design 3 (Material You Tonal Elevation & Dynamic Color)
    ============================================================================ */
 :root[data-design-theme="material_design"] {
-  --bg-canvas: #111318;
-  --glass-base-rgb: 29, 32, 38;
+  --md-surface: color-mix(in srgb, var(--accent-primary) 3%, #111318);
+  --md-surface-container-low: color-mix(in srgb, var(--accent-primary) 5%, #171A21);
+  --md-surface-container: color-mix(in srgb, var(--accent-primary) 7%, #1C2028);
+  --md-surface-container-high: color-mix(in srgb, var(--accent-primary) 10%, #232730);
+  --md-surface-container-highest: color-mix(in srgb, var(--accent-primary) 13%, #2B303A);
+  --md-outline: color-mix(in srgb, var(--accent-soft) 24%, rgba(142, 145, 153, 0.5));
+  --md-outline-variant: color-mix(in srgb, var(--accent-soft) 14%, rgba(142, 145, 153, 0.28));
+  --md-secondary-container: color-mix(in srgb, var(--accent-primary) 26%, #202632);
+  --md-on-secondary-container: color-mix(in srgb, var(--accent-soft) 72%, #FFFFFF);
+  --md-primary-container: color-mix(in srgb, var(--accent-primary) 24%, #1A2230);
+  --md-on-primary-container: color-mix(in srgb, var(--accent-soft) 80%, #FFFFFF);
+  --md-on-primary: #FFFFFF;
+  --md-state-hover: color-mix(in srgb, var(--accent-soft) 8%, transparent);
+  --md-state-pressed: color-mix(in srgb, var(--accent-soft) 14%, transparent);
+
+  --bg-canvas: var(--md-surface);
+  --glass-base-rgb: 28, 32, 40;
   --glass-saturate: 100%;
   --glass-sheen: none;
-  --glass-sheet-bg: #1B1E25;
-  --glass-sticky-bg: #14171D;
-  --glass-segment-bg: #272B33;
-  --glass-segment-thumb: linear-gradient(180deg, #353B46 0%, #303640 100%);
-  --border-hairline: rgba(142, 145, 153, 0.22);
-  --border-subtle: rgba(142, 145, 153, 0.3);
+  --glass-sheet-bg: var(--md-surface-container-high);
+  --glass-sticky-bg: var(--md-surface-container-low);
+  --glass-dock-bg: var(--md-surface-container);
+  --glass-segment-bg: transparent;
+  --glass-segment-thumb: none;
+  --border-hairline: var(--md-outline-variant);
+  --border-subtle: var(--md-outline);
+  --card-radius: 20px;
+  --card-radius-hero: 24px;
+  --card-radius-inner: 14px;
 }
 
 :root[data-design-theme="material_design"][data-theme="amoled"] {
-  --bg-canvas: #050608;
-  --glass-base-rgb: 18, 20, 24;
-  --glass-sheet-bg: #121418;
-  --glass-sticky-bg: #08090C;
+  --md-surface: #040507;
+  --md-surface-container-low: color-mix(in srgb, var(--accent-primary) 4%, #0C0E12);
+  --md-surface-container: color-mix(in srgb, var(--accent-primary) 6%, #13161C);
+  --md-surface-container-high: color-mix(in srgb, var(--accent-primary) 9%, #1A1E26);
+  --md-surface-container-highest: color-mix(in srgb, var(--accent-primary) 12%, #222630);
+  --bg-canvas: #040507;
+  --glass-base-rgb: 19, 22, 28;
+  --glass-sheet-bg: var(--md-surface-container-high);
+  --glass-sticky-bg: #080A0E;
+  --glass-dock-bg: var(--md-surface-container-low);
 }
 
 :root[data-design-theme="material_design"][data-theme="light"] {
-  --bg-canvas: #F4F7FC;
+  --md-surface: color-mix(in srgb, var(--accent-primary) 3%, #F6F8FC);
+  --md-surface-container-low: #FFFFFF;
+  --md-surface-container: color-mix(in srgb, var(--accent-primary) 5%, #EFF3FA);
+  --md-surface-container-high: color-mix(in srgb, var(--accent-primary) 8%, #E7EEF8);
+  --md-surface-container-highest: color-mix(in srgb, var(--accent-primary) 11%, #DFE7F4);
+  --md-outline: color-mix(in srgb, var(--accent-primary) 24%, rgba(68, 71, 78, 0.36));
+  --md-outline-variant: color-mix(in srgb, var(--accent-primary) 10%, rgba(68, 71, 78, 0.16));
+  --md-secondary-container: color-mix(in srgb, var(--accent-primary) 17%, #FFFFFF);
+  --md-on-secondary-container: color-mix(in srgb, var(--accent-primary) 82%, #0B192C);
+  --md-primary-container: color-mix(in srgb, var(--accent-primary) 14%, #FFFFFF);
+  --md-on-primary-container: color-mix(in srgb, var(--accent-primary) 86%, #0B192C);
+  --md-on-primary: #FFFFFF;
+  --md-state-hover: color-mix(in srgb, var(--accent-primary) 7%, transparent);
+  --md-state-pressed: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+
+  --bg-canvas: var(--md-surface);
   --glass-base-rgb: 255, 255, 255;
-  --glass-sheet-bg: #FFFFFF;
-  --glass-sticky-bg: #F1F5FB;
-  --glass-segment-bg: #E3E8F2;
-  --glass-segment-thumb: linear-gradient(180deg, #FFFFFF 0%, #F9FBFF 100%);
-  --text-primary: #1B1C1E;
-  --text-secondary: #5C616B;
-  --border-hairline: rgba(68, 71, 78, 0.14);
-  --border-subtle: rgba(68, 71, 78, 0.2);
+  --glass-sheet-bg: var(--md-surface-container-low);
+  --glass-sticky-bg: var(--md-surface-container);
+  --glass-dock-bg: var(--md-surface-container);
+  --glass-segment-bg: transparent;
+  --glass-segment-thumb: none;
+  --text-primary: #1A1C1E;
+  --text-secondary: #535862;
+  --border-hairline: var(--md-outline-variant);
+  --border-subtle: var(--md-outline);
 }
 
+/* Authentic Google Material 3 Typography (Roboto + Google-Sans-like Plus Jakarta Sans) */
+:root[data-design-theme="material_design"] body {
+  font-family: "Roboto", system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.004em;
+}
+
+:root[data-design-theme="material_design"] h1,
+:root[data-design-theme="material_design"] h2,
+:root[data-design-theme="material_design"] h3,
+:root[data-design-theme="material_design"] .ios-display-title {
+  font-family: "Plus Jakarta Sans", "Roboto", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* Remove all iOS specular blur/mask glints & apply M3 Tonal Elevation Containers */
 :root[data-design-theme="material_design"] .ios-glass-card,
 :root[data-design-theme="material_design"] .oneui-card,
 :root[data-design-theme="material_design"] .ios-glass-interactive,
@@ -150,18 +206,134 @@
 :root[data-design-theme="material_design"] .ios-sticky-header {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  background-image: none;
 }
 
+:root[data-design-theme="material_design"] .ios-glass-card::before,
+:root[data-design-theme="material_design"] .oneui-card::before,
+:root[data-design-theme="material_design"] .ios-glass-interactive::before,
+:root[data-design-theme="material_design"] .oneui-card-interactive::before,
+:root[data-design-theme="material_design"] .ios-glass-pill-frame::before,
+:root[data-design-theme="material_design"] .liquid-sheet::before {
+  display: none;
+}
+
+:root[data-design-theme="material_design"] .ios-glass-card,
+:root[data-design-theme="material_design"] .oneui-card,
+:root[data-design-theme="material_design"] .ios-glass-interactive,
+:root[data-design-theme="material_design"] .oneui-card-interactive {
+  background-color: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.14);
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] .ios-glass-card,
+:root[data-design-theme="material_design"][data-theme="light"] .oneui-card,
+:root[data-design-theme="material_design"][data-theme="light"] .ios-glass-interactive,
+:root[data-design-theme="material_design"][data-theme="light"] .oneui-card-interactive {
+  background-color: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+}
+
+:root[data-design-theme="material_design"] .ios-glass-hero,
+:root[data-design-theme="material_design"] .oneui-card-hero {
+  background-color: var(--md-surface-container-high);
+  border: 1px solid var(--md-outline-variant);
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] .ios-glass-hero,
+:root[data-design-theme="material_design"][data-theme="light"] .oneui-card-hero {
+  background-color: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.07);
+}
+
+/* M3 Tonal Subsurfaces & Icon Containers */
 :root[data-design-theme="material_design"] .oneui-subsurface {
-  background-color: rgba(255, 255, 255, 0.06);
-  border-color: rgba(142, 145, 153, 0.22);
+  background-color: var(--md-surface-container-highest);
+  border: 1px solid transparent;
+  box-shadow: none;
 }
 
 :root[data-design-theme="material_design"][data-theme="light"] .oneui-subsurface {
-  background-color: #EDF1F8;
-  border-color: rgba(68, 71, 78, 0.12);
+  background-color: var(--md-surface-container);
+  border: 1px solid transparent;
+  box-shadow: none;
 }
 
+/* M3 Flat Filled Button (no iOS glossy gradient or top glint) */
+:root[data-design-theme="material_design"] .liquid-cta {
+  background: var(--accent-primary);
+  color: var(--md-on-primary);
+  border: 0;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  :root[data-design-theme="material_design"] .liquid-cta:hover {
+    box-shadow:
+      0 2px 6px -1px color-mix(in srgb, var(--accent-primary) 38%, transparent),
+      0 1px 2px 0 rgba(0, 0, 0, 0.2);
+    filter: brightness(1.04);
+  }
+}
+
+/* M3 Outlined Segmented Control */
+:root[data-design-theme="material_design"] .ios-segment-track {
+  background-color: transparent;
+  border: 1px solid var(--md-outline);
+}
+
+:root[data-design-theme="material_design"] .ios-segment-thumb {
+  background-image: none;
+  background-color: var(--md-secondary-container);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 26%, transparent);
+  box-shadow: none;
+}
+
+/* M3 Active Indicator Pill for Navigation Drawer & Calendar */
+:root[data-design-theme="material_design"] .m3-drawer-pill {
+  background-color: var(--md-secondary-container);
+  border: 0;
+  box-shadow: none;
+}
+
+:root[data-design-theme="material_design"] .m3-nav-bar {
+  background-color: var(--md-surface-container);
+  border-top: 1px solid var(--md-outline-variant);
+  box-shadow: 0 -2px 10px -2px rgba(0, 0, 0, 0.22);
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] .m3-nav-bar {
+  background-color: var(--md-surface-container);
+  border-top: 1px solid var(--md-outline-variant);
+  box-shadow: 0 -2px 10px -4px rgba(15, 23, 42, 0.08);
+}
+
+/* M3 Slider Styling */
+:root[data-design-theme="material_design"] .ios-slider {
+  height: 8px;
+  background: var(--md-secondary-container);
+}
+
+:root[data-design-theme="material_design"] .ios-slider::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--accent-primary);
+  border: 2px solid var(--md-surface-container);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-design-theme="material_design"] .ios-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--accent-primary);
+  border: 2px solid var(--md-surface-container);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* M3 Motion Curves & Subtle State Layer */
 :root[data-design-theme="material_design"] .pebble-spring,
 :root[data-design-theme="material_design"] .ios-glass-interactive,
 :root[data-design-theme="material_design"] .oneui-card-interactive {
@@ -176,10 +348,18 @@
 @media (hover: hover) {
   :root[data-design-theme="material_design"] .ios-glass-interactive:hover,
   :root[data-design-theme="material_design"] .oneui-card-interactive:hover {
-    transform: translateY(-2px);
+    background-color: var(--md-surface-container-high);
+    transform: translateY(-1px);
     box-shadow:
-      0 6px 16px -4px color-mix(in srgb, var(--accent-primary) 22%, rgba(0, 0, 0, 0.36)),
-      0 2px 6px 0 rgba(0, 0, 0, 0.18);
+      0 4px 12px -4px rgba(0, 0, 0, 0.28),
+      0 1px 3px 0 rgba(0, 0, 0, 0.14);
+  }
+  :root[data-design-theme="material_design"][data-theme="light"] .ios-glass-interactive:hover,
+  :root[data-design-theme="material_design"][data-theme="light"] .oneui-card-interactive:hover {
+    background-color: var(--md-surface-container);
+    box-shadow:
+      0 4px 12px -4px rgba(15, 23, 42, 0.1),
+      0 1px 3px 0 rgba(15, 23, 42, 0.06);
   }
 }
 
@@ -200,22 +380,31 @@
   border-radius: 9999px;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--accent-soft) 52%, #ffffff 48%) 0%,
-    color-mix(in srgb, var(--accent-primary) 34%, transparent) 58%,
+    color-mix(in srgb, var(--accent-soft) 36%, transparent) 0%,
+    color-mix(in srgb, var(--accent-primary) 22%, transparent) 64%,
     transparent 100%
   );
   transform: translate(-50%, -50%) scale(0);
-  animation: mdRippleExpand 460ms cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+  animation: mdRippleExpand 440ms cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
   will-change: transform, opacity;
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] .md-ripple-wave {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent-primary) 22%, transparent) 0%,
+    color-mix(in srgb, var(--accent-primary) 12%, transparent) 64%,
+    transparent 100%
+  );
 }
 
 @keyframes mdRippleExpand {
   0% {
     transform: translate(-50%, -50%) scale(0.08);
-    opacity: 0.48;
+    opacity: 0.42;
   }
   70% {
-    opacity: 0.24;
+    opacity: 0.2;
   }
   100% {
     transform: translate(-50%, -50%) scale(1);
@@ -226,7 +415,7 @@
 @keyframes mdStudioWave {
   0% {
     transform: scale(0.75);
-    opacity: 0.65;
+    opacity: 0.52;
   }
   100% {
     transform: scale(1.65);
@@ -671,7 +860,7 @@
 
   @keyframes fastTabStageEnter {
     0% {
-      transform: translate3d(0, 5px, 0);
+      transform: translate3d(0, 4px, 0);
     }
     100% {
       transform: translate3d(0, 0, 0);
@@ -679,8 +868,7 @@
   }
 
   .fast-tab-stage {
-    animation: fastTabStageEnter 115ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    will-change: transform;
+    animation: fastTabStageEnter 95ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   .material-symbols-rounded,

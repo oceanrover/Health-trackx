@@ -55,7 +55,7 @@ const LIGHT_TAB_MESH_HUES: Record<AppTab, { primary: string; secondary: string; 
   },
 };
 
-export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = ({
+export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
   activeTab,
   effectiveTheme,
   designTheme,
@@ -76,11 +76,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = ({
   const palette = isLight ? LIGHT_TAB_MESH_HUES[activeTab] : TAB_MESH_HUES[activeTab];
 
   const baseGradient = isMaterial
-    ? isLight
-      ? 'linear-gradient(180deg, #F4F7FC 0%, #EDF2FA 100%)'
-      : isOled
-      ? 'linear-gradient(180deg, #060709 0%, #030406 100%)'
-      : 'linear-gradient(180deg, #111318 0%, #14171E 100%)'
+    ? 'var(--md-surface)'
     : isSnow
     ? isLight
       ? 'linear-gradient(180deg, #DCEBFF 0%, #EBF4FF 55%, #F5F9FF 100%)'
@@ -100,7 +96,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = ({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-colors duration-500"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       style={{ background: baseGradient }}
     >
       {isMaterial ? (
@@ -108,8 +104,8 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = ({
           className="pointer-events-none absolute inset-0"
           style={{
             background: isLight
-              ? 'radial-gradient(circle at 18% 8%, color-mix(in srgb, var(--accent-primary) 8%, transparent) 0%, transparent 52%)'
-              : 'radial-gradient(circle at 18% 8%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 0%, transparent 54%)',
+              ? 'radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 5%, transparent) 0%, transparent 48%)'
+              : 'radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 7%, transparent) 0%, transparent 50%)',
           }}
         />
       ) : isSnow ? (
@@ -135,7 +131,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = ({
         <>
           {/* Primary organic atmospheric bloom (multi-stop gradient avoids heavy GPU Gaussian blur) */}
           <div
-            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -left-[18%] -top-[12%] h-[62vw] max-h-[540px] w-[62vw] max-w-[540px] rounded-full transition-opacity duration-500`}
+            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -left-[18%] -top-[12%] h-[62vw] max-h-[540px] w-[62vw] max-w-[540px] rounded-full`}
             style={{
               opacity: orbOpacity,
               willChange: reduceMotion ? undefined : 'transform',
@@ -145,7 +141,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = ({
 
           {/* Secondary counterweight bloom */}
           <div
-            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -right-[14%] top-[22%] h-[54vw] max-h-[480px] w-[54vw] max-w-[480px] rounded-full transition-opacity duration-500`}
+            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -right-[14%] top-[22%] h-[54vw] max-h-[480px] w-[54vw] max-w-[480px] rounded-full`}
             style={{
               opacity: orbOpacity,
               animationDelay: '-6s',
@@ -156,7 +152,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = ({
 
           {/* Lower horizon bloom so floating glass dock catches subtle depth */}
           <div
-            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute bottom-[-16%] left-[18%] h-[48vw] max-h-[420px] w-[66vw] max-w-[620px] rounded-full transition-opacity duration-500`}
+            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute bottom-[-16%] left-[18%] h-[48vw] max-h-[420px] w-[66vw] max-w-[620px] rounded-full`}
             style={{
               opacity: orbOpacity * 0.8,
               animationDelay: '-11s',
@@ -168,4 +164,4 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = ({
       )}
     </div>
   );
-};
+});

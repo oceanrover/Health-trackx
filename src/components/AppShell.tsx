@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
-import { useHealth } from '../hooks/useHealth';
+import { useActiveTab, useHealth } from '../hooks/useHealth';
 import { useScrollSentinel } from '../hooks/useIntersectionObserver';
 import type { AppTab } from '../types/health';
 import { sanitizeImageSrc } from '../utils/inputSecurity';
@@ -23,9 +23,8 @@ function getGreeting(): string {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const { activeTab, setActiveTab } = useActiveTab();
   const {
-    activeTab,
-    setActiveTab,
     weekDays,
     selectedDateKey,
     todayDateKey,
@@ -39,6 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     enableMotionSensors,
   } = useHealth();
   const isLight = effectiveTheme === 'light';
+  const isMaterialTheme = settings.designTheme === 'material_design';
 
   const { sentinelRef, isScrolled } = useScrollSentinel();
 
@@ -60,11 +60,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen w-full oneui-text-primary flex flex-col md:flex-row relative">
-      {/* Desktop iOS Sidebar Liquid Glass Rail */}
-      <aside className="hidden md:flex md:flex-col md:w-64 lg:w-72 md:shrink-0 md:p-4 sticky top-0 h-screen">
-        <div className="ios-glass-card ios-glass-hero flex-1 p-4 flex flex-col justify-between">
+      {/* Desktop Navigation Rail / M3 Navigation Drawer */}
+      <aside
+        className={`hidden md:flex md:flex-col md:w-64 lg:w-72 md:shrink-0 sticky top-0 h-screen ${
+          isMaterialTheme ? 'md:p-0 border-r' : 'md:p-4'
+        }`}
+        style={
+          isMaterialTheme
+            ? {
+                backgroundColor: 'var(--md-surface-container-low)',
+                borderColor: 'var(--md-outline-variant)',
+              }
+            : undefined
+        }
+      >
+        <div
+          className={`flex-1 flex flex-col justify-between ${
+            isMaterialTheme ? 'p-4' : 'ios-glass-card ios-glass-hero p-4'
+          }`}
+        >
           <div>
-            <div className="flex items-center gap-3 px-2 pt-1 mb-7">
+            <div className={`flex items-center gap-3 pt-1 mb-7 ${isMaterialTheme ? 'px-3' : 'px-2'}`}>
               <BrandIcon size={40} className="shrink-0 shadow-md" />
               <div className="min-w-0">
                 <h2 className="ios-display-title text-[17px] font-bold oneui-text-primary leading-tight whitespace-nowrap">
@@ -76,36 +92,51 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
 
-            <nav aria-label="Primary desktop navigation" className="flex flex-col gap-1.5">
+            <nav aria-label="Primary desktop navigation" className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => {
                 const active = activeTab === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
+                    aria-current={active ? 'page' : undefined}
                     onClick={() => setActiveTab(item.id)}
-                    className={`pebble-spring relative flex items-center gap-3 px-3.5 min-h-[46px] rounded-[16px] text-[14px] font-semibold text-left whitespace-nowrap ${
-                      active
-                        ? 'text-white'
-                        : 'oneui-text-secondary hover:oneui-text-primary hover:bg-white/5'
+                    style={
+                      isMaterialTheme && active
+                        ? { color: 'var(--md-on-secondary-container)' }
+                        : undefined
+                    }
+                    className={`pebble-spring relative flex items-center gap-3.5 text-[14px] text-left whitespace-nowrap ${
+                      isMaterialTheme
+                        ? `px-4 min-h-[50px] rounded-full ${
+                            active
+                              ? 'font-bold'
+                              : 'font-medium oneui-text-secondary hover:oneui-text-primary hover:bg-[var(--md-state-hover)]'
+                          }`
+                        : `px-3.5 min-h-[46px] rounded-[16px] font-semibold ${
+                            active
+                              ? 'text-white'
+                              : 'oneui-text-secondary hover:oneui-text-primary hover:bg-white/5'
+                          }`
                     }`}
                   >
                     {active && (
-                      <motion.span
-                        layoutId="desktop-rail-lens"
-                        transition={getMotionSpring(
-                          settings.motionEffects,
-                          'lens',
-                          settings.reduceMotion,
-                          settings.designTheme
-                        )}
-                        className="absolute inset-0 rounded-[16px] liquid-cta"
+                      <span
+                        className={
+                          isMaterialTheme
+                            ? 'absolute inset-0 rounded-full m3-drawer-pill'
+                            : 'absolute inset-0 rounded-[16px] liquid-cta'
+                        }
                         aria-hidden="true"
                       />
                     )}
                     <span
-                      className="material-symbols-rounded text-[20px] shrink-0 relative z-10"
-                      style={{ fontVariationSettings: active ? "'FILL' 1" : "'FILL' 0" }}
+                      className="material-symbols-rounded text-[21px] shrink-0 relative z-10"
+                      style={{
+                        fontVariationSettings: active
+                          ? "'FILL' 1, 'wght' 500"
+                          : "'FILL' 0, 'wght' 400",
+                      }}
                       aria-hidden="true"
                     >
                       {item.icon}
@@ -120,14 +151,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setActiveTab('profile')}
-            className="pebble-spring oneui-subsurface p-3 flex items-center gap-3 text-left min-h-[58px] hover:opacity-90"
+            className={`pebble-spring oneui-subsurface p-3 flex items-center gap-3 text-left min-h-[58px] hover:opacity-95 ${
+              isMaterialTheme ? 'rounded-2xl' : ''
+            }`}
           >
             {avatarSrc ? (
               <img
                 src={avatarSrc}
                 alt={profile.name}
                 referrerPolicy="no-referrer"
-                className="w-10 h-10 rounded-full object-cover shrink-0 ring-1 ring-white/25"
+                className={`w-10 h-10 rounded-full object-cover shrink-0 ring-1 ${
+                  isLight ? 'ring-black/10' : 'ring-white/20'
+                }`}
               />
             ) : (
               <div className="w-10 h-10 rounded-full liquid-cta flex items-center justify-center text-[13px] font-bold text-white shrink-0">
@@ -154,13 +189,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 min-w-0 flex flex-col">
         <div ref={sentinelRef} className="h-px w-full pointer-events-none" aria-hidden="true" />
 
-        {/* Frosted Sticky Translucent Header Bar (Title + Avatar Pill + 7-Day Circular Strip) */}
+        {/* Frosted Sticky Translucent Header Bar / M3 Top App Bar */}
         <header
           className={`sticky top-0 z-30 w-full transition-[background-color,border-color,box-shadow] duration-200 ${
             isScrolled
-              ? 'ios-sticky-header shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)]'
+              ? isMaterialTheme
+                ? 'border-b'
+                : 'ios-sticky-header shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)]'
               : 'bg-transparent border-b border-transparent'
           }`}
+          style={
+            isScrolled && isMaterialTheme
+              ? {
+                  backgroundColor: 'var(--md-surface-container)',
+                  borderColor: 'var(--md-outline-variant)',
+                }
+              : undefined
+          }
         >
           <div className="w-full max-w-[460px] md:max-w-4xl lg:max-w-5xl mx-auto px-4 md:px-6">
             {/* Top Bar: Stable iOS Navigation Title + Status / Avatar Pill */}
@@ -236,8 +281,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             {/* 7-Day Interactive Circular Calendar Strip Inside Frosted Sticky Header */}
-            {activeTab !== 'profile' && (
-              <div className="pb-2.5 pt-1">
+            <div className={activeTab === 'profile' ? 'hidden' : 'pb-2.5 pt-1'}>
                 <div className="ios-glass-card rounded-full px-2 py-1.5 grid grid-cols-7 gap-1">
                   {orderedWeekDays.map((day) => {
                     const selected = day.dateKey === selectedDateKey;
@@ -251,11 +295,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         aria-label={`${day.fullDateLabel}`}
                         className={`pebble-spring relative min-h-[44px] w-full max-w-[52px] mx-auto py-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
                           selected
-                            ? 'text-white'
+                            ? isMaterialTheme
+                              ? 'font-bold'
+                              : 'text-white'
+                            : isMaterialTheme
+                            ? isToday
+                              ? 'oneui-text-primary hover:bg-[var(--md-state-hover)]'
+                              : 'oneui-text-secondary hover:oneui-text-primary hover:bg-[var(--md-state-hover)]'
                             : isToday
                             ? 'oneui-text-primary hover:bg-white/5'
                             : 'oneui-text-secondary hover:oneui-text-primary hover:bg-white/5'
                         }`}
+                        style={
+                          isMaterialTheme && selected
+                            ? { color: 'var(--md-on-secondary-container)' }
+                            : undefined
+                        }
                       >
                         {selected && (
                           <motion.span
@@ -266,7 +321,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                               settings.reduceMotion,
                               settings.designTheme
                             )}
-                            className="absolute inset-0.5 rounded-full liquid-cta"
+                            className={`absolute inset-0.5 rounded-full ${
+                              isMaterialTheme ? 'm3-drawer-pill' : 'liquid-cta'
+                            }`}
                             aria-hidden="true"
                           />
                         )}
@@ -280,7 +337,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           className={`w-1 h-1 rounded-full relative z-10 transition-opacity ${
                             hasActivity
                               ? selected
-                                ? 'bg-white/90 opacity-100'
+                                ? isMaterialTheme
+                                  ? 'bg-[var(--md-on-secondary-container)] opacity-90'
+                                  : 'bg-white/90 opacity-100'
                                 : 'bg-[var(--accent-primary)] opacity-85'
                               : 'opacity-0'
                           }`}
@@ -291,7 +350,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   })}
                 </div>
               </div>
-            )}
           </div>
         </header>
 

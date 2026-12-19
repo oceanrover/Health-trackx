@@ -21737,7 +21737,7 @@ var LIGHT_TAB_MESH_HUES = {
 		tertiary: "rgba(148, 163, 184, 0.16)"
 	}
 };
-var AmbientMeshCanvas = ({ activeTab, effectiveTheme, designTheme, enabled, reduceMotion }) => {
+var AmbientMeshCanvas = import_react.memo(({ activeTab, effectiveTheme, designTheme, enabled, reduceMotion }) => {
 	const timeTint = (0, import_react.useMemo)(() => {
 		const hr = (/* @__PURE__ */ new Date()).getHours();
 		if (hr >= 5 && hr < 12) return "morning";
@@ -21749,15 +21749,15 @@ var AmbientMeshCanvas = ({ activeTab, effectiveTheme, designTheme, enabled, redu
 	const isMaterial = designTheme === "material_design";
 	const isSnow = designTheme === "snow_animated";
 	const palette = isLight ? LIGHT_TAB_MESH_HUES[activeTab] : TAB_MESH_HUES[activeTab];
-	const baseGradient = isMaterial ? isLight ? "linear-gradient(180deg, #F4F7FC 0%, #EDF2FA 100%)" : isOled ? "linear-gradient(180deg, #060709 0%, #030406 100%)" : "linear-gradient(180deg, #111318 0%, #14171E 100%)" : isSnow ? isLight ? "linear-gradient(180deg, #DCEBFF 0%, #EBF4FF 55%, #F5F9FF 100%)" : isOled ? "linear-gradient(180deg, #030914 0%, #05101F 100%)" : "linear-gradient(180deg, #061222 0%, #0B1D33 55%, #071426 100%)" : isLight ? "linear-gradient(180deg, #F4F8FF 0%, #E8EFFA 55%, #EFF4FC 100%)" : isOled ? "linear-gradient(180deg, #030408 0%, #010205 100%)" : timeTint === "morning" ? "linear-gradient(180deg, #0B1528 0%, #070D19 60%, #060A14 100%)" : "linear-gradient(180deg, #091121 0%, #060B16 60%, #050811 100%)";
+	const baseGradient = isMaterial ? "var(--md-surface)" : isSnow ? isLight ? "linear-gradient(180deg, #DCEBFF 0%, #EBF4FF 55%, #F5F9FF 100%)" : isOled ? "linear-gradient(180deg, #030914 0%, #05101F 100%)" : "linear-gradient(180deg, #061222 0%, #0B1D33 55%, #071426 100%)" : isLight ? "linear-gradient(180deg, #F4F8FF 0%, #E8EFFA 55%, #EFF4FC 100%)" : isOled ? "linear-gradient(180deg, #030408 0%, #010205 100%)" : timeTint === "morning" ? "linear-gradient(180deg, #0B1528 0%, #070D19 60%, #060A14 100%)" : "linear-gradient(180deg, #091121 0%, #060B16 60%, #050811 100%)";
 	const orbOpacity = isMaterial ? 0 : !enabled ? 0 : isOled ? .42 : isLight ? .9 : .85;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		"aria-hidden": "true",
-		className: "pointer-events-none fixed inset-0 z-0 overflow-hidden transition-colors duration-500",
+		className: "pointer-events-none fixed inset-0 z-0 overflow-hidden",
 		style: { background: baseGradient },
 		children: isMaterial ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "pointer-events-none absolute inset-0",
-			style: { background: isLight ? "radial-gradient(circle at 18% 8%, color-mix(in srgb, var(--accent-primary) 8%, transparent) 0%, transparent 52%)" : "radial-gradient(circle at 18% 8%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 0%, transparent 54%)" }
+			style: { background: isLight ? "radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 5%, transparent) 0%, transparent 48%)" : "radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 7%, transparent) 0%, transparent 50%)" }
 		}) : isSnow ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "pointer-events-none absolute -top-[18%] left-[10%] h-[55vw] max-h-[520px] w-[80vw] rounded-full",
 			style: { background: isLight ? "radial-gradient(circle, rgba(147, 197, 253, 0.34) 0%, rgba(186, 230, 253, 0.14) 46%, transparent 74%)" : "radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(125, 211, 252, 0.08) 46%, transparent 74%)" }
@@ -21766,7 +21766,7 @@ var AmbientMeshCanvas = ({ activeTab, effectiveTheme, designTheme, enabled, redu
 			style: { background: isLight ? "radial-gradient(circle, rgba(191, 219, 254, 0.32) 0%, transparent 70%)" : "radial-gradient(circle, rgba(147, 197, 253, 0.16) 0%, transparent 72%)" }
 		})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: `${reduceMotion ? "" : "ambient-mesh-orb"} absolute -left-[18%] -top-[12%] h-[62vw] max-h-[540px] w-[62vw] max-w-[540px] rounded-full transition-opacity duration-500`,
+				className: `${reduceMotion ? "" : "ambient-mesh-orb"} absolute -left-[18%] -top-[12%] h-[62vw] max-h-[540px] w-[62vw] max-w-[540px] rounded-full`,
 				style: {
 					opacity: orbOpacity,
 					willChange: reduceMotion ? void 0 : "transform",
@@ -21774,7 +21774,7 @@ var AmbientMeshCanvas = ({ activeTab, effectiveTheme, designTheme, enabled, redu
 				}
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: `${reduceMotion ? "" : "ambient-mesh-orb"} absolute -right-[14%] top-[22%] h-[54vw] max-h-[480px] w-[54vw] max-w-[480px] rounded-full transition-opacity duration-500`,
+				className: `${reduceMotion ? "" : "ambient-mesh-orb"} absolute -right-[14%] top-[22%] h-[54vw] max-h-[480px] w-[54vw] max-w-[480px] rounded-full`,
 				style: {
 					opacity: orbOpacity,
 					animationDelay: "-6s",
@@ -21783,7 +21783,7 @@ var AmbientMeshCanvas = ({ activeTab, effectiveTheme, designTheme, enabled, redu
 				}
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: `${reduceMotion ? "" : "ambient-mesh-orb"} absolute bottom-[-16%] left-[18%] h-[48vw] max-h-[420px] w-[66vw] max-w-[620px] rounded-full transition-opacity duration-500`,
+				className: `${reduceMotion ? "" : "ambient-mesh-orb"} absolute bottom-[-16%] left-[18%] h-[48vw] max-h-[420px] w-[66vw] max-w-[620px] rounded-full`,
 				style: {
 					opacity: orbOpacity * .8,
 					animationDelay: "-11s",
@@ -21793,7 +21793,7 @@ var AmbientMeshCanvas = ({ activeTab, effectiveTheme, designTheme, enabled, redu
 			})
 		] })
 	});
-};
+});
 // node_modules/@capacitor/core/dist/index.js
 /*! Capacitor: https://capacitorjs.com/ - MIT License */
 var ExceptionCode;
@@ -60301,7 +60301,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/preferences/dist/esm/index.js
-var Preferences = registerPlugin("Preferences", { web: () => __vitePreload(() => import("./web-Ba4GQqCQ.js").then((m) => new m.PreferencesWeb()), []) });
+var Preferences = registerPlugin("Preferences", { web: () => __vitePreload(() => import("./web-DbVQdHIj.js").then((m) => new m.PreferencesWeb()), []) });
 // src/services/storage/healthStorage.ts
 var PREFS_KEY = "aether_health_v4";
 var IDB_NAME = "aether_health_db";
@@ -60397,7 +60397,7 @@ async function clearAllPersistedHealth() {
 	await Promise.allSettled([Preferences.remove({ key: PREFS_KEY }), writeIndexedDb("")]);
 }
 // node_modules/@capacitor/device/dist/esm/index.js
-var Device = registerPlugin("Device", { web: () => __vitePreload(() => import("./web-B0FMW72z.js").then((m) => new m.DeviceWeb()), []) });
+var Device = registerPlugin("Device", { web: () => __vitePreload(() => import("./web-fA-RV8EY.js").then((m) => new m.DeviceWeb()), []) });
 // node_modules/@capacitor/synapse/dist/synapse.mjs
 function s(t) {
 	t.CapacitorUtils.Synapse = new Proxy({}, { get(e, n) {
@@ -60432,7 +60432,7 @@ function f(t = !1) {
 	typeof window > "u" || (window.CapacitorUtils = window.CapacitorUtils || {}, window.Capacitor !== void 0 && !t ? s(window) : window.cordova !== void 0 && u(window));
 }
 // node_modules/@capacitor/geolocation/dist/esm/index.js
-var Geolocation = registerPlugin("Geolocation", { web: () => __vitePreload(() => import("./web-Drkdo_Wp.js").then((m) => new m.GeolocationWeb()), []) });
+var Geolocation = registerPlugin("Geolocation", { web: () => __vitePreload(() => import("./web-B9_jl7tm.js").then((m) => new m.GeolocationWeb()), []) });
 f();
 // node_modules/@capacitor/haptics/dist/esm/definitions.js
 var ImpactStyle;
@@ -60478,7 +60478,7 @@ var NotificationType;
 	NotificationType["Error"] = "ERROR";
 })(NotificationType || (NotificationType = {}));
 // node_modules/@capacitor/haptics/dist/esm/index.js
-var Haptics = registerPlugin("Haptics", { web: () => __vitePreload(() => import("./web-BzJQEFfy.js").then((m) => new m.HapticsWeb()), []) });
+var Haptics = registerPlugin("Haptics", { web: () => __vitePreload(() => import("./web-Dc3Sdjpl.js").then((m) => new m.HapticsWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -60494,7 +60494,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-C4YrjE3r.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-B6E3ui8b.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // src/services/sensors/sensorBridge.ts
 var HardwareSensorsNative = registerPlugin("HardwareSensors");
 function parseHourlyMap(raw) {
@@ -61853,36 +61853,6 @@ function getTabSwitchTransition(effects, reduceMotion = false, designTheme = DEF
 		]
 	};
 }
-function getBottomLensMotion(effects, isDragging, isSwitching, travelSteps, reduceMotion = false, designTheme = DEFAULT_DESIGN_THEME) {
-	if (reduceMotion) return {
-		scaleX: 1,
-		scaleY: 1,
-		transition: { duration: .01 }
-	};
-	if (designTheme === "material_design") return {
-		scaleX: 1,
-		scaleY: 1,
-		transition: isDragging ? {
-			duration: .08,
-			ease: MATERIAL_EMPHASIZED_EASE
-		} : {
-			duration: .2,
-			ease: MATERIAL_EMPHASIZED_EASE
-		}
-	};
-	const distanceBoost = Math.min(.08, Math.max(0, travelSteps - 1) * .03);
-	const glideActive = (effects.bounce || effects.stretch) && (isDragging || isSwitching);
-	return {
-		scaleX: effects.stretch && glideActive ? 1.12 + distanceBoost : glideActive ? 1.04 : 1,
-		scaleY: effects.stretch && glideActive ? .91 : glideActive ? .97 : 1,
-		transition: isDragging ? {
-			type: "spring",
-			stiffness: 680,
-			damping: 36,
-			mass: .42
-		} : getMotionSpring(effects, "lens", reduceMotion, designTheme)
-	};
-}
 function saveAppearanceToLocalStorage(prefs) {
 	try {
 		if (typeof window === "undefined" || !window.localStorage) return;
@@ -62069,6 +62039,7 @@ function createCalendarWindow(existingDays, count) {
 	}
 	return days;
 }
+var TabNavContext = (0, import_react.createContext)(null);
 var HealthContext = (0, import_react.createContext)(null);
 function HealthProvider({ children }) {
 	const initialToday = getTodayDateKey();
@@ -63609,10 +63580,13 @@ function HealthProvider({ children }) {
 		}
 		return streak;
 	}, [weekDays]);
+	const tabNavValue = (0, import_react.useMemo)(() => ({
+		activeTab,
+		setActiveTab
+	}), [activeTab]);
 	const value = (0, import_react.useMemo)(() => ({
 		isHydrated,
 		hasCompletedSetup,
-		activeTab,
 		setActiveTab,
 		activeSheet,
 		setActiveSheet,
@@ -63710,7 +63684,6 @@ function HealthProvider({ children }) {
 	}), [
 		isHydrated,
 		hasCompletedSetup,
-		activeTab,
 		activeSheet,
 		selectedDateKey,
 		todayDateKey,
@@ -63804,10 +63777,18 @@ function HealthProvider({ children }) {
 		triggerUndo,
 		dismissUndo
 	]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HealthContext.Provider, {
-		value,
-		children
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TabNavContext.Provider, {
+		value: tabNavValue,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HealthContext.Provider, {
+			value,
+			children
+		})
 	});
+}
+function useActiveTab() {
+	const ctx = (0, import_react.useContext)(TabNavContext);
+	if (!ctx) throw new Error("useActiveTab must be used inside HealthProvider");
+	return ctx;
 }
 function useHealth() {
 	const ctx = (0, import_react.useContext)(HealthContext);
@@ -64303,31 +64284,8 @@ var NAV_ITEMS$1 = [
 		icon: "person"
 	}
 ];
-var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
-	const { activeTab, setActiveTab, settings } = useHealth();
-	const trackRef = (0, import_react.useRef)(null);
-	const activePointerIdRef = (0, import_react.useRef)(null);
-	const didSwipeRef = (0, import_react.useRef)(false);
-	const suppressClickUntilRef = (0, import_react.useRef)(0);
-	const startXRef = (0, import_react.useRef)(0);
-	const lastXRef = (0, import_react.useRef)(0);
-	const lastTimeRef = (0, import_react.useRef)(0);
-	const velocityRef = (0, import_react.useRef)(0);
-	const dragStartIndexRef = (0, import_react.useRef)(0);
-	const dragFractionRef = (0, import_react.useRef)(0);
-	const activeIndex = Math.max(0, NAV_ITEMS$1.findIndex((i) => i.id === activeTab));
-	const prevIndexRef = (0, import_react.useRef)(activeIndex);
-	const [previewIndex, setPreviewIndex] = (0, import_react.useState)(null);
-	const [isDragging, setIsDragging] = (0, import_react.useState)(false);
-	const [isSwitching, setIsSwitching] = (0, import_react.useState)(false);
-	const [travelSteps, setTravelSteps] = (0, import_react.useState)(1);
-	const lensIndexMv = useMotionValue(activeIndex);
-	const lensX = useTransform(lensIndexMv, (v) => `${v * 100}%`);
-	const lensScaleX = useMotionValue(1);
-	const lensScaleY = useMotionValue(1);
-	const isSnowTheme = settings.designTheme === "snow_animated";
-	const isMaterialTheme = settings.designTheme === "material_design";
-	const [snowLevel, setSnowLevel] = (0, import_react.useState)(() => isSnowTheme ? SNOW_COLLECTION_INITIAL_DUSTING : 0);
+var SnowCollectionCap = import_react.memo(function SnowCollectionCap({ reduceMotion }) {
+	const [snowLevel, setSnowLevel] = (0, import_react.useState)(SNOW_COLLECTION_INITIAL_DUSTING);
 	const [scatterBurstKey, setScatterBurstKey] = (0, import_react.useState)(0);
 	const [isScattering, setIsScattering] = (0, import_react.useState)(false);
 	const snowLevelRef = (0, import_react.useRef)(snowLevel);
@@ -64351,13 +64309,8 @@ var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
 		}, 520);
 	}, []);
 	(0, import_react.useEffect)(() => {
-		if (!isSnowTheme) {
-			setSnowLevel(0);
-			setIsScattering(false);
-			return;
-		}
 		setSnowLevel((prev) => prev > 0 ? prev : SNOW_COLLECTION_INITIAL_DUSTING);
-		if (settings.reduceMotion) {
+		if (reduceMotion) {
 			setSnowLevel((prev) => advanceSnowCollection(prev, 0, true));
 			return;
 		}
@@ -64369,9 +64322,8 @@ var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
 		return () => {
 			window.clearInterval(interval);
 		};
-	}, [isSnowTheme, settings.reduceMotion]);
+	}, [reduceMotion]);
 	(0, import_react.useEffect)(() => {
-		if (!isSnowTheme) return;
 		const handleDeviceMotion = (event) => {
 			const accel = event.acceleration;
 			const accelG = event.accelerationIncludingGravity;
@@ -64401,60 +64353,238 @@ var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
 				scatterTimerRef.current = null;
 			}
 		};
-	}, [isSnowTheme, clearSnowOnShake]);
-	const motionFx = settings.motionEffects;
-	(0, import_react.useEffect)(() => {
-		if (prevIndexRef.current !== activeIndex) {
-			const steps = Math.max(1, Math.abs(activeIndex - prevIndexRef.current));
-			prevIndexRef.current = activeIndex;
-			setTravelSteps(steps);
-			if (!isDragging && !settings.reduceMotion) {
-				setIsSwitching(true);
-				const timer = window.setTimeout(() => setIsSwitching(false), 160);
-				return () => window.clearTimeout(timer);
-			}
-		}
-	}, [
-		activeIndex,
-		isDragging,
-		settings.reduceMotion
-	]);
-	const lensMotion = getBottomLensMotion(motionFx, isDragging, isSwitching, travelSteps, settings.reduceMotion, settings.designTheme);
-	(0, import_react.useEffect)(() => {
-		if (isDragging) return;
-		if (settings.reduceMotion) {
-			lensIndexMv.set(activeIndex);
-			return;
-		}
-		const ctrl = animate(lensIndexMv, activeIndex, lensMotion.transition);
-		return () => ctrl.stop();
-	}, [
-		activeIndex,
-		isDragging,
-		settings.reduceMotion,
-		lensIndexMv,
-		lensMotion.transition
-	]);
-	(0, import_react.useEffect)(() => {
-		if (settings.reduceMotion) {
+	}, [clearSnowOnShake]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		"data-testid": "bottom-bar-snow",
+		"data-snow-level": snowLevel.toFixed(2),
+		"data-shake-cleared": isScattering ? "true" : "false",
+		"aria-hidden": "true",
+		className: "pointer-events-none absolute -top-[10px] inset-x-3 h-[26px] z-20 overflow-visible",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+				viewBox: "0 0 360 28",
+				preserveAspectRatio: "none",
+				className: "w-full h-full",
+				style: {
+					transformOrigin: "50% 62%",
+					transform: `scaleY(${snowLevel > 0 ? (.28 + snowLevel * .88).toFixed(3) : 0})`,
+					opacity: snowLevel > 0 ? Math.min(1, .45 + snowLevel * .6) : 0,
+					filter: "drop-shadow(0 2px 5px rgba(14, 58, 110, 0.36))",
+					transition: "transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease"
+				},
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+						id: "dock-snow-back",
+						x1: "0",
+						y1: "0",
+						x2: "0",
+						y2: "1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+							offset: "0%",
+							stopColor: "#E0F2FE",
+							stopOpacity: "0.92"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+							offset: "100%",
+							stopColor: "#93C5FD",
+							stopOpacity: "0.68"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+						id: "dock-snow-front",
+						x1: "0",
+						y1: "0",
+						x2: "0",
+						y2: "1",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+								offset: "0%",
+								stopColor: "#FFFFFF",
+								stopOpacity: "1"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+								offset: "64%",
+								stopColor: "#F0F9FF",
+								stopOpacity: "0.98"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+								offset: "100%",
+								stopColor: "#BAE6FD",
+								stopOpacity: "0.88"
+							})
+						]
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						d: "M12,18 C40,9 66,5 96,9 C126,13 152,3 188,6 C224,9 252,2 288,7 C318,11 338,11 348,18 L348,22 L12,22 Z",
+						fill: "url(#dock-snow-back)"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						d: "M4,18 C22,12 46,6 76,10 C104,14 130,5 164,8 C196,11 224,4 258,9 C292,14 322,8 356,18 C350,21 334,20 318,22 C304,24 294,19 276,20 C256,21 246,25 228,21 C208,18 192,23 172,20 C148,18 134,25 112,21 C90,18 76,24 54,20 C36,18 18,22 4,18 Z",
+						fill: "url(#dock-snow-front)"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						d: "M14,15 C36,10 58,8 84,11 C112,14 134,7 166,9 C198,11 224,6 258,10 C290,14 318,10 346,16",
+						fill: "none",
+						stroke: "rgba(255,255,255,0.98)",
+						strokeWidth: "1.6",
+						strokeLinecap: "round"
+					})
+				]
+			}),
+			snowLevel >= .3 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "pointer-events-none absolute inset-x-4 top-1 h-3 flex items-center justify-between px-4",
+				children: [
+					.18,
+					.36,
+					.52,
+					.68,
+					.84
+				].map((pos, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "rounded-full bg-white",
+					style: {
+						width: idx % 2 === 0 ? "3px" : "2.5px",
+						height: idx % 2 === 0 ? "3px" : "2.5px",
+						opacity: Math.min(.95, (snowLevel - .2) * 1.15),
+						transform: `translateY(${idx % 2 === 0 ? 0 : 2}px)`,
+						boxShadow: "0 0 6px rgba(186, 230, 253, 0.9)",
+						marginLeft: idx === 0 ? `${Math.round(pos * 12)}px` : void 0
+					}
+				}, idx))
+			}),
+			isScattering && !reduceMotion && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "absolute inset-x-0 bottom-2 h-3",
+				children: scatterParticles.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "snow-scatter-puff absolute bottom-0 rounded-full bg-white",
+					style: {
+						left: `${p.leftPct}%`,
+						width: `${p.size}px`,
+						height: `${p.size}px`,
+						boxShadow: "0 0 8px rgba(186, 230, 253, 0.9)",
+						"--puff-dx": `${p.dx}px`,
+						"--puff-dy": `${p.dy}px`,
+						"--puff-delay": `${p.delayMs}ms`
+					}
+				}, p.id))
+			}, scatterBurstKey)
+		]
+	});
+});
+var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
+	const { activeTab, setActiveTab } = useActiveTab();
+	const { settings } = useHealth();
+	const trackRef = (0, import_react.useRef)(null);
+	const trackRectRef = (0, import_react.useRef)(null);
+	const activePointerIdRef = (0, import_react.useRef)(null);
+	const didSwipeRef = (0, import_react.useRef)(false);
+	const isDraggingRef = (0, import_react.useRef)(false);
+	const suppressClickUntilRef = (0, import_react.useRef)(0);
+	const startXRef = (0, import_react.useRef)(0);
+	const lastXRef = (0, import_react.useRef)(0);
+	const lastTimeRef = (0, import_react.useRef)(0);
+	const velocityRef = (0, import_react.useRef)(0);
+	const dragStartIndexRef = (0, import_react.useRef)(0);
+	const dragFractionRef = (0, import_react.useRef)(0);
+	const lensXCtrlRef = (0, import_react.useRef)(null);
+	const lensScaleXCtrlRef = (0, import_react.useRef)(null);
+	const lensScaleYCtrlRef = (0, import_react.useRef)(null);
+	const activeIndex = Math.max(0, NAV_ITEMS$1.findIndex((i) => i.id === activeTab));
+	const prevIndexRef = (0, import_react.useRef)(activeIndex);
+	const [previewIndex, setPreviewIndex] = (0, import_react.useState)(null);
+	const lensIndexMv = useMotionValue(activeIndex);
+	const lensX = useTransform(lensIndexMv, (v) => `${v * 100}%`);
+	const lensScaleX = useMotionValue(1);
+	const lensScaleY = useMotionValue(1);
+	const isSnowTheme = settings.designTheme === "snow_animated";
+	const isMaterialTheme = settings.designTheme === "material_design";
+	const reduceMotion = settings.reduceMotion;
+	const motionBounce = settings.motionEffects.bounce;
+	const motionStretch = settings.motionEffects.stretch;
+	const stopLensAnimations = (0, import_react.useCallback)(() => {
+		lensXCtrlRef.current?.stop();
+		lensScaleXCtrlRef.current?.stop();
+		lensScaleYCtrlRef.current?.stop();
+		lensXCtrlRef.current = null;
+		lensScaleXCtrlRef.current = null;
+		lensScaleYCtrlRef.current = null;
+	}, []);
+	const animatePillTo = (0, import_react.useCallback)((targetIdx, steps) => {
+		lensXCtrlRef.current?.stop();
+		lensScaleXCtrlRef.current?.stop();
+		lensScaleYCtrlRef.current?.stop();
+		if (reduceMotion) {
+			lensIndexMv.set(targetIdx);
 			lensScaleX.set(1);
 			lensScaleY.set(1);
 			return;
 		}
-		const cX = animate(lensScaleX, lensMotion.scaleX, lensMotion.transition);
-		const cY = animate(lensScaleY, lensMotion.scaleY, lensMotion.transition);
-		return () => {
-			cX.stop();
-			cY.stop();
-		};
+		if (isMaterialTheme) {
+			lensXCtrlRef.current = animate(lensIndexMv, targetIdx, {
+				duration: .16,
+				ease: MATERIAL_EMPHASIZED_EASE
+			});
+			lensScaleX.set(1);
+			lensScaleY.set(1);
+			return;
+		}
+		lensXCtrlRef.current = animate(lensIndexMv, targetIdx, motionStretch ? {
+			type: "spring",
+			stiffness: 600,
+			damping: 34,
+			mass: .46
+		} : motionBounce ? {
+			type: "spring",
+			stiffness: 640,
+			damping: 42,
+			mass: .44
+		} : {
+			duration: .12,
+			ease: [
+				.22,
+				1,
+				.36,
+				1
+			]
+		});
+		if (motionBounce || motionStretch) {
+			const boost = Math.min(.06, Math.max(0, steps - 1) * .025);
+			const peakX = motionStretch ? 1.1 + boost : 1.035;
+			const peakY = motionStretch ? .92 : .975;
+			lensScaleXCtrlRef.current = animate(lensScaleX, [
+				1,
+				peakX,
+				1
+			], {
+				duration: .16,
+				ease: "easeOut"
+			});
+			lensScaleYCtrlRef.current = animate(lensScaleY, [
+				1,
+				peakY,
+				1
+			], {
+				duration: .16,
+				ease: "easeOut"
+			});
+		} else {
+			lensScaleX.set(1);
+			lensScaleY.set(1);
+		}
 	}, [
-		lensMotion.scaleX,
-		lensMotion.scaleY,
-		lensMotion.transition,
-		settings.reduceMotion,
+		isMaterialTheme,
+		lensIndexMv,
 		lensScaleX,
-		lensScaleY
+		lensScaleY,
+		motionBounce,
+		motionStretch,
+		reduceMotion
 	]);
+	(0, import_react.useEffect)(() => {
+		const steps = Math.max(1, Math.abs(activeIndex - prevIndexRef.current));
+		prevIndexRef.current = activeIndex;
+		if (isDraggingRef.current) return;
+		animatePillTo(activeIndex, steps);
+	}, [activeIndex, animatePillTo]);
+	(0, import_react.useEffect)(() => {
+		return () => stopLensAnimations();
+	}, [stopLensAnimations]);
 	const selectTabWithHaptic = (0, import_react.useCallback)((tab) => {
 		if (tab !== activeTab) {
 			triggerLightHaptic();
@@ -64462,13 +64592,27 @@ var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
 		}
 	}, [activeTab, setActiveTab]);
 	const resolveFractionFromClientX = (clientX) => {
+		const cached = trackRectRef.current;
+		if (cached && cached.width > 0) return computeDragFraction(clientX, cached.left, cached.width, NAV_ITEMS$1.length);
 		const el = trackRef.current;
 		if (!el) return activeIndex;
 		const rect = el.getBoundingClientRect();
+		trackRectRef.current = {
+			left: rect.left,
+			width: rect.width
+		};
 		return computeDragFraction(clientX, rect.left, rect.width, NAV_ITEMS$1.length);
 	};
 	const handlePointerDown = (e) => {
 		if (e.button > 0) return;
+		const el = trackRef.current;
+		if (el) {
+			const rect = el.getBoundingClientRect();
+			trackRectRef.current = {
+				left: rect.left,
+				width: rect.width
+			};
+		}
 		activePointerIdRef.current = e.pointerId;
 		didSwipeRef.current = false;
 		startXRef.current = e.clientX;
@@ -64483,13 +64627,18 @@ var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
 		const now = performance.now();
 		const dt = Math.max(1, now - lastTimeRef.current);
 		const instVel = (e.clientX - lastXRef.current) / dt;
-		velocityRef.current = velocityRef.current * .55 + instVel * .45;
+		velocityRef.current = velocityRef.current * .5 + instVel * .5;
 		lastXRef.current = e.clientX;
 		lastTimeRef.current = now;
-		if (Math.abs(e.clientX - startXRef.current) > 8) {
+		if (Math.abs(e.clientX - startXRef.current) > 7) {
 			if (!didSwipeRef.current) {
 				didSwipeRef.current = true;
-				setIsDragging(true);
+				isDraggingRef.current = true;
+				stopLensAnimations();
+				if (!reduceMotion && !isMaterialTheme) {
+					lensScaleX.set(motionStretch ? 1.07 : 1.025);
+					lensScaleY.set(motionStretch ? .94 : .98);
+				}
 				setPreviewIndex(activeIndex);
 				try {
 					e.currentTarget.setPointerCapture(e.pointerId);
@@ -64515,145 +64664,93 @@ var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
 		if (e && wasSwipe) try {
 			if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
 		} catch {}
+		activePointerIdRef.current = null;
+		didSwipeRef.current = false;
+		isDraggingRef.current = false;
+		trackRectRef.current = null;
 		if (wasSwipe) {
 			suppressClickUntilRef.current = performance.now() + 180;
 			const clientX = e?.clientX;
 			const finalFrac = typeof clientX === "number" && clientX !== 0 ? resolveFractionFromClientX(clientX) : dragFractionRef.current;
 			const stalePause = performance.now() - lastTimeRef.current > 65;
-			const targetTab = NAV_ITEMS$1[cancelled ? dragStartIndexRef.current : resolveSwipeTargetIndex({
+			const targetIdx = cancelled ? dragStartIndexRef.current : resolveSwipeTargetIndex({
 				startIndex: dragStartIndexRef.current,
 				currentFraction: finalFrac,
 				velocityPxPerMs: stalePause ? 0 : velocityRef.current,
 				totalDeltaX: (typeof clientX === "number" ? clientX : lastXRef.current) - startXRef.current,
 				itemCount: NAV_ITEMS$1.length
-			})]?.id;
+			});
+			setPreviewIndex(null);
+			const targetTab = NAV_ITEMS$1[targetIdx]?.id;
+			const steps = Math.max(1, Math.abs(targetIdx - dragStartIndexRef.current));
 			if (targetTab && targetTab !== activeTab) {
 				triggerLightHaptic();
 				setActiveTab(targetTab);
-			} else if (settings.reduceMotion) lensIndexMv.set(activeIndex);
-			else animate(lensIndexMv, activeIndex, lensMotion.transition);
-		}
-		activePointerIdRef.current = null;
-		didSwipeRef.current = false;
-		setIsDragging(false);
-		setPreviewIndex(null);
+			} else animatePillTo(activeIndex, steps);
+		} else setPreviewIndex(null);
 	};
-	const highlightedIndex = isDragging && previewIndex !== null ? previewIndex : activeIndex;
+	const highlightedIndex = previewIndex !== null ? previewIndex : activeIndex;
+	if (isMaterialTheme) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-x-0 bottom-0 w-full md:hidden z-40 m3-nav-bar",
+		style: {
+			paddingTop: "6px",
+			paddingBottom: "max(8px, env(safe-area-inset-bottom))"
+		},
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+			"aria-label": "Primary navigation",
+			className: "w-full max-w-[520px] mx-auto px-2 select-none touch-none",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				ref: trackRef,
+				onPointerDown: handlePointerDown,
+				onPointerMove: handlePointerMove,
+				onPointerUp: (e) => finishGesture(e, false),
+				onPointerCancel: (e) => finishGesture(e, true),
+				className: "relative grid grid-cols-4 items-center touch-none",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+					"aria-hidden": "true",
+					style: {
+						x: lensX,
+						scaleX: lensScaleX,
+						scaleY: lensScaleY
+					},
+					className: "absolute top-[4px] left-0 w-1/4 h-[32px] flex items-center justify-center pointer-events-none will-change-transform",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "w-16 h-8 rounded-full",
+						style: { backgroundColor: "var(--md-secondary-container)" }
+					})
+				}), NAV_ITEMS$1.map((item, idx) => {
+					const isHighlighted = highlightedIndex === idx;
+					const isActivePage = activeTab === item.id;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						"aria-current": isActivePage ? "page" : void 0,
+						onClick: () => {
+							if (didSwipeRef.current || performance.now() < suppressClickUntilRef.current) return;
+							selectTabWithHaptic(item.id);
+						},
+						className: "relative z-10 flex flex-col items-center justify-start pt-[8px] gap-[5px] h-[58px] rounded-2xl transition-colors duration-100 active:opacity-85 focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "material-symbols-rounded text-[22px] leading-none",
+							style: {
+								color: isHighlighted ? "var(--md-on-secondary-container)" : "var(--text-secondary)",
+								fontVariationSettings: isHighlighted ? "'FILL' 1, 'wght' 500" : "'FILL' 0, 'wght' 400"
+							},
+							"aria-hidden": "true",
+							children: item.icon
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: `text-[11px] leading-none tracking-[0.01em] whitespace-nowrap ${isHighlighted ? "font-bold" : "font-medium"}`,
+							style: { color: isHighlighted ? "var(--text-primary)" : "var(--text-secondary)" },
+							children: item.label
+						})]
+					}, item.id);
+				})]
+			})
+		})
+	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[424px] md:hidden z-40",
 		style: { bottom: "max(14px, env(safe-area-inset-bottom))" },
-		children: [isSnowTheme && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"data-testid": "bottom-bar-snow",
-			"data-snow-level": snowLevel.toFixed(2),
-			"data-shake-cleared": isScattering ? "true" : "false",
-			"aria-hidden": "true",
-			className: "pointer-events-none absolute -top-[10px] inset-x-3 h-[26px] z-20 overflow-visible",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-					viewBox: "0 0 360 28",
-					preserveAspectRatio: "none",
-					className: "w-full h-full",
-					style: {
-						transformOrigin: "50% 62%",
-						transform: `scaleY(${snowLevel > 0 ? (.28 + snowLevel * .88).toFixed(3) : 0})`,
-						opacity: snowLevel > 0 ? Math.min(1, .45 + snowLevel * .6) : 0,
-						filter: "drop-shadow(0 2px 5px rgba(14, 58, 110, 0.36))",
-						transition: "transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease"
-					},
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-							id: "dock-snow-back",
-							x1: "0",
-							y1: "0",
-							x2: "0",
-							y2: "1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-								offset: "0%",
-								stopColor: "#E0F2FE",
-								stopOpacity: "0.92"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-								offset: "100%",
-								stopColor: "#93C5FD",
-								stopOpacity: "0.68"
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-							id: "dock-snow-front",
-							x1: "0",
-							y1: "0",
-							x2: "0",
-							y2: "1",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-									offset: "0%",
-									stopColor: "#FFFFFF",
-									stopOpacity: "1"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-									offset: "64%",
-									stopColor: "#F0F9FF",
-									stopOpacity: "0.98"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-									offset: "100%",
-									stopColor: "#BAE6FD",
-									stopOpacity: "0.88"
-								})
-							]
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-							d: "M12,18 C40,9 66,5 96,9 C126,13 152,3 188,6 C224,9 252,2 288,7 C318,11 338,11 348,18 L348,22 L12,22 Z",
-							fill: "url(#dock-snow-back)"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-							d: "M4,18 C22,12 46,6 76,10 C104,14 130,5 164,8 C196,11 224,4 258,9 C292,14 322,8 356,18 C350,21 334,20 318,22 C304,24 294,19 276,20 C256,21 246,25 228,21 C208,18 192,23 172,20 C148,18 134,25 112,21 C90,18 76,24 54,20 C36,18 18,22 4,18 Z",
-							fill: "url(#dock-snow-front)"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-							d: "M14,15 C36,10 58,8 84,11 C112,14 134,7 166,9 C198,11 224,6 258,10 C290,14 318,10 346,16",
-							fill: "none",
-							stroke: "rgba(255,255,255,0.98)",
-							strokeWidth: "1.6",
-							strokeLinecap: "round"
-						})
-					]
-				}),
-				snowLevel >= .3 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "pointer-events-none absolute inset-x-4 top-1 h-3 flex items-center justify-between px-4",
-					children: [
-						.18,
-						.36,
-						.52,
-						.68,
-						.84
-					].map((pos, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "rounded-full bg-white",
-						style: {
-							width: idx % 2 === 0 ? "3px" : "2.5px",
-							height: idx % 2 === 0 ? "3px" : "2.5px",
-							opacity: Math.min(.95, (snowLevel - .2) * 1.15),
-							transform: `translateY(${idx % 2 === 0 ? 0 : 2}px)`,
-							boxShadow: "0 0 6px rgba(186, 230, 253, 0.9)",
-							marginLeft: idx === 0 ? `${Math.round(pos * 12)}px` : void 0
-						}
-					}, idx))
-				}),
-				isScattering && !settings.reduceMotion && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "absolute inset-x-0 bottom-2 h-3",
-					children: scatterParticles.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "snow-scatter-puff absolute bottom-0 rounded-full bg-white",
-						style: {
-							left: `${p.leftPct}%`,
-							width: `${p.size}px`,
-							height: `${p.size}px`,
-							boxShadow: "0 0 8px rgba(186, 230, 253, 0.9)",
-							"--puff-dx": `${p.dx}px`,
-							"--puff-dy": `${p.dy}px`,
-							"--puff-delay": `${p.delayMs}ms`
-						}
-					}, p.id))
-				}, scatterBurstKey)
-			]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+		children: [isSnowTheme && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SnowCollectionCap, { reduceMotion }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 			"aria-label": "Primary navigation",
 			className: "ios-glass-pill-frame rounded-full p-1.5 select-none touch-none overflow-hidden",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -64674,31 +64771,30 @@ var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "w-full h-full rounded-full",
 						style: {
-							background: isMaterialTheme ? "color-mix(in srgb, var(--accent-primary) 92%, #ffffff 8%)" : "linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 86%, #ffffff 14%) 0%, var(--accent-primary) 100%)",
-							border: isMaterialTheme ? "1px solid rgba(255, 255, 255, 0.16)" : "1px solid rgba(255, 255, 255, 0.28)",
-							boxShadow: isMaterialTheme ? "0 4px 12px -4px color-mix(in srgb, var(--accent-primary) 48%, transparent)" : "inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 18px -6px color-mix(in srgb, var(--accent-primary) 55%, transparent)"
+							background: "linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 86%, #ffffff 14%) 0%, var(--accent-primary) 100%)",
+							border: "1px solid rgba(255, 255, 255, 0.28)",
+							boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 18px -6px color-mix(in srgb, var(--accent-primary) 55%, transparent)"
 						}
 					})
 				}), NAV_ITEMS$1.map((item, idx) => {
 					const isHighlighted = highlightedIndex === idx;
 					const isActivePage = activeTab === item.id;
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.button, {
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						"aria-current": isActivePage ? "page" : void 0,
-						whileTap: settings.reduceMotion || isDragging ? void 0 : { scale: isMaterialTheme ? .96 : .94 },
 						onClick: () => {
 							if (didSwipeRef.current || performance.now() < suppressClickUntilRef.current) return;
 							selectTabWithHaptic(item.id);
 						},
 						style: { color: isHighlighted ? "#ffffff" : "var(--text-secondary)" },
-						className: "relative z-10 flex flex-col items-center justify-center gap-0.5 h-[50px] rounded-full transition-colors duration-100 focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] hover:opacity-100",
+						className: "relative z-10 flex flex-col items-center justify-center gap-0.5 h-[50px] rounded-full transition-colors duration-75 active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] hover:opacity-100",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: `material-symbols-rounded text-[21px] transition-transform duration-100 ${isHighlighted ? "-translate-y-0.5 scale-105" : ""}`,
 							style: { fontVariationSettings: isHighlighted ? "'FILL' 1" : "'FILL' 0" },
 							"aria-hidden": "true",
 							children: item.icon
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: `text-[10px] leading-none font-semibold tracking-tight whitespace-nowrap transition-opacity duration-100 ${isHighlighted ? "opacity-100" : "opacity-90"}`,
+							className: `text-[10px] leading-none font-semibold tracking-tight whitespace-nowrap transition-opacity duration-75 ${isHighlighted ? "opacity-100" : "opacity-90"}`,
 							children: item.label
 						})]
 					}, item.id);
@@ -64737,8 +64833,10 @@ function getGreeting() {
 	return "Good evening";
 }
 function AppShell({ children }) {
-	const { activeTab, setActiveTab, weekDays, selectedDateKey, todayDateKey, selectDate, profile, settings, authUser, cloudSyncing, sensorStatus, effectiveTheme, enableMotionSensors } = useHealth();
+	const { activeTab, setActiveTab } = useActiveTab();
+	const { weekDays, selectedDateKey, todayDateKey, selectDate, profile, settings, authUser, cloudSyncing, sensorStatus, effectiveTheme, enableMotionSensors } = useHealth();
 	const isLight = effectiveTheme === "light";
+	const isMaterialTheme = settings.designTheme === "material_design";
 	const { sentinelRef, isScrolled } = useScrollSentinel();
 	const orderedWeekDays = (0, import_react.useMemo)(() => {
 		return [...weekDays].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
@@ -64749,11 +64847,15 @@ function AppShell({ children }) {
 		className: "min-h-screen w-full oneui-text-primary flex flex-col md:flex-row relative",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("aside", {
-				className: "hidden md:flex md:flex-col md:w-64 lg:w-72 md:shrink-0 md:p-4 sticky top-0 h-screen",
+				className: `hidden md:flex md:flex-col md:w-64 lg:w-72 md:shrink-0 sticky top-0 h-screen ${isMaterialTheme ? "md:p-0 border-r" : "md:p-4"}`,
+				style: isMaterialTheme ? {
+					backgroundColor: "var(--md-surface-container-low)",
+					borderColor: "var(--md-outline-variant)"
+				} : void 0,
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "ios-glass-card ios-glass-hero flex-1 p-4 flex flex-col justify-between",
+					className: `flex-1 flex flex-col justify-between ${isMaterialTheme ? "p-4" : "ios-glass-card ios-glass-hero p-4"}`,
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-3 px-2 pt-1 mb-7",
+						className: `flex items-center gap-3 pt-1 mb-7 ${isMaterialTheme ? "px-3" : "px-2"}`,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandIcon, {
 							size: 40,
 							className: "shrink-0 shadow-md"
@@ -64769,23 +64871,23 @@ function AppShell({ children }) {
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 						"aria-label": "Primary desktop navigation",
-						className: "flex flex-col gap-1.5",
+						className: "flex flex-col gap-1",
 						children: NAV_ITEMS.map((item) => {
 							const active = activeTab === item.id;
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
+								"aria-current": active ? "page" : void 0,
 								onClick: () => setActiveTab(item.id),
-								className: `pebble-spring relative flex items-center gap-3 px-3.5 min-h-[46px] rounded-[16px] text-[14px] font-semibold text-left whitespace-nowrap ${active ? "text-white" : "oneui-text-secondary hover:oneui-text-primary hover:bg-white/5"}`,
+								style: isMaterialTheme && active ? { color: "var(--md-on-secondary-container)" } : void 0,
+								className: `pebble-spring relative flex items-center gap-3.5 text-[14px] text-left whitespace-nowrap ${isMaterialTheme ? `px-4 min-h-[50px] rounded-full ${active ? "font-bold" : "font-medium oneui-text-secondary hover:oneui-text-primary hover:bg-[var(--md-state-hover)]"}` : `px-3.5 min-h-[46px] rounded-[16px] font-semibold ${active ? "text-white" : "oneui-text-secondary hover:oneui-text-primary hover:bg-white/5"}`}`,
 								children: [
-									active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.span, {
-										layoutId: "desktop-rail-lens",
-										transition: getMotionSpring(settings.motionEffects, "lens", settings.reduceMotion, settings.designTheme),
-										className: "absolute inset-0 rounded-[16px] liquid-cta",
+									active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: isMaterialTheme ? "absolute inset-0 rounded-full m3-drawer-pill" : "absolute inset-0 rounded-[16px] liquid-cta",
 										"aria-hidden": "true"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "material-symbols-rounded text-[20px] shrink-0 relative z-10",
-										style: { fontVariationSettings: active ? "'FILL' 1" : "'FILL' 0" },
+										className: "material-symbols-rounded text-[21px] shrink-0 relative z-10",
+										style: { fontVariationSettings: active ? "'FILL' 1, 'wght' 500" : "'FILL' 0, 'wght' 400" },
 										"aria-hidden": "true",
 										children: item.icon
 									}),
@@ -64799,12 +64901,12 @@ function AppShell({ children }) {
 					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: () => setActiveTab("profile"),
-						className: "pebble-spring oneui-subsurface p-3 flex items-center gap-3 text-left min-h-[58px] hover:opacity-90",
+						className: `pebble-spring oneui-subsurface p-3 flex items-center gap-3 text-left min-h-[58px] hover:opacity-95 ${isMaterialTheme ? "rounded-2xl" : ""}`,
 						children: [avatarSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 							src: avatarSrc,
 							alt: profile.name,
 							referrerPolicy: "no-referrer",
-							className: "w-10 h-10 rounded-full object-cover shrink-0 ring-1 ring-white/25"
+							className: `w-10 h-10 rounded-full object-cover shrink-0 ring-1 ${isLight ? "ring-black/10" : "ring-white/20"}`
 						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "w-10 h-10 rounded-full liquid-cta flex items-center justify-center text-[13px] font-bold text-white shrink-0",
 							children: profile.initials
@@ -64830,7 +64932,11 @@ function AppShell({ children }) {
 						"aria-hidden": "true"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-						className: `sticky top-0 z-30 w-full transition-[background-color,border-color,box-shadow] duration-200 ${isScrolled ? "ios-sticky-header shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)]" : "bg-transparent border-b border-transparent"}`,
+						className: `sticky top-0 z-30 w-full transition-[background-color,border-color,box-shadow] duration-200 ${isScrolled ? isMaterialTheme ? "border-b" : "ios-sticky-header shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)]" : "bg-transparent border-b border-transparent"}`,
+						style: isScrolled && isMaterialTheme ? {
+							backgroundColor: "var(--md-surface-container)",
+							borderColor: "var(--md-outline-variant)"
+						} : void 0,
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "w-full max-w-[460px] md:max-w-4xl lg:max-w-5xl mx-auto px-4 md:px-6",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -64897,8 +65003,8 @@ function AppShell({ children }) {
 										})
 									]
 								})]
-							}), activeTab !== "profile" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "pb-2.5 pt-1",
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: activeTab === "profile" ? "hidden" : "pb-2.5 pt-1",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "ios-glass-card rounded-full px-2 py-1.5 grid grid-cols-7 gap-1",
 									children: orderedWeekDays.map((day) => {
@@ -64909,12 +65015,13 @@ function AppShell({ children }) {
 											type: "button",
 											onClick: () => selectDate(day.dateKey),
 											"aria-label": `${day.fullDateLabel}`,
-											className: `pebble-spring relative min-h-[44px] w-full max-w-[52px] mx-auto py-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors ${selected ? "text-white" : isToday ? "oneui-text-primary hover:bg-white/5" : "oneui-text-secondary hover:oneui-text-primary hover:bg-white/5"}`,
+											className: `pebble-spring relative min-h-[44px] w-full max-w-[52px] mx-auto py-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors ${selected ? isMaterialTheme ? "font-bold" : "text-white" : isMaterialTheme ? isToday ? "oneui-text-primary hover:bg-[var(--md-state-hover)]" : "oneui-text-secondary hover:oneui-text-primary hover:bg-[var(--md-state-hover)]" : isToday ? "oneui-text-primary hover:bg-white/5" : "oneui-text-secondary hover:oneui-text-primary hover:bg-white/5"}`,
+											style: isMaterialTheme && selected ? { color: "var(--md-on-secondary-container)" } : void 0,
 											children: [
 												selected && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.span, {
 													layoutId: "week-day-pill",
 													transition: getMotionSpring(settings.motionEffects, "lens", settings.reduceMotion, settings.designTheme),
-													className: "absolute inset-0.5 rounded-full liquid-cta",
+													className: `absolute inset-0.5 rounded-full ${isMaterialTheme ? "m3-drawer-pill" : "liquid-cta"}`,
 													"aria-hidden": "true"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -64926,7 +65033,7 @@ function AppShell({ children }) {
 													children: day.dayNumber
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: `w-1 h-1 rounded-full relative z-10 transition-opacity ${hasActivity ? selected ? "bg-white/90 opacity-100" : "bg-[var(--accent-primary)] opacity-85" : "opacity-0"}`,
+													className: `w-1 h-1 rounded-full relative z-10 transition-opacity ${hasActivity ? selected ? isMaterialTheme ? "bg-[var(--md-on-secondary-container)] opacity-90" : "bg-white/90 opacity-100" : "bg-[var(--accent-primary)] opacity-85" : "opacity-0"}`,
 													"aria-hidden": "true"
 												})
 											]
@@ -68450,7 +68557,7 @@ function UndoToast() {
 	});
 }
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-6B0gktbo.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-Bawq_c2I.js").then((m) => new m.AppWeb()), []) });
 // src/services/updater/appUpdater.ts
 var GITHUB_RELEASES_LATEST_URL = "https://api.github.com/repos/oceanrover/Health-trackx/releases/latest";
 var LAST_CHECK_STORAGE_KEY = "aether_last_update_check_ms";
@@ -75759,7 +75866,8 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 									setPreviewPulseKey((k) => k + 1);
 								},
 								"aria-pressed": active,
-								className: `pebble-spring relative rounded-[18px] p-3 text-left border flex flex-row sm:flex-col items-center sm:items-stretch gap-3 sm:gap-2.5 overflow-hidden ${active ? "border-[var(--accent-primary)] bg-white/10" : "oneui-subsurface border-transparent hover:border-white/15"}`,
+								className: `pebble-spring relative rounded-[18px] p-3 text-left border flex flex-row sm:flex-col items-center sm:items-stretch gap-3 sm:gap-2.5 overflow-hidden ${active ? "border-[var(--accent-primary)]" : "oneui-subsurface border-transparent hover:border-white/15"}`,
+								style: active ? { backgroundColor: isLight ? "color-mix(in srgb, var(--accent-primary) 9%, #FFFFFF)" : "color-mix(in srgb, var(--accent-primary) 12%, rgba(255,255,255,0.04))" } : void 0,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									"aria-hidden": "true",
 									className: "relative w-[92px] h-[60px] shrink-0 sm:w-full sm:h-[68px] rounded-[12px] overflow-hidden border p-2 flex flex-col justify-between",
@@ -75836,11 +75944,29 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 												})
 											})]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										isMaterialOpt ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "relative z-10 h-5 -mx-2 -mb-2 px-2.5 flex items-center justify-between border-t",
+											style: {
+												backgroundColor: isLight ? "#E6EDF8" : "#222630",
+												borderColor: "rgba(142,145,153,0.22)"
+											},
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "h-3 w-7 rounded-full flex items-center justify-center",
+													style: { backgroundColor: isLight ? `color-mix(in srgb, ${activeAccent.tokens.primary} 24%, #FFFFFF)` : `color-mix(in srgb, ${activeAccent.tokens.primary} 34%, #1E2430)` },
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "w-1.5 h-1.5 rounded-full",
+														style: { backgroundColor: isLight ? activeAccent.tokens.primary : `color-mix(in srgb, ${activeAccent.tokens.primary} 52%, #FFFFFF)` }
+													})
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-1.5 h-1.5 rounded-full bg-current opacity-30" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-1.5 h-1.5 rounded-full bg-current opacity-30" })
+											]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "relative z-10 h-5 rounded-[8px] px-2 flex items-center justify-between",
 											style: {
-												background: isMaterialOpt ? isLight ? "#FFFFFF" : "#262A34" : isSnowOpt ? isLight ? "rgba(255,255,255,0.75)" : "rgba(15, 36, 62, 0.72)" : isLight ? "rgba(255,255,255,0.72)" : "rgba(255,255,255,0.12)",
-												border: isMaterialOpt ? "1px solid rgba(142,145,153,0.28)" : "1px solid rgba(255,255,255,0.24)"
+												background: isSnowOpt ? isLight ? "rgba(255,255,255,0.75)" : "rgba(15, 36, 62, 0.72)" : isLight ? "rgba(255,255,255,0.72)" : "rgba(255,255,255,0.12)",
+												border: "1px solid rgba(255,255,255,0.24)"
 											},
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "h-1.5 w-12 rounded-full",
@@ -77059,7 +77185,8 @@ var AppErrorBoundary = class extends import_react.Component {
 	}
 };
 function AppRoot() {
-	const { activeTab, hasCompletedSetup, isHydrated, authUser, authReady, guestModeAccepted, settings, effectiveTheme } = useHealth();
+	const { activeTab } = useActiveTab();
+	const { hasCompletedSetup, isHydrated, authUser, authReady, guestModeAccepted, settings, effectiveTheme } = useHealth();
 	const [showSplash, setShowSplash] = (0, import_react.useState)(() => {
 		if (typeof window === "undefined") return true;
 		return new URLSearchParams(window.location.search).get("autostart") !== "1";
@@ -77076,12 +77203,6 @@ function AppRoot() {
 			...prev,
 			[activeTab]: true
 		});
-		if (activeTab === "activity") {
-			const raf = window.requestAnimationFrame(() => {
-				window.dispatchEvent(new Event("resize"));
-			});
-			return () => window.cancelAnimationFrame(raf);
-		}
 	}, [activeTab]);
 	(0, import_react.useEffect)(() => {
 		const onQuotaExceeded = () => setQuotaExceeded(true);
@@ -77159,22 +77280,22 @@ function AppRoot() {
 								children: !authUser && !guestModeAccepted ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleStartupScreen, {}) : !hasCompletedSetup ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OnboardingFlow, {}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AppShell, { children: [
 										visitedTabs.home && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: activeTab === "home" ? settings.reduceMotion ? "block" : "block fast-tab-stage" : "hidden",
+											className: activeTab === "home" ? "block" : "hidden",
 											"aria-hidden": activeTab !== "home",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomeScreen, {})
 										}),
 										visitedTabs.activity && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: activeTab === "activity" ? settings.reduceMotion ? "block" : "block fast-tab-stage" : "hidden",
+											className: activeTab === "activity" ? "block" : "hidden",
 											"aria-hidden": activeTab !== "activity",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActivityScreen, {})
 										}),
 										visitedTabs.insights && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: activeTab === "insights" ? settings.reduceMotion ? "block" : "block fast-tab-stage" : "hidden",
+											className: activeTab === "insights" ? "block" : "hidden",
 											"aria-hidden": activeTab !== "insights",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InsightsScreen, {})
 										}),
 										visitedTabs.profile && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: activeTab === "profile" ? settings.reduceMotion ? "block" : "block fast-tab-stage" : "hidden",
+											className: activeTab === "profile" ? "block" : "hidden",
 											"aria-hidden": activeTab !== "profile",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsScreen, {})
 										})

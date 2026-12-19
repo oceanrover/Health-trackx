@@ -709,7 +709,7 @@
 
   @keyframes fastTabStageEnter {
     0% {
-      transform: translate3d(0, 5px, 0);
+      transform: translate3d(0, 4px, 0);
     }
 
     100% {
@@ -718,8 +718,7 @@
   }
 
   .fast-tab-stage {
-    will-change: transform;
-    animation: .115s cubic-bezier(.22, 1, .36, 1) both fastTabStageEnter;
+    animation: 95ms cubic-bezier(.22, 1, .36, 1) backwards fastTabStageEnter;
   }
 
   .material-symbols-rounded, .material-symbols-outlined {
@@ -857,6 +856,10 @@
 
   .top-2\.5 {
     top: calc(var(--spacing) * 2.5);
+  }
+
+  .top-\[4px\] {
+    top: 4px;
   }
 
   .top-\[22\%\] {
@@ -1057,6 +1060,10 @@
     }
   }
 
+  .-mx-2 {
+    margin-inline: calc(var(--spacing) * -2);
+  }
+
   .mx-auto {
     margin-inline: auto;
   }
@@ -1107,6 +1114,10 @@
 
   .mt-auto {
     margin-top: auto;
+  }
+
+  .-mb-2 {
+    margin-bottom: calc(var(--spacing) * -2);
   }
 
   .mb-0\.5 {
@@ -1304,6 +1315,10 @@
     height: 30px;
   }
 
+  .h-\[32px\] {
+    height: 32px;
+  }
+
   .h-\[48vw\] {
     height: 48vw;
   }
@@ -1322,6 +1337,10 @@
 
   .h-\[58\%\] {
     height: 58%;
+  }
+
+  .h-\[58px\] {
+    height: 58px;
   }
 
   .h-\[60px\] {
@@ -1548,6 +1567,10 @@
     width: calc(var(--spacing) * 14);
   }
 
+  .w-16 {
+    width: calc(var(--spacing) * 16);
+  }
+
   .w-20 {
     width: calc(var(--spacing) * 20);
   }
@@ -1714,6 +1737,10 @@
 
   .max-w-\[500px\] {
     max-width: 500px;
+  }
+
+  .max-w-\[520px\] {
+    max-width: 520px;
   }
 
   .max-w-\[540px\] {
@@ -1913,6 +1940,10 @@
     justify-content: flex-end;
   }
 
+  .justify-start {
+    justify-content: flex-start;
+  }
+
   .gap-0\.5 {
     gap: calc(var(--spacing) * .5);
   }
@@ -1947,6 +1978,10 @@
 
   .gap-5 {
     gap: calc(var(--spacing) * 5);
+  }
+
+  .gap-\[5px\] {
+    gap: 5px;
   }
 
   :where(.space-y-1 > :not(:last-child)) {
@@ -2104,6 +2139,11 @@
   .border-t {
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
+  }
+
+  .border-r {
+    border-right-style: var(--tw-border-style);
+    border-right-width: 1px;
   }
 
   .border-b {
@@ -2293,6 +2333,10 @@
 
   .bg-\[var\(--accent-primary\)\] {
     background-color: var(--accent-primary);
+  }
+
+  .bg-\[var\(--md-on-secondary-container\)\] {
+    background-color: var(--md-on-secondary-container);
   }
 
   .bg-\[var\(--text-secondary\)\]\/30 {
@@ -2579,6 +2623,10 @@
 
   .pt-4 {
     padding-top: calc(var(--spacing) * 4);
+  }
+
+  .pt-\[8px\] {
+    padding-top: 8px;
   }
 
   .pr-1 {
@@ -3119,6 +3167,26 @@
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 
+  .ring-black\/10 {
+    --tw-ring-color: #0000001a;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-black\/10 {
+      --tw-ring-color: color-mix(in oklab, var(--color-black) 10%, transparent);
+    }
+  }
+
+  .ring-white\/20 {
+    --tw-ring-color: #fff3;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-white\/20 {
+      --tw-ring-color: color-mix(in oklab, var(--color-white) 20%, transparent);
+    }
+  }
+
   .ring-white\/25 {
     --tw-ring-color: #ffffff40;
   }
@@ -3201,6 +3269,11 @@
     transition-property: transform, translate, scale, rotate;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+
+  .duration-75 {
+    --tw-duration: 75ms;
+    transition-duration: 75ms;
   }
 
   .duration-100 {
@@ -3290,6 +3363,10 @@
       background-color: var(--bg-hover);
     }
 
+    .hover\:bg-\[var\(--md-state-hover\)\]:hover {
+      background-color: var(--md-state-hover);
+    }
+
     .hover\:bg-amber-200\/60:hover {
       background-color: #fee68599;
     }
@@ -3366,8 +3443,8 @@
       text-decoration-line: underline;
     }
 
-    .hover\:opacity-90:hover {
-      opacity: .9;
+    .hover\:opacity-95:hover {
+      opacity: .95;
     }
 
     .hover\:opacity-100:hover {
@@ -3407,6 +3484,10 @@
     outline-width: 2px;
   }
 
+  .focus-visible\:outline-\[var\(--accent-primary\)\]:focus-visible {
+    outline-color: var(--accent-primary);
+  }
+
   .focus-visible\:outline-\[var\(--accent-soft\)\]:focus-visible {
     outline-color: var(--accent-soft);
   }
@@ -3418,8 +3499,16 @@
     scale: var(--tw-scale-x) var(--tw-scale-y);
   }
 
+  .active\:scale-\[0\.94\]:active {
+    scale: .94;
+  }
+
   .active\:scale-\[0\.97\]:active {
     scale: .97;
+  }
+
+  .active\:opacity-85:active {
+    opacity: .85;
   }
 
   .disabled\:opacity-30:disabled {
@@ -3712,6 +3801,10 @@
       border-radius: 38px;
     }
 
+    .md\:p-0 {
+      padding: 0;
+    }
+
     .md\:p-4 {
       padding: calc(var(--spacing) * 4);
     }
@@ -3908,50 +4001,473 @@
 }
 
 :root[data-design-theme="material_design"] {
-  --bg-canvas: #111318;
-  --glass-base-rgb: 29, 32, 38;
+  --md-surface: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-surface: color-mix(in srgb, var(--accent-primary) 3%, #111318);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-surface-container-low: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-surface-container-low: color-mix(in srgb, var(--accent-primary) 5%, #171a21);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-surface-container: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-surface-container: color-mix(in srgb, var(--accent-primary) 7%, #1c2028);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-surface-container-high: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-surface-container-high: color-mix(in srgb, var(--accent-primary) 10%, #232730);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-surface-container-highest: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-surface-container-highest: color-mix(in srgb, var(--accent-primary) 13%, #2b303a);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-outline: var(--accent-soft);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-outline: color-mix(in srgb, var(--accent-soft) 24%, #8e919980);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-outline-variant: var(--accent-soft);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-outline-variant: color-mix(in srgb, var(--accent-soft) 14%, #8e919947);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-secondary-container: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-secondary-container: color-mix(in srgb, var(--accent-primary) 26%, #202632);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-on-secondary-container: var(--accent-soft);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-on-secondary-container: color-mix(in srgb, var(--accent-soft) 72%, #fff);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-primary-container: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-primary-container: color-mix(in srgb, var(--accent-primary) 24%, #1a2230);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-on-primary-container: var(--accent-soft);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-on-primary-container: color-mix(in srgb, var(--accent-soft) 80%, #fff);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-on-primary: #fff;
+  --md-state-hover: var(--accent-soft);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-state-hover: color-mix(in srgb, var(--accent-soft) 8%, transparent);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --md-state-pressed: var(--accent-soft);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] {
+    --md-state-pressed: color-mix(in srgb, var(--accent-soft) 14%, transparent);
+  }
+}
+
+:root[data-design-theme="material_design"] {
+  --bg-canvas: var(--md-surface);
+  --glass-base-rgb: 28, 32, 40;
   --glass-saturate: 100%;
   --glass-sheen: none;
-  --glass-sheet-bg: #1b1e25;
-  --glass-sticky-bg: #14171d;
-  --glass-segment-bg: #272b33;
-  --glass-segment-thumb: linear-gradient(180deg, #353b46 0%, #303640 100%);
-  --border-hairline: #8e919938;
-  --border-subtle: #8e91994d;
+  --glass-sheet-bg: var(--md-surface-container-high);
+  --glass-sticky-bg: var(--md-surface-container-low);
+  --glass-dock-bg: var(--md-surface-container);
+  --glass-segment-bg: transparent;
+  --glass-segment-thumb: none;
+  --border-hairline: var(--md-outline-variant);
+  --border-subtle: var(--md-outline);
+  --card-radius: 20px;
+  --card-radius-hero: 24px;
+  --card-radius-inner: 14px;
 }
 
 :root[data-design-theme="material_design"][data-theme="amoled"] {
-  --bg-canvas: #050608;
-  --glass-base-rgb: 18, 20, 24;
-  --glass-sheet-bg: #121418;
-  --glass-sticky-bg: #08090c;
+  --md-surface: #040507;
+  --md-surface-container-low: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="amoled"] {
+    --md-surface-container-low: color-mix(in srgb, var(--accent-primary) 4%, #0c0e12);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="amoled"] {
+  --md-surface-container: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="amoled"] {
+    --md-surface-container: color-mix(in srgb, var(--accent-primary) 6%, #13161c);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="amoled"] {
+  --md-surface-container-high: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="amoled"] {
+    --md-surface-container-high: color-mix(in srgb, var(--accent-primary) 9%, #1a1e26);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="amoled"] {
+  --md-surface-container-highest: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="amoled"] {
+    --md-surface-container-highest: color-mix(in srgb, var(--accent-primary) 12%, #222630);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="amoled"] {
+  --bg-canvas: #040507;
+  --glass-base-rgb: 19, 22, 28;
+  --glass-sheet-bg: var(--md-surface-container-high);
+  --glass-sticky-bg: #080a0e;
+  --glass-dock-bg: var(--md-surface-container-low);
 }
 
 :root[data-design-theme="material_design"][data-theme="light"] {
-  --bg-canvas: #f4f7fc;
+  --md-surface: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-surface: color-mix(in srgb, var(--accent-primary) 3%, #f6f8fc);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --md-surface-container-low: #fff;
+  --md-surface-container: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-surface-container: color-mix(in srgb, var(--accent-primary) 5%, #eff3fa);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --md-surface-container-high: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-surface-container-high: color-mix(in srgb, var(--accent-primary) 8%, #e7eef8);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --md-surface-container-highest: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-surface-container-highest: color-mix(in srgb, var(--accent-primary) 11%, #dfe7f4);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --md-outline: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-outline: color-mix(in srgb, var(--accent-primary) 24%, #44474e5c);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --md-outline-variant: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-outline-variant: color-mix(in srgb, var(--accent-primary) 10%, #44474e29);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --md-secondary-container: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-secondary-container: color-mix(in srgb, var(--accent-primary) 17%, #fff);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --md-on-secondary-container: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-on-secondary-container: color-mix(in srgb, var(--accent-primary) 82%, #0b192c);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --md-primary-container: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-primary-container: color-mix(in srgb, var(--accent-primary) 14%, #fff);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --md-on-primary-container: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-on-primary-container: color-mix(in srgb, var(--accent-primary) 86%, #0b192c);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --md-on-primary: #fff;
+  --md-state-hover: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-state-hover: color-mix(in srgb, var(--accent-primary) 7%, transparent);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --md-state-pressed: var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] {
+    --md-state-pressed: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  }
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] {
+  --bg-canvas: var(--md-surface);
   --glass-base-rgb: 255, 255, 255;
-  --glass-sheet-bg: #fff;
-  --glass-sticky-bg: #f1f5fb;
-  --glass-segment-bg: #e3e8f2;
-  --glass-segment-thumb: linear-gradient(180deg, #fff 0%, #f9fbff 100%);
-  --text-primary: #1b1c1e;
-  --text-secondary: #5c616b;
-  --border-hairline: #44474e24;
-  --border-subtle: #44474e33;
+  --glass-sheet-bg: var(--md-surface-container-low);
+  --glass-sticky-bg: var(--md-surface-container);
+  --glass-dock-bg: var(--md-surface-container);
+  --glass-segment-bg: transparent;
+  --glass-segment-thumb: none;
+  --text-primary: #1a1c1e;
+  --text-secondary: #535862;
+  --border-hairline: var(--md-outline-variant);
+  --border-subtle: var(--md-outline);
+}
+
+:root[data-design-theme="material_design"] body {
+  letter-spacing: .004em;
+  font-family: Roboto, system-ui, -apple-system, sans-serif;
+}
+
+:root[data-design-theme="material_design"] h1, :root[data-design-theme="material_design"] h2, :root[data-design-theme="material_design"] h3, :root[data-design-theme="material_design"] .ios-display-title {
+  letter-spacing: -.015em;
+  font-family: Plus Jakarta Sans, Roboto, system-ui, sans-serif;
 }
 
 :root[data-design-theme="material_design"] .ios-glass-card, :root[data-design-theme="material_design"] .oneui-card, :root[data-design-theme="material_design"] .ios-glass-interactive, :root[data-design-theme="material_design"] .oneui-card-interactive, :root[data-design-theme="material_design"] .ios-glass-pill-frame, :root[data-design-theme="material_design"] .liquid-sheet, :root[data-design-theme="material_design"] .ios-sticky-header {
   -webkit-backdrop-filter: none;
+  background-image: none;
+}
+
+:root[data-design-theme="material_design"] .ios-glass-card:before, :root[data-design-theme="material_design"] .oneui-card:before, :root[data-design-theme="material_design"] .ios-glass-interactive:before, :root[data-design-theme="material_design"] .oneui-card-interactive:before, :root[data-design-theme="material_design"] .ios-glass-pill-frame:before, :root[data-design-theme="material_design"] .liquid-sheet:before {
+  display: none;
+}
+
+:root[data-design-theme="material_design"] .ios-glass-card, :root[data-design-theme="material_design"] .oneui-card, :root[data-design-theme="material_design"] .ios-glass-interactive, :root[data-design-theme="material_design"] .oneui-card-interactive {
+  background-color: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: 0 1px 2px #00000024;
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] .ios-glass-card, :root[data-design-theme="material_design"][data-theme="light"] .oneui-card, :root[data-design-theme="material_design"][data-theme="light"] .ios-glass-interactive, :root[data-design-theme="material_design"][data-theme="light"] .oneui-card-interactive {
+  background-color: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: 0 1px 3px #0f172a0f;
+}
+
+:root[data-design-theme="material_design"] .ios-glass-hero, :root[data-design-theme="material_design"] .oneui-card-hero {
+  background-color: var(--md-surface-container-high);
+  border: 1px solid var(--md-outline-variant);
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] .ios-glass-hero, :root[data-design-theme="material_design"][data-theme="light"] .oneui-card-hero {
+  background-color: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: 0 2px 6px -1px #0f172a12;
 }
 
 :root[data-design-theme="material_design"] .oneui-subsurface {
-  background-color: #ffffff0f;
-  border-color: #8e919938;
+  background-color: var(--md-surface-container-highest);
+  box-shadow: none;
+  border: 1px solid #0000;
 }
 
 :root[data-design-theme="material_design"][data-theme="light"] .oneui-subsurface {
-  background-color: #edf1f8;
-  border-color: #44474e1f;
+  background-color: var(--md-surface-container);
+  box-shadow: none;
+  border: 1px solid #0000;
+}
+
+:root[data-design-theme="material_design"] .liquid-cta {
+  background: var(--accent-primary);
+  color: var(--md-on-primary);
+  box-shadow: none;
+  border: 0;
+}
+
+@media (hover: hover) {
+  :root[data-design-theme="material_design"] .liquid-cta:hover {
+    box-shadow: 0 2px 6px -1px var(--accent-primary), 0 1px 2px 0 #0003;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    :root[data-design-theme="material_design"] .liquid-cta:hover {
+      box-shadow: 0 2px 6px -1px color-mix(in srgb, var(--accent-primary) 38%, transparent), 0 1px 2px 0 #0003;
+    }
+  }
+
+  :root[data-design-theme="material_design"] .liquid-cta:hover {
+    filter: brightness(1.04);
+  }
+}
+
+:root[data-design-theme="material_design"] .ios-segment-track {
+  border: 1px solid var(--md-outline);
+  background-color: #0000;
+}
+
+:root[data-design-theme="material_design"] .ios-segment-thumb {
+  background-image: none;
+  background-color: var(--md-secondary-container);
+  border: 1px solid var(--accent-primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"] .ios-segment-thumb {
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 26%, transparent);
+  }
+}
+
+:root[data-design-theme="material_design"] .ios-segment-thumb {
+  box-shadow: none;
+}
+
+:root[data-design-theme="material_design"] .m3-drawer-pill {
+  background-color: var(--md-secondary-container);
+  box-shadow: none;
+  border: 0;
+}
+
+:root[data-design-theme="material_design"] .m3-nav-bar {
+  background-color: var(--md-surface-container);
+  border-top: 1px solid var(--md-outline-variant);
+  box-shadow: 0 -2px 10px -2px #00000038;
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] .m3-nav-bar {
+  background-color: var(--md-surface-container);
+  border-top: 1px solid var(--md-outline-variant);
+  box-shadow: 0 -2px 10px -4px #0f172a14;
+}
+
+:root[data-design-theme="material_design"] .ios-slider {
+  background: var(--md-secondary-container);
+  height: 8px;
+}
+
+:root[data-design-theme="material_design"] .ios-slider::-webkit-slider-thumb {
+  background: var(--accent-primary);
+  border: 2px solid var(--md-surface-container);
+  width: 20px;
+  height: 20px;
+  box-shadow: 0 1px 4px #0000004d;
+}
+
+:root[data-design-theme="material_design"] .ios-slider::-moz-range-thumb {
+  background: var(--accent-primary);
+  border: 2px solid var(--md-surface-container);
+  width: 20px;
+  height: 20px;
+  box-shadow: 0 1px 4px #0000004d;
 }
 
 :root[data-design-theme="material_design"] .pebble-spring, :root[data-design-theme="material_design"] .ios-glass-interactive, :root[data-design-theme="material_design"] .oneui-card-interactive {
@@ -3960,14 +4476,14 @@
 
 @media (hover: hover) {
   :root[data-design-theme="material_design"] .ios-glass-interactive:hover, :root[data-design-theme="material_design"] .oneui-card-interactive:hover {
-    box-shadow: 0 6px 16px -4px var(--accent-primary), 0 2px 6px 0 #0000002e;
-    transform: translateY(-2px);
+    background-color: var(--md-surface-container-high);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px -4px #00000047, 0 1px 3px #00000024;
   }
 
-  @supports (color: color-mix(in lab, red, red)) {
-    :root[data-design-theme="material_design"] .ios-glass-interactive:hover, :root[data-design-theme="material_design"] .oneui-card-interactive:hover {
-      box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--accent-primary) 22%, #0000005c), 0 2px 6px 0 #0000002e;
-    }
+  :root[data-design-theme="material_design"][data-theme="light"] .ios-glass-interactive:hover, :root[data-design-theme="material_design"][data-theme="light"] .oneui-card-interactive:hover {
+    background-color: var(--md-surface-container);
+    box-shadow: 0 4px 12px -4px #0f172a1a, 0 1px 3px #0f172a0f;
   }
 }
 
@@ -3982,31 +4498,41 @@
 }
 
 .md-ripple-wave {
-  background: radial-gradient(circle, var(--accent-soft) 0%, var(--accent-primary) 58%, transparent 100%);
+  background: radial-gradient(circle, var(--accent-soft) 0%, var(--accent-primary) 64%, transparent 100%);
   border-radius: 9999px;
   position: absolute;
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   .md-ripple-wave {
-    background: radial-gradient(circle, color-mix(in srgb, var(--accent-soft) 52%, #fff 48%) 0%, color-mix(in srgb, var(--accent-primary) 34%, transparent) 58%, transparent 100%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent-soft) 36%, transparent) 0%, color-mix(in srgb, var(--accent-primary) 22%, transparent) 64%, transparent 100%);
   }
 }
 
 .md-ripple-wave {
   will-change: transform, opacity;
-  animation: .46s cubic-bezier(.05, .7, .1, 1) forwards mdRippleExpand;
+  animation: .44s cubic-bezier(.05, .7, .1, 1) forwards mdRippleExpand;
   transform: translate(-50%, -50%) scale(0);
+}
+
+:root[data-design-theme="material_design"][data-theme="light"] .md-ripple-wave {
+  background: radial-gradient(circle, var(--accent-primary) 0%, var(--accent-primary) 64%, transparent 100%);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="material_design"][data-theme="light"] .md-ripple-wave {
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent-primary) 22%, transparent) 0%, color-mix(in srgb, var(--accent-primary) 12%, transparent) 64%, transparent 100%);
+  }
 }
 
 @keyframes mdRippleExpand {
   0% {
-    opacity: .48;
+    opacity: .42;
     transform: translate(-50%, -50%) scale(.08);
   }
 
   70% {
-    opacity: .24;
+    opacity: .2;
   }
 
   100% {
@@ -4017,7 +4543,7 @@
 
 @keyframes mdStudioWave {
   0% {
-    opacity: .65;
+    opacity: .52;
     transform: scale(.75);
   }
 

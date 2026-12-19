@@ -134,7 +134,6 @@ export interface AuthUserSummary {
 interface HealthContextValue {
   isHydrated: boolean;
   hasCompletedSetup: boolean;
-  activeTab: AppTab;
   setActiveTab: (tab: AppTab) => void;
   activeSheet: DetailSheetType;
   setActiveSheet: (sheet: DetailSheetType) => void;
@@ -383,6 +382,12 @@ function createCalendarWindow(
   return days;
 }
 
+interface TabNavContextValue {
+  activeTab: AppTab;
+  setActiveTab: (tab: AppTab) => void;
+}
+
+const TabNavContext = createContext<TabNavContextValue | null>(null);
 const HealthContext = createContext<HealthContextValue | null>(null);
 
 export function HealthProvider({ children }: { children: React.ReactNode }) {
@@ -2185,11 +2190,15 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     return streak;
   }, [weekDays]);
 
+  const tabNavValue = useMemo<TabNavContextValue>(
+    () => ({ activeTab, setActiveTab }),
+    [activeTab]
+  );
+
   const value = useMemo<HealthContextValue>(
     () => ({
       isHydrated,
       hasCompletedSetup,
-      activeTab,
       setActiveTab,
       activeSheet,
       setActiveSheet,
@@ -2288,7 +2297,6 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     [
       isHydrated,
       hasCompletedSetup,
-      activeTab,
       activeSheet,
       selectedDateKey,
       todayDateKey,
@@ -2384,7 +2392,17 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     ]
   );
 
-  return <HealthContext.Provider value={value}>{children}</HealthContext.Provider>;
+  return (
+    <TabNavContext.Provider value={tabNavValue}>
+      <HealthContext.Provider value={value}>{children}</HealthContext.Provider>
+    </TabNavContext.Provider>
+  );
+}
+
+export function useActiveTab() {
+  const ctx = useContext(TabNavContext);
+  if (!ctx) throw new Error('useActiveTab must be used inside HealthProvider');
+  return ctx;
 }
 
 export function useHealth() {
