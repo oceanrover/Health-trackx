@@ -62,3 +62,10 @@ test('formatRelativeTime returns accurate human-readable intervals', () => {
   assert.equal(formatRelativeTime(Date.now() - 10_000), 'Just now');
   assert.equal(formatRelativeTime(Date.now() - 5 * 60 * 1000), '5 min ago');
 });
+
+test('evaluateReleasePayload detects newer CalVer release over legacy SemVer build', () => {
+  const res = evaluateReleasePayload({ tag_name: 'v2026.12.2' }, '2026.12.1');
+  assert.equal(res.status, 'update_available');
+  const upgradeFromLegacy = evaluateReleasePayload({ tag_name: 'v2026.12.1' }, '1.0.25');
+  assert.equal(upgradeFromLegacy.status, 'update_available');
+});

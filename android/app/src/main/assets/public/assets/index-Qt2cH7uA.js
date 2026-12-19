@@ -60193,6 +60193,26 @@ async function fetchCloudSnapshot(user) {
 		handleFirestoreError(error, "list", `${userPath} / ${logsPath}`);
 	}
 }
+async function saveFeedbackToCloud(input) {
+	const currentUser = auth.currentUser;
+	if (!currentUser || !currentUser.emailVerified) return false;
+	const safeId = input.id.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 120);
+	const path = `users/${currentUser.uid}/feedback/${safeId}`;
+	try {
+		await setDoc(Ye(db, "users", currentUser.uid, "feedback", safeId), {
+			uid: currentUser.uid,
+			category: input.category,
+			rating: Math.min(5, Math.max(1, Math.round(input.rating))),
+			message: input.message.trim().slice(0, 1e3),
+			appVersion: input.appVersion.trim().slice(0, 40),
+			designTheme: input.designTheme,
+			createdAt: serverTimestamp()
+		});
+		return true;
+	} catch (error) {
+		handleFirestoreError(error, "create", path);
+	}
+}
 // \0vite/preload-helper.js
 var scriptRel = "modulepreload";
 var assetsURL = function(dep) {
@@ -60301,7 +60321,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/preferences/dist/esm/index.js
-var Preferences = registerPlugin("Preferences", { web: () => __vitePreload(() => import("./web-DbVQdHIj.js").then((m) => new m.PreferencesWeb()), []) });
+var Preferences = registerPlugin("Preferences", { web: () => __vitePreload(() => import("./web-BWjaZ60P.js").then((m) => new m.PreferencesWeb()), []) });
 // src/services/storage/healthStorage.ts
 var PREFS_KEY = "aether_health_v4";
 var IDB_NAME = "aether_health_db";
@@ -60397,7 +60417,7 @@ async function clearAllPersistedHealth() {
 	await Promise.allSettled([Preferences.remove({ key: PREFS_KEY }), writeIndexedDb("")]);
 }
 // node_modules/@capacitor/device/dist/esm/index.js
-var Device = registerPlugin("Device", { web: () => __vitePreload(() => import("./web-fA-RV8EY.js").then((m) => new m.DeviceWeb()), []) });
+var Device = registerPlugin("Device", { web: () => __vitePreload(() => import("./web-5KVKorRV.js").then((m) => new m.DeviceWeb()), []) });
 // node_modules/@capacitor/synapse/dist/synapse.mjs
 function s(t) {
 	t.CapacitorUtils.Synapse = new Proxy({}, { get(e, n) {
@@ -60432,7 +60452,7 @@ function f(t = !1) {
 	typeof window > "u" || (window.CapacitorUtils = window.CapacitorUtils || {}, window.Capacitor !== void 0 && !t ? s(window) : window.cordova !== void 0 && u(window));
 }
 // node_modules/@capacitor/geolocation/dist/esm/index.js
-var Geolocation = registerPlugin("Geolocation", { web: () => __vitePreload(() => import("./web-B9_jl7tm.js").then((m) => new m.GeolocationWeb()), []) });
+var Geolocation = registerPlugin("Geolocation", { web: () => __vitePreload(() => import("./web-CZqXY1DV.js").then((m) => new m.GeolocationWeb()), []) });
 f();
 // node_modules/@capacitor/haptics/dist/esm/definitions.js
 var ImpactStyle;
@@ -60478,7 +60498,7 @@ var NotificationType;
 	NotificationType["Error"] = "ERROR";
 })(NotificationType || (NotificationType = {}));
 // node_modules/@capacitor/haptics/dist/esm/index.js
-var Haptics = registerPlugin("Haptics", { web: () => __vitePreload(() => import("./web-Dc3Sdjpl.js").then((m) => new m.HapticsWeb()), []) });
+var Haptics = registerPlugin("Haptics", { web: () => __vitePreload(() => import("./web-BTeC0Zee.js").then((m) => new m.HapticsWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -60494,7 +60514,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-B6E3ui8b.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-tRIR7PjB.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // src/services/sensors/sensorBridge.ts
 var HardwareSensorsNative = registerPlugin("HardwareSensors");
 function parseHourlyMap(raw) {
@@ -61266,6 +61286,9 @@ function isCooldownActive(lastCompletedAtMs, nowMs = Date.now(), cooldownMs = AC
 	if (typeof lastCompletedAtMs !== "number" || !Number.isFinite(lastCompletedAtMs)) return false;
 	return nowMs - lastCompletedAtMs < cooldownMs;
 }
+function toSafeErrorMessage(fallback = GENERIC_SERVICE_ERROR) {
+	return fallback;
+}
 // src/utils/uiCustomization.ts
 var COLOR_COMBINATION_PLATES = [
 	{
@@ -61499,9 +61522,9 @@ var DEFAULT_MOTION_EFFECTS = {
 	jiggle: false,
 	ripple: false
 };
-var SPLASH_DURATION_MS = 5e3;
+var SPLASH_DURATION_MS = 1250;
 function getSplashDurationMs(reduceMotion = false) {
-	return reduceMotion ? 320 : SPLASH_DURATION_MS;
+	return reduceMotion ? 220 : SPLASH_DURATION_MS;
 }
 var DEFAULT_APPEARANCE_PREFERENCES = {
 	theme: DEFAULT_THEME_MODE,
@@ -67915,10 +67938,10 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 		initial: { opacity: 1 },
 		exit: {
 			opacity: 0,
-			scale: prefersReduced ? 1 : 1.03
+			scale: prefersReduced ? 1 : 1.025
 		},
 		transition: {
-			duration: prefersReduced ? .12 : .36,
+			duration: prefersReduced ? .1 : .24,
 			ease: [
 				.22,
 				1,
@@ -67926,173 +67949,26 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 				1
 			]
 		},
+		onClick: () => onCompleteRef.current(),
 		style: { background: canvasBg },
-		className: "fixed inset-0 z-50 overflow-hidden flex flex-col items-center justify-center px-6 select-none",
+		className: "fixed inset-0 z-50 overflow-hidden flex flex-col items-center justify-center px-6 select-none cursor-pointer",
 		role: "status",
 		"aria-label": "Starting Aether Health",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "pointer-events-none absolute inset-0 overflow-hidden",
 				"aria-hidden": "true",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-						initial: prefersReduced ? false : {
-							scale: .8,
-							x: -30,
-							y: -20,
-							opacity: .4
-						},
-						animate: prefersReduced ? { opacity: .55 } : {
-							scale: [
-								.84,
-								1.14,
-								.94,
-								1.08
-							],
-							x: [
-								-26,
-								34,
-								-12,
-								18
-							],
-							y: [
-								-18,
-								14,
-								-24,
-								8
-							],
-							opacity: [
-								.42,
-								.68,
-								.54,
-								.62
-							]
-						},
-						transition: {
-							duration: prefersReduced ? .01 : 4.8,
-							ease: "easeInOut"
-						},
-						style: { background: "radial-gradient(circle, color-mix(in srgb, var(--accent-primary) 42%, transparent) 0%, color-mix(in srgb, var(--accent-primary) 16%, transparent) 38%, transparent 72%)" },
-						className: "absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] rounded-full"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-						initial: prefersReduced ? false : {
-							scale: .72,
-							x: 36,
-							y: 24,
-							opacity: .3
-						},
-						animate: prefersReduced ? { opacity: .45 } : {
-							scale: [
-								.76,
-								1.06,
-								1.16,
-								.96
-							],
-							x: [
-								34,
-								-22,
-								22,
-								-8
-							],
-							y: [
-								24,
-								-14,
-								18,
-								-6
-							],
-							opacity: [
-								.32,
-								.56,
-								.64,
-								.5
-							]
-						},
-						transition: {
-							duration: prefersReduced ? .01 : 4.9,
-							ease: "easeInOut"
-						},
-						style: { background: "radial-gradient(circle, color-mix(in srgb, var(--accent-secondary) 36%, transparent) 0%, color-mix(in srgb, var(--accent-secondary) 12%, transparent) 42%, transparent 74%)" },
-						className: "absolute left-[44%] top-[52%] -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] sm:w-[460px] sm:h-[460px] rounded-full"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-						initial: prefersReduced ? false : {
-							scale: .68,
-							opacity: .24
-						},
-						animate: prefersReduced ? { opacity: .35 } : {
-							scale: [
-								.72,
-								1.1,
-								.9,
-								1.04
-							],
-							x: [
-								-22,
-								14,
-								28,
-								-10
-							],
-							y: [
-								18,
-								-22,
-								10,
-								-4
-							],
-							opacity: [
-								.24,
-								.44,
-								.36,
-								.4
-							]
-						},
-						transition: {
-							duration: prefersReduced ? .01 : 4.8,
-							ease: "easeInOut"
-						},
-						style: { background: "radial-gradient(circle, rgba(48, 209, 88, 0.26) 0%, rgba(48, 209, 88, 0.08) 42%, transparent 74%)" },
-						className: "absolute left-[58%] top-[44%] -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[400px] sm:h-[400px] rounded-full"
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
-				initial: prefersReduced ? false : {
-					scale: .9,
-					opacity: 0
-				},
-				animate: {
-					scale: 1,
-					opacity: 1
-				},
-				transition: {
-					duration: prefersReduced ? .01 : .42,
-					ease: [
-						.22,
-						1,
-						.36,
-						1
-					]
-				},
-				className: "relative w-44 h-44 flex items-center justify-center mb-7",
-				children: [!prefersReduced && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-					initial: {
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+					initial: prefersReduced ? false : {
 						scale: .88,
-						opacity: .5
+						opacity: .38
 					},
-					animate: {
-						scale: [
-							.88,
-							1.16,
-							1.05
-						],
-						opacity: [
-							.46,
-							.14,
-							.24
-						]
+					animate: prefersReduced ? { opacity: .5 } : {
+						scale: [.88, 1.08],
+						opacity: [.38, .62]
 					},
 					transition: {
-						duration: 4.6,
+						duration: prefersReduced ? .01 : 1.05,
 						ease: [
 							.22,
 							1,
@@ -68100,43 +67976,89 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							1
 						]
 					},
-					style: { border: `1px solid ${isLight ? "rgba(15, 23, 42, 0.12)" : "rgba(255, 255, 255, 0.18)"}` },
+					style: { background: "radial-gradient(circle, color-mix(in srgb, var(--accent-primary) 40%, transparent) 0%, color-mix(in srgb, var(--accent-primary) 14%, transparent) 42%, transparent 72%)" },
+					className: "absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[480px] sm:h-[480px] rounded-full"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+					initial: prefersReduced ? false : {
+						scale: .82,
+						opacity: .28
+					},
+					animate: prefersReduced ? { opacity: .4 } : {
+						scale: [.82, 1.06],
+						opacity: [.28, .52]
+					},
+					transition: {
+						duration: prefersReduced ? .01 : 1.05,
+						ease: [
+							.22,
+							1,
+							.36,
+							1
+						]
+					},
+					style: { background: "radial-gradient(circle, color-mix(in srgb, var(--accent-secondary) 32%, transparent) 0%, transparent 70%)" },
+					className: "absolute left-[48%] top-[52%] -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[400px] sm:h-[400px] rounded-full"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+				initial: prefersReduced ? false : {
+					scale: .92,
+					opacity: 0
+				},
+				animate: {
+					scale: 1,
+					opacity: 1
+				},
+				transition: {
+					duration: prefersReduced ? .01 : .28,
+					ease: [
+						.22,
+						1,
+						.36,
+						1
+					]
+				},
+				className: "relative w-40 h-40 flex items-center justify-center mb-6",
+				children: [!prefersReduced && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+					initial: {
+						scale: .9,
+						opacity: .45
+					},
+					animate: {
+						scale: 1.14,
+						opacity: 0
+					},
+					transition: {
+						duration: .95,
+						ease: [
+							.22,
+							1,
+							.36,
+							1
+						]
+					},
+					style: { border: `1px solid ${isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(255, 255, 255, 0.2)"}` },
 					className: "absolute inset-0 rounded-full pointer-events-none",
 					"aria-hidden": "true"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative w-40 h-40 rounded-full ios-glass-card ios-glass-hero overflow-hidden flex items-center justify-center",
+					className: "relative w-36 h-36 rounded-full ios-glass-card ios-glass-hero overflow-hidden flex items-center justify-center",
 					children: [
-						!prefersReduced && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-							animate: { rotate: 360 },
-							transition: {
-								duration: 4.8,
-								ease: "linear",
-								repeat: 1e400
-							},
-							style: {
-								background: isLight ? "conic-gradient(from 0deg, rgba(255,255,255,0.92) 0deg, transparent 70deg, transparent 220deg, rgba(255,255,255,0.6) 300deg, rgba(255,255,255,0.92) 360deg)" : "conic-gradient(from 0deg, rgba(255,255,255,0.28) 0deg, transparent 65deg, transparent 210deg, rgba(255,255,255,0.12) 295deg, rgba(255,255,255,0.28) 360deg)",
-								mask: "radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))",
-								WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))"
-							},
-							className: "pointer-events-none absolute inset-0 rounded-full",
-							"aria-hidden": "true"
-						}),
 						!prefersReduced && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
 							initial: {
 								x: "-140%",
 								opacity: 0
 							},
 							animate: {
-								x: ["-140%", "220%"],
+								x: "220%",
 								opacity: [
 									0,
-									.72,
+									.65,
 									0
 								]
 							},
 							transition: {
-								duration: 1.45,
-								delay: .9,
+								duration: .72,
+								delay: .16,
 								ease: [
 									.22,
 									1,
@@ -68148,35 +68070,8 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							className: "pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12",
 							"aria-hidden": "true"
 						}),
-						!prefersReduced && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-							initial: {
-								x: "-140%",
-								opacity: 0
-							},
-							animate: {
-								x: ["-140%", "220%"],
-								opacity: [
-									0,
-									.58,
-									0
-								]
-							},
-							transition: {
-								duration: 1.4,
-								delay: 3.1,
-								ease: [
-									.22,
-									1,
-									.36,
-									1
-								]
-							},
-							style: { background: "linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.22) 50%, transparent 80%)" },
-							className: "pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12",
-							"aria-hidden": "true"
-						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-							className: "w-36 h-36 -rotate-90",
+							className: "w-32 h-32 -rotate-90",
 							viewBox: "0 0 160 160",
 							"aria-hidden": "true",
 							children: [
@@ -68260,8 +68155,8 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 									initial: { strokeDashoffset: OUTER_C },
 									animate: { strokeDashoffset: OUTER_C * .14 },
 									transition: {
-										duration: prefersReduced ? .01 : 4,
-										delay: prefersReduced ? 0 : .1,
+										duration: prefersReduced ? .01 : .85,
+										delay: prefersReduced ? 0 : .04,
 										ease: [
 											.22,
 											1,
@@ -68282,8 +68177,8 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 									initial: { strokeDashoffset: MID_C },
 									animate: { strokeDashoffset: MID_C * .22 },
 									transition: {
-										duration: prefersReduced ? .01 : 3.85,
-										delay: prefersReduced ? 0 : .35,
+										duration: prefersReduced ? .01 : .8,
+										delay: prefersReduced ? 0 : .1,
 										ease: [
 											.22,
 											1,
@@ -68304,8 +68199,8 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 									initial: { strokeDashoffset: INNER_C },
 									animate: { strokeDashoffset: INNER_C * .18 },
 									transition: {
-										duration: prefersReduced ? .01 : 3.7,
-										delay: prefersReduced ? 0 : .6,
+										duration: prefersReduced ? .01 : .75,
+										delay: prefersReduced ? 0 : .16,
 										ease: [
 											.22,
 											1,
@@ -68318,24 +68213,15 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
 							initial: prefersReduced ? false : {
-								scale: .84,
+								scale: .88,
 								opacity: 0
 							},
-							animate: prefersReduced ? {
+							animate: {
 								scale: 1,
-								opacity: 1
-							} : {
-								scale: [
-									.9,
-									1.02,
-									.99,
-									1.03,
-									1
-								],
 								opacity: 1
 							},
 							transition: {
-								duration: prefersReduced ? .01 : 4.2,
+								duration: prefersReduced ? .01 : .34,
 								ease: [
 									.22,
 									1,
@@ -68343,85 +68229,77 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 									1
 								]
 							},
-							className: "absolute w-20 h-20 rounded-full ios-glass-card overflow-hidden flex items-center justify-center",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-									initial: prefersReduced ? { height: "78%" } : { height: "18%" },
-									animate: { height: "78%" },
+							className: "absolute w-[72px] h-[72px] rounded-full ios-glass-card overflow-hidden flex items-center justify-center",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+								initial: prefersReduced ? { height: "78%" } : { height: "24%" },
+								animate: { height: "78%" },
+								transition: {
+									duration: prefersReduced ? .01 : .88,
+									delay: prefersReduced ? 0 : .06,
+									ease: [
+										.22,
+										1,
+										.36,
+										1
+									]
+								},
+								className: "pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+									className: "w-[200%] h-full water-wave-animate opacity-90",
+									viewBox: "0 0 200 60",
+									preserveAspectRatio: "none",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+										id: waveGradId,
+										x1: "0%",
+										y1: "0%",
+										x2: "0%",
+										y2: "100%",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "0%",
+											stopColor: "var(--accent-secondary)",
+											stopOpacity: "0.68"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "100%",
+											stopColor: "var(--accent-primary)",
+											stopOpacity: "0.92"
+										})]
+									}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M0,14 C25,4 50,24 75,14 C100,4 125,24 150,14 C175,4 200,24 200,14 L200,60 L0,60 Z",
+										fill: `url(#${waveGradId})`
+									})]
+								})
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+								className: "relative z-10 w-9 h-9",
+								viewBox: "0 0 44 44",
+								fill: "none",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.path, {
+									d: "M6 24H13.5L17.5 14L22 30L26.5 18L30.5 24H38",
+									stroke: isLight ? "#0F172A" : "#FFFFFF",
+									strokeWidth: "3.2",
+									strokeLinecap: "round",
+									strokeLinejoin: "round",
+									initial: {
+										pathLength: 0,
+										opacity: .5
+									},
+									animate: {
+										pathLength: 1,
+										opacity: 1
+									},
 									transition: {
-										duration: prefersReduced ? .01 : 4.2,
-										delay: prefersReduced ? 0 : .15,
+										duration: prefersReduced ? .01 : .65,
+										delay: prefersReduced ? 0 : .12,
 										ease: [
 											.22,
 											1,
 											.36,
 											1
 										]
-									},
-									className: "pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden",
-									"aria-hidden": "true",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-										className: "w-[200%] h-full water-wave-animate opacity-90",
-										viewBox: "0 0 200 60",
-										preserveAspectRatio: "none",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-											id: waveGradId,
-											x1: "0%",
-											y1: "0%",
-											x2: "0%",
-											y2: "100%",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-												offset: "0%",
-												stopColor: "var(--accent-secondary)",
-												stopOpacity: "0.68"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-												offset: "100%",
-												stopColor: "var(--accent-primary)",
-												stopOpacity: "0.92"
-											})]
-										}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-											d: "M0,14 C25,4 50,24 75,14 C100,4 125,24 150,14 C175,4 200,24 200,14 L200,60 L0,60 Z",
-											fill: `url(#${waveGradId})`
-										})]
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "pointer-events-none absolute top-1.5 inset-x-3 h-4 rounded-full",
-									style: { background: "linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 100%)" },
-									"aria-hidden": "true"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-									className: "relative z-10 w-10 h-10",
-									viewBox: "0 0 44 44",
-									fill: "none",
-									"aria-hidden": "true",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.path, {
-										d: "M6 24H13.5L17.5 14L22 30L26.5 18L30.5 24H38",
-										stroke: isLight ? "#0F172A" : "#FFFFFF",
-										strokeWidth: "3.2",
-										strokeLinecap: "round",
-										strokeLinejoin: "round",
-										initial: {
-											pathLength: 0,
-											opacity: .45
-										},
-										animate: {
-											pathLength: 1,
-											opacity: 1
-										},
-										transition: {
-											duration: prefersReduced ? .01 : 1.75,
-											delay: prefersReduced ? 0 : .3,
-											ease: [
-												.22,
-												1,
-												.36,
-												1
-											]
-										}
-									})
+									}
 								})
-							]
+							})]
 						})
 					]
 				})]
@@ -68429,15 +68307,15 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
 				initial: prefersReduced ? false : {
 					opacity: 0,
-					y: 10
+					y: 8
 				},
 				animate: {
 					opacity: 1,
 					y: 0
 				},
 				transition: {
-					duration: prefersReduced ? .01 : .45,
-					delay: prefersReduced ? 0 : .15,
+					duration: prefersReduced ? .01 : .28,
+					delay: prefersReduced ? 0 : .06,
 					ease: [
 						.22,
 						1,
@@ -68449,27 +68327,24 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 						style: { color: titleColor },
-						className: "ios-display-title text-[30px] sm:text-[34px] leading-[1.12] font-extrabold",
+						className: "ios-display-title text-[28px] sm:text-[32px] leading-[1.12] font-extrabold",
 						children: "Aether Health"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						style: { color: subtitleColor },
-						className: "text-[13px] font-medium mt-1.5 tracking-[0.01em]",
+						className: "text-[13px] font-medium mt-1 tracking-[0.01em]",
 						children: "Real sensor wellness"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "mt-7 h-1.5 w-40 rounded-full overflow-hidden p-[1px]",
-						style: {
-							backgroundColor: isLight ? "rgba(15, 23, 42, 0.1)" : "rgba(255, 255, 255, 0.1)",
-							boxShadow: isLight ? "inset 0 1px 1px rgba(15,23,42,0.08)" : "inset 0 1px 1px rgba(0,0,0,0.45)"
-						},
+						className: "mt-6 h-1.5 w-36 rounded-full overflow-hidden p-[1px]",
+						style: { backgroundColor: isLight ? "rgba(15, 23, 42, 0.1)" : "rgba(255, 255, 255, 0.1)" },
 						"aria-hidden": "true",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
 							initial: { scaleX: prefersReduced ? 1 : 0 },
 							animate: { scaleX: 1 },
 							transition: {
-								duration: prefersReduced ? .01 : 4.75,
-								delay: prefersReduced ? 0 : .12,
+								duration: prefersReduced ? .01 : 1.08,
+								delay: prefersReduced ? 0 : .04,
 								ease: [
 									.22,
 									1,
@@ -68557,13 +68432,11 @@ function UndoToast() {
 	});
 }
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-Bawq_c2I.js").then((m) => new m.AppWeb()), []) });
-// src/services/updater/appUpdater.ts
-var GITHUB_RELEASES_LATEST_URL = "https://api.github.com/repos/oceanrover/Health-trackx/releases/latest";
-var LAST_CHECK_STORAGE_KEY = "aether_last_update_check_ms";
-var FALLBACK_APP_VERSION = "1.0.0";
-var AppUpdaterNative = registerPlugin("AppUpdater");
-function parseSemver(raw) {
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-Ca468itf.js").then((m) => new m.AppWeb()), []) });
+// src/utils/appVersion.ts
+var APP_VERSION = "2026.12.1";
+var APP_RELEASE_CHANNEL = "Stable";
+function parseAppVersion(raw) {
 	const cleaned = raw.trim().replace(/^v/i, "");
 	const [corePart, prePart] = cleaned.split(/[-+]/, 2);
 	const nums = corePart.split(".").map((seg) => {
@@ -68571,14 +68444,16 @@ function parseSemver(raw) {
 		return Number.isFinite(parsed) ? parsed : 0;
 	});
 	while (nums.length < 3) nums.push(0);
+	const isCalVer = nums[0] >= 2020 && nums[1] >= 1 && nums[1] <= 12;
 	return {
 		nums,
-		hasPrerelease: Boolean(prePart && !cleaned.includes("+"))
+		hasPrerelease: Boolean(prePart && !cleaned.includes("+")),
+		isCalVer
 	};
 }
-function compareSemver(a, b) {
-	const pa = parseSemver(a);
-	const pb = parseSemver(b);
+function compareAppVersions(a, b) {
+	const pa = parseAppVersion(a);
+	const pb = parseAppVersion(b);
 	const len = Math.max(pa.nums.length, pb.nums.length);
 	for (let i = 0; i < len; i += 1) {
 		const va = pa.nums[i] ?? 0;
@@ -68588,6 +68463,24 @@ function compareSemver(a, b) {
 	}
 	if (pa.hasPrerelease !== pb.hasPrerelease) return pa.hasPrerelease ? -1 : 1;
 	return 0;
+}
+function formatVersionTag(raw) {
+	const trimmed = raw.trim();
+	if (!trimmed) return `v${APP_VERSION}`;
+	return trimmed.startsWith("v") || trimmed.startsWith("V") ? trimmed : `v${trimmed}`;
+}
+function formatDisplayVersion(version, build) {
+	const clean = version.trim().replace(/^v/i, "") || "2026.12.1";
+	if (build && build !== "web" && build.trim()) return `${clean} · Build ${build.trim()}`;
+	return `${clean} · ${APP_RELEASE_CHANNEL}`;
+}
+// src/services/updater/appUpdater.ts
+var GITHUB_RELEASES_LATEST_URL = "https://api.github.com/repos/oceanrover/Health-trackx/releases/latest";
+var LAST_CHECK_STORAGE_KEY = "aether_last_update_check_ms";
+var FALLBACK_APP_VERSION = APP_VERSION;
+var AppUpdaterNative = registerPlugin("AppUpdater");
+function compareSemver(a, b) {
+	return compareAppVersions(a, b);
 }
 function pickBestReleaseFromList(releases) {
 	return releases.find((rel) => !rel.draft && Boolean(rel.tag_name?.trim()) && Array.isArray(rel.assets) && rel.assets.some((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"))) ?? releases.find((rel) => !rel.draft && Boolean(rel.tag_name?.trim())) ?? null;
@@ -68605,7 +68498,7 @@ function evaluateReleasePayload(payload, currentVersion) {
 		status: "update_available",
 		currentVersion,
 		release: {
-			versionTag: rawTag.startsWith("v") || rawTag.startsWith("V") ? rawTag : `v${rawTag}`,
+			versionTag: formatVersionTag(rawTag),
 			versionNumber: cleanVersion,
 			notes: payload.body?.trim() || "Performance improvements and bug fixes.",
 			apkUrl: apkAsset?.browser_download_url ?? null,
@@ -73310,14 +73203,16 @@ var ActivityScreen = import_react.memo(function ActivityScreen() {
 							onClick: () => startWorkout(w.type),
 							className: "pebble-spring active:scale-[0.97] rounded-[20px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-2 hover:bg-white/10 min-h-[132px] justify-center transition-transform",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "w-12 h-12 rounded-full flex items-center justify-center shadow-sm",
+								className: "m3-flat-icon w-12 h-12 rounded-full flex items-center justify-center shadow-sm",
 								style: {
-									background: `linear-gradient(145deg, ${w.color}, ${w.colorEnd})`,
+									backgroundColor: w.color,
+									backgroundImage: `linear-gradient(145deg, ${w.color}, ${w.colorEnd})`,
 									boxShadow: `inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 18px -6px color-mix(in srgb, ${w.color} 55%, transparent)`,
 									color: "#ffffff"
 								},
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "material-symbols-rounded text-[23px]",
+									className: "material-symbols-rounded text-[24px]",
+									style: { fontVariationSettings: "'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24" },
 									children: w.icon
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -73824,10 +73719,10 @@ function deriveCaloriesTarget(stepsTarget) {
 }
 // src/screens/HomeScreen.tsx
 function DuotoneBadge({ icon, color, size = "md" }) {
-	const box = size === "sm" ? "w-8 h-8 rounded-[11px]" : "w-10 h-10 rounded-[13px]";
-	const glyph = size === "sm" ? "text-[17px]" : "text-[20px]";
+	const box = size === "sm" ? "w-8 h-8 rounded-[10px]" : "w-10 h-10 rounded-[14px]";
+	const glyph = size === "sm" ? "text-[18px]" : "text-[21px]";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-		className: `${box} flex items-center justify-center shrink-0 border`,
+		className: `icon-badge-surface ${box} flex items-center justify-center shrink-0 border`,
 		style: {
 			background: `linear-gradient(155deg, color-mix(in srgb, ${color} 22%, rgba(255,255,255,0.08)) 0%, color-mix(in srgb, ${color} 10%, transparent) 100%)`,
 			borderColor: `color-mix(in srgb, ${color} 28%, transparent)`,
@@ -73835,7 +73730,10 @@ function DuotoneBadge({ icon, color, size = "md" }) {
 		},
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 			className: `material-symbols-rounded ${glyph}`,
-			style: { color },
+			style: {
+				color,
+				fontVariationSettings: "'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24"
+			},
 			"aria-hidden": "true",
 			children: icon
 		})
@@ -74576,7 +74474,7 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					className: "material-symbols-rounded text-[18px]",
 					children: "tune"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Customize Home Widgets & Liquid Glass" })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Customize Home Widgets & Theme" })]
 			})
 		})]
 	});
@@ -74958,6 +74856,342 @@ var InsightsScreen = import_react.memo(function InsightsScreen() {
 		})]
 	});
 });
+// src/components/FeedbackCard.tsx
+var FEEDBACK_STORAGE_KEY = "aether_user_feedback_v1";
+var CATEGORIES = [
+	{
+		id: "bug",
+		label: "Bug",
+		icon: "bug_report"
+	},
+	{
+		id: "feature",
+		label: "Feature",
+		icon: "lightbulb"
+	},
+	{
+		id: "ui_design",
+		label: "UI / Design",
+		icon: "palette"
+	},
+	{
+		id: "performance",
+		label: "Speed",
+		icon: "bolt"
+	},
+	{
+		id: "other",
+		label: "Other",
+		icon: "chat_bubble"
+	}
+];
+function loadSavedFeedback() {
+	try {
+		if (typeof localStorage === "undefined") return [];
+		const raw = localStorage.getItem(FEEDBACK_STORAGE_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed.slice(0, 15) : [];
+	} catch {
+		return [];
+	}
+}
+function saveLocalFeedback(items) {
+	try {
+		if (typeof localStorage === "undefined") return;
+		localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(items.slice(0, 15)));
+	} catch {}
+}
+function FeedbackCard({ authUser, designTheme, appVersion, appBuild, reduceMotion }) {
+	const [category, setCategory] = (0, import_react.useState)("feature");
+	const [rating, setRating] = (0, import_react.useState)(5);
+	const [message, setMessage] = (0, import_react.useState)("");
+	const [submitting, setSubmitting] = (0, import_react.useState)(false);
+	const [lastSubmitAt, setLastSubmitAt] = (0, import_react.useState)(null);
+	const [cooldownRemaining, setCooldownRemaining] = (0, import_react.useState)(0);
+	const [statusMsg, setStatusMsg] = (0, import_react.useState)(null);
+	const [history, setHistory] = (0, import_react.useState)(() => loadSavedFeedback());
+	const [showHistory, setShowHistory] = (0, import_react.useState)(false);
+	const effectiveVersion = (appVersion || "2026.12.1").trim();
+	(0, import_react.useEffect)(() => {
+		if (!lastSubmitAt) return void 0;
+		const tick = () => {
+			const elapsed = Date.now() - lastSubmitAt;
+			const leftMs = Math.max(0, ACTION_COOLDOWN_MS - elapsed);
+			setCooldownRemaining(Math.ceil(leftMs / 1e3));
+		};
+		tick();
+		const interval = window.setInterval(tick, 250);
+		return () => window.clearInterval(interval);
+	}, [lastSubmitAt]);
+	const cooldownActive = isCooldownActive(lastSubmitAt, Date.now(), ACTION_COOLDOWN_MS);
+	const trimmedLen = message.trim().length;
+	const canSubmit = !submitting && !cooldownActive && !isWhitespaceOnly(message);
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		if (submitting || isCooldownActive(lastSubmitAt)) return;
+		if (isWhitespaceOnly(message)) {
+			setStatusMsg({
+				type: "error",
+				text: "Please enter a short message before sending feedback."
+			});
+			return;
+		}
+		const cleanMessage = sanitizeBoundedText(message, DEFAULT_MAX_TEXT_LENGTH);
+		if (!cleanMessage) {
+			setStatusMsg({
+				type: "error",
+				text: "Please enter a valid message."
+			});
+			return;
+		}
+		setSubmitting(true);
+		setStatusMsg(null);
+		const id = `fb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+		let syncedToCloud = false;
+		try {
+			if (authUser && authUser.emailVerified) syncedToCloud = await saveFeedbackToCloud({
+				id,
+				category,
+				rating,
+				message: cleanMessage,
+				appVersion: effectiveVersion,
+				designTheme
+			});
+			const nextHistory = [{
+				id,
+				category,
+				rating,
+				message: cleanMessage,
+				appVersion: effectiveVersion,
+				designTheme,
+				createdAtIso: (/* @__PURE__ */ new Date()).toISOString(),
+				syncedToCloud
+			}, ...history].slice(0, 15);
+			setHistory(nextHistory);
+			saveLocalFeedback(nextHistory);
+			setMessage("");
+			setLastSubmitAt(Date.now());
+			setStatusMsg({
+				type: "success",
+				text: syncedToCloud ? "Thank you! Your feedback was synced to Google Cloud." : "Thank you! Your feedback was saved privately on this device."
+			});
+		} catch {
+			const nextHistory = [{
+				id,
+				category,
+				rating,
+				message: cleanMessage,
+				appVersion: effectiveVersion,
+				designTheme,
+				createdAtIso: (/* @__PURE__ */ new Date()).toISOString(),
+				syncedToCloud: false
+			}, ...history].slice(0, 15);
+			setHistory(nextHistory);
+			saveLocalFeedback(nextHistory);
+			setLastSubmitAt(Date.now());
+			setStatusMsg({
+				type: "error",
+				text: `${toSafeErrorMessage()} Saved on device instead.`
+			});
+		} finally {
+			setSubmitting(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "ios-glass-card overflow-hidden divide-y oneui-divider",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			onSubmit: handleSubmit,
+			className: "p-4 flex flex-col gap-3.5",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-3 min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "icon-badge-surface w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0 border",
+							style: {
+								background: "linear-gradient(155deg, color-mix(in srgb, var(--accent-primary) 22%, rgba(255,255,255,0.08)) 0%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 100%)",
+								borderColor: "color-mix(in srgb, var(--accent-primary) 28%, transparent)"
+							},
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "material-symbols-rounded text-[21px]",
+								style: { color: "var(--accent-primary)" },
+								children: "rate_review"
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-[14px] font-bold oneui-text-primary leading-tight",
+								children: "Send Feedback"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-[11px] oneui-text-secondary mt-0.5",
+								children: "Share bugs, feature ideas, or UI polish suggestions"
+							})]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-mono text-[10px] oneui-text-secondary shrink-0 pt-1",
+						children: formatDisplayVersion(effectiveVersion, appBuild)
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex items-center gap-1.5 flex-wrap",
+					role: "group",
+					"aria-label": "Feedback category",
+					children: CATEGORIES.map((cat) => {
+						const active = category === cat.id;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"aria-pressed": active,
+							onClick: () => setCategory(cat.id),
+							className: `pebble-spring min-h-[34px] px-3 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 border transition-colors ${active ? "liquid-cta text-white border-transparent" : "oneui-subsurface oneui-text-secondary border-transparent hover:oneui-text-primary"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "material-symbols-rounded text-[15px]",
+								style: { fontVariationSettings: active ? "'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20" : "'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 20" },
+								"aria-hidden": "true",
+								children: cat.icon
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: cat.label })]
+						}, cat.id);
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-2 pt-0.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-[12px] font-semibold oneui-text-secondary",
+						children: "Overall Experience"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex items-center gap-1",
+						role: "group",
+						"aria-label": "Rating out of 5 stars",
+						children: [
+							1,
+							2,
+							3,
+							4,
+							5
+						].map((star) => {
+							const filled = star <= rating;
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.button, {
+								type: "button",
+								whileTap: reduceMotion ? void 0 : { scale: .86 },
+								onClick: () => setRating(star),
+								"aria-label": `Rate ${star} out of 5`,
+								"aria-pressed": rating === star,
+								className: "w-8 h-8 rounded-full flex items-center justify-center hover:bg-[var(--md-state-hover,rgba(255,255,255,0.08))]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "material-symbols-rounded text-[21px]",
+									style: {
+										color: filled ? "#F59E0B" : "var(--text-secondary)",
+										opacity: filled ? 1 : .45,
+										fontVariationSettings: filled ? "'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24" : "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24"
+									},
+									"aria-hidden": "true",
+									children: "star"
+								})
+							}, star);
+						})
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col gap-1.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						value: message,
+						onChange: (e) => setMessage(e.target.value.slice(0, DEFAULT_MAX_TEXT_LENGTH)),
+						maxLength: DEFAULT_MAX_TEXT_LENGTH,
+						rows: 3,
+						placeholder: "Tell us what works well or what we should improve...",
+						"aria-label": "Feedback message",
+						className: "w-full rounded-[16px] oneui-subsurface px-3.5 py-2.5 text-[13px] oneui-text-primary placeholder:opacity-55 resize-none focus:outline-2 focus:outline-[var(--accent-primary)]"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between text-[11px] oneui-text-secondary px-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: authUser && authUser.emailVerified ? "Synced privately to your Google Cloud account" : "Stored privately on this device" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "tabular-nums font-mono",
+							children: [
+								trimmedLen,
+								" / ",
+								DEFAULT_MAX_TEXT_LENGTH
+							]
+						})]
+					})]
+				}),
+				statusMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					role: "status",
+					className: "px-3.5 py-2.5 rounded-[14px] text-[12px] font-medium flex items-center gap-2 oneui-subsurface",
+					style: { color: statusMsg.type === "success" ? "#30D158" : "#F59E0B" },
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "material-symbols-rounded text-[17px]",
+						"aria-hidden": "true",
+						children: statusMsg.type === "success" ? "check_circle" : "info"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: statusMsg.text })]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex items-center justify-end gap-2",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "submit",
+						disabled: !canSubmit,
+						className: "pebble-spring liquid-cta min-h-[40px] px-5 rounded-full text-white text-[12px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "material-symbols-rounded text-[16px]",
+							"aria-hidden": "true",
+							children: submitting ? "progress_activity" : "send"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: submitting ? "Sending..." : cooldownActive ? `Wait ${cooldownRemaining}s` : "Submit Feedback" })]
+					})
+				})
+			]
+		}), history.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "px-4 py-3 flex flex-col gap-2.5",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: () => setShowHistory((s) => !s),
+				className: "w-full flex items-center justify-between text-[12px] font-semibold oneui-text-secondary hover:oneui-text-primary",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "inline-flex items-center gap-1.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "material-symbols-rounded text-[16px]",
+						"aria-hidden": "true",
+						children: "history"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+						"Recent Submissions (",
+						history.length,
+						")"
+					] })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "material-symbols-rounded text-[18px]",
+					"aria-hidden": "true",
+					children: showHistory ? "expand_less" : "expand_more"
+				})]
+			}), showHistory && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "flex flex-col gap-2 pt-1",
+				children: history.slice(0, 5).map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-3 rounded-[14px] oneui-subsurface flex flex-col gap-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-2 text-[11px]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "font-semibold oneui-text-primary",
+							children: [
+								CATEGORIES.find((c) => c.id === item.category)?.label ?? item.category,
+								" · ",
+								item.rating,
+								"/5 ★"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "font-mono text-[10px] oneui-text-secondary",
+							children: [
+								item.syncedToCloud ? "Cloud" : "Local",
+								" · v",
+								item.appVersion
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-[12px] oneui-text-secondary leading-snug break-words",
+						children: item.message
+					})]
+				}, item.id))
+			})]
+		})]
+	});
+}
 // src/screens/SettingsScreen.tsx
 var THEME_OPTIONS = [
 	{
@@ -75053,13 +75287,15 @@ function SectionTitle({ title }) {
 function IosRowIcon({ icon, color }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 		"aria-hidden": "true",
-		className: "w-[30px] h-[30px] rounded-[9px] flex items-center justify-center text-white shrink-0 border border-white/20",
+		className: "m3-flat-icon w-[32px] h-[32px] rounded-[10px] flex items-center justify-center text-white shrink-0 border border-white/20",
 		style: {
-			background: `linear-gradient(155deg, ${color} 0%, color-mix(in srgb, ${color} 78%, #000000 22%) 100%)`,
+			backgroundColor: color,
+			backgroundImage: `linear-gradient(155deg, ${color} 0%, color-mix(in srgb, ${color} 78%, #000000 22%) 100%)`,
 			boxShadow: "inset 0 1px 0 rgba(255,255,255,0.28)"
 		},
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "material-symbols-rounded text-[17px]",
+			className: "material-symbols-rounded text-[18px]",
+			style: { fontVariationSettings: "'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20" },
 			children: icon
 		})
 	});
@@ -75996,7 +76232,7 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "lg:col-span-6 flex flex-col gap-3",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SectionTitle, { title: "Theme Mode & Liquid Glass Intensity" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SectionTitle, { title: "Theme Mode & Surface Finish" }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 								className: "ios-glass-card divide-y oneui-divider overflow-hidden",
 								children: [
@@ -76904,6 +77140,14 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 							})
 						]
 					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SectionTitle, { title: "Feedback & Support" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FeedbackCard, {
+						authUser,
+						designTheme: settings.designTheme,
+						appVersion: currentVersion,
+						appBuild: currentBuild,
+						reduceMotion: settings.reduceMotion
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SectionTitle, { title: "About & In-App Updates" }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 						className: "ios-glass-card divide-y oneui-divider overflow-hidden relative",
@@ -76933,11 +77177,7 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 												children: "Aether Health"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 												className: "font-mono text-[11px] oneui-text-secondary",
-												children: [
-													"· v",
-													currentVersion,
-													currentBuild !== "web" ? ` (b${currentBuild})` : ""
-												]
+												children: ["· ", formatDisplayVersion(currentVersion, currentBuild)]
 											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "text-[11px] oneui-text-secondary mt-0.5",

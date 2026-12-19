@@ -1,12 +1,13 @@
 import { App } from '@capacitor/app';
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
+import { APP_VERSION, compareAppVersions, formatVersionTag } from '../../utils/appVersion';
 
 export const GITHUB_RELEASES_LATEST_URL =
   'https://api.github.com/repos/oceanrover/Health-trackx/releases/latest';
 export const UPDATE_CHECK_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
 const LAST_CHECK_STORAGE_KEY = 'aether_last_update_check_ms';
-const FALLBACK_APP_VERSION = '1.0.0';
+const FALLBACK_APP_VERSION = APP_VERSION;
 
 interface AppUpdaterNativePlugin {
   canRequestPackageInstalls(): Promise<{ allowed: boolean }>;
@@ -94,36 +95,8 @@ export interface GitHubLatestReleasePayload {
   assets?: GitHubReleaseAsset[];
 }
 
-function parseSemver(raw: string): { nums: number[]; hasPrerelease: boolean } {
-  const cleaned = raw.trim().replace(/^v/i, '');
-  const [corePart, prePart] = cleaned.split(/[-+]/, 2);
-  const nums = corePart
-    .split('.')
-    .map((seg) => {
-      const parsed = Number.parseInt(seg.replace(/[^0-9]/g, ''), 10);
-      return Number.isFinite(parsed) ? parsed : 0;
-    });
-  while (nums.length < 3) nums.push(0);
-  return {
-    nums,
-    hasPrerelease: Boolean(prePart && !cleaned.includes('+')),
-  };
-}
-
 export function compareSemver(a: string, b: string): number {
-  const pa = parseSemver(a);
-  const pb = parseSemver(b);
-  const len = Math.max(pa.nums.length, pb.nums.length);
-  for (let i = 0; i < len; i += 1) {
-    const va = pa.nums[i] ?? 0;
-    const vb = pb.nums[i] ?? 0;
-    if (va > vb) return 1;
-    if (va < vb) return -1;
-  }
-  if (pa.hasPrerelease !== pb.hasPrerelease) {
-    return pa.hasPrerelease ? -1 : 1;
-  }
-  return 0;
+  return compareAppVersions(a, b);
 }
 
 export function pickBestReleaseFromList(
@@ -171,7 +144,7 @@ export function evaluateReleasePayload(
       status: 'update_available',
       currentVersion,
       release: {
-        versionTag: rawTag.startsWith('v') || rawTag.startsWith('V') ? rawTag : `v${rawTag}`,
+        versionTag: formatVersionTag(rawTag),
         versionNumber: cleanVersion,
         notes: payload.body?.trim() || 'Performance improvements and bug fixes.',
         apkUrl: apkAsset?.browser_download_url ?? null,

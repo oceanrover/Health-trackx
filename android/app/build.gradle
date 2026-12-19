@@ -2,10 +2,10 @@ apply plugin: 'com.android.application'
 
 def resolvedVersionCode = project.hasProperty('versionCode')
     ? project.property('versionCode').toString().toInteger()
-    : (System.getenv('VERSION_CODE') ? System.getenv('VERSION_CODE').toInteger() : 1)
+    : (System.getenv('VERSION_CODE') ? System.getenv('VERSION_CODE').toInteger() : 202612001)
 def resolvedVersionName = project.hasProperty('versionName')
     ? project.property('versionName').toString()
-    : (System.getenv('VERSION_NAME') ?: "1.0.0")
+    : (System.getenv('VERSION_NAME') ?: "2026.12.1")
 def resolvedKeystorePath = project.hasProperty('keystoreFile')
     ? project.property('keystoreFile').toString()
     : (System.getenv('KEYSTORE_FILE') ?: 'release.keystore')

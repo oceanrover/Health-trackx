@@ -262,6 +262,21 @@
   box-shadow: none;
 }
 
+/* M3 Flat Tonal Icon Badges (no glossy specular highlight) */
+:root[data-design-theme="material_design"] .icon-badge-surface {
+  background-image: none !important;
+  background-color: var(--md-secondary-container) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* M3 Flat Solid Icon (drops inner glass highlight while keeping semantic fill) */
+:root[data-design-theme="material_design"] .m3-flat-icon {
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
 /* M3 Flat Filled Button (no iOS glossy gradient or top glint) */
 :root[data-design-theme="material_design"] .liquid-cta {
   background: var(--accent-primary);
@@ -874,16 +889,28 @@
   .material-symbols-rounded,
   .material-symbols-outlined {
     font-family: "Material Symbols Rounded";
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     width: 1em;
     height: 1em;
     line-height: 1 !important;
+    font-weight: normal;
+    font-style: normal;
+    font-variation-settings: 'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 24;
     box-sizing: content-box;
     overflow: hidden;
     white-space: nowrap;
     direction: ltr;
     vertical-align: middle;
     user-select: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .icon-badge-surface {
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms ease;
   }
 
   :root[data-reduce-motion="true"] {

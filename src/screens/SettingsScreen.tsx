@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { FeedbackCard } from '../components/FeedbackCard';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 import { useAppUpdater } from '../hooks/useAppUpdater';
 import { useHealth } from '../hooks/useHealth';
@@ -12,6 +13,7 @@ import type {
   GenderOption,
   ThemeMode,
 } from '../types/health';
+import { formatDisplayVersion } from '../utils/appVersion';
 import { calculateBmi, formatWater, formatWeight } from '../utils/healthMath';
 import {
   ACTION_COOLDOWN_MS,
@@ -73,13 +75,19 @@ function IosRowIcon({ icon, color }: { icon: string; color: string }) {
   return (
     <span
       aria-hidden="true"
-      className="w-[30px] h-[30px] rounded-[9px] flex items-center justify-center text-white shrink-0 border border-white/20"
+      className="m3-flat-icon w-[32px] h-[32px] rounded-[10px] flex items-center justify-center text-white shrink-0 border border-white/20"
       style={{
-        background: `linear-gradient(155deg, ${color} 0%, color-mix(in srgb, ${color} 78%, #000000 22%) 100%)`,
+        backgroundColor: color,
+        backgroundImage: `linear-gradient(155deg, ${color} 0%, color-mix(in srgb, ${color} 78%, #000000 22%) 100%)`,
         boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.28)',
       }}
     >
-      <span className="material-symbols-rounded text-[17px]">{icon}</span>
+      <span
+        className="material-symbols-rounded text-[18px]"
+        style={{ fontVariationSettings: "'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20" }}
+      >
+        {icon}
+      </span>
     </span>
   );
 }
@@ -1241,7 +1249,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* LEFT COLUMN: Theme Mode, Liquid Glass Intensity, Specular Finish & Corner/Density */}
             <div className="lg:col-span-6 flex flex-col gap-3">
-              <SectionTitle title="Theme Mode & Liquid Glass Intensity" />
+              <SectionTitle title="Theme Mode & Surface Finish" />
               <section className="ios-glass-card divide-y oneui-divider overflow-hidden">
                 {/* 4-Way Theme Mode */}
                 <div className="p-4 flex flex-col gap-2.5">
@@ -2166,6 +2174,15 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
               </div>
             </section>
 
+            <SectionTitle title="Feedback & Support" />
+            <FeedbackCard
+              authUser={authUser}
+              designTheme={settings.designTheme}
+              appVersion={currentVersion}
+              appBuild={currentBuild}
+              reduceMotion={settings.reduceMotion}
+            />
+
             <SectionTitle title="About & In-App Updates" />
             <section className="ios-glass-card divide-y oneui-divider overflow-hidden relative">
               <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
@@ -2189,8 +2206,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-[14px] font-bold oneui-text-primary">Aether Health</p>
                       <span className="font-mono text-[11px] oneui-text-secondary">
-                        · v{currentVersion}
-                        {currentBuild !== 'web' ? ` (b${currentBuild})` : ''}
+                        · {formatDisplayVersion(currentVersion, currentBuild)}
                       </span>
                     </div>
                     <p className="text-[11px] oneui-text-secondary mt-0.5">

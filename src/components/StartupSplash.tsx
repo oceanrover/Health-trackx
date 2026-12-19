@@ -64,96 +64,67 @@ export function StartupSplash({
       initial={{ opacity: 1 }}
       exit={{
         opacity: 0,
-        scale: prefersReduced ? 1 : 1.03,
+        scale: prefersReduced ? 1 : 1.025,
       }}
       transition={{
-        duration: prefersReduced ? 0.12 : 0.36,
+        duration: prefersReduced ? 0.1 : 0.24,
         ease: [0.22, 1, 0.36, 1],
       }}
+      onClick={() => onCompleteRef.current()}
       style={{ background: canvasBg }}
-      className="fixed inset-0 z-50 overflow-hidden flex flex-col items-center justify-center px-6 select-none"
+      className="fixed inset-0 z-50 overflow-hidden flex flex-col items-center justify-center px-6 select-none cursor-pointer"
       role="status"
       aria-label="Starting Aether Health"
     >
-      {/* Dynamic Liquid Mesh Orbs (multi-stop radial blooms without heavy blur-3xl pass) */}
+      {/* Subtle Ambient Orbs */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <motion.div
-          initial={prefersReduced ? false : { scale: 0.8, x: -30, y: -20, opacity: 0.4 }}
+          initial={prefersReduced ? false : { scale: 0.88, opacity: 0.38 }}
           animate={
             prefersReduced
-              ? { opacity: 0.55 }
-              : {
-                  scale: [0.84, 1.14, 0.94, 1.08],
-                  x: [-26, 34, -12, 18],
-                  y: [-18, 14, -24, 8],
-                  opacity: [0.42, 0.68, 0.54, 0.62],
-                }
+              ? { opacity: 0.5 }
+              : { scale: [0.88, 1.08], opacity: [0.38, 0.62] }
           }
-          transition={{ duration: prefersReduced ? 0.01 : 4.8, ease: 'easeInOut' }}
+          transition={{ duration: prefersReduced ? 0.01 : 1.05, ease: [0.22, 1, 0.36, 1] }}
           style={{
             background:
-              'radial-gradient(circle, color-mix(in srgb, var(--accent-primary) 42%, transparent) 0%, color-mix(in srgb, var(--accent-primary) 16%, transparent) 38%, transparent 72%)',
+              'radial-gradient(circle, color-mix(in srgb, var(--accent-primary) 40%, transparent) 0%, color-mix(in srgb, var(--accent-primary) 14%, transparent) 42%, transparent 72%)',
           }}
-          className="absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] rounded-full"
+          className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[480px] sm:h-[480px] rounded-full"
         />
 
         <motion.div
-          initial={prefersReduced ? false : { scale: 0.72, x: 36, y: 24, opacity: 0.3 }}
+          initial={prefersReduced ? false : { scale: 0.82, opacity: 0.28 }}
           animate={
             prefersReduced
-              ? { opacity: 0.45 }
-              : {
-                  scale: [0.76, 1.06, 1.16, 0.96],
-                  x: [34, -22, 22, -8],
-                  y: [24, -14, 18, -6],
-                  opacity: [0.32, 0.56, 0.64, 0.5],
-                }
+              ? { opacity: 0.4 }
+              : { scale: [0.82, 1.06], opacity: [0.28, 0.52] }
           }
-          transition={{ duration: prefersReduced ? 0.01 : 4.9, ease: 'easeInOut' }}
+          transition={{ duration: prefersReduced ? 0.01 : 1.05, ease: [0.22, 1, 0.36, 1] }}
           style={{
             background:
-              'radial-gradient(circle, color-mix(in srgb, var(--accent-secondary) 36%, transparent) 0%, color-mix(in srgb, var(--accent-secondary) 12%, transparent) 42%, transparent 74%)',
+              'radial-gradient(circle, color-mix(in srgb, var(--accent-secondary) 32%, transparent) 0%, transparent 70%)',
           }}
-          className="absolute left-[44%] top-[52%] -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] sm:w-[460px] sm:h-[460px] rounded-full"
-        />
-
-        <motion.div
-          initial={prefersReduced ? false : { scale: 0.68, opacity: 0.24 }}
-          animate={
-            prefersReduced
-              ? { opacity: 0.35 }
-              : {
-                  scale: [0.72, 1.1, 0.9, 1.04],
-                  x: [-22, 14, 28, -10],
-                  y: [18, -22, 10, -4],
-                  opacity: [0.24, 0.44, 0.36, 0.4],
-                }
-          }
-          transition={{ duration: prefersReduced ? 0.01 : 4.8, ease: 'easeInOut' }}
-          style={{
-            background:
-              'radial-gradient(circle, rgba(48, 209, 88, 0.26) 0%, rgba(48, 209, 88, 0.08) 42%, transparent 74%)',
-          }}
-          className="absolute left-[58%] top-[44%] -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[400px] sm:h-[400px] rounded-full"
+          className="absolute left-[48%] top-[52%] -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[400px] sm:h-[400px] rounded-full"
         />
       </div>
 
-      {/* Multi-Layer Liquid Glass Center Stage */}
+      {/* Crisp Center Stage */}
       <motion.div
-        initial={prefersReduced ? false : { scale: 0.9, opacity: 0 }}
+        initial={prefersReduced ? false : { scale: 0.92, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: prefersReduced ? 0.01 : 0.42, ease: [0.22, 1, 0.36, 1] }}
-        className="relative w-44 h-44 flex items-center justify-center mb-7"
+        transition={{ duration: prefersReduced ? 0.01 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="relative w-40 h-40 flex items-center justify-center mb-6"
       >
-        {/* Outer Soft Expanding Specular Ripple Ring */}
+        {/* Single Outer Ripple Ring */}
         {!prefersReduced && (
           <motion.div
-            initial={{ scale: 0.88, opacity: 0.5 }}
-            animate={{ scale: [0.88, 1.16, 1.05], opacity: [0.46, 0.14, 0.24] }}
-            transition={{ duration: 4.6, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ scale: 0.9, opacity: 0.45 }}
+            animate={{ scale: 1.14, opacity: 0 }}
+            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
             style={{
               border: `1px solid ${
-                isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.18)'
+                isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.2)'
               }`,
             }}
             className="absolute inset-0 rounded-full pointer-events-none"
@@ -161,32 +132,14 @@ export function StartupSplash({
           />
         )}
 
-        {/* Frosted Circular Liquid Glass Disc */}
-        <div className="relative w-40 h-40 rounded-full ios-glass-card ios-glass-hero overflow-hidden flex items-center justify-center">
-          {/* Continuous Specular Bezel Glint */}
-          {!prefersReduced && (
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 4.8, ease: 'linear', repeat: Infinity }}
-              style={{
-                background: isLight
-                  ? 'conic-gradient(from 0deg, rgba(255,255,255,0.92) 0deg, transparent 70deg, transparent 220deg, rgba(255,255,255,0.6) 300deg, rgba(255,255,255,0.92) 360deg)'
-                  : 'conic-gradient(from 0deg, rgba(255,255,255,0.28) 0deg, transparent 65deg, transparent 210deg, rgba(255,255,255,0.12) 295deg, rgba(255,255,255,0.28) 360deg)',
-                mask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))',
-                WebkitMask:
-                  'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))',
-              }}
-              className="pointer-events-none absolute inset-0 rounded-full"
-              aria-hidden="true"
-            />
-          )}
-
-          {/* Dual Optical Glass Shimmer Sweeps */}
+        {/* Frosted Circular Disc */}
+        <div className="relative w-36 h-36 rounded-full ios-glass-card ios-glass-hero overflow-hidden flex items-center justify-center">
+          {/* Quick Single Glass Shimmer Sweep */}
           {!prefersReduced && (
             <motion.div
               initial={{ x: '-140%', opacity: 0 }}
-              animate={{ x: ['-140%', '220%'], opacity: [0, 0.72, 0] }}
-              transition={{ duration: 1.45, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              animate={{ x: '220%', opacity: [0, 0.65, 0] }}
+              transition={{ duration: 0.72, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 background:
                   'linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.28) 50%, transparent 80%)',
@@ -195,23 +148,10 @@ export function StartupSplash({
               aria-hidden="true"
             />
           )}
-          {!prefersReduced && (
-            <motion.div
-              initial={{ x: '-140%', opacity: 0 }}
-              animate={{ x: ['-140%', '220%'], opacity: [0, 0.58, 0] }}
-              transition={{ duration: 1.4, delay: 3.1, ease: [0.22, 1, 0.36, 1] }}
-              style={{
-                background:
-                  'linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.22) 50%, transparent 80%)',
-              }}
-              className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12"
-              aria-hidden="true"
-            />
-          )}
 
-          {/* 3 Concentric Liquid Fitness Rings */}
+          {/* 3 Concentric Fitness Rings */}
           <svg
-            className="w-36 h-36 -rotate-90"
+            className="w-32 h-32 -rotate-90"
             viewBox="0 0 160 160"
             aria-hidden="true"
           >
@@ -246,8 +186,8 @@ export function StartupSplash({
               initial={{ strokeDashoffset: OUTER_C }}
               animate={{ strokeDashoffset: OUTER_C * 0.14 }}
               transition={{
-                duration: prefersReduced ? 0.01 : 4.0,
-                delay: prefersReduced ? 0 : 0.1,
+                duration: prefersReduced ? 0.01 : 0.85,
+                delay: prefersReduced ? 0 : 0.04,
                 ease: [0.22, 1, 0.36, 1],
               }}
             />
@@ -264,8 +204,8 @@ export function StartupSplash({
               initial={{ strokeDashoffset: MID_C }}
               animate={{ strokeDashoffset: MID_C * 0.22 }}
               transition={{
-                duration: prefersReduced ? 0.01 : 3.85,
-                delay: prefersReduced ? 0 : 0.35,
+                duration: prefersReduced ? 0.01 : 0.8,
+                delay: prefersReduced ? 0 : 0.1,
                 ease: [0.22, 1, 0.36, 1],
               }}
             />
@@ -282,34 +222,29 @@ export function StartupSplash({
               initial={{ strokeDashoffset: INNER_C }}
               animate={{ strokeDashoffset: INNER_C * 0.18 }}
               transition={{
-                duration: prefersReduced ? 0.01 : 3.7,
-                delay: prefersReduced ? 0 : 0.6,
+                duration: prefersReduced ? 0.01 : 0.75,
+                delay: prefersReduced ? 0 : 0.16,
                 ease: [0.22, 1, 0.36, 1],
               }}
             />
           </svg>
 
-          {/* Inner Rising Liquid Glass Droplet Core + ECG Pulse */}
+          {/* Inner Core + ECG Pulse */}
           <motion.div
-            initial={prefersReduced ? false : { scale: 0.84, opacity: 0 }}
-            animate={
-              prefersReduced
-                ? { scale: 1, opacity: 1 }
-                : { scale: [0.9, 1.02, 0.99, 1.03, 1], opacity: 1 }
-            }
+            initial={prefersReduced ? false : { scale: 0.88, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
             transition={{
-              duration: prefersReduced ? 0.01 : 4.2,
+              duration: prefersReduced ? 0.01 : 0.34,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="absolute w-20 h-20 rounded-full ios-glass-card overflow-hidden flex items-center justify-center"
+            className="absolute w-[72px] h-[72px] rounded-full ios-glass-card overflow-hidden flex items-center justify-center"
           >
-            {/* Dynamic Rising Water Wave Liquid */}
             <motion.div
-              initial={prefersReduced ? { height: '78%' } : { height: '18%' }}
+              initial={prefersReduced ? { height: '78%' } : { height: '24%' }}
               animate={{ height: '78%' }}
               transition={{
-                duration: prefersReduced ? 0.01 : 4.2,
-                delay: prefersReduced ? 0 : 0.15,
+                duration: prefersReduced ? 0.01 : 0.88,
+                delay: prefersReduced ? 0 : 0.06,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden"
@@ -333,29 +268,18 @@ export function StartupSplash({
               </svg>
             </motion.div>
 
-            {/* Specular Highlight Crescent */}
-            <div
-              className="pointer-events-none absolute top-1.5 inset-x-3 h-4 rounded-full"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 100%)',
-              }}
-              aria-hidden="true"
-            />
-
-            {/* Crisp Drawing ECG Pulse Path (theme-safe contrast) */}
-            <svg className="relative z-10 w-10 h-10" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <svg className="relative z-10 w-9 h-9" viewBox="0 0 44 44" fill="none" aria-hidden="true">
               <motion.path
                 d="M6 24H13.5L17.5 14L22 30L26.5 18L30.5 24H38"
                 stroke={isLight ? '#0F172A' : '#FFFFFF'}
                 strokeWidth="3.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                initial={{ pathLength: 0, opacity: 0.45 }}
+                initial={{ pathLength: 0, opacity: 0.5 }}
                 animate={{ pathLength: 1, opacity: 1 }}
                 transition={{
-                  duration: prefersReduced ? 0.01 : 1.75,
-                  delay: prefersReduced ? 0 : 0.3,
+                  duration: prefersReduced ? 0.01 : 0.65,
+                  delay: prefersReduced ? 0 : 0.12,
                   ease: [0.22, 1, 0.36, 1],
                 }}
               />
@@ -364,36 +288,32 @@ export function StartupSplash({
         </div>
       </motion.div>
 
-      {/* Brand Wordmark & Liquid Glass Progress Hairline */}
+      {/* Brand Wordmark & Brisk Launch Progress Bar */}
       <motion.div
-        initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+        initial={prefersReduced ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: prefersReduced ? 0.01 : 0.45, delay: prefersReduced ? 0 : 0.15, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: prefersReduced ? 0.01 : 0.28, delay: prefersReduced ? 0 : 0.06, ease: [0.22, 1, 0.36, 1] }}
         className="text-center flex flex-col items-center"
       >
         <h1
           style={{ color: titleColor }}
-          className="ios-display-title text-[30px] sm:text-[34px] leading-[1.12] font-extrabold"
+          className="ios-display-title text-[28px] sm:text-[32px] leading-[1.12] font-extrabold"
         >
           Aether Health
         </h1>
         <p
           style={{ color: subtitleColor }}
-          className="text-[13px] font-medium mt-1.5 tracking-[0.01em]"
+          className="text-[13px] font-medium mt-1 tracking-[0.01em]"
         >
           Real sensor wellness
         </p>
 
-        {/* Translucent Hairline Launch Progress Pill */}
         <div
-          className="mt-7 h-1.5 w-40 rounded-full overflow-hidden p-[1px]"
+          className="mt-6 h-1.5 w-36 rounded-full overflow-hidden p-[1px]"
           style={{
             backgroundColor: isLight
               ? 'rgba(15, 23, 42, 0.1)'
               : 'rgba(255, 255, 255, 0.1)',
-            boxShadow: isLight
-              ? 'inset 0 1px 1px rgba(15,23,42,0.08)'
-              : 'inset 0 1px 1px rgba(0,0,0,0.45)',
           }}
           aria-hidden="true"
         >
@@ -401,8 +321,8 @@ export function StartupSplash({
             initial={{ scaleX: prefersReduced ? 1 : 0 }}
             animate={{ scaleX: 1 }}
             transition={{
-              duration: prefersReduced ? 0.01 : 4.75,
-              delay: prefersReduced ? 0 : 0.12,
+              duration: prefersReduced ? 0.01 : 1.08,
+              delay: prefersReduced ? 0 : 0.04,
               ease: [0.22, 1, 0.36, 1],
             }}
             style={{

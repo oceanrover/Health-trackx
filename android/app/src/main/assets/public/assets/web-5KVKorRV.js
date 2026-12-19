@@ -1,4 +1,4 @@
-import { r as WebPlugin } from "./index-CyPNnFKM.js";
+import { r as WebPlugin } from "./index-Qt2cH7uA.js";
 // node_modules/@capacitor/device/dist/esm/web.js
 var DeviceWeb = class extends WebPlugin {
 	async getId() {

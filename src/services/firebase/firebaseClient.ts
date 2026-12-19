@@ -565,3 +565,38 @@ export async function fetchCloudSnapshot(user: User): Promise<{
     handleFirestoreError(error, OperationType.LIST, `${userPath} / ${logsPath}`);
   }
 }
+
+export type FeedbackCategory = 'bug' | 'feature' | 'ui_design' | 'performance' | 'other';
+
+export interface FeedbackSubmissionInput {
+  id: string;
+  category: FeedbackCategory;
+  rating: number;
+  message: string;
+  appVersion: string;
+  designTheme: 'liquid_glass' | 'material_design' | 'snow_animated';
+}
+
+export async function saveFeedbackToCloud(
+  input: FeedbackSubmissionInput
+): Promise<boolean> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || !currentUser.emailVerified) return false;
+  const safeId = input.id.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120);
+  const path = `users/${currentUser.uid}/feedback/${safeId}`;
+  try {
+    await setDoc(doc(db, 'users', currentUser.uid, 'feedback', safeId), {
+      uid: currentUser.uid,
+      category: input.category,
+      rating: Math.min(5, Math.max(1, Math.round(input.rating))),
+      message: input.message.trim().slice(0, 1000),
+      appVersion: input.appVersion.trim().slice(0, 40),
+      designTheme: input.designTheme,
+      createdAt: serverTimestamp(),
+    });
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+

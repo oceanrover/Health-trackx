@@ -134,6 +134,46 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "dateKey", "weightKg", "timestampMs", "createdAt"]
+    },
+    "FeedbackRecord": {
+      "title": "FeedbackRecord",
+      "description": "User-submitted product feedback, rating, and diagnostics metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["bug", "feature", "ui_design", "performance", "other"]
+        },
+        "rating": { "type": "number" },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "appVersion": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "designTheme": {
+          "type": "string",
+          "enum": ["liquid_glass", "material_design", "snow_animated"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "category",
+        "rating",
+        "message",
+        "appVersion",
+        "designTheme",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -148,6 +188,10 @@
     "/users/{userId}/weightEntries/{entryId}": {
       "schema": { "$ref": "#/entities/WeightRecord" },
       "description": "Owner-isolated body weight measurement log."
+    },
+    "/users/{userId}/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackRecord" },
+      "description": "Owner-isolated user feedback submissions synced to cloud."
     }
   }
 }

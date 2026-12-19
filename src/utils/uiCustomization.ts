@@ -283,8 +283,8 @@ export const DEFAULT_MOTION_EFFECTS: MotionEffectsConfig = {
   ripple: false,
 };
 
-export const SPLASH_DURATION_MS = 5000;
-export const SPLASH_REDUCED_DURATION_MS = 320;
+export const SPLASH_DURATION_MS = 1250;
+export const SPLASH_REDUCED_DURATION_MS = 220;
 
 export function getSplashDurationMs(reduceMotion = false): number {
   return reduceMotion ? SPLASH_REDUCED_DURATION_MS : SPLASH_DURATION_MS;

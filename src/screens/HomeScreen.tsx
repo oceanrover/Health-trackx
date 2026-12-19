@@ -21,18 +21,25 @@ function DuotoneBadge({
   color: string;
   size?: 'sm' | 'md';
 }) {
-  const box = size === 'sm' ? 'w-8 h-8 rounded-[11px]' : 'w-10 h-10 rounded-[13px]';
-  const glyph = size === 'sm' ? 'text-[17px]' : 'text-[20px]';
+  const box = size === 'sm' ? 'w-8 h-8 rounded-[10px]' : 'w-10 h-10 rounded-[14px]';
+  const glyph = size === 'sm' ? 'text-[18px]' : 'text-[21px]';
   return (
     <span
-      className={`${box} flex items-center justify-center shrink-0 border`}
+      className={`icon-badge-surface ${box} flex items-center justify-center shrink-0 border`}
       style={{
         background: `linear-gradient(155deg, color-mix(in srgb, ${color} 22%, rgba(255,255,255,0.08)) 0%, color-mix(in srgb, ${color} 10%, transparent) 100%)`,
         borderColor: `color-mix(in srgb, ${color} 28%, transparent)`,
         boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)',
       }}
     >
-      <span className={`material-symbols-rounded ${glyph}`} style={{ color }} aria-hidden="true">
+      <span
+        className={`material-symbols-rounded ${glyph}`}
+        style={{
+          color,
+          fontVariationSettings: "'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24",
+        }}
+        aria-hidden="true"
+      >
         {icon}
       </span>
     </span>
@@ -830,7 +837,7 @@ export const HomeScreen = React.memo(function HomeScreen() {
           className="pebble-spring w-full min-h-[46px] ios-glass-card ios-glass-interactive flex items-center justify-center gap-2 text-[13px] font-semibold oneui-text-secondary hover:oneui-text-primary"
         >
           <span className="material-symbols-rounded text-[18px]">tune</span>
-          <span>Customize Home Widgets &amp; Liquid Glass</span>
+          <span>Customize Home Widgets &amp; Theme</span>
         </button>
       </RevealOnScroll>
     </div>

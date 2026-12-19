@@ -259,14 +259,22 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                   className="pebble-spring active:scale-[0.97] rounded-[20px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-2 hover:bg-white/10 min-h-[132px] justify-center transition-transform"
                 >
                   <span
-                    className="w-12 h-12 rounded-full flex items-center justify-center shadow-sm"
+                    className="m3-flat-icon w-12 h-12 rounded-full flex items-center justify-center shadow-sm"
                     style={{
-                      background: `linear-gradient(145deg, ${w.color}, ${w.colorEnd})`,
+                      backgroundColor: w.color,
+                      backgroundImage: `linear-gradient(145deg, ${w.color}, ${w.colorEnd})`,
                       boxShadow: `inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 18px -6px color-mix(in srgb, ${w.color} 55%, transparent)`,
                       color: '#ffffff',
                     }}
                   >
-                    <span className="material-symbols-rounded text-[23px]">{w.icon}</span>
+                    <span
+                      className="material-symbols-rounded text-[24px]"
+                      style={{
+                        fontVariationSettings: "'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24",
+                      }}
+                    >
+                      {w.icon}
+                    </span>
                   </span>
                   <div>
                     <span className="text-[14px] font-bold oneui-text-primary block leading-tight">

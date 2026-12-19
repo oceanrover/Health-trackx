@@ -193,11 +193,11 @@ test('normalizeMotionEffects & reduceMotion control spring physics cleanly', () 
   assert.ok(lensSwitch.scaleY < 1);
 });
 
-test('getSplashDurationMs returns 5000ms for dynamic launch and shortened timing for reduceMotion', () => {
-  assert.equal(SPLASH_DURATION_MS, 5000);
-  assert.equal(SPLASH_REDUCED_DURATION_MS, 320);
-  assert.equal(getSplashDurationMs(false), 5000);
-  assert.equal(getSplashDurationMs(true), 320);
+test('getSplashDurationMs returns 1250ms for crisp launch and shortened timing for reduceMotion', () => {
+  assert.equal(SPLASH_DURATION_MS, 1250);
+  assert.equal(SPLASH_REDUCED_DURATION_MS, 220);
+  assert.equal(getSplashDurationMs(false), 1250);
+  assert.equal(getSplashDurationMs(true), 220);
 });
 
 test('resolveDesignTheme and computeGlassCssTokens handle Liquid Glass, Google Material Design, and Snow Animated', () => {
