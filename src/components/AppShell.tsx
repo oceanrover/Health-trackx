@@ -35,8 +35,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     authUser,
     cloudSyncing,
     sensorStatus,
+    effectiveTheme,
     enableMotionSensors,
   } = useHealth();
+  const isLight = effectiveTheme === 'light';
 
   const { sentinelRef, isScrolled } = useScrollSentinel();
 
@@ -68,8 +70,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <h2 className="ios-display-title text-[17px] font-bold oneui-text-primary leading-tight whitespace-nowrap">
                   Aether Health
                 </h2>
-                <p className="ios-micro-label oneui-text-secondary whitespace-nowrap">
-                  Apple Health+ Studio
+                <p className="text-[11px] font-medium oneui-text-secondary whitespace-nowrap mt-0.5">
+                  Personal Wellness
                 </p>
               </div>
             </div>
@@ -162,9 +164,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="w-full max-w-[460px] md:max-w-4xl lg:max-w-5xl mx-auto px-4 md:px-6">
             {/* Top Bar: Stable iOS Navigation Title + Status / Avatar Pill */}
-            <div className="flex items-center justify-between gap-3 h-[58px] pt-1">
+            <div className="flex items-center justify-between gap-3 h-[64px] py-1.5">
               <div className="min-w-0 flex flex-col justify-center">
-                <span className="ios-micro-label oneui-text-secondary leading-none mb-1 truncate whitespace-nowrap block">
+                <span className="ios-micro-label oneui-text-secondary leading-none mb-1.5 truncate whitespace-nowrap block">
                   {getGreeting()}, {profile.firstName}
                 </span>
                 <h1 className="ios-display-title font-extrabold oneui-text-primary leading-none truncate text-[24px] sm:text-[26px] md:text-[28px]">
@@ -185,7 +187,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     type="button"
                     onClick={() => void enableMotionSensors()}
                     className="pebble-spring min-h-[38px] px-3 sm:px-3.5 rounded-full ios-glass-card text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap"
-                    style={{ color: 'var(--accent-soft)' }}
+                    style={{ color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
                   >
                     <span className="material-symbols-rounded text-[15px]">sensors</span>
                     <span>Allow Steps</span>
@@ -247,7 +249,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         type="button"
                         onClick={() => selectDate(day.dateKey)}
                         aria-label={`${day.fullDateLabel}`}
-                        className={`pebble-spring relative min-h-[44px] py-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                        className={`pebble-spring relative min-h-[44px] w-full max-w-[52px] mx-auto py-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
                           selected
                             ? 'text-white'
                             : isToday

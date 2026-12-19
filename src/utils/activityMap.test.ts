@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   appendRoutePoint,
+  classifyMapsConsoleError,
   computeRouteBounds,
   formatCoordinateReadout,
   getMapColorScheme,
   getWorkoutAccentHex,
+  isConfiguredMapsApiKey,
   isLiveMapGpsWorkout,
   isValidCoordinate,
   shouldShowActivityRouteMap,
@@ -95,3 +97,21 @@ test('isLiveMapGpsWorkout and shouldShowActivityRouteMap restrict live map GPS t
     false
   );
 });
+
+test('isConfiguredMapsApiKey rejects empty and placeholder keys while accepting real key shapes', () => {
+  assert.equal(isConfiguredMapsApiKey(''), false);
+  assert.equal(isConfiguredMapsApiKey('   '), false);
+  assert.equal(isConfiguredMapsApiKey('MY_GOOGLE_MAPS_API_KEY'), false);
+  assert.equal(isConfiguredMapsApiKey('YOUR_API_KEY'), false);
+  assert.equal(isConfiguredMapsApiKey('AIzaSyTestExampleKey1234567890'), true);
+});
+
+test('classifyMapsConsoleError categorizes Google Maps JavaScript API errors cleanly', () => {
+  assert.equal(classifyMapsConsoleError('Google Maps JavaScript API error: OverQuotaMapError'), 'quota');
+  assert.equal(classifyMapsConsoleError('Google Maps JavaScript API error: RefererNotAllowedMapError'), 'referer');
+  assert.equal(classifyMapsConsoleError('Google Maps JavaScript API error: ApiNotActivatedMapError'), 'api_disabled');
+  assert.equal(classifyMapsConsoleError('Google Maps JavaScript API error: InvalidKeyMapError'), 'invalid_key');
+  assert.equal(classifyMapsConsoleError('Google Maps JavaScript API error: BillingNotEnabledMapError'), 'billing');
+  assert.equal(classifyMapsConsoleError('Unrelated console message'), null);
+});
+

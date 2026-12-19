@@ -98,12 +98,13 @@ Android requires every update APK to share the **exact same signing certificate*
      [Convert]::ToBase64String([IO.File]::ReadAllBytes("aether-release.keystore")) | Set-Content keystore.b64.txt
      ```
 
-3. **Add the 4 Secrets on GitHub:**
+3. **Add the Secrets on GitHub:**
    Go to your repository on GitHub → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, and add:
    - `KEYSTORE_BASE64`: Paste the entire contents of `keystore.b64.txt`
    - `KEYSTORE_PASSWORD`: The keystore password you entered in step 1
    - `KEY_ALIAS`: `aether` (or whatever alias you chose)
    - `KEY_PASSWORD`: The key password you entered in step 1
+   - `VITE_GOOGLE_MAPS_API_KEY` *(for Live Walk/Run Maps in APK)*: Your Google Maps JavaScript API key (if using HTTP referrer restrictions, include `https://localhost/*` for Capacitor Android WebView)
 
 ---
 

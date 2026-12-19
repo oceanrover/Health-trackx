@@ -127,7 +127,11 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
   const showRouteMap = shouldShowActivityRouteMap(liveWorkout, expandedWorkout);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <div
+      className={`grid grid-cols-1 lg:grid-cols-12 gap-4 ${
+        showRouteMap ? 'items-start' : 'lg:items-stretch items-start'
+      }`}
+    >
       <div className="lg:col-span-7 flex flex-col" style={{ gap: 'var(--bento-gap)' }}>
         {liveWorkout?.active ? (
           <motion.section
@@ -235,21 +239,15 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                   Measures distance, pace, and duration via device GPS
                 </p>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full oneui-subsurface shrink-0">
-                <span className="relative flex h-2 w-2">
-                  {gpsReady && !settings.reduceMotion && (
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#30D158] opacity-75" />
-                  )}
-                  <span
-                    className={`relative inline-flex rounded-full h-2 w-2 ${
-                      gpsReady ? 'bg-[#30D158]' : 'bg-[#FF9F0A]'
-                    }`}
-                  />
+              <span
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold shrink-0 whitespace-nowrap pt-0.5"
+                style={{ color: gpsReady ? '#30D158' : '#FF9F0A' }}
+              >
+                <span className="material-symbols-rounded text-[15px]" aria-hidden="true">
+                  {gpsReady ? 'gps_fixed' : 'gps_not_fixed'}
                 </span>
-                <span className="ios-micro-label oneui-text-primary">
-                  {gpsReady ? 'GPS Ready' : 'GPS Prompt'}
-                </span>
-              </div>
+                <span>{gpsReady ? 'GPS Ready' : 'GPS Prompt'}</span>
+              </span>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5">
@@ -274,7 +272,7 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                     <span className="text-[14px] font-bold oneui-text-primary block leading-tight">
                       {w.label}
                     </span>
-                    <span className="text-[10px] oneui-text-secondary leading-tight block mt-0.5">
+                    <span className="text-[11px] oneui-text-secondary leading-tight block mt-0.5">
                       {w.subtitle}
                     </span>
                   </div>
@@ -420,7 +418,10 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
       </div>
 
       {/* Workout History Column */}
-      <section className="lg:col-span-5 ios-glass-card" style={{ padding: 'var(--card-padding)' }}>
+      <section
+        className="lg:col-span-5 ios-glass-card flex flex-col"
+        style={{ padding: 'var(--card-padding)' }}
+      >
         <div className="flex items-center justify-between mb-3">
           <div>
             <h2 className="text-[17px] font-bold oneui-text-primary">Workout History</h2>
@@ -435,7 +436,7 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
         </div>
 
         {currentDay.workouts.length === 0 ? (
-          <div className="py-7 border-t oneui-divider text-center flex flex-col items-center">
+          <div className="py-7 border-t oneui-divider text-center flex flex-col items-center justify-center flex-1">
             {/* Custom Clean Apple Fitness-style Empty State SVG */}
             <svg
               viewBox="0 0 88 88"

@@ -1,6 +1,6 @@
 {
   "name": "Aether Health",
   "description": "Personal readiness, activity, health insights, and daily wellness goals tracker.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

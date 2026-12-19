@@ -141,3 +141,59 @@ export function shouldShowActivityRouteMap(
   }
   return false;
 }
+
+const PLACEHOLDER_API_KEYS = new Set([
+  'MY_GOOGLE_MAPS_API_KEY',
+  'YOUR_GOOGLE_MAPS_API_KEY',
+  'YOUR_API_KEY',
+  'GOOGLE_MAPS_API_KEY',
+  'REPLACE_ME',
+  'PLACEHOLDER',
+]);
+
+export function isConfiguredMapsApiKey(rawKey: string | null | undefined): boolean {
+  const trimmed = (rawKey ?? '').trim();
+  if (!trimmed) return false;
+  if (PLACEHOLDER_API_KEYS.has(trimmed.toUpperCase())) return false;
+  if (/^your[_-]|^my[_-]|^example[_-]/i.test(trimmed)) return false;
+  return trimmed.length >= 16;
+}
+
+export type MapsErrorCategory =
+  | 'quota'
+  | 'billing'
+  | 'referer'
+  | 'api_disabled'
+  | 'invalid_key'
+  | 'auth';
+
+export function classifyMapsConsoleError(message: string): MapsErrorCategory | null {
+  if (!message) return null;
+  if (
+    message.includes('OverQuotaMapError') ||
+    message.includes('QuotaExceededError')
+  ) {
+    return 'quota';
+  }
+  if (message.includes('BillingNotEnabledMapError')) {
+    return 'billing';
+  }
+  if (message.includes('RefererNotAllowedMapError')) {
+    return 'referer';
+  }
+  if (
+    message.includes('ApiNotActivatedMapError') ||
+    message.includes('ApiTargetBlockedMapError')
+  ) {
+    return 'api_disabled';
+  }
+  if (
+    message.includes('InvalidKeyMapError') ||
+    message.includes('ExpiredKeyMapError') ||
+    message.includes('MissingKeyMapError')
+  ) {
+    return 'invalid_key';
+  }
+  return null;
+}
+

@@ -19,10 +19,12 @@ import type {
 } from '../types/health';
 import {
   DEFAULT_MAP_CENTER,
+  type MapsErrorCategory,
   computeRouteBounds,
   formatCoordinateReadout,
   getMapColorScheme,
   getWorkoutAccentHex,
+  isConfiguredMapsApiKey,
   isLiveMapGpsWorkout,
   isValidCoordinate,
 } from '../utils/activityMap';
@@ -40,6 +42,8 @@ interface ActivityRouteMapProps {
 type MapSurfaceMode = 'roadmap' | 'terrain' | 'hybrid';
 
 const MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? '').trim();
+const HAS_VALID_MAPS_KEY = isConfiguredMapsApiKey(MAPS_API_KEY);
+const MAPS_LIBRARIES: ('maps' | 'marker' | 'geometry')[] = ['maps', 'marker', 'geometry'];
 
 const MAP_MODE_OPTIONS: { id: MapSurfaceMode; label: string }[] = [
   { id: 'roadmap', label: 'Map' },
@@ -103,6 +107,54 @@ function MapViewportController({
 interface InnerMapCanvasProps extends ActivityRouteMapProps {
   mapTypeId: MapSurfaceMode;
   onMapTypeChange: (mode: MapSurfaceMode) => void;
+  authFailure: { category: MapsErrorCategory; origin?: string } | null;
+  onRetryMap: () => void;
+}
+
+function getAuthFailureMessage(
+  authFailure: { category: MapsErrorCategory; origin?: string } | null
+): { title: string; detail: string } {
+  if (!authFailure) {
+    return {
+      title: 'Map temporarily unavailable',
+      detail:
+        'Check your Google Maps API key restrictions, enabled APIs, or billing/quota to resume interactive map rendering. Your GPS workout metrics still record locally.',
+    };
+  }
+  switch (authFailure.category) {
+    case 'referer':
+      return {
+        title: 'Origin not authorized for Maps key',
+        detail: authFailure.origin
+          ? `Authorize ${authFailure.origin}/* under HTTP referrer restrictions for your Google Maps API key, or retry after updating Cloud Console.`
+          : 'Add this app origin under HTTP referrer restrictions for your Google Maps API key.',
+      };
+    case 'api_disabled':
+      return {
+        title: 'Maps JavaScript API not enabled',
+        detail:
+          'Enable the Maps JavaScript API on your Google Cloud project for this API key. Local GPS workout metrics continue recording normally.',
+      };
+    case 'invalid_key':
+      return {
+        title: 'Invalid or expired Maps API key',
+        detail:
+          'Verify VITE_GOOGLE_MAPS_API_KEY in your build environment is valid and unrestricted for this build.',
+      };
+    case 'quota':
+    case 'billing':
+      return {
+        title: 'Google Maps billing or quota reached',
+        detail:
+          'Check Google Cloud billing status and Maps JavaScript API quota limits. Local GPS distance tracking continues normally.',
+      };
+    default:
+      return {
+        title: 'Google Maps authentication failed',
+        detail:
+          'Ensure Maps JavaScript API is enabled, billing is active, and this origin is permitted on your key.',
+      };
+  }
 }
 
 function ActivityMapCanvas({
@@ -114,6 +166,8 @@ function ActivityMapCanvas({
   gpsReady,
   mapTypeId,
   onMapTypeChange,
+  authFailure,
+  onRetryMap,
 }: InnerMapCanvasProps) {
   const apiStatus = useApiLoadingStatus();
   const [locatedPoint, setLocatedPoint] = useState<RouteCoordinate | null>(null);
@@ -219,7 +273,10 @@ function ActivityMapCanvas({
 
   const hasAuthOrLoadError =
     apiStatus === APILoadingStatus.FAILED ||
-    apiStatus === APILoadingStatus.AUTH_FAILURE;
+    apiStatus === APILoadingStatus.AUTH_FAILURE ||
+    authFailure !== null;
+
+  const failureCopy = hasAuthOrLoadError ? getAuthFailureMessage(authFailure) : null;
 
   const floatingPillClass = isLight
     ? 'bg-white/82 text-slate-900 border border-slate-900/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_24px_-12px_rgba(15,23,42,0.35)]'
@@ -280,24 +337,31 @@ function ActivityMapCanvas({
             : 'inset 0 1px 0 rgba(255,255,255,0.2)',
         }}
       >
-        {hasAuthOrLoadError ? (
+        {hasAuthOrLoadError && failureCopy ? (
           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center oneui-subsurface">
             <span className="material-symbols-rounded text-[30px] text-[#FF9F0A] mb-2">
               map
             </span>
             <p className="text-[14px] font-semibold oneui-text-primary">
-              Map temporarily unavailable
+              {failureCopy.title}
             </p>
-            <p className="text-[12px] oneui-text-secondary mt-1 max-w-xs">
-              Check your Maps API key restrictions or quota to resume interactive map rendering. Your GPS workout metrics still record locally.
+            <p className="text-[12px] oneui-text-secondary mt-1 max-w-xs leading-relaxed">
+              {failureCopy.detail}
             </p>
+            <button
+              type="button"
+              onClick={onRetryMap}
+              className="pebble-spring mt-3 min-h-[34px] px-4 rounded-full oneui-subsurface text-[12px] font-semibold oneui-text-primary border border-white/15"
+            >
+              Retry Map
+            </button>
           </div>
         ) : (
           <GoogleMap
             key={`gmap-${colorScheme}`}
             id="activity-route-map"
             mapId="DEMO_MAP_ID"
-            className="w-full h-full"
+            style={{ width: '100%', height: '100%', position: 'relative' }}
             colorScheme={colorScheme}
             mapTypeId={mapTypeId}
             defaultCenter={focusPoint ?? DEFAULT_MAP_CENTER}
@@ -497,8 +561,48 @@ function ActivityMapCanvas({
 export function ActivityRouteMap(props: ActivityRouteMapProps) {
   const [mapTypeId, setMapTypeId] = useState<MapSurfaceMode>('roadmap');
   const [providerError, setProviderError] = useState(false);
+  const [authFailure, setAuthFailure] = useState<{
+    category: MapsErrorCategory;
+    origin?: string;
+  } | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
 
-  if (!MAPS_API_KEY) {
+  const handleProviderError = useCallback(() => {
+    setProviderError(true);
+  }, []);
+
+  const handleRetryMap = useCallback(() => {
+    setProviderError(false);
+    setAuthFailure(null);
+    setRetryNonce((n) => n + 1);
+  }, []);
+
+  useEffect(() => {
+    const onAuthFailure = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ category?: MapsErrorCategory; origin?: string }>
+      ).detail;
+      setAuthFailure({
+        category: detail?.category ?? 'auth',
+        origin: detail?.origin,
+      });
+    };
+    const onQuotaExceeded = (event: Event) => {
+      const detail = (event as CustomEvent<{ category?: MapsErrorCategory }>).detail;
+      setAuthFailure({
+        category: detail?.category ?? 'quota',
+      });
+    };
+
+    window.addEventListener('gmp-auth-failure', onAuthFailure);
+    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    return () => {
+      window.removeEventListener('gmp-auth-failure', onAuthFailure);
+      window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    };
+  }, []);
+
+  if (!HAS_VALID_MAPS_KEY) {
     return (
       <section
         aria-label="Interactive activity route map"
@@ -516,7 +620,7 @@ export function ActivityRouteMap(props: ActivityRouteMapProps) {
               Google Maps Route View
             </p>
             <p className="text-[12px] oneui-text-secondary mt-0.5">
-              Set <code className="font-mono">VITE_GOOGLE_MAPS_API_KEY</code> to display your interactive Liquid Glass route map.
+              Set a valid <code className="font-mono">VITE_GOOGLE_MAPS_API_KEY</code> in your build environment to display your interactive Liquid Glass route map.
             </p>
           </div>
         </div>
@@ -542,7 +646,7 @@ export function ActivityRouteMap(props: ActivityRouteMapProps) {
           </div>
           <button
             type="button"
-            onClick={() => setProviderError(false)}
+            onClick={handleRetryMap}
             className="pebble-spring min-h-[36px] px-3.5 rounded-full oneui-subsurface text-[12px] font-semibold oneui-text-primary"
           >
             Retry
@@ -554,14 +658,18 @@ export function ActivityRouteMap(props: ActivityRouteMapProps) {
 
   return (
     <APIProvider
+      key={`gmp-provider-${retryNonce}`}
       apiKey={MAPS_API_KEY}
+      libraries={MAPS_LIBRARIES}
       language="en"
-      onError={() => setProviderError(true)}
+      onError={handleProviderError}
     >
       <ActivityMapCanvas
         {...props}
         mapTypeId={mapTypeId}
         onMapTypeChange={setMapTypeId}
+        authFailure={authFailure}
+        onRetryMap={handleRetryMap}
       />
     </APIProvider>
   );

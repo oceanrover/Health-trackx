@@ -167,8 +167,8 @@ export const HomeScreen = React.memo(function HomeScreen() {
                         : sensorStatus === 'denied'
                         ? 'Activity permission denied'
                         : sensorStatus === 'unavailable'
-                        ? 'Manual / Health Connect step tracking'
-                        : 'Enable sensor access to count steps'}
+                        ? 'Manual / Health Connect sync'
+                        : 'Allow sensors to count steps'}
                     </p>
                   </div>
                 </div>
@@ -280,25 +280,25 @@ export const HomeScreen = React.memo(function HomeScreen() {
                 </div>
               </div>
 
-              {/* Three Clean Glass Stat Pills Below */}
-              <div className="grid grid-cols-3 gap-2.5 mt-5">
-                <div className="oneui-subsurface px-3 py-2.5 flex flex-col gap-0.5">
-                  <span className="ios-micro-label oneui-text-secondary">Distance</span>
-                  <span className="text-[15px] font-bold oneui-text-primary tabular-nums whitespace-nowrap">
+              {/* Hairline-divided Stat Summary Strip (no nested box clutter) */}
+              <div className="grid grid-cols-3 divide-x oneui-divider border-t oneui-divider mt-5 pt-3.5">
+                <div className="pr-3 flex flex-col gap-0.5">
+                  <span className="text-[11px] font-medium oneui-text-secondary">Distance</span>
+                  <span className="text-[16px] font-bold oneui-text-primary tabular-nums whitespace-nowrap">
                     {formatDistance(stepsDistanceKm, settings.units.distance)}
                   </span>
                 </div>
 
-                <div className="oneui-subsurface px-3 py-2.5 flex flex-col gap-0.5">
-                  <span className="ios-micro-label oneui-text-secondary">Burned</span>
-                  <span className="text-[15px] font-bold text-[#FF375F] tabular-nums whitespace-nowrap">
+                <div className="px-3 flex flex-col gap-0.5">
+                  <span className="text-[11px] font-medium oneui-text-secondary">Burned</span>
+                  <span className="text-[16px] font-bold text-[#FF375F] tabular-nums whitespace-nowrap">
                     {stepsCaloriesKcal.toLocaleString()} kcal
                   </span>
                 </div>
 
-                <div className="oneui-subsurface px-3 py-2.5 flex flex-col gap-0.5">
-                  <span className="ios-micro-label oneui-text-secondary">Active</span>
-                  <span className="text-[15px] font-bold text-[#30D158] tabular-nums whitespace-nowrap">
+                <div className="pl-3 flex flex-col gap-0.5">
+                  <span className="text-[11px] font-medium oneui-text-secondary">Active</span>
+                  <span className="text-[16px] font-bold text-[#30D158] tabular-nums whitespace-nowrap">
                     {activeMinutesToday} min
                   </span>
                 </div>
@@ -673,7 +673,7 @@ export const HomeScreen = React.memo(function HomeScreen() {
                   Habit Overlap (30d)
                 </h2>
               </div>
-              <span className="ios-micro-label oneui-text-secondary shrink-0 whitespace-nowrap">
+              <span className="text-[11px] font-medium oneui-text-secondary shrink-0 whitespace-nowrap tabular-nums">
                 {intersections.sampleDays}d logged
               </span>
             </div>
@@ -759,7 +759,12 @@ export const HomeScreen = React.memo(function HomeScreen() {
                         ? day.stepsCount
                         : '0'}
                     </span>
-                    <div className="w-full max-w-[24px] h-16 rounded-full oneui-subsurface flex items-end overflow-hidden p-0.5">
+                    <div
+                      className="w-full max-w-[20px] h-16 rounded-full flex items-end overflow-hidden p-0.5"
+                      style={{
+                        backgroundColor: isLight ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.05)',
+                      }}
+                    >
                       <motion.div
                         initial={settings.reduceMotion ? false : { scaleY: 0 }}
                         animate={{ scaleY: 1 }}
@@ -772,13 +777,14 @@ export const HomeScreen = React.memo(function HomeScreen() {
                         }
                         className="w-full rounded-full"
                         style={{
-                          height: `${pct}%`,
+                          height: `${day.stepsCount > 0 ? Math.max(10, pct) : 6}%`,
                           transformOrigin: 'bottom center',
+                          opacity: day.stepsCount > 0 ? 1 : 0.45,
                           background: metGoal
                             ? 'linear-gradient(180deg, #30D158, #22C55E)'
                             : isSelected
                             ? 'linear-gradient(180deg, var(--accent-secondary), var(--accent-primary))'
-                            : 'color-mix(in srgb, var(--accent-primary) 34%, transparent)',
+                            : 'color-mix(in srgb, var(--accent-primary) 42%, transparent)',
                         }}
                       />
                     </div>

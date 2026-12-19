@@ -36,7 +36,7 @@
     0 22px 48px -20px rgba(2, 6, 23, 0.72),
     0 6px 18px -6px rgba(2, 6, 23, 0.42);
 
-  --glass-dock-bg: rgba(15, 22, 38, 0.85);
+  --glass-dock-bg: rgba(14, 21, 36, 0.91);
   --glass-sheet-bg: rgba(13, 19, 34, 0.92);
   --glass-sticky-bg: rgba(8, 13, 24, 0.92);
   --glass-segment-bg: rgba(255, 255, 255, 0.06);
@@ -84,7 +84,7 @@
 :root[data-theme="light"] {
   --bg-canvas: #EEF3FB;
   --glass-base-rgb: 255, 255, 255;
-  --glass-dock-bg: rgba(255, 255, 255, 0.9);
+  --glass-dock-bg: rgba(255, 255, 255, 0.94);
   --glass-sheet-bg: rgba(252, 253, 255, 0.95);
   --glass-sticky-bg: rgba(240, 245, 253, 0.94);
   --glass-segment-bg: rgba(15, 23, 42, 0.06);
@@ -631,17 +631,17 @@
 
   @keyframes snowMiniFall {
     0% {
-      transform: translate3d(0, -12px, 0);
+      transform: translate3d(0, -18px, 0);
       opacity: 0;
     }
-    15% {
-      opacity: 0.92;
+    20% {
+      opacity: 0.9;
     }
-    85% {
+    80% {
       opacity: 0.85;
     }
     100% {
-      transform: translate3d(8px, 120px, 0);
+      transform: translate3d(6px, 52px, 0);
       opacity: 0;
     }
   }

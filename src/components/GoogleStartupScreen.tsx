@@ -200,11 +200,11 @@ export function GoogleStartupScreen() {
               className="w-full min-w-0 overflow-hidden rounded-[20px] p-3.5 border flex flex-col gap-2.5"
               style={{
                 backgroundColor: localCancelled
-                  ? 'color-mix(in srgb, #F59E0B 10%, var(--bg-card))'
-                  : 'color-mix(in srgb, #EF4444 10%, var(--bg-card))',
+                  ? 'color-mix(in srgb, #F59E0B 12%, rgba(var(--glass-base-rgb), 0.72))'
+                  : 'color-mix(in srgb, #EF4444 12%, rgba(var(--glass-base-rgb), 0.72))',
                 borderColor: localCancelled
-                  ? 'color-mix(in srgb, #F59E0B 28%, transparent)'
-                  : 'color-mix(in srgb, #EF4444 28%, transparent)',
+                  ? 'color-mix(in srgb, #F59E0B 30%, transparent)'
+                  : 'color-mix(in srgb, #EF4444 30%, transparent)',
               }}
             >
               <div className="flex items-start gap-2.5 min-w-0">

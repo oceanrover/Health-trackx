@@ -801,23 +801,24 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
               {settings.designTheme === 'snow_animated' && (
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
                   {[
-                    { left: '8%', size: 4, dur: '3.4s', delay: '-0.4s' },
-                    { left: '21%', size: 3, dur: '4.1s', delay: '-1.8s' },
-                    { left: '36%', size: 5, dur: '3.8s', delay: '-0.9s' },
-                    { left: '52%', size: 3.5, dur: '4.4s', delay: '-2.2s' },
-                    { left: '68%', size: 4.5, dur: '3.2s', delay: '-1.3s' },
-                    { left: '83%', size: 3, dur: '3.9s', delay: '-2.7s' },
-                    { left: '92%', size: 4, dur: '4.2s', delay: '-0.7s' },
+                    { left: '8%', top: '24%', size: 4, dur: '3.4s', delay: '-0.4s' },
+                    { left: '21%', top: '48%', size: 3, dur: '4.1s', delay: '-1.8s' },
+                    { left: '36%', top: '30%', size: 5, dur: '3.8s', delay: '-0.9s' },
+                    { left: '52%', top: '60%', size: 3.5, dur: '4.4s', delay: '-2.2s' },
+                    { left: '68%', top: '28%', size: 4.5, dur: '3.2s', delay: '-1.3s' },
+                    { left: '83%', top: '52%', size: 3, dur: '3.9s', delay: '-2.7s' },
+                    { left: '92%', top: '36%', size: 4, dur: '4.2s', delay: '-0.7s' },
                   ].map((flake, idx) => (
                     <span
                       key={idx}
-                      className={`${settings.reduceMotion ? '' : 'snow-mini-flake'} absolute top-0 rounded-full`}
+                      className={`${settings.reduceMotion ? '' : 'snow-mini-flake'} absolute rounded-full`}
                       style={
                         {
                           left: flake.left,
+                          top: flake.top,
                           width: `${flake.size}px`,
                           height: `${flake.size}px`,
-                          top: settings.reduceMotion ? `${18 + idx * 12}%` : undefined,
+                          opacity: 0.78,
                           backgroundColor: isLight ? 'rgba(255,255,255,0.95)' : 'rgba(224,242,254,0.9)',
                           boxShadow: isLight
                             ? '0 0 6px rgba(96,165,250,0.45)'
@@ -982,7 +983,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                 {(
                   [
                     { id: 'focus', label: 'Focus', icon: 'center_focus_strong' },
-                    { id: 'motion', label: 'Motion', icon: 'animation' },
+                    { id: 'motion', label: 'Motion', icon: 'motion_photos_on' },
                     { id: 'glass', label: 'Glass', icon: 'blur_on' },
                   ] as const
                 ).map((item) => {
@@ -1093,20 +1094,21 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                         {isSnowOpt && (
                           <div className="pointer-events-none absolute inset-0 overflow-hidden">
                             {[
-                              { left: '16%', size: 3.5, dur: '2.9s', delay: '-0.4s' },
-                              { left: '42%', size: 4.5, dur: '3.4s', delay: '-1.5s' },
-                              { left: '68%', size: 3, dur: '2.7s', delay: '-0.9s' },
-                              { left: '84%', size: 4, dur: '3.1s', delay: '-2.1s' },
+                              { left: '22%', top: '34%', size: 3.5, dur: '2.9s', delay: '-0.4s' },
+                              { left: '46%', top: '52%', size: 4, dur: '3.4s', delay: '-1.5s' },
+                              { left: '68%', top: '28%', size: 3, dur: '2.7s', delay: '-0.9s' },
+                              { left: '84%', top: '48%', size: 3.5, dur: '3.1s', delay: '-2.1s' },
                             ].map((f, i) => (
                               <span
                                 key={i}
-                                className={`${settings.reduceMotion ? '' : 'snow-mini-flake'} absolute top-0 rounded-full`}
+                                className={`${settings.reduceMotion ? '' : 'snow-mini-flake'} absolute rounded-full`}
                                 style={
                                   {
                                     left: f.left,
+                                    top: f.top,
                                     width: `${f.size}px`,
                                     height: `${f.size}px`,
-                                    top: settings.reduceMotion ? `${24 + i * 16}%` : undefined,
+                                    opacity: 0.85,
                                     backgroundColor: '#FFFFFF',
                                     boxShadow: '0 0 6px rgba(186,230,253,0.8)',
                                     '--snow-dur': f.dur,
@@ -1211,7 +1213,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                 {/* 4-Way Theme Mode */}
                 <div className="p-4 flex flex-col gap-2.5">
                   <span className="text-[13px] font-semibold oneui-text-primary">Theme Mode</span>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-2 gap-2">
                     {THEME_OPTIONS.map((t) => {
                       const active = settings.theme === t.id;
                       return (

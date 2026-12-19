@@ -25,21 +25,21 @@ function MiniSparkline({
 
   if (variant === 'bars') {
     return (
-      <svg viewBox="0 0 84 28" className="w-[84px] h-[28px] shrink-0" aria-hidden="true">
+      <svg viewBox="0 0 64 24" className="w-[64px] h-[24px] shrink-0" aria-hidden="true">
         {safe.map((val, idx) => {
-          const barH = Math.max(4, Math.round((val / max) * 24));
-          const x = idx * 12 + 2;
-          const y = 26 - barH;
+          const barH = Math.max(3, Math.round((val / max) * 20));
+          const x = idx * 9 + 1;
+          const y = 22 - barH;
           return (
             <rect
               key={idx}
               x={x}
               y={y}
-              width="7"
+              width="6"
               height={barH}
-              rx="3.5"
+              rx="3"
               fill={color}
-              fillOpacity={val > 0 ? 0.85 : 0.22}
+              fillOpacity={val > 0 ? 0.85 : 0.2}
             />
           );
         })}
@@ -47,23 +47,42 @@ function MiniSparkline({
     );
   }
 
-  const stepX = safe.length > 1 ? 80 / (safe.length - 1) : 80;
+  const hasData = safe.some((v) => v > 0);
+  if (!hasData) {
+    return (
+      <svg viewBox="0 0 64 24" className="w-[64px] h-[24px] shrink-0" aria-hidden="true">
+        <line
+          x1="2"
+          y1="19"
+          x2="62"
+          y2="19"
+          stroke={color}
+          strokeOpacity={0.28}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray="4 4"
+        />
+      </svg>
+    );
+  }
+
+  const stepX = safe.length > 1 ? 60 / (safe.length - 1) : 60;
   const pts = safe.map((v, i) => {
     const x = 2 + i * stepX;
-    const y = 24 - Math.round((v / max) * 20);
+    const y = 20 - Math.round((v / max) * 16);
     return `${x},${y}`;
   });
   const linePath = `M ${pts.join(' L ')}`;
-  const areaPath = `${linePath} L ${2 + (safe.length - 1) * stepX},26 L 2,26 Z`;
+  const areaPath = `${linePath} L ${2 + (safe.length - 1) * stepX},22 L 2,22 Z`;
 
   return (
-    <svg viewBox="0 0 84 28" className="w-[84px] h-[28px] shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 64 24" className="w-[64px] h-[24px] shrink-0" aria-hidden="true">
       <path d={areaPath} fill={color} fillOpacity={0.16} />
       <path
         d={linePath}
         fill="none"
         stroke={color}
-        strokeWidth="2.2"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -110,10 +129,10 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
   const cards = [
     {
       id: 'steps' as const,
-      category: 'Steps & Cadence',
+      category: 'Steps',
       icon: 'footprint',
       color: isLight ? '#059669' : '#30D158',
-      value: `${currentDay.stepsCount.toLocaleString()} steps`,
+      value: currentDay.stepsCount.toLocaleString(),
       sub: bestStepsDay
         ? `Best ${bestStepsDay.stepsCount.toLocaleString()} · ${formatDistance(
             stepsDistanceKm,
@@ -125,7 +144,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
     },
     {
       id: 'sleep' as const,
-      category: 'Sleep & Consistency',
+      category: 'Sleep',
       icon: 'bedtime',
       color: isLight ? '#6D28D9' : '#A78BFA',
       value:
@@ -141,7 +160,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
     },
     {
       id: 'heart_body' as const,
-      category: 'Heart, SpO2 & Body',
+      category: 'Heart & Body',
       icon: 'favorite',
       color: isLight ? '#E11D48' : '#FF375F',
       value:
@@ -152,12 +171,12 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
         currentDay.heartRateBpm !== null
           ? `BMI ${bmi.value} · ${formatWeight(profile.weightKg, settings.units.weight)}`
           : `${formatWeight(profile.weightKg, settings.units.weight)} · Tap for vitals`,
-      series: hrSeries.some((v) => v > 0) ? hrSeries : [64, 66, 65, 68, 67, 65, 66],
+      series: hrSeries,
       chartVariant: 'line' as const,
     },
     {
       id: 'water' as const,
-      category: 'Hydration Log',
+      category: 'Hydration',
       icon: 'water_drop',
       color: isLight ? '#0284C7' : '#38BDF8',
       value: formatWater(currentDay.waterMl, settings.units.water),
@@ -167,7 +186,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
     },
     {
       id: 'nutrition' as const,
-      category: 'Nutrition & Protein',
+      category: 'Nutrition',
       icon: 'restaurant',
       color: isLight ? '#D97706' : '#FF9F0A',
       value: `${currentDay.calories.toLocaleString()} kcal`,
@@ -177,11 +196,11 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
     },
     {
       id: 'achievements' as const,
-      category: 'Badges & Streaks',
+      category: 'Badges',
       icon: 'emoji_events',
       color: isLight ? '#B45309' : '#FACC15',
-      value: `${unlockedBadges.length} / 6 unlocked`,
-      sub: `${streakDays}d active streak`,
+      value: `${unlockedBadges.length} / 6`,
+      sub: `Unlocked · ${streakDays}d streak`,
       series: orderedWeek.map((d) => (d.stepsCount >= 1000 ? 1 : 0)),
       chartVariant: 'bars' as const,
     },
@@ -203,10 +222,10 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
     },
     {
       id: 'customize_home' as const,
-      category: 'Glass & Appearance',
+      category: 'Appearance',
       icon: 'tune',
       color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)',
-      value: resolveColorPlate(settings.colorPlate, settings.accent).name,
+      value: resolveColorPlate(settings.colorPlate, settings.accent).name.replace(/^iOS\s+/, ''),
       sub:
         SURFACE_EFFECT_OPTIONS.find((s) => s.id === settings.surfaceEffect)?.label ??
         'Liquid Glass',
@@ -217,14 +236,14 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
 
   return (
     <div className="flex flex-col" style={{ gap: 'var(--bento-gap)' }}>
-      {/* iOS Health Summary Cards with Color-Coded Headers & Inline Sparklines */}
+      {/* iOS Health Summary Cards with Crisp Unclipped Headers, Values & Full-Width Subtitles */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" style={{ gap: 'var(--bento-gap)' }}>
         {cards.map((c, idx) => (
           <RevealOnScroll key={c.id} delayMs={settings.reduceMotion ? 0 : Math.min(idx * 25, 160)}>
             <button
               type="button"
               onClick={() => setActiveSheet(c.id)}
-              className="ios-glass-card ios-glass-interactive w-full h-full flex flex-col justify-between gap-3 text-left"
+              className="ios-glass-card ios-glass-interactive w-full h-full flex flex-col justify-between gap-2.5 text-left"
               style={{ padding: 'var(--card-padding)' }}
             >
               <div className="flex items-center justify-between gap-2 w-full">
@@ -237,7 +256,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
                     {c.icon}
                   </span>
                   <span
-                    className="ios-micro-label truncate"
+                    className="text-[12px] font-semibold truncate"
                     style={{ color: c.color }}
                   >
                     {c.category}
@@ -248,19 +267,18 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
                 </span>
               </div>
 
-              <div className="flex items-end justify-between gap-3 w-full">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[20px] font-bold oneui-text-primary tabular-nums truncate leading-tight">
+              <div className="flex flex-col gap-1 w-full min-w-0">
+                <div className="flex items-end justify-between gap-2 w-full">
+                  <p className="text-[20px] font-bold oneui-text-primary tabular-nums leading-tight min-w-0 truncate">
                     {c.value}
                   </p>
-                  <p className="text-[11px] oneui-text-secondary mt-1 truncate">
-                    {c.sub}
-                  </p>
+                  {c.series && (
+                    <MiniSparkline values={c.series} color={c.color} variant={c.chartVariant} />
+                  )}
                 </div>
-
-                {c.series && (
-                  <MiniSparkline values={c.series} color={c.color} variant={c.chartVariant} />
-                )}
+                <p className="text-[11px] oneui-text-secondary leading-snug truncate">
+                  {c.sub}
+                </p>
               </div>
             </button>
           </RevealOnScroll>
@@ -293,7 +311,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
                 <p className="text-[22px] font-bold text-[#30D158] tabular-nums mt-0.5">
                   {intersections.allThreeGoalsDays}d
                 </p>
-                <p className="text-[10px] oneui-text-secondary mt-0.5">
+                <p className="text-[11px] oneui-text-secondary mt-0.5">
                   Steps ∩ Water ∩ Sleep
                 </p>
               </div>
@@ -303,7 +321,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
                 <p className="text-[22px] font-bold text-[#A78BFA] tabular-nums mt-0.5">
                   {intersections.sleepAndStepsGoodDays}d
                 </p>
-                <p className="text-[10px] oneui-text-secondary mt-0.5">
+                <p className="text-[11px] oneui-text-secondary mt-0.5">
                   Sleep ∩ Step Goal
                 </p>
               </div>
@@ -313,7 +331,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
                 <p className="text-[22px] font-bold text-[#38BDF8] tabular-nums mt-0.5">
                   {intersections.hydrationAndActivityDays}d
                 </p>
-                <p className="text-[10px] oneui-text-secondary mt-0.5">
+                <p className="text-[11px] oneui-text-secondary mt-0.5">
                   Water ∩ Workout
                 </p>
               </div>
