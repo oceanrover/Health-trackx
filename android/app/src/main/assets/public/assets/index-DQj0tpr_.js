@@ -21695,46 +21695,46 @@ var motion = motion$1;
 // src/components/AmbientMeshCanvas.tsx
 var TAB_MESH_HUES = {
 	home: {
-		primary: "rgba(10, 132, 255, 0.24)",
-		secondary: "rgba(48, 209, 88, 0.16)",
-		tertiary: "rgba(90, 200, 250, 0.18)"
+		primary: "rgba(10, 132, 255, 0.1)",
+		secondary: "rgba(48, 209, 88, 0.07)",
+		tertiary: "rgba(90, 200, 250, 0.08)"
 	},
 	activity: {
-		primary: "rgba(48, 209, 88, 0.24)",
-		secondary: "rgba(10, 132, 255, 0.18)",
-		tertiary: "rgba(255, 159, 10, 0.14)"
+		primary: "rgba(48, 209, 88, 0.1)",
+		secondary: "rgba(10, 132, 255, 0.07)",
+		tertiary: "rgba(255, 159, 10, 0.06)"
 	},
 	insights: {
-		primary: "rgba(139, 92, 246, 0.24)",
-		secondary: "rgba(236, 72, 153, 0.16)",
-		tertiary: "rgba(56, 189, 248, 0.16)"
+		primary: "rgba(139, 92, 246, 0.1)",
+		secondary: "rgba(236, 72, 153, 0.07)",
+		tertiary: "rgba(56, 189, 248, 0.07)"
 	},
 	profile: {
-		primary: "rgba(56, 189, 248, 0.22)",
-		secondary: "rgba(99, 102, 241, 0.18)",
-		tertiary: "rgba(148, 163, 184, 0.14)"
+		primary: "rgba(56, 189, 248, 0.09)",
+		secondary: "rgba(99, 102, 241, 0.07)",
+		tertiary: "rgba(148, 163, 184, 0.06)"
 	}
 };
 var LIGHT_TAB_MESH_HUES = {
 	home: {
-		primary: "rgba(56, 189, 248, 0.22)",
-		secondary: "rgba(129, 140, 248, 0.16)",
-		tertiary: "rgba(52, 211, 153, 0.14)"
+		primary: "rgba(56, 189, 248, 0.1)",
+		secondary: "rgba(129, 140, 248, 0.07)",
+		tertiary: "rgba(52, 211, 153, 0.06)"
 	},
 	activity: {
-		primary: "rgba(52, 211, 153, 0.22)",
-		secondary: "rgba(56, 189, 248, 0.18)",
-		tertiary: "rgba(251, 191, 36, 0.14)"
+		primary: "rgba(52, 211, 153, 0.1)",
+		secondary: "rgba(56, 189, 248, 0.08)",
+		tertiary: "rgba(251, 191, 36, 0.06)"
 	},
 	insights: {
-		primary: "rgba(167, 139, 250, 0.22)",
-		secondary: "rgba(244, 114, 182, 0.16)",
-		tertiary: "rgba(96, 165, 250, 0.16)"
+		primary: "rgba(167, 139, 250, 0.1)",
+		secondary: "rgba(244, 114, 182, 0.07)",
+		tertiary: "rgba(96, 165, 250, 0.07)"
 	},
 	profile: {
-		primary: "rgba(96, 165, 250, 0.2)",
-		secondary: "rgba(192, 132, 252, 0.14)",
-		tertiary: "rgba(148, 163, 184, 0.16)"
+		primary: "rgba(96, 165, 250, 0.09)",
+		secondary: "rgba(192, 132, 252, 0.06)",
+		tertiary: "rgba(148, 163, 184, 0.07)"
 	}
 };
 var AmbientMeshCanvas = import_react.memo(({ activeTab, effectiveTheme, designTheme, enabled, reduceMotion }) => {
@@ -21750,27 +21750,27 @@ var AmbientMeshCanvas = import_react.memo(({ activeTab, effectiveTheme, designTh
 	const isSnow = designTheme === "snow_animated";
 	const palette = isLight ? LIGHT_TAB_MESH_HUES[activeTab] : TAB_MESH_HUES[activeTab];
 	const baseGradient = isMaterial ? "var(--md-surface)" : isSnow ? isLight ? "linear-gradient(180deg, #DCEBFF 0%, #EBF4FF 55%, #F5F9FF 100%)" : isOled ? "linear-gradient(180deg, #030914 0%, #05101F 100%)" : "linear-gradient(180deg, #061222 0%, #0B1D33 55%, #071426 100%)" : isLight ? "linear-gradient(180deg, #F4F8FF 0%, #E8EFFA 55%, #EFF4FC 100%)" : isOled ? "linear-gradient(180deg, #030408 0%, #010205 100%)" : timeTint === "morning" ? "linear-gradient(180deg, #0B1528 0%, #070D19 60%, #060A14 100%)" : "linear-gradient(180deg, #091121 0%, #060B16 60%, #050811 100%)";
-	const orbOpacity = isMaterial ? 0 : !enabled ? 0 : isOled ? .42 : isLight ? .9 : .85;
+	const orbOpacity = isMaterial ? 0 : !enabled ? 0 : isOled ? .24 : isLight ? .52 : .48;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		"aria-hidden": "true",
 		className: "pointer-events-none fixed inset-0 z-0 overflow-hidden",
 		style: { background: baseGradient },
 		children: isMaterial ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "pointer-events-none absolute inset-0",
-			style: { background: isLight ? "radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 5%, transparent) 0%, transparent 48%)" : "radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 7%, transparent) 0%, transparent 50%)" }
+			style: { background: isLight ? "radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 2.5%, transparent) 0%, transparent 46%)" : "radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 3.5%, transparent) 0%, transparent 48%)" }
 		}) : isSnow ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "pointer-events-none absolute -top-[18%] left-[10%] h-[55vw] max-h-[520px] w-[80vw] rounded-full",
-			style: { background: isLight ? "radial-gradient(circle, rgba(147, 197, 253, 0.34) 0%, rgba(186, 230, 253, 0.14) 46%, transparent 74%)" : "radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(125, 211, 252, 0.08) 46%, transparent 74%)" }
+			style: { background: isLight ? "radial-gradient(circle, rgba(147, 197, 253, 0.18) 0%, rgba(186, 230, 253, 0.07) 46%, transparent 74%)" : "radial-gradient(circle, rgba(56, 189, 248, 0.11) 0%, rgba(125, 211, 252, 0.04) 46%, transparent 74%)" }
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "pointer-events-none absolute bottom-[-18%] right-[-8%] h-[48vw] max-h-[440px] w-[62vw] rounded-full",
-			style: { background: isLight ? "radial-gradient(circle, rgba(191, 219, 254, 0.32) 0%, transparent 70%)" : "radial-gradient(circle, rgba(147, 197, 253, 0.16) 0%, transparent 72%)" }
+			style: { background: isLight ? "radial-gradient(circle, rgba(191, 219, 254, 0.16) 0%, transparent 70%)" : "radial-gradient(circle, rgba(147, 197, 253, 0.08) 0%, transparent 72%)" }
 		})] }) : enabled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: `${reduceMotion ? "" : "ambient-mesh-orb"} absolute -left-[18%] -top-[12%] h-[62vw] max-h-[540px] w-[62vw] max-w-[540px] rounded-full`,
 				style: {
 					opacity: orbOpacity,
 					willChange: reduceMotion ? void 0 : "transform",
-					background: `radial-gradient(circle at 42% 42%, ${palette.primary} 0%, color-mix(in srgb, var(--accent-primary) 16%, transparent) 38%, color-mix(in srgb, var(--accent-primary) 6%, transparent) 60%, transparent 76%)`
+					background: `radial-gradient(circle at 42% 42%, ${palette.primary} 0%, color-mix(in srgb, var(--accent-primary) 7%, transparent) 38%, color-mix(in srgb, var(--accent-primary) 2.5%, transparent) 60%, transparent 76%)`
 				}
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -21779,16 +21779,16 @@ var AmbientMeshCanvas = import_react.memo(({ activeTab, effectiveTheme, designTh
 					opacity: orbOpacity,
 					animationDelay: "-6s",
 					willChange: reduceMotion ? void 0 : "transform",
-					background: `radial-gradient(circle at 55% 45%, ${palette.secondary} 0%, color-mix(in srgb, var(--accent-secondary) 14%, transparent) 40%, color-mix(in srgb, var(--accent-secondary) 5%, transparent) 62%, transparent 78%)`
+					background: `radial-gradient(circle at 55% 45%, ${palette.secondary} 0%, color-mix(in srgb, var(--accent-secondary) 6%, transparent) 40%, color-mix(in srgb, var(--accent-secondary) 2%, transparent) 62%, transparent 78%)`
 				}
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: `${reduceMotion ? "" : "ambient-mesh-orb"} absolute bottom-[-16%] left-[18%] h-[48vw] max-h-[420px] w-[66vw] max-w-[620px] rounded-full`,
 				style: {
-					opacity: orbOpacity * .8,
+					opacity: orbOpacity * .72,
 					animationDelay: "-11s",
 					willChange: reduceMotion ? void 0 : "transform",
-					background: `radial-gradient(circle at 50% 50%, ${palette.tertiary} 0%, color-mix(in srgb, var(--accent-soft) 10%, transparent) 44%, transparent 74%)`
+					background: `radial-gradient(circle at 50% 50%, ${palette.tertiary} 0%, color-mix(in srgb, var(--accent-soft) 4.5%, transparent) 44%, transparent 74%)`
 				}
 			})
 		] }) : null
@@ -60321,7 +60321,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/preferences/dist/esm/index.js
-var Preferences = registerPlugin("Preferences", { web: () => __vitePreload(() => import("./web-LoLBmnLS.js").then((m) => new m.PreferencesWeb()), []) });
+var Preferences = registerPlugin("Preferences", { web: () => __vitePreload(() => import("./web-BkfZzMTX.js").then((m) => new m.PreferencesWeb()), []) });
 // src/services/storage/healthStorage.ts
 var PREFS_KEY = "aether_health_v4";
 var IDB_NAME = "aether_health_db";
@@ -60451,7 +60451,7 @@ async function clearAllPersistedHealth() {
 	]);
 }
 // node_modules/@capacitor/device/dist/esm/index.js
-var Device = registerPlugin("Device", { web: () => __vitePreload(() => import("./web-D8fgUZAa.js").then((m) => new m.DeviceWeb()), []) });
+var Device = registerPlugin("Device", { web: () => __vitePreload(() => import("./web-CvGakOO8.js").then((m) => new m.DeviceWeb()), []) });
 // node_modules/@capacitor/synapse/dist/synapse.mjs
 function s(t) {
 	t.CapacitorUtils.Synapse = new Proxy({}, { get(e, n) {
@@ -60486,7 +60486,7 @@ function f(t = !1) {
 	typeof window > "u" || (window.CapacitorUtils = window.CapacitorUtils || {}, window.Capacitor !== void 0 && !t ? s(window) : window.cordova !== void 0 && u(window));
 }
 // node_modules/@capacitor/geolocation/dist/esm/index.js
-var Geolocation = registerPlugin("Geolocation", { web: () => __vitePreload(() => import("./web-CguzL1Uv.js").then((m) => new m.GeolocationWeb()), []) });
+var Geolocation = registerPlugin("Geolocation", { web: () => __vitePreload(() => import("./web-FPk3AtkE.js").then((m) => new m.GeolocationWeb()), []) });
 f();
 // node_modules/@capacitor/haptics/dist/esm/definitions.js
 var ImpactStyle;
@@ -60532,7 +60532,7 @@ var NotificationType;
 	NotificationType["Error"] = "ERROR";
 })(NotificationType || (NotificationType = {}));
 // node_modules/@capacitor/haptics/dist/esm/index.js
-var Haptics = registerPlugin("Haptics", { web: () => __vitePreload(() => import("./web-BhdZu53F.js").then((m) => new m.HapticsWeb()), []) });
+var Haptics = registerPlugin("Haptics", { web: () => __vitePreload(() => import("./web-CfPlGFK0.js").then((m) => new m.HapticsWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -60548,7 +60548,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-CQ6opwK6.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-Ck7VS0aI.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // src/services/sensors/sensorBridge.ts
 var HardwareSensorsNative = registerPlugin("HardwareSensors");
 function parseHourlyMap(raw) {
@@ -61456,10 +61456,10 @@ var SPECULAR_PRESET_OPTIONS = [
 		description: "Quiet hairline frame with soft edge reflection",
 		defaultBlurPx: 22,
 		defaultOpacityPct: 68,
-		edgeTopLeftAlpha: .14,
-		edgeMidAlpha: .06,
-		edgeBottomRightAlpha: .03,
-		topRefractionAlpha: .14
+		edgeTopLeftAlpha: .08,
+		edgeMidAlpha: .035,
+		edgeBottomRightAlpha: .02,
+		topRefractionAlpha: .07
 	},
 	{
 		id: "liquid_glass",
@@ -61467,10 +61467,10 @@ var SPECULAR_PRESET_OPTIONS = [
 		description: "Balanced iOS 26 diagonal specular rim and top glint",
 		defaultBlurPx: 28,
 		defaultOpacityPct: 56,
-		edgeTopLeftAlpha: .24,
-		edgeMidAlpha: .11,
-		edgeBottomRightAlpha: .05,
-		topRefractionAlpha: .28
+		edgeTopLeftAlpha: .13,
+		edgeMidAlpha: .06,
+		edgeBottomRightAlpha: .03,
+		topRefractionAlpha: .12
 	},
 	{
 		id: "crystal",
@@ -61478,10 +61478,10 @@ var SPECULAR_PRESET_OPTIONS = [
 		description: "Luminous optical prism edge with brighter light refraction",
 		defaultBlurPx: 34,
 		defaultOpacityPct: 44,
-		edgeTopLeftAlpha: .36,
-		edgeMidAlpha: .17,
-		edgeBottomRightAlpha: .08,
-		topRefractionAlpha: .4
+		edgeTopLeftAlpha: .2,
+		edgeMidAlpha: .09,
+		edgeBottomRightAlpha: .045,
+		topRefractionAlpha: .19
 	}
 ];
 var MOTION_PRESET_OPTIONS = [
@@ -61731,10 +61731,10 @@ function computeGlassCssTokens(input) {
 	const surfaceStrongAlpha = Number(Math.min(.96, surfaceAlpha + .16).toFixed(3));
 	const subsurfaceAlpha = isLight ? Number(Math.max(.28, surfaceAlpha - .14).toFixed(3)) : Number(Math.max(.18, surfaceAlpha - .12).toFixed(3));
 	if (isLight) {
-		const tl = clampA(Math.max(.45, spec.edgeTopLeftAlpha * 2.1));
-		const mid = clampA(Math.max(.18, spec.edgeMidAlpha * 2.2));
-		const br = clampA(Math.max(.14, spec.edgeBottomRightAlpha * 2.4));
-		const topRef = clampA(Math.max(.55, spec.topRefractionAlpha * 1.9));
+		const tl = clampA(Math.max(.28, spec.edgeTopLeftAlpha * 1.9));
+		const mid = clampA(Math.max(.12, spec.edgeMidAlpha * 2));
+		const br = clampA(Math.max(.1, spec.edgeBottomRightAlpha * 2.2));
+		const topRef = clampA(Math.max(.32, spec.topRefractionAlpha * 1.7));
 		return {
 			blurPx: isSnow ? Math.max(20, blurBoost) : blurBoost,
 			surfaceAlpha: isSnow ? Number(Math.min(.84, surfaceAlpha + .04).toFixed(3)) : surfaceAlpha,
@@ -61744,14 +61744,14 @@ function computeGlassCssTokens(input) {
 			edgeMid: isSnow ? `rgba(100, 149, 214, ${Number((mid * .55).toFixed(3))})` : `rgba(15, 23, 42, ${Number((mid * .42).toFixed(3))})`,
 			edgeBottomRight: isSnow ? `rgba(71, 118, 184, ${Number((br * .85).toFixed(3))})` : `rgba(15, 23, 42, ${Number((br * .72).toFixed(3))})`,
 			topRefraction: `rgba(255, 255, 255, ${topRef})`,
-			ambientShadow: isSnow ? "0 18px 42px -18px rgba(30, 64, 125, 0.18), 0 4px 14px -4px rgba(56, 130, 214, 0.1)" : "0 18px 42px -18px rgba(15, 23, 42, 0.16), 0 4px 14px -4px rgba(15, 23, 42, 0.08)",
+			ambientShadow: isSnow ? "0 14px 34px -18px rgba(30, 64, 125, 0.14), 0 4px 12px -4px rgba(56, 130, 214, 0.06)" : "0 14px 34px -18px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06)",
 			dockBg: `rgba(255, 255, 255, ${Number(Math.min(.95, Math.max(.86, surfaceStrongAlpha + .08)).toFixed(3))})`
 		};
 	}
-	const tl = clampA(isSnow ? Math.max(.28, spec.edgeTopLeftAlpha + .06) : spec.edgeTopLeftAlpha);
-	const mid = clampA(isSnow ? spec.edgeMidAlpha + .04 : spec.edgeMidAlpha);
+	const tl = clampA(isSnow ? Math.max(.18, spec.edgeTopLeftAlpha + .04) : spec.edgeTopLeftAlpha);
+	const mid = clampA(isSnow ? spec.edgeMidAlpha + .025 : spec.edgeMidAlpha);
 	const br = clampA(spec.edgeBottomRightAlpha);
-	const topRef = clampA(isSnow ? Math.max(.32, spec.topRefractionAlpha + .06) : spec.topRefractionAlpha);
+	const topRef = clampA(isSnow ? Math.max(.18, spec.topRefractionAlpha + .04) : spec.topRefractionAlpha);
 	return {
 		blurPx: isSnow ? Math.max(20, blurBoost) : blurBoost,
 		surfaceAlpha: isSnow ? Number(Math.max(.34, surfaceAlpha - .04).toFixed(3)) : surfaceAlpha,
@@ -63903,14 +63903,16 @@ function useScrollSentinel() {
 	};
 }
 // src/components/BrandIcon.tsx
+/**
+* Minimalist Aether Health emblem:
+* deep matte slate surface, calm blue-to-mint open vitality ring,
+* and a crisp rounded pulse line centered inside.
+*/
 function BrandIcon({ size = 40, className = "", rounded = "squircle", title }) {
 	const uid = (0, import_react.useId)().replace(/:/g, "");
-	const bgGradId = `ah-min-bg-${uid}`;
-	const auraGradId = `ah-min-aura-${uid}`;
-	const rimGradId = `ah-min-rim-${uid}`;
-	const arcGradId = `ah-min-arc-${uid}`;
-	const dotGradId = `ah-min-dot-${uid}`;
-	const sheenGradId = `ah-min-sheen-${uid}`;
+	const bgGradId = `ah-bg-${uid}`;
+	const rimGradId = `ah-rim-${uid}`;
+	const ringGradId = `ah-ring-${uid}`;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 		width: size,
 		height: size,
@@ -63924,199 +63926,123 @@ function BrandIcon({ size = 40, className = "", rounded = "squircle", title }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
 					id: bgGradId,
-					x1: "16%",
+					x1: "12%",
 					y1: "0%",
-					x2: "84%",
+					x2: "88%",
 					y2: "100%",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "0%",
-							stopColor: "#162238"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "52%",
-							stopColor: "#0A101E"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "100%",
-							stopColor: "#050811"
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
-					id: auraGradId,
-					cx: "50%",
-					cy: "40%",
-					r: "58%",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "0%",
-							stopColor: "#38BDF8",
-							stopOpacity: "0.32"
+							stopColor: "#121C2E"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "55%",
-							stopColor: "#0A84FF",
-							stopOpacity: "0.1"
+							stopColor: "#0B1220"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "100%",
-							stopColor: "#0A84FF",
-							stopOpacity: "0"
+							stopColor: "#070B14"
 						})
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
 					id: rimGradId,
-					x1: "12%",
-					y1: "4%",
-					x2: "88%",
-					y2: "96%",
+					x1: "10%",
+					y1: "0%",
+					x2: "90%",
+					y2: "100%",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "0%",
 							stopColor: "#FFFFFF",
-							stopOpacity: "0.42"
+							stopOpacity: "0.18"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "45%",
-							stopColor: "#BAE6FD",
-							stopOpacity: "0.14"
+							offset: "50%",
+							stopColor: "#94A3B8",
+							stopOpacity: "0.06"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "100%",
 							stopColor: "#FFFFFF",
-							stopOpacity: "0.04"
+							stopOpacity: "0.02"
 						})
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-					id: arcGradId,
-					x1: "112",
-					y1: "384",
-					x2: "400",
-					y2: "160",
+					id: ringGradId,
+					x1: "120",
+					y1: "140",
+					x2: "392",
+					y2: "372",
 					gradientUnits: "userSpaceOnUse",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "0%",
-							stopColor: "#0A84FF"
+							stopColor: "#3B82F6"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "48%",
+							offset: "52%",
 							stopColor: "#38BDF8"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "100%",
-							stopColor: "#30D158"
+							stopColor: "#34D399"
 						})
 					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
-					id: dotGradId,
-					cx: "35%",
-					cy: "32%",
-					r: "72%",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "0%",
-							stopColor: "#F0FDF4"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "38%",
-							stopColor: "#6EE7B7"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "100%",
-							stopColor: "#30D158"
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-					id: sheenGradId,
-					x1: "50%",
-					y1: "0%",
-					x2: "50%",
-					y2: "100%",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "0%",
-						stopColor: "#FFFFFF",
-						stopOpacity: "0.22"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "100%",
-						stopColor: "#FFFFFF",
-						stopOpacity: "0"
-					})]
 				})
 			] }),
-			rounded === "circle" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-					cx: "256",
-					cy: "256",
-					r: "248",
-					fill: `url(#${bgGradId})`
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-					cx: "256",
-					cy: "256",
-					r: "248",
-					fill: `url(#${auraGradId})`
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-					cx: "256",
-					cy: "256",
-					r: "242",
-					stroke: `url(#${rimGradId})`,
-					strokeWidth: "10"
-				})
-			] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-					x: "8",
-					y: "8",
-					width: "496",
-					height: "496",
-					rx: "124",
-					fill: `url(#${bgGradId})`
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-					x: "8",
-					y: "8",
-					width: "496",
-					height: "496",
-					rx: "124",
-					fill: `url(#${auraGradId})`
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-					x: "38",
-					y: "24",
-					width: "436",
-					height: "196",
-					rx: "98",
-					fill: `url(#${sheenGradId})`,
-					opacity: "0.45"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-					x: "13",
-					y: "13",
-					width: "486",
-					height: "486",
-					rx: "119",
-					stroke: `url(#${rimGradId})`,
-					strokeWidth: "10"
-				})
-			] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M148 364L234 156C243 134 269 134 278 156L364 364",
-				stroke: `url(#${arcGradId})`,
-				strokeWidth: "52",
-				strokeLinecap: "round",
-				strokeLinejoin: "round"
+			rounded === "circle" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "256",
+				cy: "256",
+				r: "248",
+				fill: `url(#${bgGradId})`
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "256",
+				cy: "256",
+				r: "243",
+				stroke: `url(#${rimGradId})`,
+				strokeWidth: "8"
+			})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "8",
+				y: "8",
+				width: "496",
+				height: "496",
+				rx: "124",
+				fill: `url(#${bgGradId})`
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "12",
+				y: "12",
+				width: "488",
+				height: "488",
+				rx: "120",
+				stroke: `url(#${rimGradId})`,
+				strokeWidth: "8"
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "256",
+				cy: "256",
+				r: "138",
+				stroke: "#94A3B8",
+				strokeOpacity: "0.16",
+				strokeWidth: "30"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 				cx: "256",
-				cy: "306",
-				r: "34",
-				fill: `url(#${dotGradId})`
+				cy: "256",
+				r: "138",
+				stroke: `url(#${ringGradId})`,
+				strokeWidth: "30",
+				strokeLinecap: "round",
+				strokeDasharray: "630 868",
+				transform: "rotate(-135 256 256)"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M170 264H202L236 196L276 318L306 264H342",
+				stroke: "#F1F5F9",
+				strokeWidth: "26",
+				strokeLinecap: "round",
+				strokeLinejoin: "round"
 			})
 		]
 	});
@@ -64770,9 +64696,9 @@ var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "w-full h-full rounded-full",
 						style: {
-							background: "linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 82%, #ffffff 18%) 0%, var(--accent-primary) 100%)",
-							border: "1px solid rgba(255, 255, 255, 0.34)",
-							boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px -4px color-mix(in srgb, var(--accent-primary) 68%, transparent), 0 0 18px -2px color-mix(in srgb, var(--accent-secondary) 52%, transparent)"
+							background: "linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 90%, #ffffff 10%) 0%, var(--accent-primary) 100%)",
+							border: "1px solid rgba(255, 255, 255, 0.18)",
+							boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px -6px color-mix(in srgb, var(--accent-primary) 32%, transparent), 0 0 10px -6px color-mix(in srgb, var(--accent-secondary) 18%, transparent)"
 						}
 					})
 				}), NAV_ITEMS$1.map((item, idx) => {
@@ -68358,9 +68284,7 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 	const uid = (0, import_react.useId)().replace(/:/g, "");
 	const bgGradId = `splash-bg-${uid}`;
 	const rimGradId = `splash-rim-${uid}`;
-	const arcGradId = `splash-arc-${uid}`;
-	const dotGradId = `splash-dot-${uid}`;
-	const sheenGradId = `splash-sheen-${uid}`;
+	const ringGradId = `splash-ring-${uid}`;
 	const onCompleteRef = (0, import_react.useRef)(onComplete);
 	onCompleteRef.current = onComplete;
 	const prefersReduced = Boolean(reduceMotion) || typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -68425,7 +68349,7 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							1
 						]
 					},
-					style: { background: "radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(10, 132, 255, 0.14) 44%, transparent 72%)" },
+					style: { background: "radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, rgba(10, 132, 255, 0.06) 44%, transparent 72%)" },
 					className: "absolute left-1/2 top-[40%] -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[490px] sm:h-[490px] rounded-full"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
 					initial: prefersReduced ? false : {
@@ -68440,8 +68364,8 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 						],
 						opacity: [
 							.2,
-							.52,
-							.36
+							.42,
+							.28
 						]
 					},
 					transition: {
@@ -68454,7 +68378,7 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							1
 						]
 					},
-					style: { background: "radial-gradient(circle, rgba(48, 209, 88, 0.32) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 72%)" },
+					style: { background: "radial-gradient(circle, rgba(48, 209, 88, 0.16) 0%, rgba(56, 189, 248, 0.04) 48%, transparent 72%)" },
 					className: "absolute left-[54%] top-[54%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] sm:w-[380px] sm:h-[380px] rounded-full"
 				})]
 			}),
@@ -68559,7 +68483,7 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							1
 						]
 					},
-					style: { boxShadow: isLight ? "0 24px 48px -18px rgba(10, 132, 255, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.72)" : "0 28px 60px -16px rgba(10, 132, 255, 0.48), 0 0 38px rgba(56, 189, 248, 0.22)" },
+					style: { boxShadow: isLight ? "0 20px 42px -18px rgba(10, 132, 255, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.65)" : "0 24px 48px -18px rgba(10, 132, 255, 0.24), 0 0 18px rgba(56, 189, 248, 0.08)" },
 					className: "relative w-28 h-28 sm:w-32 sm:h-32 rounded-[32px] overflow-hidden",
 					children: [!prefersReduced && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
 						initial: {
@@ -68570,7 +68494,7 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							x: "230%",
 							opacity: [
 								0,
-								.72,
+								.34,
 								0
 							]
 						},
@@ -68584,7 +68508,7 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 								1
 							]
 						},
-						style: { background: "linear-gradient(108deg, transparent 22%, rgba(255,255,255,0.42) 50%, transparent 78%)" },
+						style: { background: "linear-gradient(108deg, transparent 24%, rgba(255,255,255,0.22) 50%, transparent 76%)" },
 						className: "pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 z-10",
 						"aria-hidden": "true"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
@@ -68596,106 +68520,70 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
 									id: bgGradId,
-									x1: "16%",
+									x1: "12%",
 									y1: "0%",
-									x2: "84%",
+									x2: "88%",
 									y2: "100%",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 											offset: "0%",
-											stopColor: "#162238"
+											stopColor: "#121C2E"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "52%",
-											stopColor: "#0A101E"
+											offset: "55%",
+											stopColor: "#0B1220"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 											offset: "100%",
-											stopColor: "#050811"
+											stopColor: "#070B14"
 										})
 									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
 									id: rimGradId,
-									x1: "12%",
-									y1: "4%",
-									x2: "88%",
-									y2: "96%",
+									x1: "10%",
+									y1: "0%",
+									x2: "90%",
+									y2: "100%",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 											offset: "0%",
 											stopColor: "#FFFFFF",
-											stopOpacity: "0.46"
+											stopOpacity: "0.18"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "45%",
-											stopColor: "#BAE6FD",
-											stopOpacity: "0.16"
+											offset: "50%",
+											stopColor: "#94A3B8",
+											stopOpacity: "0.06"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 											offset: "100%",
 											stopColor: "#FFFFFF",
-											stopOpacity: "0.05"
+											stopOpacity: "0.02"
 										})
 									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-									id: arcGradId,
-									x1: "112",
-									y1: "384",
-									x2: "400",
-									y2: "160",
+									id: ringGradId,
+									x1: "120",
+									y1: "140",
+									x2: "392",
+									y2: "372",
 									gradientUnits: "userSpaceOnUse",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 											offset: "0%",
-											stopColor: "#0A84FF"
+											stopColor: "#3B82F6"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "48%",
+											offset: "52%",
 											stopColor: "#38BDF8"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 											offset: "100%",
-											stopColor: "#30D158"
+											stopColor: "#34D399"
 										})
 									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
-									id: dotGradId,
-									cx: "35%",
-									cy: "32%",
-									r: "72%",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "0%",
-											stopColor: "#F0FDF4"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "38%",
-											stopColor: "#6EE7B7"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "100%",
-											stopColor: "#30D158"
-										})
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-									id: sheenGradId,
-									x1: "50%",
-									y1: "0%",
-									x2: "50%",
-									y2: "100%",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-										offset: "0%",
-										stopColor: "#FFFFFF",
-										stopOpacity: "0.22"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-										offset: "100%",
-										stopColor: "#FFFFFF",
-										stopOpacity: "0"
-									})]
 								})
 							] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
@@ -68706,40 +68594,41 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 								fill: `url(#${bgGradId})`
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-								x: "36",
-								y: "18",
-								width: "440",
-								height: "198",
-								rx: "98",
-								fill: `url(#${sheenGradId})`,
-								opacity: "0.48"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
 								x: "6",
 								y: "6",
 								width: "500",
 								height: "500",
 								rx: "124",
 								stroke: `url(#${rimGradId})`,
-								strokeWidth: "12"
+								strokeWidth: "10"
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.path, {
-								d: "M148 364L234 156C243 134 269 134 278 156L364 364",
-								stroke: `url(#${arcGradId})`,
-								strokeWidth: "52",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+								cx: "256",
+								cy: "256",
+								r: "138",
+								stroke: "#94A3B8",
+								strokeOpacity: "0.16",
+								strokeWidth: "30"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.circle, {
+								cx: "256",
+								cy: "256",
+								r: "138",
+								stroke: `url(#${ringGradId})`,
+								strokeWidth: "30",
 								strokeLinecap: "round",
-								strokeLinejoin: "round",
+								transform: "rotate(-135 256 256)",
 								initial: prefersReduced ? false : {
 									pathLength: 0,
 									opacity: .35
 								},
 								animate: {
-									pathLength: 1,
+									pathLength: .726,
 									opacity: 1
 								},
 								transition: {
-									duration: prefersReduced ? .01 : .62,
-									delay: prefersReduced ? 0 : .14,
+									duration: prefersReduced ? .01 : .65,
+									delay: prefersReduced ? 0 : .12,
 									ease: [
 										.22,
 										1,
@@ -68748,37 +68637,23 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 									]
 								}
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.circle, {
-								cx: "256",
-								cy: "306",
-								r: "34",
-								fill: `url(#${dotGradId})`,
-								style: { transformOrigin: "256px 306px" },
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.path, {
+								d: "M170 264H202L236 196L276 318L306 264H342",
+								stroke: "#F1F5F9",
+								strokeWidth: "26",
+								strokeLinecap: "round",
+								strokeLinejoin: "round",
 								initial: prefersReduced ? false : {
-									scale: 0,
+									pathLength: 0,
 									opacity: 0
 								},
-								animate: prefersReduced ? {
-									scale: 1,
-									opacity: 1
-								} : {
-									scale: [
-										0,
-										1.32,
-										.9,
-										1
-									],
+								animate: {
+									pathLength: 1,
 									opacity: 1
 								},
 								transition: {
-									duration: prefersReduced ? .01 : .5,
-									delay: prefersReduced ? 0 : .34,
-									times: [
-										0,
-										.52,
-										.78,
-										1
-									],
+									duration: prefersReduced ? .01 : .56,
+									delay: prefersReduced ? 0 : .28,
 									ease: [
 										.22,
 										1,
@@ -68881,7 +68756,7 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							style: {
 								transformOrigin: "left center",
 								background: "linear-gradient(90deg, #0A84FF 0%, #38BDF8 55%, #30D158 100%)",
-								boxShadow: "0 0 12px rgba(56, 189, 248, 0.55)"
+								boxShadow: "0 0 6px rgba(56, 189, 248, 0.2)"
 							},
 							className: "h-full w-full rounded-full"
 						})
@@ -68959,7 +68834,7 @@ function UndoToast() {
 	});
 }
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-5ZGACHnq.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-BDRHBpq4.js").then((m) => new m.AppWeb()), []) });
 // src/utils/appVersion.ts
 var APP_VERSION = "2026.12.2";
 var APP_RELEASE_CHANNEL = "Stable";
@@ -73801,14 +73676,14 @@ var ActivityScreen = import_react.memo(function ActivityScreen() {
 							className: `pebble-spring h-full rounded-[22px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-2.5 min-h-[140px] justify-center group border transition-colors ${isLight ? "hover:bg-white/80" : "hover:bg-white/[0.09]"}`,
 							style: settings.designTheme === "material_design" ? void 0 : {
 								borderColor: `color-mix(in srgb, ${w.color} 24%, transparent)`,
-								backgroundImage: `radial-gradient(120px circle at 50% 18%, color-mix(in srgb, ${w.color} ${isLight ? "10%" : "15%"}, transparent) 0%, transparent 72%)`
+								backgroundImage: `radial-gradient(120px circle at 50% 18%, color-mix(in srgb, ${w.color} ${isLight ? "4%" : "6%"}, transparent) 0%, transparent 70%)`
 							},
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "m3-flat-icon icon-badge-surface w-12 h-12 rounded-full flex items-center justify-center shadow-sm",
 								style: {
 									backgroundColor: w.color,
 									backgroundImage: `linear-gradient(145deg, ${w.color}, ${w.colorEnd})`,
-									boxShadow: `inset 0 1px 0 rgba(255,255,255,0.42), 0 10px 22px -6px color-mix(in srgb, ${w.color} 62%, transparent), 0 0 18px -6px color-mix(in srgb, ${w.colorEnd} 45%, transparent)`,
+									boxShadow: `inset 0 1px 0 rgba(255,255,255,0.22), 0 6px 14px -8px color-mix(in srgb, ${w.color} 34%, transparent)`,
 									color: "#ffffff"
 								},
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -74331,7 +74206,7 @@ function DuotoneBadge({ icon, color, size = "md" }) {
 		style: {
 			background: `linear-gradient(155deg, color-mix(in srgb, ${color} 24%, rgba(255,255,255,0.1)) 0%, color-mix(in srgb, ${color} 10%, transparent) 100%)`,
 			borderColor: `color-mix(in srgb, ${color} 32%, transparent)`,
-			boxShadow: `inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 16px -8px color-mix(in srgb, ${color} 55%, transparent)`
+			boxShadow: `inset 0 1px 0 rgba(255,255,255,0.14), 0 4px 12px -8px color-mix(in srgb, ${color} 28%, transparent)`
 		},
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 			className: `material-symbols-rounded ${glyph}`,
@@ -75073,7 +74948,7 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 											height: `${day.stepsCount > 0 ? Math.max(10, pct) : 6}%`,
 											transformOrigin: "bottom center",
 											opacity: day.stepsCount > 0 ? 1 : .45,
-											boxShadow: isSelected && day.stepsCount > 0 ? "0 0 12px -1px color-mix(in srgb, var(--accent-secondary) 70%, transparent)" : metGoal ? "0 0 12px -1px rgba(48, 209, 88, 0.55)" : "none",
+											boxShadow: isSelected && day.stepsCount > 0 ? "0 0 8px -2px color-mix(in srgb, var(--accent-secondary) 36%, transparent)" : metGoal ? "0 0 8px -2px rgba(48, 209, 88, 0.28)" : "none",
 											background: metGoal ? "linear-gradient(180deg, #30D158, #22C55E)" : isSelected ? "linear-gradient(180deg, var(--accent-secondary), var(--accent-primary))" : "color-mix(in srgb, var(--accent-primary) 42%, transparent)"
 										}
 									})
@@ -75470,7 +75345,7 @@ var InsightsScreen = import_react.memo(function InsightsScreen() {
 							style: {
 								background: "linear-gradient(155deg, color-mix(in srgb, var(--accent-primary) 24%, rgba(255,255,255,0.1)) 0%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 100%)",
 								borderColor: "color-mix(in srgb, var(--accent-primary) 32%, transparent)",
-								boxShadow: "inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 16px -8px color-mix(in srgb, var(--accent-primary) 55%, transparent)",
+								boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14), 0 4px 12px -8px color-mix(in srgb, var(--accent-primary) 28%, transparent)",
 								color: isLight ? "var(--accent-primary)" : "var(--accent-soft)"
 							},
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -76494,16 +76369,16 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 								"aria-hidden": "true",
 								className: `pointer-events-none absolute -left-8 -top-10 w-44 h-44 rounded-full ${settings.ambientGlow && !settings.reduceMotion ? "studio-orb-float" : ""}`,
 								style: {
-									opacity: settings.ambientGlow ? isLight ? .42 : .56 : 0,
-									background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, color-mix(in srgb, ${activeAccent.tokens.primary} 28%, transparent) 44%, transparent 72%)`
+									opacity: settings.ambientGlow ? isLight ? .24 : .3 : 0,
+									background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, color-mix(in srgb, ${activeAccent.tokens.primary} 14%, transparent) 44%, transparent 72%)`
 								}
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								"aria-hidden": "true",
 								className: `pointer-events-none absolute -right-8 -bottom-10 w-44 h-44 rounded-full ${settings.ambientGlow && !settings.reduceMotion ? "studio-orb-float" : ""}`,
 								style: {
-									opacity: settings.ambientGlow ? isLight ? .36 : .48 : 0,
+									opacity: settings.ambientGlow ? isLight ? .2 : .25 : 0,
 									animationDelay: "-3.6s",
-									background: `radial-gradient(circle, ${activeAccent.tokens.secondary} 0%, color-mix(in srgb, ${activeAccent.tokens.secondary} 26%, transparent) 44%, transparent 72%)`
+									background: `radial-gradient(circle, ${activeAccent.tokens.secondary} 0%, color-mix(in srgb, ${activeAccent.tokens.secondary} 12%, transparent) 44%, transparent 72%)`
 								}
 							})] }),
 							settings.designTheme === "snow_animated" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -76568,7 +76443,7 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 										height: `${flake.size}px`,
 										opacity: .78,
 										backgroundColor: isLight ? "rgba(255,255,255,0.95)" : "rgba(224,242,254,0.9)",
-										boxShadow: isLight ? "0 0 6px rgba(96,165,250,0.45)" : "0 0 8px rgba(186,230,253,0.65)",
+										boxShadow: isLight ? "0 0 4px rgba(96,165,250,0.28)" : "0 0 5px rgba(186,230,253,0.38)",
 										"--snow-dur": flake.dur,
 										"--snow-delay": flake.delay
 									}
@@ -76592,12 +76467,12 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 										"data-testid": "material-studio-motion",
 										"aria-hidden": "true",
 										className: "md-studio-wave pointer-events-none absolute -left-8 -top-8 w-44 h-44 rounded-full",
-										style: { background: `radial-gradient(circle, color-mix(in srgb, ${activeAccent.tokens.primary} 32%, transparent) 0%, transparent 72%)` }
+										style: { background: `radial-gradient(circle, color-mix(in srgb, ${activeAccent.tokens.primary} 16%, transparent) 0%, transparent 72%)` }
 									}, `md-wave-${previewPulseKey}`),
 									!settings.reduceMotion && settings.designTheme !== "material_design" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										"aria-hidden": "true",
 										className: "studio-shimmer-sweep pointer-events-none absolute inset-y-0 left-0 w-24",
-										style: { background: "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.22) 50%, transparent 100%)" }
+										style: { background: "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.11) 50%, transparent 100%)" }
 									}, `shimmer-${previewPulseKey}`),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center gap-3 min-w-0 relative z-10",
@@ -76821,7 +76696,7 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 													height: `${f.size}px`,
 													opacity: .85,
 													backgroundColor: "#FFFFFF",
-													boxShadow: "0 0 6px rgba(186,230,253,0.8)",
+													boxShadow: "0 0 4px rgba(186,230,253,0.4)",
 													"--snow-dur": f.dur,
 													"--snow-delay": f.delay
 												}
@@ -76831,7 +76706,7 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 											className: "absolute -right-3 -top-3 w-14 h-14 rounded-full",
 											style: {
 												background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, transparent 72%)`,
-												opacity: .6
+												opacity: .28
 											}
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {

@@ -29,7 +29,7 @@ function DuotoneBadge({
       style={{
         background: `linear-gradient(155deg, color-mix(in srgb, ${color} 24%, rgba(255,255,255,0.1)) 0%, color-mix(in srgb, ${color} 10%, transparent) 100%)`,
         borderColor: `color-mix(in srgb, ${color} 32%, transparent)`,
-        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 16px -8px color-mix(in srgb, ${color} 55%, transparent)`,
+        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.14), 0 4px 12px -8px color-mix(in srgb, ${color} 28%, transparent)`,
       }}
     >
       <span
@@ -827,9 +827,9 @@ export const HomeScreen = React.memo(function HomeScreen() {
                           opacity: day.stepsCount > 0 ? 1 : 0.45,
                           boxShadow:
                             isSelected && day.stepsCount > 0
-                              ? '0 0 12px -1px color-mix(in srgb, var(--accent-secondary) 70%, transparent)'
+                              ? '0 0 8px -2px color-mix(in srgb, var(--accent-secondary) 36%, transparent)'
                               : metGoal
-                              ? '0 0 12px -1px rgba(48, 209, 88, 0.55)'
+                              ? '0 0 8px -2px rgba(48, 209, 88, 0.28)'
                               : 'none',
                           background: metGoal
                             ? 'linear-gradient(180deg, #30D158, #22C55E)'

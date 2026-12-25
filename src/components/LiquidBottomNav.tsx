@@ -590,10 +590,10 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
               className="w-full h-full rounded-full"
               style={{
                 background:
-                  'linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 82%, #ffffff 18%) 0%, var(--accent-primary) 100%)',
-                border: '1px solid rgba(255, 255, 255, 0.34)',
+                  'linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 90%, #ffffff 10%) 0%, var(--accent-primary) 100%)',
+                border: '1px solid rgba(255, 255, 255, 0.18)',
                 boxShadow:
-                  'inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px -4px color-mix(in srgb, var(--accent-primary) 68%, transparent), 0 0 18px -2px color-mix(in srgb, var(--accent-secondary) 52%, transparent)',
+                  'inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px -6px color-mix(in srgb, var(--accent-primary) 32%, transparent), 0 0 10px -6px color-mix(in srgb, var(--accent-secondary) 18%, transparent)',
               }}
             />
           </motion.div>

@@ -11,47 +11,47 @@ interface AmbientMeshCanvasProps {
 
 const TAB_MESH_HUES: Record<AppTab, { primary: string; secondary: string; tertiary: string }> = {
   home: {
-    primary: 'rgba(10, 132, 255, 0.24)',
-    secondary: 'rgba(48, 209, 88, 0.16)',
-    tertiary: 'rgba(90, 200, 250, 0.18)',
+    primary: 'rgba(10, 132, 255, 0.1)',
+    secondary: 'rgba(48, 209, 88, 0.07)',
+    tertiary: 'rgba(90, 200, 250, 0.08)',
   },
   activity: {
-    primary: 'rgba(48, 209, 88, 0.24)',
-    secondary: 'rgba(10, 132, 255, 0.18)',
-    tertiary: 'rgba(255, 159, 10, 0.14)',
+    primary: 'rgba(48, 209, 88, 0.1)',
+    secondary: 'rgba(10, 132, 255, 0.07)',
+    tertiary: 'rgba(255, 159, 10, 0.06)',
   },
   insights: {
-    primary: 'rgba(139, 92, 246, 0.24)',
-    secondary: 'rgba(236, 72, 153, 0.16)',
-    tertiary: 'rgba(56, 189, 248, 0.16)',
+    primary: 'rgba(139, 92, 246, 0.1)',
+    secondary: 'rgba(236, 72, 153, 0.07)',
+    tertiary: 'rgba(56, 189, 248, 0.07)',
   },
   profile: {
-    primary: 'rgba(56, 189, 248, 0.22)',
-    secondary: 'rgba(99, 102, 241, 0.18)',
-    tertiary: 'rgba(148, 163, 184, 0.14)',
+    primary: 'rgba(56, 189, 248, 0.09)',
+    secondary: 'rgba(99, 102, 241, 0.07)',
+    tertiary: 'rgba(148, 163, 184, 0.06)',
   },
 };
 
 const LIGHT_TAB_MESH_HUES: Record<AppTab, { primary: string; secondary: string; tertiary: string }> = {
   home: {
-    primary: 'rgba(56, 189, 248, 0.22)',
-    secondary: 'rgba(129, 140, 248, 0.16)',
-    tertiary: 'rgba(52, 211, 153, 0.14)',
+    primary: 'rgba(56, 189, 248, 0.1)',
+    secondary: 'rgba(129, 140, 248, 0.07)',
+    tertiary: 'rgba(52, 211, 153, 0.06)',
   },
   activity: {
-    primary: 'rgba(52, 211, 153, 0.22)',
-    secondary: 'rgba(56, 189, 248, 0.18)',
-    tertiary: 'rgba(251, 191, 36, 0.14)',
+    primary: 'rgba(52, 211, 153, 0.1)',
+    secondary: 'rgba(56, 189, 248, 0.08)',
+    tertiary: 'rgba(251, 191, 36, 0.06)',
   },
   insights: {
-    primary: 'rgba(167, 139, 250, 0.22)',
-    secondary: 'rgba(244, 114, 182, 0.16)',
-    tertiary: 'rgba(96, 165, 250, 0.16)',
+    primary: 'rgba(167, 139, 250, 0.1)',
+    secondary: 'rgba(244, 114, 182, 0.07)',
+    tertiary: 'rgba(96, 165, 250, 0.07)',
   },
   profile: {
-    primary: 'rgba(96, 165, 250, 0.2)',
-    secondary: 'rgba(192, 132, 252, 0.14)',
-    tertiary: 'rgba(148, 163, 184, 0.16)',
+    primary: 'rgba(96, 165, 250, 0.09)',
+    secondary: 'rgba(192, 132, 252, 0.06)',
+    tertiary: 'rgba(148, 163, 184, 0.07)',
   },
 };
 
@@ -91,7 +91,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
     ? 'linear-gradient(180deg, #0B1528 0%, #070D19 60%, #060A14 100%)'
     : 'linear-gradient(180deg, #091121 0%, #060B16 60%, #050811 100%)';
 
-  const orbOpacity = isMaterial ? 0 : !enabled ? 0 : isOled ? 0.42 : isLight ? 0.9 : 0.85;
+  const orbOpacity = isMaterial ? 0 : !enabled ? 0 : isOled ? 0.24 : isLight ? 0.52 : 0.48;
 
   return (
     <div
@@ -104,8 +104,8 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
           className="pointer-events-none absolute inset-0"
           style={{
             background: isLight
-              ? 'radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 5%, transparent) 0%, transparent 48%)'
-              : 'radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 7%, transparent) 0%, transparent 50%)',
+              ? 'radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 2.5%, transparent) 0%, transparent 46%)'
+              : 'radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 3.5%, transparent) 0%, transparent 48%)',
           }}
         />
       ) : isSnow ? (
@@ -114,16 +114,16 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
             className="pointer-events-none absolute -top-[18%] left-[10%] h-[55vw] max-h-[520px] w-[80vw] rounded-full"
             style={{
               background: isLight
-                ? 'radial-gradient(circle, rgba(147, 197, 253, 0.34) 0%, rgba(186, 230, 253, 0.14) 46%, transparent 74%)'
-                : 'radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(125, 211, 252, 0.08) 46%, transparent 74%)',
+                ? 'radial-gradient(circle, rgba(147, 197, 253, 0.18) 0%, rgba(186, 230, 253, 0.07) 46%, transparent 74%)'
+                : 'radial-gradient(circle, rgba(56, 189, 248, 0.11) 0%, rgba(125, 211, 252, 0.04) 46%, transparent 74%)',
             }}
           />
           <div
             className="pointer-events-none absolute bottom-[-18%] right-[-8%] h-[48vw] max-h-[440px] w-[62vw] rounded-full"
             style={{
               background: isLight
-                ? 'radial-gradient(circle, rgba(191, 219, 254, 0.32) 0%, transparent 70%)'
-                : 'radial-gradient(circle, rgba(147, 197, 253, 0.16) 0%, transparent 72%)',
+                ? 'radial-gradient(circle, rgba(191, 219, 254, 0.16) 0%, transparent 70%)'
+                : 'radial-gradient(circle, rgba(147, 197, 253, 0.08) 0%, transparent 72%)',
             }}
           />
         </>
@@ -135,7 +135,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
             style={{
               opacity: orbOpacity,
               willChange: reduceMotion ? undefined : 'transform',
-              background: `radial-gradient(circle at 42% 42%, ${palette.primary} 0%, color-mix(in srgb, var(--accent-primary) 16%, transparent) 38%, color-mix(in srgb, var(--accent-primary) 6%, transparent) 60%, transparent 76%)`,
+              background: `radial-gradient(circle at 42% 42%, ${palette.primary} 0%, color-mix(in srgb, var(--accent-primary) 7%, transparent) 38%, color-mix(in srgb, var(--accent-primary) 2.5%, transparent) 60%, transparent 76%)`,
             }}
           />
 
@@ -146,7 +146,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
               opacity: orbOpacity,
               animationDelay: '-6s',
               willChange: reduceMotion ? undefined : 'transform',
-              background: `radial-gradient(circle at 55% 45%, ${palette.secondary} 0%, color-mix(in srgb, var(--accent-secondary) 14%, transparent) 40%, color-mix(in srgb, var(--accent-secondary) 5%, transparent) 62%, transparent 78%)`,
+              background: `radial-gradient(circle at 55% 45%, ${palette.secondary} 0%, color-mix(in srgb, var(--accent-secondary) 6%, transparent) 40%, color-mix(in srgb, var(--accent-secondary) 2%, transparent) 62%, transparent 78%)`,
             }}
           />
 
@@ -154,10 +154,10 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
           <div
             className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute bottom-[-16%] left-[18%] h-[48vw] max-h-[420px] w-[66vw] max-w-[620px] rounded-full`}
             style={{
-              opacity: orbOpacity * 0.8,
+              opacity: orbOpacity * 0.72,
               animationDelay: '-11s',
               willChange: reduceMotion ? undefined : 'transform',
-              background: `radial-gradient(circle at 50% 50%, ${palette.tertiary} 0%, color-mix(in srgb, var(--accent-soft) 10%, transparent) 44%, transparent 74%)`,
+              background: `radial-gradient(circle at 50% 50%, ${palette.tertiary} 0%, color-mix(in srgb, var(--accent-soft) 4.5%, transparent) 44%, transparent 74%)`,
             }}
           />
         </>

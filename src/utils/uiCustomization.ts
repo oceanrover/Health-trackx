@@ -177,10 +177,10 @@ export const SPECULAR_PRESET_OPTIONS: SpecularPresetOption[] = [
     description: 'Quiet hairline frame with soft edge reflection',
     defaultBlurPx: 22,
     defaultOpacityPct: 68,
-    edgeTopLeftAlpha: 0.14,
-    edgeMidAlpha: 0.06,
-    edgeBottomRightAlpha: 0.03,
-    topRefractionAlpha: 0.14,
+    edgeTopLeftAlpha: 0.08,
+    edgeMidAlpha: 0.035,
+    edgeBottomRightAlpha: 0.02,
+    topRefractionAlpha: 0.07,
   },
   {
     id: 'liquid_glass',
@@ -188,10 +188,10 @@ export const SPECULAR_PRESET_OPTIONS: SpecularPresetOption[] = [
     description: 'Balanced iOS 26 diagonal specular rim and top glint',
     defaultBlurPx: 28,
     defaultOpacityPct: 56,
-    edgeTopLeftAlpha: 0.24,
-    edgeMidAlpha: 0.11,
-    edgeBottomRightAlpha: 0.05,
-    topRefractionAlpha: 0.28,
+    edgeTopLeftAlpha: 0.13,
+    edgeMidAlpha: 0.06,
+    edgeBottomRightAlpha: 0.03,
+    topRefractionAlpha: 0.12,
   },
   {
     id: 'crystal',
@@ -199,10 +199,10 @@ export const SPECULAR_PRESET_OPTIONS: SpecularPresetOption[] = [
     description: 'Luminous optical prism edge with brighter light refraction',
     defaultBlurPx: 34,
     defaultOpacityPct: 44,
-    edgeTopLeftAlpha: 0.36,
-    edgeMidAlpha: 0.17,
-    edgeBottomRightAlpha: 0.08,
-    topRefractionAlpha: 0.4,
+    edgeTopLeftAlpha: 0.2,
+    edgeMidAlpha: 0.09,
+    edgeBottomRightAlpha: 0.045,
+    topRefractionAlpha: 0.19,
   },
 ];
 
@@ -607,10 +607,10 @@ export function computeGlassCssTokens(input: {
     : Number(Math.max(0.18, surfaceAlpha - 0.12).toFixed(3));
 
   if (isLight) {
-    const tl = clampA(Math.max(0.45, spec.edgeTopLeftAlpha * 2.1));
-    const mid = clampA(Math.max(0.18, spec.edgeMidAlpha * 2.2));
-    const br = clampA(Math.max(0.14, spec.edgeBottomRightAlpha * 2.4));
-    const topRef = clampA(Math.max(0.55, spec.topRefractionAlpha * 1.9));
+    const tl = clampA(Math.max(0.28, spec.edgeTopLeftAlpha * 1.9));
+    const mid = clampA(Math.max(0.12, spec.edgeMidAlpha * 2.0));
+    const br = clampA(Math.max(0.1, spec.edgeBottomRightAlpha * 2.2));
+    const topRef = clampA(Math.max(0.32, spec.topRefractionAlpha * 1.7));
     return {
       blurPx: isSnow ? Math.max(20, blurBoost) : blurBoost,
       surfaceAlpha: isSnow ? Number(Math.min(0.84, surfaceAlpha + 0.04).toFixed(3)) : surfaceAlpha,
@@ -625,16 +625,16 @@ export function computeGlassCssTokens(input: {
         : `rgba(15, 23, 42, ${Number((br * 0.72).toFixed(3))})`,
       topRefraction: `rgba(255, 255, 255, ${topRef})`,
       ambientShadow: isSnow
-        ? '0 18px 42px -18px rgba(30, 64, 125, 0.18), 0 4px 14px -4px rgba(56, 130, 214, 0.1)'
-        : '0 18px 42px -18px rgba(15, 23, 42, 0.16), 0 4px 14px -4px rgba(15, 23, 42, 0.08)',
+        ? '0 14px 34px -18px rgba(30, 64, 125, 0.14), 0 4px 12px -4px rgba(56, 130, 214, 0.06)'
+        : '0 14px 34px -18px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06)',
       dockBg: `rgba(255, 255, 255, ${Number(Math.min(0.95, Math.max(0.86, surfaceStrongAlpha + 0.08)).toFixed(3))})`,
     };
   }
 
-  const tl = clampA(isSnow ? Math.max(0.28, spec.edgeTopLeftAlpha + 0.06) : spec.edgeTopLeftAlpha);
-  const mid = clampA(isSnow ? spec.edgeMidAlpha + 0.04 : spec.edgeMidAlpha);
+  const tl = clampA(isSnow ? Math.max(0.18, spec.edgeTopLeftAlpha + 0.04) : spec.edgeTopLeftAlpha);
+  const mid = clampA(isSnow ? spec.edgeMidAlpha + 0.025 : spec.edgeMidAlpha);
   const br = clampA(spec.edgeBottomRightAlpha);
-  const topRef = clampA(isSnow ? Math.max(0.32, spec.topRefractionAlpha + 0.06) : spec.topRefractionAlpha);
+  const topRef = clampA(isSnow ? Math.max(0.18, spec.topRefractionAlpha + 0.04) : spec.topRefractionAlpha);
 
   return {
     blurPx: isSnow ? Math.max(20, blurBoost) : blurBoost,

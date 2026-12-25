@@ -19,9 +19,7 @@ export function StartupSplash({
   const uid = useId().replace(/:/g, '');
   const bgGradId = `splash-bg-${uid}`;
   const rimGradId = `splash-rim-${uid}`;
-  const arcGradId = `splash-arc-${uid}`;
-  const dotGradId = `splash-dot-${uid}`;
-  const sheenGradId = `splash-sheen-${uid}`;
+  const ringGradId = `splash-ring-${uid}`;
 
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -80,7 +78,7 @@ export function StartupSplash({
           transition={{ duration: prefersReduced ? 0.01 : 1.05, ease: [0.22, 1, 0.36, 1] }}
           style={{
             background:
-              'radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(10, 132, 255, 0.14) 44%, transparent 72%)',
+              'radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, rgba(10, 132, 255, 0.06) 44%, transparent 72%)',
           }}
           className="absolute left-1/2 top-[40%] -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[490px] sm:h-[490px] rounded-full"
         />
@@ -90,12 +88,12 @@ export function StartupSplash({
           animate={
             prefersReduced
               ? { opacity: 0.38 }
-              : { scale: [0.68, 1.2, 1.02], opacity: [0.2, 0.52, 0.36] }
+              : { scale: [0.68, 1.2, 1.02], opacity: [0.2, 0.42, 0.28] }
           }
           transition={{ duration: prefersReduced ? 0.01 : 1.1, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           style={{
             background:
-              'radial-gradient(circle, rgba(48, 209, 88, 0.32) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 72%)',
+              'radial-gradient(circle, rgba(48, 209, 88, 0.16) 0%, rgba(56, 189, 248, 0.04) 48%, transparent 72%)',
           }}
           className="absolute left-[54%] top-[54%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] sm:w-[380px] sm:h-[380px] rounded-full"
         />
@@ -158,8 +156,8 @@ export function StartupSplash({
           }}
           style={{
             boxShadow: isLight
-              ? '0 24px 48px -18px rgba(10, 132, 255, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.72)'
-              : '0 28px 60px -16px rgba(10, 132, 255, 0.48), 0 0 38px rgba(56, 189, 248, 0.22)',
+              ? '0 20px 42px -18px rgba(10, 132, 255, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.65)'
+              : '0 24px 48px -18px rgba(10, 132, 255, 0.24), 0 0 18px rgba(56, 189, 248, 0.08)',
           }}
           className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-[32px] overflow-hidden"
         >
@@ -167,11 +165,11 @@ export function StartupSplash({
           {!prefersReduced && (
             <motion.div
               initial={{ x: '-145%', opacity: 0 }}
-              animate={{ x: '230%', opacity: [0, 0.72, 0] }}
+              animate={{ x: '230%', opacity: [0, 0.34, 0] }}
               transition={{ duration: 0.7, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 background:
-                  'linear-gradient(108deg, transparent 22%, rgba(255,255,255,0.42) 50%, transparent 78%)',
+                  'linear-gradient(108deg, transparent 24%, rgba(255,255,255,0.22) 50%, transparent 76%)',
               }}
               className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 z-10"
               aria-hidden="true"
@@ -180,42 +178,24 @@ export function StartupSplash({
 
           <svg viewBox="0 0 512 512" fill="none" className="w-full h-full" aria-hidden="true">
             <defs>
-              <linearGradient id={bgGradId} x1="16%" y1="0%" x2="84%" y2="100%">
-                <stop offset="0%" stopColor="#162238" />
-                <stop offset="52%" stopColor="#0A101E" />
-                <stop offset="100%" stopColor="#050811" />
+              <linearGradient id={bgGradId} x1="12%" y1="0%" x2="88%" y2="100%">
+                <stop offset="0%" stopColor="#121C2E" />
+                <stop offset="55%" stopColor="#0B1220" />
+                <stop offset="100%" stopColor="#070B14" />
               </linearGradient>
-              <linearGradient id={rimGradId} x1="12%" y1="4%" x2="88%" y2="96%">
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.46" />
-                <stop offset="45%" stopColor="#BAE6FD" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.05" />
+              <linearGradient id={rimGradId} x1="10%" y1="0%" x2="90%" y2="100%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.18" />
+                <stop offset="50%" stopColor="#94A3B8" stopOpacity="0.06" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.02" />
               </linearGradient>
-              <linearGradient id={arcGradId} x1="112" y1="384" x2="400" y2="160" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#0A84FF" />
-                <stop offset="48%" stopColor="#38BDF8" />
-                <stop offset="100%" stopColor="#30D158" />
-              </linearGradient>
-              <radialGradient id={dotGradId} cx="35%" cy="32%" r="72%">
-                <stop offset="0%" stopColor="#F0FDF4" />
-                <stop offset="38%" stopColor="#6EE7B7" />
-                <stop offset="100%" stopColor="#30D158" />
-              </radialGradient>
-              <linearGradient id={sheenGradId} x1="50%" y1="0%" x2="50%" y2="100%">
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              <linearGradient id={ringGradId} x1="120" y1="140" x2="392" y2="372" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#3B82F6" />
+                <stop offset="52%" stopColor="#38BDF8" />
+                <stop offset="100%" stopColor="#34D399" />
               </linearGradient>
             </defs>
 
             <rect x="0" y="0" width="512" height="512" fill={`url(#${bgGradId})`} />
-            <rect
-              x="36"
-              y="18"
-              width="440"
-              height="198"
-              rx="98"
-              fill={`url(#${sheenGradId})`}
-              opacity="0.48"
-            />
             <rect
               x="6"
               y="6"
@@ -223,38 +203,49 @@ export function StartupSplash({
               height="500"
               rx="124"
               stroke={`url(#${rimGradId})`}
-              strokeWidth="12"
+              strokeWidth="10"
             />
 
-            {/* Animated Sculptural A-Arch Sweep */}
-            <motion.path
-              d="M148 364L234 156C243 134 269 134 278 156L364 364"
-              stroke={`url(#${arcGradId})`}
-              strokeWidth="52"
+            {/* Subtle matte full ring track */}
+            <circle
+              cx="256"
+              cy="256"
+              r="138"
+              stroke="#94A3B8"
+              strokeOpacity="0.16"
+              strokeWidth="30"
+            />
+
+            {/* Animated open vitality ring arc */}
+            <motion.circle
+              cx="256"
+              cy="256"
+              r="138"
+              stroke={`url(#${ringGradId})`}
+              strokeWidth="30"
               strokeLinecap="round"
-              strokeLinejoin="round"
+              transform="rotate(-135 256 256)"
               initial={prefersReduced ? false : { pathLength: 0, opacity: 0.35 }}
-              animate={{ pathLength: 1, opacity: 1 }}
+              animate={{ pathLength: 0.726, opacity: 1 }}
               transition={{
-                duration: prefersReduced ? 0.01 : 0.62,
-                delay: prefersReduced ? 0 : 0.14,
+                duration: prefersReduced ? 0.01 : 0.65,
+                delay: prefersReduced ? 0 : 0.12,
                 ease: [0.22, 1, 0.36, 1],
               }}
             />
 
-            {/* Bouncy Vitality Dot Pop */}
-            <motion.circle
-              cx="256"
-              cy="306"
-              r="34"
-              fill={`url(#${dotGradId})`}
-              style={{ transformOrigin: '256px 306px' }}
-              initial={prefersReduced ? false : { scale: 0, opacity: 0 }}
-              animate={prefersReduced ? { scale: 1, opacity: 1 } : { scale: [0, 1.32, 0.9, 1], opacity: 1 }}
+            {/* Animated crisp pulse line */}
+            <motion.path
+              d="M170 264H202L236 196L276 318L306 264H342"
+              stroke="#F1F5F9"
+              strokeWidth="26"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={prefersReduced ? false : { pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
               transition={{
-                duration: prefersReduced ? 0.01 : 0.5,
-                delay: prefersReduced ? 0 : 0.34,
-                times: [0, 0.52, 0.78, 1],
+                duration: prefersReduced ? 0.01 : 0.56,
+                delay: prefersReduced ? 0 : 0.28,
                 ease: [0.22, 1, 0.36, 1],
               }}
             />
@@ -339,7 +330,7 @@ export function StartupSplash({
               transformOrigin: 'left center',
               background:
                 'linear-gradient(90deg, #0A84FF 0%, #38BDF8 55%, #30D158 100%)',
-              boxShadow: '0 0 12px rgba(56, 189, 248, 0.55)',
+              boxShadow: '0 0 6px rgba(56, 189, 248, 0.2)',
             }}
             className="h-full w-full rounded-full"
           />

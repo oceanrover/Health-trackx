@@ -5,108 +5,36 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Frosted outer glass disc halo (safe zone radius 31) -->
-    <path
-        android:pathData="M54,23A31,31 0 1,1 53.99,23Z"
-        android:fillColor="#0DFFFFFF"
-        android:strokeColor="#28FFFFFF"
-        android:strokeWidth="0.9" />
 
-    <!-- Subtle circular tracks -->
+    <!-- Subtle matte ring track (safe zone radius 23) -->
     <path
-        android:pathData="M54,28A26,26 0 1,1 53.99,28Z"
-        android:strokeColor="#1AFFFFFF"
-        android:strokeWidth="3.2" />
-    <path
-        android:pathData="M54,32.7A21.3,21.3 0 1,1 53.99,32.7Z"
-        android:strokeColor="#17FFFFFF"
-        android:strokeWidth="3.2" />
-    <path
-        android:pathData="M54,37.4A16.6,16.6 0 1,1 53.99,37.4Z"
-        android:strokeColor="#14FFFFFF"
-        android:strokeWidth="3.2" />
+        android:pathData="M54,31A23,23 0 1,1 53.99,31Z"
+        android:strokeColor="#2994A3B8"
+        android:strokeWidth="5" />
 
-    <!-- Outer Electric Blue Arc (86%) -->
+    <!-- Calm open vitality ring arc (~265 deg) -->
     <path
-        android:pathData="M54,28A26,26 0 1,1 34,37.5"
-        android:strokeWidth="3.2"
+        android:pathData="M37.74,37.74A23,23 0 1,1 39.22,71.62"
+        android:strokeWidth="5"
         android:strokeLineCap="round">
         <aapt:attr name="android:strokeColor">
             <gradient
                 android:type="linear"
-                android:startX="28"
-                android:startY="28"
-                android:endX="80"
-                android:endY="80"
-                android:startColor="#0A84FF"
-                android:endColor="#38BDF8" />
-        </aapt:attr>
-    </path>
-
-    <!-- Middle Coral Pulse Arc (78%) -->
-    <path
-        android:pathData="M54,32.7A21.3,21.3 0 1,1 33.1,50"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round">
-        <aapt:attr name="android:strokeColor">
-            <gradient
-                android:type="linear"
-                android:startX="32"
-                android:startY="32"
-                android:endX="76"
-                android:endY="76"
-                android:startColor="#FF375F"
-                android:endColor="#FF7A59" />
-        </aapt:attr>
-    </path>
-
-    <!-- Inner Volt Green Arc (82%) -->
-    <path
-        android:pathData="M54,37.4A16.6,16.6 0 1,1 39,47"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round">
-        <aapt:attr name="android:strokeColor">
-            <gradient
-                android:type="linear"
-                android:startX="37"
-                android:startY="37"
-                android:endX="71"
-                android:endY="71"
-                android:startColor="#30D158"
+                android:startX="30"
+                android:startY="30"
+                android:endX="78"
+                android:endY="78"
+                android:startColor="#3B82F6"
+                android:centerColor="#38BDF8"
                 android:endColor="#34D399" />
         </aapt:attr>
     </path>
 
-    <!-- Center Dark Frosted Droplet Sphere (r=12) -->
+    <!-- Crisp minimal pulse line centered inside the ring -->
     <path
-        android:pathData="M54,42A12,12 0 1,1 53.99,42Z"
-        android:fillColor="#DE0B1429" />
-
-    <!-- Rising Water Wave inside Center Sphere -->
-    <path android:pathData="M42.2,52.8 C46.2,50.5 50.2,55.1 54,52.8 C57.8,50.5 61.8,55.1 65.8,52.8 A12,12 0 0,1 42.2,52.8 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="54"
-                android:startY="50"
-                android:endX="54"
-                android:endY="66"
-                android:startColor="#E038BDF8"
-                android:endColor="#F50A84FF" />
-        </aapt:attr>
-    </path>
-
-    <!-- Inner Specular Crescent & Hairline Rim -->
-    <path
-        android:pathData="M54,42A12,12 0 1,1 53.99,42Z"
-        android:strokeColor="#3DFFFFFF"
-        android:strokeWidth="0.7" />
-
-    <!-- Crisp ECG Pulse Path -->
-    <path
-        android:pathData="M44.5,54.6H49.1L51.3,49.4L53.8,58.1L56.2,51.2L58.4,54.6H63.5"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.0"
+        android:pathData="M39.5,55.25H45L50.5,43.75L57.5,64.5L62.5,55.25H68.5"
+        android:strokeColor="#F1F5F9"
+        android:strokeWidth="4.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

@@ -395,7 +395,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
                     'linear-gradient(155deg, color-mix(in srgb, var(--accent-primary) 24%, rgba(255,255,255,0.1)) 0%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 100%)',
                   borderColor: 'color-mix(in srgb, var(--accent-primary) 32%, transparent)',
                   boxShadow:
-                    'inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 16px -8px color-mix(in srgb, var(--accent-primary) 55%, transparent)',
+                    'inset 0 1px 0 rgba(255,255,255,0.14), 0 4px 12px -8px color-mix(in srgb, var(--accent-primary) 28%, transparent)',
                   color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)',
                 }}
               >

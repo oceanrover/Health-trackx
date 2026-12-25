@@ -28,38 +28,38 @@
   --glass-blur: 28px;
   --glass-saturate: 190%;
 
-  --glass-edge-tl: rgba(255, 255, 255, 0.3);
-  --glass-edge-mid: rgba(255, 255, 255, 0.13);
-  --glass-edge-br: rgba(255, 255, 255, 0.06);
-  --glass-top-refraction: rgba(255, 255, 255, 0.34);
-  --glass-rim-glow: color-mix(in srgb, var(--accent-soft) 24%, rgba(255, 255, 255, 0.18));
-  --glass-glow-soft: color-mix(in srgb, var(--accent-primary) 16%, transparent);
-  --glass-glow-strong: color-mix(in srgb, var(--accent-primary) 28%, transparent);
-  --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 15%, rgba(255, 255, 255, 0.08));
-  --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 9%, rgba(255, 255, 255, 0.025));
-  --glass-rim-hot: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 58%, rgba(255, 255, 255, 0.62));
+  --glass-edge-tl: rgba(255, 255, 255, 0.15);
+  --glass-edge-mid: rgba(255, 255, 255, 0.07);
+  --glass-edge-br: rgba(255, 255, 255, 0.03);
+  --glass-top-refraction: rgba(255, 255, 255, 0.14);
+  --glass-rim-glow: color-mix(in srgb, var(--accent-soft) 10%, rgba(255, 255, 255, 0.08));
+  --glass-glow-soft: color-mix(in srgb, var(--accent-primary) 5%, transparent);
+  --glass-glow-strong: color-mix(in srgb, var(--accent-primary) 9%, transparent);
+  --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 6%, rgba(255, 255, 255, 0.03));
+  --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 3.5%, rgba(255, 255, 255, 0.01));
+  --glass-rim-hot: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 28%, rgba(255, 255, 255, 0.28));
   --glass-ambient-shadow:
-    0 24px 52px -22px rgba(2, 6, 23, 0.78),
-    0 8px 22px -8px rgba(2, 6, 23, 0.44),
-    0 0 0 0.5px rgba(255, 255, 255, 0.04),
-    0 0 36px -18px var(--glass-glow-soft);
+    0 20px 44px -22px rgba(2, 6, 23, 0.72),
+    0 6px 18px -8px rgba(2, 6, 23, 0.4),
+    0 0 0 0.5px rgba(255, 255, 255, 0.03),
+    0 0 22px -18px var(--glass-glow-soft);
 
-  --glass-dock-bg: rgba(14, 21, 36, 0.88);
-  --glass-sheet-bg: rgba(13, 19, 34, 0.92);
-  --glass-sticky-bg: rgba(8, 13, 24, 0.9);
-  --glass-segment-bg: rgba(255, 255, 255, 0.06);
+  --glass-dock-bg: rgba(14, 21, 36, 0.9);
+  --glass-sheet-bg: rgba(13, 19, 34, 0.94);
+  --glass-sticky-bg: rgba(8, 13, 24, 0.92);
+  --glass-segment-bg: rgba(255, 255, 255, 0.055);
   --glass-segment-thumb: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.1) 100%
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.08) 100%
   );
 
   --glass-sheen: linear-gradient(
     158deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(255, 255, 255, 0.032) 42%,
-    rgba(255, 255, 255, 0.008) 76%,
-    color-mix(in srgb, var(--accent-soft) 4%, transparent) 100%
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(255, 255, 255, 0.012) 42%,
+    rgba(255, 255, 255, 0.003) 76%,
+    color-mix(in srgb, var(--accent-soft) 1.5%, transparent) 100%
   );
 
   --accent-primary: #0A84FF;
@@ -85,11 +85,11 @@
   --glass-base-rgb: 14, 16, 22;
   --glass-sheet-bg: rgba(8, 10, 15, 0.94);
   --glass-sticky-bg: rgba(2, 3, 7, 0.94);
-  --glass-glow-soft: color-mix(in srgb, var(--accent-primary) 20%, transparent);
-  --glass-glow-strong: color-mix(in srgb, var(--accent-primary) 32%, transparent);
-  --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 18%, rgba(255, 255, 255, 0.1));
-  --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 11%, rgba(255, 255, 255, 0.03));
-  --glass-rim-hot: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 64%, rgba(255, 255, 255, 0.68));
+  --glass-glow-soft: color-mix(in srgb, var(--accent-primary) 7%, transparent);
+  --glass-glow-strong: color-mix(in srgb, var(--accent-primary) 11%, transparent);
+  --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 7%, rgba(255, 255, 255, 0.035));
+  --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 4%, rgba(255, 255, 255, 0.01));
+  --glass-rim-hot: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 30%, rgba(255, 255, 255, 0.3));
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
 }
@@ -98,35 +98,35 @@
 :root[data-theme="light"] {
   --bg-canvas: #EEF3FB;
   --glass-base-rgb: 255, 255, 255;
-  --glass-edge-tl: rgba(255, 255, 255, 0.95);
-  --glass-edge-mid: rgba(255, 255, 255, 0.65);
-  --glass-edge-br: rgba(15, 23, 42, 0.08);
-  --glass-top-refraction: rgba(255, 255, 255, 0.98);
-  --glass-rim-glow: color-mix(in srgb, var(--accent-primary) 16%, rgba(255, 255, 255, 0.92));
-  --glass-glow-soft: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-  --glass-glow-strong: color-mix(in srgb, var(--accent-primary) 20%, transparent);
-  --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 9%, rgba(255, 255, 255, 0.42));
-  --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 5%, rgba(255, 255, 255, 0.14));
-  --glass-rim-hot: color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 42%, rgba(255, 255, 255, 0.92));
+  --glass-edge-tl: rgba(255, 255, 255, 0.72);
+  --glass-edge-mid: rgba(255, 255, 255, 0.42);
+  --glass-edge-br: rgba(15, 23, 42, 0.07);
+  --glass-top-refraction: rgba(255, 255, 255, 0.78);
+  --glass-rim-glow: color-mix(in srgb, var(--accent-primary) 6%, rgba(255, 255, 255, 0.65));
+  --glass-glow-soft: color-mix(in srgb, var(--accent-primary) 4%, transparent);
+  --glass-glow-strong: color-mix(in srgb, var(--accent-primary) 7%, transparent);
+  --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 4%, rgba(255, 255, 255, 0.18));
+  --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 2%, rgba(255, 255, 255, 0.05));
+  --glass-rim-hot: color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 20%, rgba(255, 255, 255, 0.72));
   --glass-ambient-shadow:
-    0 18px 40px -20px rgba(15, 23, 42, 0.14),
-    0 4px 14px -6px rgba(15, 23, 42, 0.08),
-    0 0 28px -14px var(--glass-glow-soft);
+    0 16px 34px -20px rgba(15, 23, 42, 0.12),
+    0 4px 12px -6px rgba(15, 23, 42, 0.07),
+    0 0 18px -16px var(--glass-glow-soft);
   --glass-dock-bg: rgba(255, 255, 255, 0.92);
   --glass-sheet-bg: rgba(252, 253, 255, 0.95);
   --glass-sticky-bg: rgba(240, 245, 253, 0.92);
   --glass-segment-bg: rgba(15, 23, 42, 0.055);
   --glass-segment-thumb: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(246, 249, 255, 0.9) 100%
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(246, 249, 255, 0.86) 100%
   );
   --glass-sheen: linear-gradient(
     158deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(255, 255, 255, 0.44) 52%,
-    rgba(255, 255, 255, 0.22) 82%,
-    color-mix(in srgb, var(--accent-primary) 6%, rgba(255, 255, 255, 0.3)) 100%
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(255, 255, 255, 0.22) 52%,
+    rgba(255, 255, 255, 0.1) 82%,
+    color-mix(in srgb, var(--accent-primary) 2%, rgba(255, 255, 255, 0.14)) 100%
   );
   --text-primary: #0F172A;
   --text-secondary: #475569;
@@ -489,65 +489,65 @@
   --bg-canvas: #051123;
   --glass-base-rgb: 14, 33, 58;
   --glass-surface-alpha: 0.52;
-  --glass-edge-tl: rgba(240, 249, 255, 0.52);
-  --glass-edge-mid: rgba(186, 230, 253, 0.22);
-  --glass-edge-br: rgba(125, 211, 252, 0.12);
-  --glass-top-refraction: rgba(240, 249, 255, 0.54);
-  --glass-rim-glow: rgba(186, 230, 253, 0.36);
-  --glass-glow-soft: rgba(125, 211, 252, 0.18);
-  --glass-glow-strong: rgba(186, 230, 253, 0.3);
-  --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, #7DD3FC) 14%, rgba(240, 249, 255, 0.12));
-  --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, #7DD3FC) 10%, rgba(224, 242, 254, 0.04));
-  --glass-rim-hot: rgba(240, 249, 255, 0.78);
-  --glass-dock-bg: rgba(11, 27, 48, 0.86);
-  --glass-sheet-bg: rgba(10, 24, 44, 0.92);
-  --glass-sticky-bg: rgba(6, 17, 34, 0.88);
+  --glass-edge-tl: rgba(240, 249, 255, 0.28);
+  --glass-edge-mid: rgba(186, 230, 253, 0.12);
+  --glass-edge-br: rgba(125, 211, 252, 0.06);
+  --glass-top-refraction: rgba(240, 249, 255, 0.24);
+  --glass-rim-glow: rgba(186, 230, 253, 0.16);
+  --glass-glow-soft: rgba(125, 211, 252, 0.06);
+  --glass-glow-strong: rgba(186, 230, 253, 0.1);
+  --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, #7DD3FC) 6%, rgba(240, 249, 255, 0.045));
+  --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, #7DD3FC) 4%, rgba(224, 242, 254, 0.015));
+  --glass-rim-hot: rgba(240, 249, 255, 0.34);
+  --glass-dock-bg: rgba(11, 27, 48, 0.9);
+  --glass-sheet-bg: rgba(10, 24, 44, 0.94);
+  --glass-sticky-bg: rgba(6, 17, 34, 0.92);
   --glass-sheen: linear-gradient(
     162deg,
-    rgba(240, 249, 255, 0.18) 0%,
-    rgba(186, 230, 253, 0.06) 44%,
-    rgba(147, 197, 253, 0.02) 100%
+    rgba(240, 249, 255, 0.07) 0%,
+    rgba(186, 230, 253, 0.025) 44%,
+    rgba(147, 197, 253, 0.008) 100%
   );
   --glass-ambient-shadow:
-    0 24px 52px -20px rgba(2, 12, 28, 0.78),
-    0 8px 24px -10px rgba(56, 189, 248, 0.14),
-    0 0 0 0.5px rgba(224, 242, 254, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    0 20px 44px -20px rgba(2, 12, 28, 0.72),
+    0 6px 18px -10px rgba(56, 189, 248, 0.06),
+    0 0 0 0.5px rgba(224, 242, 254, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 :root[data-design-theme="snow_animated"][data-theme="amoled"] {
   --bg-canvas: #020812;
   --glass-base-rgb: 9, 20, 38;
-  --glass-sticky-bg: rgba(2, 8, 18, 0.92);
-  --glass-edge-tl: rgba(224, 242, 254, 0.44);
+  --glass-sticky-bg: rgba(2, 8, 18, 0.94);
+  --glass-edge-tl: rgba(224, 242, 254, 0.22);
 }
 
 :root[data-design-theme="snow_animated"][data-theme="light"] {
   --bg-canvas: #E4F0FE;
   --glass-base-rgb: 248, 252, 255;
-  --glass-edge-tl: rgba(255, 255, 255, 0.98);
-  --glass-edge-mid: rgba(224, 242, 254, 0.78);
-  --glass-edge-br: rgba(56, 189, 248, 0.22);
-  --glass-top-refraction: rgba(255, 255, 255, 1);
-  --glass-rim-glow: rgba(125, 211, 252, 0.45);
-  --glass-glow-soft: rgba(56, 189, 248, 0.15);
-  --glass-glow-strong: rgba(56, 189, 248, 0.26);
-  --glass-spotlight-core: rgba(255, 255, 255, 0.44);
-  --glass-spotlight-color: rgba(186, 230, 253, 0.15);
-  --glass-rim-hot: color-mix(in srgb, #0EA5E9 36%, rgba(255, 255, 255, 0.94));
-  --glass-dock-bg: rgba(244, 250, 255, 0.9);
-  --glass-sheet-bg: rgba(248, 252, 255, 0.95);
-  --glass-sticky-bg: rgba(228, 240, 254, 0.9);
+  --glass-edge-tl: rgba(255, 255, 255, 0.76);
+  --glass-edge-mid: rgba(224, 242, 254, 0.52);
+  --glass-edge-br: rgba(56, 189, 248, 0.12);
+  --glass-top-refraction: rgba(255, 255, 255, 0.74);
+  --glass-rim-glow: rgba(125, 211, 252, 0.2);
+  --glass-glow-soft: rgba(56, 189, 248, 0.05);
+  --glass-glow-strong: rgba(56, 189, 248, 0.09);
+  --glass-spotlight-core: rgba(255, 255, 255, 0.2);
+  --glass-spotlight-color: rgba(186, 230, 253, 0.06);
+  --glass-rim-hot: color-mix(in srgb, #0EA5E9 18%, rgba(255, 255, 255, 0.76));
+  --glass-dock-bg: rgba(244, 250, 255, 0.92);
+  --glass-sheet-bg: rgba(248, 252, 255, 0.96);
+  --glass-sticky-bg: rgba(228, 240, 254, 0.92);
   --glass-sheen: linear-gradient(
     162deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(219, 234, 254, 0.48) 54%,
-    rgba(186, 230, 253, 0.24) 100%
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(219, 234, 254, 0.24) 54%,
+    rgba(186, 230, 253, 0.1) 100%
   );
   --glass-ambient-shadow:
-    0 20px 44px -18px rgba(14, 116, 144, 0.18),
-    0 6px 18px -8px rgba(56, 189, 248, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    0 16px 36px -18px rgba(14, 116, 144, 0.13),
+    0 4px 14px -8px rgba(56, 189, 248, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 /* Surface Finish Modifiers */
@@ -669,13 +669,13 @@
       opacity 140ms ease;
   }
 
-  /* Playful metric-specific tinted corner glow aura for Liquid Glass / Snow cards */
+  /* Subtle metric-specific tinted corner aura for Liquid Glass / Snow cards */
   .funky-aura-card {
     background-image:
       radial-gradient(
-        180px circle at 12% 0%,
-        color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 16%, transparent) 0%,
-        transparent 72%
+        170px circle at 12% 0%,
+        color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 6%, transparent) 0%,
+        transparent 70%
       ),
       var(--glass-sheen);
   }
@@ -683,9 +683,9 @@
   :root[data-theme="light"] .funky-aura-card {
     background-image:
       radial-gradient(
-        180px circle at 12% 0%,
-        color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 11%, transparent) 0%,
-        transparent 72%
+        170px circle at 12% 0%,
+        color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 4%, transparent) 0%,
+        transparent 70%
       ),
       var(--glass-sheen);
   }
@@ -725,10 +725,10 @@
   .oneui-card-interactive[data-liquid-glow="true"]::before {
     background:
       radial-gradient(
-        210px circle at var(--touch-x, 50%) var(--touch-y, 50%),
+        190px circle at var(--touch-x, 50%) var(--touch-y, 50%),
         var(--glass-rim-hot) 0%,
-        color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 22%, transparent) 38%,
-        transparent 74%
+        color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 10%, transparent) 38%,
+        transparent 72%
       ),
       linear-gradient(
         142deg,
@@ -739,7 +739,7 @@
       );
   }
 
-  /* Multi-layer optical touch glow: crisp specular core + soft aura-matched diffusion */
+  /* Quiet multi-layer optical touch glow: soft specular core + muted aura diffusion */
   .ios-glass-card::after,
   .oneui-card::after,
   .ios-glass-interactive::after,
@@ -753,16 +753,16 @@
     opacity: 0;
     background:
       radial-gradient(
-        165px circle at var(--touch-x, 50%) var(--touch-y, 50%),
+        155px circle at var(--touch-x, 50%) var(--touch-y, 50%),
         var(--glass-spotlight-core) 0%,
-        color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 4%, transparent) 46%,
-        transparent 76%
+        color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 1.8%, transparent) 46%,
+        transparent 74%
       ),
       radial-gradient(
-        330px circle at var(--touch-x, 50%) var(--touch-y, 50%),
+        290px circle at var(--touch-x, 50%) var(--touch-y, 50%),
         var(--glass-spotlight-color) 0%,
-        color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 3%, transparent) 52%,
-        transparent 80%
+        color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 1.2%, transparent) 52%,
+        transparent 78%
       );
     transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -771,7 +771,7 @@
   .oneui-card[data-liquid-glow="true"]::after,
   .ios-glass-interactive[data-liquid-glow="true"]::after,
   .oneui-card-interactive[data-liquid-glow="true"]::after {
-    opacity: 0.68;
+    opacity: 0.4;
     transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -779,7 +779,7 @@
   .oneui-card[data-liquid-pressed="true"]::after,
   .ios-glass-interactive[data-liquid-pressed="true"]::after,
   .oneui-card-interactive[data-liquid-pressed="true"]::after {
-    opacity: 0.96;
+    opacity: 0.58;
     transition: opacity 100ms ease-out;
   }
 
@@ -789,17 +789,17 @@
     background-color: rgba(var(--glass-base-rgb), calc(var(--glass-surface-alpha) + 0.05));
     box-shadow:
       inset 0 1px 0 var(--glass-top-refraction),
-      inset 0 0 28px -18px var(--glass-glow-soft),
+      inset 0 0 18px -18px var(--glass-glow-soft),
       var(--glass-ambient-shadow),
-      0 0 42px -18px var(--glass-glow-strong);
+      0 0 24px -18px var(--glass-glow-strong);
   }
 
   :root[data-theme="light"] .ios-glass-hero,
   :root[data-theme="light"] .oneui-card-hero {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      inset 0 1px 0 rgba(255, 255, 255, 0.72),
       var(--glass-ambient-shadow),
-      0 0 32px -16px var(--glass-glow-strong);
+      0 0 20px -16px var(--glass-glow-strong);
   }
 
   @media (hover: hover) {
@@ -809,9 +809,9 @@
       transform: translate3d(0, -1.5px, 0);
       box-shadow:
         inset 0 1px 0 var(--glass-top-refraction),
-        inset 0 0 22px -14px var(--glass-glow-soft),
+        inset 0 0 14px -14px var(--glass-glow-soft),
         var(--glass-ambient-shadow),
-        0 12px 30px -16px var(--glass-glow-strong);
+        0 10px 24px -16px var(--glass-glow-strong);
     }
   }
 
@@ -834,9 +834,9 @@
   .oneui-card-interactive[data-liquid-pressed="true"] {
     box-shadow:
       inset 0 1px 0 var(--glass-top-refraction),
-      inset 0 0 24px -12px color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 32%, transparent),
+      inset 0 0 16px -14px color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 12%, transparent),
       var(--glass-ambient-shadow),
-      0 0 32px -12px color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 34%, transparent);
+      0 0 20px -14px color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 12%, transparent);
   }
 
   /* Floating Dock Pill & Modal Sheet Glass */
@@ -850,16 +850,16 @@
     transform: translateZ(0);
     box-shadow:
       inset 0 1px 0 var(--glass-top-refraction),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-      0 22px 46px -12px rgba(0, 0, 0, 0.62),
-      0 0 32px -12px var(--glass-glow-strong);
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+      0 18px 40px -14px rgba(0, 0, 0, 0.56),
+      0 0 18px -14px var(--glass-glow-strong);
   }
 
   :root[data-theme="light"] .ios-glass-pill-frame {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.96),
-      0 18px 40px -12px rgba(15, 23, 42, 0.18),
-      0 0 26px -10px var(--glass-glow-strong);
+      inset 0 1px 0 rgba(255, 255, 255, 0.72),
+      0 16px 34px -14px rgba(15, 23, 42, 0.14),
+      0 0 16px -12px var(--glass-glow-strong);
   }
 
   .ios-sticky-header {
@@ -878,30 +878,30 @@
     backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(205%);
     box-shadow:
       inset 0 1px 0 var(--glass-top-refraction),
-      0 -12px 48px -12px rgba(0, 0, 0, 0.65),
-      0 -4px 28px -16px var(--glass-glow-soft);
+      0 -10px 40px -14px rgba(0, 0, 0, 0.58),
+      0 -4px 18px -16px var(--glass-glow-soft);
   }
 
   .liquid-cta {
     background: linear-gradient(
       135deg,
-      color-mix(in srgb, var(--accent-primary) 92%, #ffffff 8%) 0%,
-      color-mix(in srgb, var(--accent-primary) 68%, var(--accent-secondary) 32%) 100%
+      color-mix(in srgb, var(--accent-primary) 94%, #ffffff 6%) 0%,
+      color-mix(in srgb, var(--accent-primary) 76%, var(--accent-secondary) 24%) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.42),
-      0 10px 26px -8px color-mix(in srgb, var(--accent-primary) 62%, transparent),
-      0 0 18px -6px color-mix(in srgb, var(--accent-secondary) 44%, transparent);
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 6px 16px -8px color-mix(in srgb, var(--accent-primary) 34%, transparent),
+      0 0 10px -8px color-mix(in srgb, var(--accent-secondary) 18%, transparent);
   }
 
   @media (hover: hover) {
     .liquid-cta:hover {
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.52),
-        0 14px 32px -8px color-mix(in srgb, var(--accent-primary) 72%, transparent),
-        0 0 24px -4px color-mix(in srgb, var(--accent-secondary) 55%, transparent);
-      filter: brightness(1.04);
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 8px 20px -8px color-mix(in srgb, var(--accent-primary) 42%, transparent),
+        0 0 14px -6px color-mix(in srgb, var(--accent-secondary) 22%, transparent);
+      filter: brightness(1.025);
     }
   }
 
@@ -915,15 +915,13 @@
     border: 1px solid var(--border-subtle);
     box-shadow:
       inset 0 1px 0 var(--glass-top-refraction),
-      0 4px 14px -4px rgba(0, 0, 0, 0.3),
-      0 0 12px -4px var(--glass-glow-soft);
+      0 3px 10px -4px rgba(0, 0, 0, 0.26);
   }
 
   :root[data-theme="light"] .ios-segment-thumb {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.96),
-      0 3px 10px -3px rgba(15, 23, 42, 0.14),
-      0 0 10px -4px var(--glass-glow-soft);
+      inset 0 1px 0 rgba(255, 255, 255, 0.72),
+      0 2px 8px -3px rgba(15, 23, 42, 0.12);
   }
 
   .oneui-subsurface {

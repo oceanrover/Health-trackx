@@ -270,7 +270,7 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                       ? undefined
                       : {
                           borderColor: `color-mix(in srgb, ${w.color} 24%, transparent)`,
-                          backgroundImage: `radial-gradient(120px circle at 50% 18%, color-mix(in srgb, ${w.color} ${isLight ? '10%' : '15%'}, transparent) 0%, transparent 72%)`,
+                          backgroundImage: `radial-gradient(120px circle at 50% 18%, color-mix(in srgb, ${w.color} ${isLight ? '4%' : '6%'}, transparent) 0%, transparent 70%)`,
                         }
                   }
                 >
@@ -279,7 +279,7 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                     style={{
                       backgroundColor: w.color,
                       backgroundImage: `linear-gradient(145deg, ${w.color}, ${w.colorEnd})`,
-                      boxShadow: `inset 0 1px 0 rgba(255,255,255,0.42), 0 10px 22px -6px color-mix(in srgb, ${w.color} 62%, transparent), 0 0 18px -6px color-mix(in srgb, ${w.colorEnd} 45%, transparent)`,
+                      boxShadow: `inset 0 1px 0 rgba(255,255,255,0.22), 0 6px 14px -8px color-mix(in srgb, ${w.color} 34%, transparent)`,
                       color: '#ffffff',
                     }}
                   >

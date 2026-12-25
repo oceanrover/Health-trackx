@@ -787,8 +787,8 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                       settings.ambientGlow && !settings.reduceMotion ? 'studio-orb-float' : ''
                     }`}
                     style={{
-                      opacity: settings.ambientGlow ? (isLight ? 0.42 : 0.56) : 0,
-                      background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, color-mix(in srgb, ${activeAccent.tokens.primary} 28%, transparent) 44%, transparent 72%)`,
+                      opacity: settings.ambientGlow ? (isLight ? 0.24 : 0.3) : 0,
+                      background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, color-mix(in srgb, ${activeAccent.tokens.primary} 14%, transparent) 44%, transparent 72%)`,
                     }}
                   />
                   <div
@@ -797,9 +797,9 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                       settings.ambientGlow && !settings.reduceMotion ? 'studio-orb-float' : ''
                     }`}
                     style={{
-                      opacity: settings.ambientGlow ? (isLight ? 0.36 : 0.48) : 0,
+                      opacity: settings.ambientGlow ? (isLight ? 0.2 : 0.25) : 0,
                       animationDelay: '-3.6s',
-                      background: `radial-gradient(circle, ${activeAccent.tokens.secondary} 0%, color-mix(in srgb, ${activeAccent.tokens.secondary} 26%, transparent) 44%, transparent 72%)`,
+                      background: `radial-gradient(circle, ${activeAccent.tokens.secondary} 0%, color-mix(in srgb, ${activeAccent.tokens.secondary} 12%, transparent) 44%, transparent 72%)`,
                     }}
                   />
                 </>
@@ -829,8 +829,8 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                           opacity: 0.78,
                           backgroundColor: isLight ? 'rgba(255,255,255,0.95)' : 'rgba(224,242,254,0.9)',
                           boxShadow: isLight
-                            ? '0 0 6px rgba(96,165,250,0.45)'
-                            : '0 0 8px rgba(186,230,253,0.65)',
+                            ? '0 0 4px rgba(96,165,250,0.28)'
+                            : '0 0 5px rgba(186,230,253,0.38)',
                           '--snow-dur': flake.dur,
                           '--snow-delay': flake.delay,
                         } as React.CSSProperties
@@ -869,7 +869,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                     aria-hidden="true"
                     className="md-studio-wave pointer-events-none absolute -left-8 -top-8 w-44 h-44 rounded-full"
                     style={{
-                      background: `radial-gradient(circle, color-mix(in srgb, ${activeAccent.tokens.primary} 32%, transparent) 0%, transparent 72%)`,
+                      background: `radial-gradient(circle, color-mix(in srgb, ${activeAccent.tokens.primary} 16%, transparent) 0%, transparent 72%)`,
                     }}
                   />
                 )}
@@ -880,7 +880,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                     className="studio-shimmer-sweep pointer-events-none absolute inset-y-0 left-0 w-24"
                     style={{
                       background:
-                        'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.22) 50%, transparent 100%)',
+                        'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.11) 50%, transparent 100%)',
                     }}
                   />
                 )}
@@ -1127,7 +1127,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                                     height: `${f.size}px`,
                                     opacity: 0.85,
                                     backgroundColor: '#FFFFFF',
-                                    boxShadow: '0 0 6px rgba(186,230,253,0.8)',
+                                    boxShadow: '0 0 4px rgba(186,230,253,0.4)',
                                     '--snow-dur': f.dur,
                                     '--snow-delay': f.delay,
                                   } as React.CSSProperties
@@ -1142,7 +1142,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                             className="absolute -right-3 -top-3 w-14 h-14 rounded-full"
                             style={{
                               background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, transparent 72%)`,
-                              opacity: 0.6,
+                              opacity: 0.28,
                             }}
                           />
                         )}
