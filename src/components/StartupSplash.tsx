@@ -9,23 +9,19 @@ interface StartupSplashProps {
   reduceMotion?: boolean;
 }
 
-const OUTER_RADIUS = 66;
-const MID_RADIUS = 55;
-const INNER_RADIUS = 44;
-
-const OUTER_C = 2 * Math.PI * OUTER_RADIUS;
-const MID_C = 2 * Math.PI * MID_RADIUS;
-const INNER_C = 2 * Math.PI * INNER_RADIUS;
+const BRAND_LETTERS = 'Aether'.split('');
 
 export function StartupSplash({
   onComplete,
   effectiveTheme = 'dark',
   reduceMotion = false,
 }: StartupSplashProps) {
-  const ringGradOuterId = useId();
-  const ringGradMidId = useId();
-  const ringGradInnerId = useId();
-  const waveGradId = useId();
+  const uid = useId().replace(/:/g, '');
+  const bgGradId = `splash-bg-${uid}`;
+  const rimGradId = `splash-rim-${uid}`;
+  const arcGradId = `splash-arc-${uid}`;
+  const dotGradId = `splash-dot-${uid}`;
+  const sheenGradId = `splash-sheen-${uid}`;
 
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -46,15 +42,11 @@ export function StartupSplash({
   const isLight = effectiveTheme === 'light';
   const isOled = effectiveTheme === 'amoled';
 
-  const trackStroke = isLight
-    ? 'rgba(15, 23, 42, 0.11)'
-    : 'rgba(255, 255, 255, 0.11)';
-
   const canvasBg = isLight
-    ? 'radial-gradient(circle at 50% 35%, #F8FBFF 0%, #E7EFFC 55%, #DCE7F8 100%)'
+    ? 'radial-gradient(circle at 50% 34%, #F8FBFF 0%, #E6F0FE 54%, #D9E6FA 100%)'
     : isOled
-    ? 'radial-gradient(circle at 50% 38%, #0B1222 0%, #03050B 62%, #000000 100%)'
-    : 'radial-gradient(circle at 50% 36%, #101B33 0%, #080E1D 56%, #050914 100%)';
+    ? 'radial-gradient(circle at 50% 38%, #0C1528 0%, #03060D 60%, #000000 100%)'
+    : 'radial-gradient(circle at 50% 35%, #11203D 0%, #080F20 55%, #040812 100%)';
 
   const titleColor = isLight ? '#0F172A' : '#F8FAFC';
   const subtitleColor = isLight ? '#475569' : '#94A3B8';
@@ -64,10 +56,10 @@ export function StartupSplash({
       initial={{ opacity: 1 }}
       exit={{
         opacity: 0,
-        scale: prefersReduced ? 1 : 1.025,
+        scale: prefersReduced ? 1 : 1.045,
       }}
       transition={{
-        duration: prefersReduced ? 0.1 : 0.24,
+        duration: prefersReduced ? 0.1 : 0.28,
         ease: [0.22, 1, 0.36, 1],
       }}
       onClick={() => onCompleteRef.current()}
@@ -76,243 +68,261 @@ export function StartupSplash({
       role="status"
       aria-label="Starting Aether Health"
     >
-      {/* Subtle Ambient Orbs */}
+      {/* Dynamic Dual Glass Aura Orbs */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <motion.div
-          initial={prefersReduced ? false : { scale: 0.88, opacity: 0.38 }}
+          initial={prefersReduced ? false : { scale: 0.72, opacity: 0.24 }}
           animate={
             prefersReduced
               ? { opacity: 0.5 }
-              : { scale: [0.88, 1.08], opacity: [0.38, 0.62] }
+              : { scale: [0.72, 1.18, 1.04], opacity: [0.24, 0.68, 0.52] }
           }
           transition={{ duration: prefersReduced ? 0.01 : 1.05, ease: [0.22, 1, 0.36, 1] }}
           style={{
             background:
-              'radial-gradient(circle, color-mix(in srgb, var(--accent-primary) 40%, transparent) 0%, color-mix(in srgb, var(--accent-primary) 14%, transparent) 42%, transparent 72%)',
+              'radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(10, 132, 255, 0.14) 44%, transparent 72%)',
           }}
-          className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[480px] sm:h-[480px] rounded-full"
+          className="absolute left-1/2 top-[40%] -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[490px] sm:h-[490px] rounded-full"
         />
 
         <motion.div
-          initial={prefersReduced ? false : { scale: 0.82, opacity: 0.28 }}
+          initial={prefersReduced ? false : { scale: 0.68, opacity: 0.2 }}
           animate={
             prefersReduced
-              ? { opacity: 0.4 }
-              : { scale: [0.82, 1.06], opacity: [0.28, 0.52] }
+              ? { opacity: 0.38 }
+              : { scale: [0.68, 1.2, 1.02], opacity: [0.2, 0.52, 0.36] }
           }
-          transition={{ duration: prefersReduced ? 0.01 : 1.05, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: prefersReduced ? 0.01 : 1.1, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           style={{
             background:
-              'radial-gradient(circle, color-mix(in srgb, var(--accent-secondary) 32%, transparent) 0%, transparent 70%)',
+              'radial-gradient(circle, rgba(48, 209, 88, 0.32) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 72%)',
           }}
-          className="absolute left-[48%] top-[52%] -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[400px] sm:h-[400px] rounded-full"
+          className="absolute left-[54%] top-[54%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] sm:w-[380px] sm:h-[380px] rounded-full"
         />
       </div>
 
-      {/* Crisp Center Stage */}
-      <motion.div
-        initial={prefersReduced ? false : { scale: 0.92, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: prefersReduced ? 0.01 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-        className="relative w-40 h-40 flex items-center justify-center mb-6"
-      >
-        {/* Single Outer Ripple Ring */}
+      {/* Minimal Squircle Hero with Squash-and-Stretch Bounce */}
+      <div className="relative flex items-center justify-center mb-7">
+        {/* Expanding Glass Ripple Rings */}
         {!prefersReduced && (
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0.45 }}
-            animate={{ scale: 1.14, opacity: 0 }}
-            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              border: `1px solid ${
-                isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.2)'
-              }`,
-            }}
-            className="absolute inset-0 rounded-full pointer-events-none"
-            aria-hidden="true"
-          />
+          <>
+            <motion.div
+              initial={{ scale: 0.72, opacity: 0.58 }}
+              animate={{ scale: 1.85, opacity: 0 }}
+              transition={{ duration: 0.92, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                border: `1.5px solid ${
+                  isLight ? 'rgba(10, 132, 255, 0.28)' : 'rgba(125, 211, 252, 0.34)'
+                }`,
+              }}
+              className="pointer-events-none absolute w-28 h-28 rounded-[34px]"
+              aria-hidden="true"
+            />
+            <motion.div
+              initial={{ scale: 0.65, opacity: 0.45 }}
+              animate={{ scale: 2.15, opacity: 0 }}
+              transition={{ duration: 1.0, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                border: `1px solid ${
+                  isLight ? 'rgba(48, 209, 88, 0.26)' : 'rgba(74, 222, 128, 0.28)'
+                }`,
+              }}
+              className="pointer-events-none absolute w-28 h-28 rounded-[34px]"
+              aria-hidden="true"
+            />
+          </>
         )}
 
-        {/* Frosted Circular Disc */}
-        <div className="relative w-36 h-36 rounded-full ios-glass-card ios-glass-hero overflow-hidden flex items-center justify-center">
-          {/* Quick Single Glass Shimmer Sweep */}
+        {/* Bouncy Drop-in Minimal Icon Container */}
+        <motion.div
+          initial={
+            prefersReduced
+              ? false
+              : { y: -38, scaleX: 0.74, scaleY: 1.24, opacity: 0, rotate: -6 }
+          }
+          animate={
+            prefersReduced
+              ? { opacity: 1 }
+              : {
+                  y: [-38, 6, -4, 0],
+                  scaleX: [0.74, 1.18, 0.94, 1],
+                  scaleY: [1.24, 0.84, 1.06, 1],
+                  rotate: [-6, 3, -1, 0],
+                  opacity: [0, 1, 1, 1],
+                }
+          }
+          transition={{
+            duration: prefersReduced ? 0.01 : 0.76,
+            times: [0, 0.44, 0.74, 1],
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          style={{
+            boxShadow: isLight
+              ? '0 24px 48px -18px rgba(10, 132, 255, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.72)'
+              : '0 28px 60px -16px rgba(10, 132, 255, 0.48), 0 0 38px rgba(56, 189, 248, 0.22)',
+          }}
+          className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-[32px] overflow-hidden"
+        >
+          {/* Specular Sweep Across Squircle */}
           {!prefersReduced && (
             <motion.div
-              initial={{ x: '-140%', opacity: 0 }}
-              animate={{ x: '220%', opacity: [0, 0.65, 0] }}
-              transition={{ duration: 0.72, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ x: '-145%', opacity: 0 }}
+              animate={{ x: '230%', opacity: [0, 0.72, 0] }}
+              transition={{ duration: 0.7, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 background:
-                  'linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.28) 50%, transparent 80%)',
+                  'linear-gradient(108deg, transparent 22%, rgba(255,255,255,0.42) 50%, transparent 78%)',
               }}
-              className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12"
+              className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 z-10"
               aria-hidden="true"
             />
           )}
 
-          {/* 3 Concentric Fitness Rings */}
-          <svg
-            className="w-32 h-32 -rotate-90"
-            viewBox="0 0 160 160"
-            aria-hidden="true"
-          >
+          <svg viewBox="0 0 512 512" fill="none" className="w-full h-full" aria-hidden="true">
             <defs>
-              <linearGradient id={ringGradOuterId} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="var(--accent-primary)" />
-                <stop offset="100%" stopColor="var(--accent-secondary)" />
+              <linearGradient id={bgGradId} x1="16%" y1="0%" x2="84%" y2="100%">
+                <stop offset="0%" stopColor="#162238" />
+                <stop offset="52%" stopColor="#0A101E" />
+                <stop offset="100%" stopColor="#050811" />
               </linearGradient>
-              <linearGradient id={ringGradMidId} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FF375F" />
-                <stop offset="100%" stopColor="#FF7A59" />
+              <linearGradient id={rimGradId} x1="12%" y1="4%" x2="88%" y2="96%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.46" />
+                <stop offset="45%" stopColor="#BAE6FD" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.05" />
               </linearGradient>
-              <linearGradient id={ringGradInnerId} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#30D158" />
-                <stop offset="100%" stopColor="#34D399" />
+              <linearGradient id={arcGradId} x1="112" y1="384" x2="400" y2="160" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#0A84FF" />
+                <stop offset="48%" stopColor="#38BDF8" />
+                <stop offset="100%" stopColor="#30D158" />
+              </linearGradient>
+              <radialGradient id={dotGradId} cx="35%" cy="32%" r="72%">
+                <stop offset="0%" stopColor="#F0FDF4" />
+                <stop offset="38%" stopColor="#6EE7B7" />
+                <stop offset="100%" stopColor="#30D158" />
+              </radialGradient>
+              <linearGradient id={sheenGradId} x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
               </linearGradient>
             </defs>
 
-            <circle cx="80" cy="80" r={OUTER_RADIUS} fill="none" stroke={trackStroke} strokeWidth="6" />
-            <circle cx="80" cy="80" r={MID_RADIUS} fill="none" stroke={trackStroke} strokeWidth="6" />
-            <circle cx="80" cy="80" r={INNER_RADIUS} fill="none" stroke={trackStroke} strokeWidth="6" />
+            <rect x="0" y="0" width="512" height="512" fill={`url(#${bgGradId})`} />
+            <rect
+              x="36"
+              y="18"
+              width="440"
+              height="198"
+              rx="98"
+              fill={`url(#${sheenGradId})`}
+              opacity="0.48"
+            />
+            <rect
+              x="6"
+              y="6"
+              width="500"
+              height="500"
+              rx="124"
+              stroke={`url(#${rimGradId})`}
+              strokeWidth="12"
+            />
 
-            <motion.circle
-              cx="80"
-              cy="80"
-              r={OUTER_RADIUS}
-              fill="none"
-              stroke={`url(#${ringGradOuterId})`}
-              strokeWidth="6"
+            {/* Animated Sculptural A-Arch Sweep */}
+            <motion.path
+              d="M148 364L234 156C243 134 269 134 278 156L364 364"
+              stroke={`url(#${arcGradId})`}
+              strokeWidth="52"
               strokeLinecap="round"
-              strokeDasharray={OUTER_C}
-              initial={{ strokeDashoffset: OUTER_C }}
-              animate={{ strokeDashoffset: OUTER_C * 0.14 }}
+              strokeLinejoin="round"
+              initial={prefersReduced ? false : { pathLength: 0, opacity: 0.35 }}
+              animate={{ pathLength: 1, opacity: 1 }}
               transition={{
-                duration: prefersReduced ? 0.01 : 0.85,
-                delay: prefersReduced ? 0 : 0.04,
+                duration: prefersReduced ? 0.01 : 0.62,
+                delay: prefersReduced ? 0 : 0.14,
                 ease: [0.22, 1, 0.36, 1],
               }}
             />
 
+            {/* Bouncy Vitality Dot Pop */}
             <motion.circle
-              cx="80"
-              cy="80"
-              r={MID_RADIUS}
-              fill="none"
-              stroke={`url(#${ringGradMidId})`}
-              strokeWidth="6"
-              strokeLinecap="round"
-              strokeDasharray={MID_C}
-              initial={{ strokeDashoffset: MID_C }}
-              animate={{ strokeDashoffset: MID_C * 0.22 }}
+              cx="256"
+              cy="306"
+              r="34"
+              fill={`url(#${dotGradId})`}
+              style={{ transformOrigin: '256px 306px' }}
+              initial={prefersReduced ? false : { scale: 0, opacity: 0 }}
+              animate={prefersReduced ? { scale: 1, opacity: 1 } : { scale: [0, 1.32, 0.9, 1], opacity: 1 }}
               transition={{
-                duration: prefersReduced ? 0.01 : 0.8,
-                delay: prefersReduced ? 0 : 0.1,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            />
-
-            <motion.circle
-              cx="80"
-              cy="80"
-              r={INNER_RADIUS}
-              fill="none"
-              stroke={`url(#${ringGradInnerId})`}
-              strokeWidth="6"
-              strokeLinecap="round"
-              strokeDasharray={INNER_C}
-              initial={{ strokeDashoffset: INNER_C }}
-              animate={{ strokeDashoffset: INNER_C * 0.18 }}
-              transition={{
-                duration: prefersReduced ? 0.01 : 0.75,
-                delay: prefersReduced ? 0 : 0.16,
+                duration: prefersReduced ? 0.01 : 0.5,
+                delay: prefersReduced ? 0 : 0.34,
+                times: [0, 0.52, 0.78, 1],
                 ease: [0.22, 1, 0.36, 1],
               }}
             />
           </svg>
+        </motion.div>
+      </div>
 
-          {/* Inner Core + ECG Pulse */}
-          <motion.div
-            initial={prefersReduced ? false : { scale: 0.88, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{
-              duration: prefersReduced ? 0.01 : 0.34,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="absolute w-[72px] h-[72px] rounded-full ios-glass-card overflow-hidden flex items-center justify-center"
-          >
-            <motion.div
-              initial={prefersReduced ? { height: '78%' } : { height: '24%' }}
-              animate={{ height: '78%' }}
-              transition={{
-                duration: prefersReduced ? 0.01 : 0.88,
-                delay: prefersReduced ? 0 : 0.06,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden"
-              aria-hidden="true"
-            >
-              <svg
-                className="w-[200%] h-full water-wave-animate opacity-90"
-                viewBox="0 0 200 60"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <linearGradient id={waveGradId} x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="var(--accent-secondary)" stopOpacity="0.68" />
-                    <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity="0.92" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0,14 C25,4 50,24 75,14 C100,4 125,24 150,14 C175,4 200,24 200,14 L200,60 L0,60 Z"
-                  fill={`url(#${waveGradId})`}
-                />
-              </svg>
-            </motion.div>
-
-            <svg className="relative z-10 w-9 h-9" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-              <motion.path
-                d="M6 24H13.5L17.5 14L22 30L26.5 18L30.5 24H38"
-                stroke={isLight ? '#0F172A' : '#FFFFFF'}
-                strokeWidth="3.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={{ pathLength: 0, opacity: 0.5 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={{
-                  duration: prefersReduced ? 0.01 : 0.65,
-                  delay: prefersReduced ? 0 : 0.12,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              />
-            </svg>
-          </motion.div>
-        </div>
-      </motion.div>
-
-      {/* Brand Wordmark & Brisk Launch Progress Bar */}
-      <motion.div
-        initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: prefersReduced ? 0.01 : 0.28, delay: prefersReduced ? 0 : 0.06, ease: [0.22, 1, 0.36, 1] }}
-        className="text-center flex flex-col items-center"
-      >
+      {/* Staggered Bouncy Wordmark */}
+      <div className="text-center flex flex-col items-center">
         <h1
           style={{ color: titleColor }}
-          className="ios-display-title text-[28px] sm:text-[32px] leading-[1.12] font-extrabold"
+          className="ios-display-title text-[32px] sm:text-[36px] leading-[1.08] font-extrabold tracking-[-0.04em] flex items-baseline justify-center gap-2"
         >
-          Aether Health
+          <span className="inline-flex">
+            {BRAND_LETTERS.map((ch, idx) => (
+              <motion.span
+                key={`${ch}-${idx}`}
+                initial={prefersReduced ? false : { y: 14, opacity: 0, scaleY: 0.7 }}
+                animate={{ y: 0, opacity: 1, scaleY: 1 }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 520,
+                  damping: 22,
+                  delay: prefersReduced ? 0 : 0.2 + idx * 0.032,
+                }}
+                className="inline-block"
+              >
+                {ch}
+              </motion.span>
+            ))}
+          </span>
+          <motion.span
+            initial={prefersReduced ? false : { y: 14, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{
+              type: 'spring',
+              stiffness: 420,
+              damping: 24,
+              delay: prefersReduced ? 0 : 0.42,
+            }}
+            style={{
+              background: 'linear-gradient(120deg, #0A84FF 0%, #38BDF8 52%, #30D158 100%)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+            }}
+            className="inline-block"
+          >
+            Health
+          </motion.span>
         </h1>
-        <p
-          style={{ color: subtitleColor }}
-          className="text-[13px] font-medium mt-1 tracking-[0.01em]"
-        >
-          Real sensor wellness
-        </p>
 
+        <motion.p
+          initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: prefersReduced ? 0.01 : 0.34, delay: prefersReduced ? 0 : 0.48 }}
+          style={{ color: subtitleColor }}
+          className="text-[13px] font-medium mt-1.5 tracking-[0.01em]"
+        >
+          Move light · Feel alive
+        </motion.p>
+
+        {/* Glowing Capsule Progress Track */}
         <div
-          className="mt-6 h-1.5 w-36 rounded-full overflow-hidden p-[1px]"
+          className="mt-6 h-1.5 w-40 rounded-full overflow-hidden p-[1px]"
           style={{
             backgroundColor: isLight
-              ? 'rgba(15, 23, 42, 0.1)'
+              ? 'rgba(15, 23, 42, 0.09)'
               : 'rgba(255, 255, 255, 0.1)',
           }}
           aria-hidden="true"
@@ -321,19 +331,20 @@ export function StartupSplash({
             initial={{ scaleX: prefersReduced ? 1 : 0 }}
             animate={{ scaleX: 1 }}
             transition={{
-              duration: prefersReduced ? 0.01 : 1.08,
-              delay: prefersReduced ? 0 : 0.04,
+              duration: prefersReduced ? 0.01 : 1.05,
+              delay: prefersReduced ? 0 : 0.06,
               ease: [0.22, 1, 0.36, 1],
             }}
             style={{
               transformOrigin: 'left center',
               background:
-                'linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-secondary) 58%, #30D158 100%)',
+                'linear-gradient(90deg, #0A84FF 0%, #38BDF8 55%, #30D158 100%)',
+              boxShadow: '0 0 12px rgba(56, 189, 248, 0.55)',
             }}
             className="h-full w-full rounded-full"
           />
         </div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

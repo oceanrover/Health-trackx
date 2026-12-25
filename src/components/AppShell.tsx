@@ -151,8 +151,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setActiveTab('profile')}
-            className={`pebble-spring oneui-subsurface p-3 flex items-center gap-3 text-left min-h-[58px] hover:opacity-95 ${
-              isMaterialTheme ? 'rounded-2xl' : ''
+            className={`pebble-spring oneui-subsurface p-3 flex items-center gap-3 text-left min-h-[58px] ${
+              isMaterialTheme
+                ? 'rounded-2xl hover:bg-[var(--md-state-hover)]'
+                : isLight
+                ? 'hover:bg-white/75'
+                : 'hover:bg-white/[0.08]'
             }`}
           >
             {avatarSrc ? (
@@ -231,7 +235,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => void enableMotionSensors()}
-                    className="pebble-spring min-h-[38px] px-3 sm:px-3.5 rounded-full ios-glass-card text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap"
+                    className="pebble-spring h-10 px-3 sm:px-3.5 rounded-full ios-glass-card ios-glass-interactive text-[11px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
                     style={{ color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
                   >
                     <span className="material-symbols-rounded text-[15px]">sensors</span>
@@ -244,7 +248,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     type="button"
                     onClick={() => setActiveTab('profile')}
                     title={authUser.email || 'Google Sync Connected'}
-                    className="pebble-spring hidden sm:flex min-h-[38px] px-3.5 rounded-full ios-glass-card text-[11px] font-semibold items-center gap-1.5 whitespace-nowrap text-[#30D158]"
+                    className="pebble-spring hidden sm:flex h-10 px-3.5 rounded-full ios-glass-card ios-glass-interactive text-[11px] font-semibold items-center justify-center gap-1.5 whitespace-nowrap text-[#30D158]"
                   >
                     <span className="material-symbols-rounded text-[15px]">
                       {cloudSyncing ? 'sync' : 'cloud_done'}
@@ -257,7 +261,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setActiveTab('profile')}
                   aria-label="Open profile and settings"
-                  className="pebble-spring h-10 w-10 sm:w-auto sm:px-1.5 sm:pr-2.5 md:hidden rounded-full ios-glass-card flex items-center justify-center sm:justify-start gap-2"
+                  className="pebble-spring h-10 w-10 sm:w-auto sm:px-1.5 sm:pr-2.5 md:hidden rounded-full ios-glass-card ios-glass-interactive flex items-center justify-center sm:justify-start gap-2"
                 >
                   {avatarSrc ? (
                     <img

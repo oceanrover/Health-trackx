@@ -114,14 +114,61 @@ export async function savePersistedHealth(data: PersistedHealthData): Promise<vo
   ]);
 }
 
+const GUEST_MODE_KEY = 'aether_guest_accepted_v1';
+
+export function readGuestModeAcceptedSync(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(GUEST_MODE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export async function loadGuestModeAccepted(): Promise<boolean> {
+  try {
+    const prefRes = await Preferences.get({ key: GUEST_MODE_KEY });
+    if (prefRes.value === '1') {
+      try {
+        window.localStorage.setItem(GUEST_MODE_KEY, '1');
+      } catch {
+        // Ignore
+      }
+      return true;
+    }
+  } catch {
+    // Fallback to localStorage
+  }
+  return readGuestModeAcceptedSync();
+}
+
+export async function saveGuestModeAccepted(accepted: boolean): Promise<void> {
+  try {
+    if (accepted) {
+      window.localStorage.setItem(GUEST_MODE_KEY, '1');
+    } else {
+      window.localStorage.removeItem(GUEST_MODE_KEY);
+    }
+  } catch {
+    // Ignore
+  }
+  await Promise.allSettled([
+    accepted
+      ? Preferences.set({ key: GUEST_MODE_KEY, value: '1' })
+      : Preferences.remove({ key: GUEST_MODE_KEY }),
+  ]);
+}
+
 export async function clearAllPersistedHealth(): Promise<void> {
   try {
     window.localStorage.removeItem(PREFS_KEY);
+    window.localStorage.removeItem(GUEST_MODE_KEY);
   } catch {
     // Ignore
   }
   await Promise.allSettled([
     Preferences.remove({ key: PREFS_KEY }),
+    Preferences.remove({ key: GUEST_MODE_KEY }),
     writeIndexedDb(''),
   ]);
 }
+

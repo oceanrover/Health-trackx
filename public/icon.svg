@@ -1,65 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
   <defs>
-    <radialGradient id="bgGrad" cx="50%" cy="32%" r="76%">
-      <stop offset="0%" stop-color="#142343" />
-      <stop offset="56%" stop-color="#091022" />
-      <stop offset="100%" stop-color="#050914" />
-    </radialGradient>
-    <radialGradient id="glowGrad" cx="50%" cy="46%" r="52%">
-      <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.34" />
-      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.1" />
+    <linearGradient id="bgGrad" x1="16%" y1="0%" x2="84%" y2="100%">
+      <stop offset="0%" stop-color="#162238" />
+      <stop offset="52%" stop-color="#0A101E" />
+      <stop offset="100%" stop-color="#050811" />
+    </linearGradient>
+    <radialGradient id="auraGrad" cx="50%" cy="40%" r="58%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.32" />
+      <stop offset="55%" stop-color="#0A84FF" stop-opacity="0.1" />
       <stop offset="100%" stop-color="#0A84FF" stop-opacity="0" />
     </radialGradient>
-    <linearGradient id="rimGrad" x1="12%" y1="8%" x2="88%" y2="92%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
-      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.12" />
+    <linearGradient id="rimGrad" x1="12%" y1="4%" x2="88%" y2="96%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42" />
+      <stop offset="45%" stop-color="#BAE6FD" stop-opacity="0.14" />
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04" />
     </linearGradient>
-    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="arcGrad" x1="112" y1="384" x2="400" y2="160" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0A84FF" />
-      <stop offset="100%" stop-color="#38BDF8" />
+      <stop offset="48%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#30D158" />
     </linearGradient>
-    <linearGradient id="coralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FF375F" />
-      <stop offset="100%" stop-color="#FF7A59" />
-    </linearGradient>
-    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#30D158" />
-      <stop offset="100%" stop-color="#34D399" />
-    </linearGradient>
-    <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.88" />
-      <stop offset="100%" stop-color="#0A84FF" stop-opacity="0.96" />
-    </linearGradient>
-    <linearGradient id="topSheen" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45" />
+    <radialGradient id="dotGrad" cx="35%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#F0FDF4" />
+      <stop offset="38%" stop-color="#6EE7B7" />
+      <stop offset="100%" stop-color="#30D158" />
+    </radialGradient>
+    <linearGradient id="sheenGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
     </linearGradient>
-    <clipPath id="dropClip">
-      <circle cx="256" cy="256" r="78" />
-    </clipPath>
   </defs>
 
-  <rect x="8" y="8" width="496" height="496" rx="116" fill="url(#bgGrad)" />
-  <rect x="8" y="8" width="496" height="496" rx="116" fill="url(#glowGrad)" />
-  <rect x="13" y="13" width="486" height="486" rx="111" stroke="url(#rimGrad)" stroke-width="10" />
-
-  <circle cx="256" cy="256" r="204" fill="#FFFFFF" fill-opacity="0.045" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="4" />
-  <circle cx="256" cy="256" r="168" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="20" />
-  <circle cx="256" cy="256" r="138" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="20" />
-  <circle cx="256" cy="256" r="108" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="20" />
-
-  <g transform="rotate(-90 256 256)">
-    <circle cx="256" cy="256" r="168" stroke="url(#blueGrad)" stroke-width="20" stroke-linecap="round" stroke-dasharray="907.8 1055.6" />
-    <circle cx="256" cy="256" r="138" stroke="url(#coralGrad)" stroke-width="20" stroke-linecap="round" stroke-dasharray="676.3 867.1" />
-    <circle cx="256" cy="256" r="108" stroke="url(#greenGrad)" stroke-width="20" stroke-linecap="round" stroke-dasharray="556.4 678.6" />
-  </g>
-
-  <circle cx="256" cy="256" r="78" fill="#0B1429" fill-opacity="0.86" />
-  <g clip-path="url(#dropClip)">
-    <path d="M168 248 C198 232 228 264 256 248 C284 232 314 264 344 248 L344 344 L168 344 Z" fill="url(#waterGrad)" />
-    <ellipse cx="256" cy="204" rx="52" ry="22" fill="url(#topSheen)" />
-  </g>
-  <circle cx="256" cy="256" r="78" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="4" />
-  <path d="M196 260 H224 L238 226 L254 282 L270 238 L284 260 H316" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="8" y="8" width="496" height="496" rx="124" fill="url(#bgGrad)" />
+  <rect x="8" y="8" width="496" height="496" rx="124" fill="url(#auraGrad)" />
+  <rect x="38" y="24" width="436" height="196" rx="98" fill="url(#sheenGrad)" opacity="0.45" />
+  <rect x="13" y="13" width="486" height="486" rx="119" stroke="url(#rimGrad)" stroke-width="10" />
+  <path
+    d="M148 364L234 156C243 134 269 134 278 156L364 364"
+    stroke="url(#arcGrad)"
+    stroke-width="52"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="256" cy="306" r="34" fill="url(#dotGrad)" />
 </svg>

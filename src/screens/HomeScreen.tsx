@@ -27,9 +27,9 @@ function DuotoneBadge({
     <span
       className={`icon-badge-surface ${box} flex items-center justify-center shrink-0 border`}
       style={{
-        background: `linear-gradient(155deg, color-mix(in srgb, ${color} 22%, rgba(255,255,255,0.08)) 0%, color-mix(in srgb, ${color} 10%, transparent) 100%)`,
-        borderColor: `color-mix(in srgb, ${color} 28%, transparent)`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)',
+        background: `linear-gradient(155deg, color-mix(in srgb, ${color} 24%, rgba(255,255,255,0.1)) 0%, color-mix(in srgb, ${color} 10%, transparent) 100%)`,
+        borderColor: `color-mix(in srgb, ${color} 32%, transparent)`,
+        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 16px -8px color-mix(in srgb, ${color} 55%, transparent)`,
       }}
     >
       <span
@@ -133,8 +133,11 @@ export const HomeScreen = React.memo(function HomeScreen() {
       case 'steps_hero':
         return (
           <section
-            className="ios-glass-card ios-glass-hero ios-glass-interactive text-left"
-            style={{ padding: 'var(--card-padding)' }}
+            className="ios-glass-card ios-glass-hero ios-glass-interactive funky-aura-card text-left"
+            style={{
+              padding: 'var(--card-padding)',
+              '--card-aura-color': 'var(--accent-primary)',
+            } as React.CSSProperties}
           >
             <div
               role="button"
@@ -288,22 +291,22 @@ export const HomeScreen = React.memo(function HomeScreen() {
               </div>
 
               {/* Hairline-divided Stat Summary Strip (no nested box clutter) */}
-              <div className="grid grid-cols-3 divide-x oneui-divider border-t oneui-divider mt-5 pt-3.5">
-                <div className="pr-3 flex flex-col gap-0.5">
+              <div className="grid grid-cols-3 divide-x oneui-divider border-t oneui-divider mt-5 pt-3.5 text-center">
+                <div className="pr-2 flex flex-col items-center gap-0.5">
                   <span className="text-[11px] font-medium oneui-text-secondary">Distance</span>
                   <span className="text-[16px] font-bold oneui-text-primary tabular-nums whitespace-nowrap">
                     {formatDistance(stepsDistanceKm, settings.units.distance)}
                   </span>
                 </div>
 
-                <div className="px-3 flex flex-col gap-0.5">
+                <div className="px-2 flex flex-col items-center gap-0.5">
                   <span className="text-[11px] font-medium oneui-text-secondary">Burned</span>
                   <span className="text-[16px] font-bold text-[#FF375F] tabular-nums whitespace-nowrap">
                     {stepsCaloriesKcal.toLocaleString()} kcal
                   </span>
                 </div>
 
-                <div className="pl-3 flex flex-col gap-0.5">
+                <div className="pl-2 flex flex-col items-center gap-0.5">
                   <span className="text-[11px] font-medium oneui-text-secondary">Active</span>
                   <span className="text-[16px] font-bold text-[#30D158] tabular-nums whitespace-nowrap">
                     {activeMinutesToday} min
@@ -334,8 +337,11 @@ export const HomeScreen = React.memo(function HomeScreen() {
       case 'activity':
         return (
           <section
-            className="ios-glass-card ios-glass-interactive h-full flex flex-col justify-between min-h-[186px] gap-3"
-            style={{ padding: 'var(--card-padding)' }}
+            className="ios-glass-card ios-glass-interactive funky-aura-card h-full flex flex-col justify-between min-h-[186px] gap-3"
+            style={{
+              padding: 'var(--card-padding)',
+              '--card-aura-color': '#30D158',
+            } as React.CSSProperties}
           >
             <button
               type="button"
@@ -399,8 +405,11 @@ export const HomeScreen = React.memo(function HomeScreen() {
       case 'water':
         return (
           <section
-            className="ios-glass-card ios-glass-interactive h-full flex flex-col justify-between min-h-[186px] gap-3 overflow-hidden"
-            style={{ padding: 'var(--card-padding)' }}
+            className="ios-glass-card ios-glass-interactive funky-aura-card h-full flex flex-col justify-between min-h-[186px] gap-3 overflow-hidden"
+            style={{
+              padding: 'var(--card-padding)',
+              '--card-aura-color': '#38BDF8',
+            } as React.CSSProperties}
           >
             {/* Animated Liquid Water-Fill Level Indicator */}
             <div
@@ -460,11 +469,12 @@ export const HomeScreen = React.memo(function HomeScreen() {
               <button
                 type="button"
                 onClick={() => logWater(250)}
-                className="pebble-spring min-h-[38px] rounded-full text-[11px] font-bold whitespace-nowrap border tabular-nums"
+                className="pebble-spring min-h-[40px] rounded-full text-[11px] font-bold whitespace-nowrap border tabular-nums flex items-center justify-center"
                 style={{
                   backgroundColor: 'rgba(56, 189, 248, 0.2)',
-                  borderColor: 'rgba(56, 189, 248, 0.34)',
+                  borderColor: 'rgba(56, 189, 248, 0.36)',
                   color: waterColor,
+                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)',
                 }}
               >
                 +{formatWater(250, settings.units.water)}
@@ -472,11 +482,12 @@ export const HomeScreen = React.memo(function HomeScreen() {
               <button
                 type="button"
                 onClick={() => logWater(500)}
-                className="pebble-spring min-h-[38px] rounded-full text-[11px] font-bold whitespace-nowrap border tabular-nums"
+                className="pebble-spring min-h-[40px] rounded-full text-[11px] font-bold whitespace-nowrap border tabular-nums flex items-center justify-center"
                 style={{
-                  backgroundColor: 'rgba(56, 189, 248, 0.26)',
-                  borderColor: 'rgba(56, 189, 248, 0.42)',
+                  backgroundColor: 'rgba(56, 189, 248, 0.28)',
+                  borderColor: 'rgba(56, 189, 248, 0.44)',
                   color: waterColor,
+                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.26)',
                 }}
               >
                 +{formatWater(500, settings.units.water)}
@@ -488,8 +499,11 @@ export const HomeScreen = React.memo(function HomeScreen() {
       case 'sleep':
         return (
           <section
-            className="ios-glass-card ios-glass-interactive h-full flex flex-col justify-between min-h-[186px] gap-3"
-            style={{ padding: 'var(--card-padding)' }}
+            className="ios-glass-card ios-glass-interactive funky-aura-card h-full flex flex-col justify-between min-h-[186px] gap-3"
+            style={{
+              padding: 'var(--card-padding)',
+              '--card-aura-color': '#A78BFA',
+            } as React.CSSProperties}
           >
             <button
               type="button"
@@ -542,8 +556,11 @@ export const HomeScreen = React.memo(function HomeScreen() {
       case 'heart_rate':
         return (
           <section
-            className="ios-glass-card ios-glass-interactive h-full flex flex-col justify-between min-h-[186px] gap-3"
-            style={{ padding: 'var(--card-padding)' }}
+            className="ios-glass-card ios-glass-interactive funky-aura-card h-full flex flex-col justify-between min-h-[186px] gap-3"
+            style={{
+              padding: 'var(--card-padding)',
+              '--card-aura-color': '#FF375F',
+            } as React.CSSProperties}
           >
             <button
               type="button"
@@ -593,8 +610,11 @@ export const HomeScreen = React.memo(function HomeScreen() {
       case 'nutrition':
         return (
           <section
-            className="ios-glass-card ios-glass-interactive h-full flex flex-col justify-between min-h-[186px] gap-3"
-            style={{ padding: 'var(--card-padding)' }}
+            className="ios-glass-card ios-glass-interactive funky-aura-card h-full flex flex-col justify-between min-h-[186px] gap-3"
+            style={{
+              padding: 'var(--card-padding)',
+              '--card-aura-color': '#FF9F0A',
+            } as React.CSSProperties}
           >
             <button
               type="button"
@@ -633,8 +653,11 @@ export const HomeScreen = React.memo(function HomeScreen() {
           <button
             type="button"
             onClick={() => setActiveSheet('google_health')}
-            className="ios-glass-card ios-glass-interactive w-full h-full flex items-center justify-between gap-3 cursor-pointer text-left"
-            style={{ padding: 'var(--card-padding)' }}
+            className="ios-glass-card ios-glass-interactive funky-aura-card w-full h-full flex items-center justify-between gap-3 cursor-pointer text-left"
+            style={{
+              padding: 'var(--card-padding)',
+              '--card-aura-color': '#30D158',
+            } as React.CSSProperties}
           >
             <div className="flex items-center gap-3 min-w-0">
               <DuotoneBadge icon="health_and_safety" color={greenColor} />
@@ -670,8 +693,11 @@ export const HomeScreen = React.memo(function HomeScreen() {
           <button
             type="button"
             onClick={() => setActiveTab('insights')}
-            className="ios-glass-card ios-glass-interactive w-full h-full flex flex-col justify-between gap-3 cursor-pointer text-left"
-            style={{ padding: 'var(--card-padding)' }}
+            className="ios-glass-card ios-glass-interactive funky-aura-card w-full h-full flex flex-col justify-between gap-3 cursor-pointer text-left"
+            style={{
+              padding: 'var(--card-padding)',
+              '--card-aura-color': '#38BDF8',
+            } as React.CSSProperties}
           >
             <div className="flex items-center justify-between gap-2 w-full">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -690,29 +716,29 @@ export const HomeScreen = React.memo(function HomeScreen() {
                 Log steps, water, and sleep across multiple days to see how your habits reinforce one another.
               </p>
             ) : (
-              <div className="grid grid-cols-3 divide-x oneui-divider border-t oneui-divider pt-3 w-full">
-                <div className="pr-2">
+              <div className="grid grid-cols-3 divide-x oneui-divider border-t oneui-divider pt-3 w-full text-center">
+                <div className="pr-2 flex flex-col items-center">
                   <span className="ios-micro-label oneui-text-secondary block">All 3</span>
                   <span
-                    className="text-[16px] font-bold tabular-nums"
+                    className="text-[16px] font-bold tabular-nums mt-0.5"
                     style={{ color: greenColor }}
                   >
                     {intersections.allThreeGoalsDays}d
                   </span>
                 </div>
-                <div className="px-2.5">
+                <div className="px-2 flex flex-col items-center">
                   <span className="ios-micro-label oneui-text-secondary block">Rest+Step</span>
                   <span
-                    className="text-[16px] font-bold tabular-nums"
+                    className="text-[16px] font-bold tabular-nums mt-0.5"
                     style={{ color: sleepColor }}
                   >
                     {intersections.sleepAndStepsGoodDays}d
                   </span>
                 </div>
-                <div className="pl-2.5">
+                <div className="pl-2 flex flex-col items-center">
                   <span className="ios-micro-label oneui-text-secondary block">Hydrate</span>
                   <span
-                    className="text-[16px] font-bold tabular-nums"
+                    className="text-[16px] font-bold tabular-nums mt-0.5"
                     style={{ color: waterColor }}
                   >
                     {intersections.hydrationAndActivityDays}d
@@ -725,7 +751,13 @@ export const HomeScreen = React.memo(function HomeScreen() {
 
       case 'weekly_chart':
         return (
-          <section className="ios-glass-card" style={{ padding: 'var(--card-padding)' }}>
+          <section
+            className="ios-glass-card funky-aura-card"
+            style={{
+              padding: 'var(--card-padding)',
+              '--card-aura-color': 'var(--accent-secondary)',
+            } as React.CSSProperties}
+          >
             <div className="flex items-center justify-between gap-2 mb-4">
               <div>
                 <h2 className="text-[15px] font-bold oneui-text-primary">Weekly Steps</h2>
@@ -756,10 +788,16 @@ export const HomeScreen = React.memo(function HomeScreen() {
                     key={day.dateKey}
                     type="button"
                     onClick={() => selectDate(day.dateKey)}
-                    className="flex flex-col items-center gap-1.5 h-full justify-end group"
+                    className={`pebble-spring flex flex-col items-center gap-1.5 h-full justify-end group rounded-[14px] py-1.5 px-0.5 ${
+                      isLight ? 'hover:bg-slate-900/[0.04]' : 'hover:bg-white/[0.05]'
+                    }`}
                     aria-label={`${day.dayShort}: ${day.stepsCount} steps`}
                   >
-                    <span className="text-[10px] font-semibold oneui-text-secondary tabular-nums">
+                    <span
+                      className={`text-[10px] font-semibold tabular-nums transition-colors ${
+                        isSelected ? 'oneui-text-primary' : 'oneui-text-secondary'
+                      }`}
+                    >
                       {day.stepsCount >= 1000
                         ? `${(day.stepsCount / 1000).toFixed(1)}k`
                         : day.stepsCount > 0
@@ -767,9 +805,9 @@ export const HomeScreen = React.memo(function HomeScreen() {
                         : '0'}
                     </span>
                     <div
-                      className="w-full max-w-[20px] h-16 rounded-full flex items-end overflow-hidden p-0.5"
+                      className="w-full max-w-[22px] h-16 rounded-full flex items-end overflow-hidden p-0.5 transition-shadow group-hover:ring-1 group-hover:ring-white/15"
                       style={{
-                        backgroundColor: isLight ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.05)',
+                        backgroundColor: isLight ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)',
                       }}
                     >
                       <motion.div
@@ -787,6 +825,12 @@ export const HomeScreen = React.memo(function HomeScreen() {
                           height: `${day.stepsCount > 0 ? Math.max(10, pct) : 6}%`,
                           transformOrigin: 'bottom center',
                           opacity: day.stepsCount > 0 ? 1 : 0.45,
+                          boxShadow:
+                            isSelected && day.stepsCount > 0
+                              ? '0 0 12px -1px color-mix(in srgb, var(--accent-secondary) 70%, transparent)'
+                              : metGoal
+                              ? '0 0 12px -1px rgba(48, 209, 88, 0.55)'
+                              : 'none',
                           background: metGoal
                             ? 'linear-gradient(180deg, #30D158, #22C55E)'
                             : isSelected
@@ -796,7 +840,7 @@ export const HomeScreen = React.memo(function HomeScreen() {
                       />
                     </div>
                     <span
-                      className={`text-[11px] ${
+                      className={`text-[11px] leading-none transition-colors ${
                         isSelected ? 'oneui-text-primary font-bold' : 'oneui-text-secondary'
                       }`}
                     >
@@ -822,7 +866,7 @@ export const HomeScreen = React.memo(function HomeScreen() {
           <RevealOnScroll
             key={card.id}
             delayMs={settings.reduceMotion ? 0 : Math.min(idx * 18, 72)}
-            className={getGridSpanClass(card.id)}
+            className={`${getGridSpanClass(card.id)} h-full`}
           >
             {renderCard(card.id)}
           </RevealOnScroll>

@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   APP_VERSION,
+  CURRENT_RELEASE_HIGHLIGHTS,
   compareAppVersions,
   computeAndroidVersionCode,
   formatDisplayVersion,
   formatVersionTag,
   parseAppVersion,
+  parseReleaseNotesLines,
 } from './appVersion';
 
 test('APP_VERSION follows CalVer YYYY.MM.BUILD pattern', () => {
@@ -37,3 +39,14 @@ test('computeAndroidVersionCode produces strictly monotonic sortable integer cod
   assert.ok(c3 > c2);
   assert.equal(c1, 202612001);
 });
+
+test('CURRENT_RELEASE_HIGHLIGHTS lists changes and parseReleaseNotesLines strips markdown bullets', () => {
+  assert.ok(CURRENT_RELEASE_HIGHLIGHTS.length >= 4);
+  for (const item of CURRENT_RELEASE_HIGHLIGHTS) {
+    assert.ok(item.title.trim().length > 0);
+    assert.ok(item.detail.trim().length > 0);
+  }
+  const parsed = parseReleaseNotesLines('# v2026.12.2\n- Minimal icon\n* Realistic snow\n1. Bouncy UI\n\n');
+  assert.deepEqual(parsed, ['Minimal icon', 'Realistic snow', 'Bouncy UI']);
+});
+

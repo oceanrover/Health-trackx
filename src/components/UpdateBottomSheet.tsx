@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useAppUpdater } from '../hooks/useAppUpdater';
 import { useHealth } from '../hooks/useHealth';
 import { formatBytes, GITHUB_RELEASES_WEB_URL } from '../services/updater/appUpdater';
+import { parseReleaseNotesLines } from '../utils/appVersion';
 import { sanitizeExternalUrl } from '../utils/inputSecurity';
 import { getMotionSpring } from '../utils/uiCustomization';
 
@@ -200,9 +201,32 @@ export function UpdateBottomSheet() {
                 </a>
               </div>
               <div className="max-h-44 overflow-y-auto pr-1">
-                <p className="font-body text-[13px] oneui-text-primary leading-relaxed whitespace-pre-wrap break-words">
-                  {cleanNotes}
-                </p>
+                {(() => {
+                  const lines = parseReleaseNotesLines(cleanNotes);
+                  if (lines.length <= 1) {
+                    return (
+                      <p className="font-body text-[13px] oneui-text-primary leading-relaxed whitespace-pre-wrap break-words">
+                        {cleanNotes}
+                      </p>
+                    );
+                  }
+                  return (
+                    <ul className="flex flex-col gap-2">
+                      {lines.map((line, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5">
+                          <span
+                            className="w-1.5 h-1.5 rounded-full mt-[7px] shrink-0"
+                            style={{ backgroundColor: 'var(--accent-soft)' }}
+                            aria-hidden="true"
+                          />
+                          <span className="font-body text-[13px] oneui-text-primary leading-relaxed break-words">
+                            {line}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                })()}
               </div>
             </div>
 

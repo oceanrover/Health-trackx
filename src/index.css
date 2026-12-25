@@ -28,29 +28,36 @@
   --glass-blur: 28px;
   --glass-saturate: 190%;
 
-  --glass-edge-tl: rgba(255, 255, 255, 0.24);
-  --glass-edge-mid: rgba(255, 255, 255, 0.11);
-  --glass-edge-br: rgba(255, 255, 255, 0.05);
-  --glass-top-refraction: rgba(255, 255, 255, 0.28);
+  --glass-edge-tl: rgba(255, 255, 255, 0.3);
+  --glass-edge-mid: rgba(255, 255, 255, 0.13);
+  --glass-edge-br: rgba(255, 255, 255, 0.06);
+  --glass-top-refraction: rgba(255, 255, 255, 0.34);
+  --glass-rim-glow: color-mix(in srgb, var(--accent-soft) 24%, rgba(255, 255, 255, 0.18));
+  --glass-glow-soft: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+  --glass-glow-strong: color-mix(in srgb, var(--accent-primary) 28%, transparent);
+  --glass-spotlight-color: color-mix(in srgb, var(--accent-soft) 13%, rgba(255, 255, 255, 0.09));
   --glass-ambient-shadow:
-    0 22px 48px -20px rgba(2, 6, 23, 0.72),
-    0 6px 18px -6px rgba(2, 6, 23, 0.42);
+    0 24px 52px -22px rgba(2, 6, 23, 0.78),
+    0 8px 22px -8px rgba(2, 6, 23, 0.44),
+    0 0 0 0.5px rgba(255, 255, 255, 0.04),
+    0 0 36px -18px var(--glass-glow-soft);
 
-  --glass-dock-bg: rgba(14, 21, 36, 0.91);
+  --glass-dock-bg: rgba(14, 21, 36, 0.88);
   --glass-sheet-bg: rgba(13, 19, 34, 0.92);
-  --glass-sticky-bg: rgba(8, 13, 24, 0.92);
+  --glass-sticky-bg: rgba(8, 13, 24, 0.9);
   --glass-segment-bg: rgba(255, 255, 255, 0.06);
   --glass-segment-thumb: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.22) 0%,
     rgba(255, 255, 255, 0.1) 100%
   );
 
   --glass-sheen: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.09) 0%,
-    rgba(255, 255, 255, 0.025) 45%,
-    rgba(255, 255, 255, 0.005) 100%
+    158deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.032) 42%,
+    rgba(255, 255, 255, 0.008) 76%,
+    color-mix(in srgb, var(--accent-soft) 4%, transparent) 100%
   );
 
   --accent-primary: #0A84FF;
@@ -61,7 +68,7 @@
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
   --border-hairline: rgba(255, 255, 255, 0.09);
-  --border-subtle: rgba(255, 255, 255, 0.15);
+  --border-subtle: rgba(255, 255, 255, 0.16);
 
   --card-radius: 24px;
   --card-radius-hero: 28px;
@@ -76,6 +83,9 @@
   --glass-base-rgb: 14, 16, 22;
   --glass-sheet-bg: rgba(8, 10, 15, 0.94);
   --glass-sticky-bg: rgba(2, 3, 7, 0.94);
+  --glass-glow-soft: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+  --glass-glow-strong: color-mix(in srgb, var(--accent-primary) 32%, transparent);
+  --glass-spotlight-color: color-mix(in srgb, var(--accent-soft) 16%, rgba(255, 255, 255, 0.1));
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
 }
@@ -84,20 +94,33 @@
 :root[data-theme="light"] {
   --bg-canvas: #EEF3FB;
   --glass-base-rgb: 255, 255, 255;
-  --glass-dock-bg: rgba(255, 255, 255, 0.94);
+  --glass-edge-tl: rgba(255, 255, 255, 0.95);
+  --glass-edge-mid: rgba(255, 255, 255, 0.65);
+  --glass-edge-br: rgba(15, 23, 42, 0.08);
+  --glass-top-refraction: rgba(255, 255, 255, 0.98);
+  --glass-rim-glow: color-mix(in srgb, var(--accent-primary) 16%, rgba(255, 255, 255, 0.92));
+  --glass-glow-soft: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  --glass-glow-strong: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+  --glass-spotlight-color: color-mix(in srgb, var(--accent-primary) 9%, rgba(255, 255, 255, 0.35));
+  --glass-ambient-shadow:
+    0 18px 40px -20px rgba(15, 23, 42, 0.14),
+    0 4px 14px -6px rgba(15, 23, 42, 0.08),
+    0 0 28px -14px var(--glass-glow-soft);
+  --glass-dock-bg: rgba(255, 255, 255, 0.92);
   --glass-sheet-bg: rgba(252, 253, 255, 0.95);
-  --glass-sticky-bg: rgba(240, 245, 253, 0.94);
-  --glass-segment-bg: rgba(15, 23, 42, 0.06);
+  --glass-sticky-bg: rgba(240, 245, 253, 0.92);
+  --glass-segment-bg: rgba(15, 23, 42, 0.055);
   --glass-segment-thumb: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(246, 249, 255, 0.88) 100%
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(246, 249, 255, 0.9) 100%
   );
   --glass-sheen: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(255, 255, 255, 0.36) 55%,
-    rgba(255, 255, 255, 0.18) 100%
+    158deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.44) 52%,
+    rgba(255, 255, 255, 0.22) 82%,
+    color-mix(in srgb, var(--accent-primary) 6%, rgba(255, 255, 255, 0.3)) 100%
   );
   --text-primary: #0F172A;
   --text-secondary: #475569;
@@ -204,8 +227,8 @@
 :root[data-design-theme="material_design"] .ios-glass-pill-frame,
 :root[data-design-theme="material_design"] .liquid-sheet,
 :root[data-design-theme="material_design"] .ios-sticky-header {
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   background-image: none;
 }
 
@@ -214,8 +237,16 @@
 :root[data-design-theme="material_design"] .ios-glass-interactive::before,
 :root[data-design-theme="material_design"] .oneui-card-interactive::before,
 :root[data-design-theme="material_design"] .ios-glass-pill-frame::before,
-:root[data-design-theme="material_design"] .liquid-sheet::before {
-  display: none;
+:root[data-design-theme="material_design"] .liquid-sheet::before,
+:root[data-design-theme="material_design"] .ios-glass-card::after,
+:root[data-design-theme="material_design"] .oneui-card::after,
+:root[data-design-theme="material_design"] .ios-glass-interactive::after,
+:root[data-design-theme="material_design"] .oneui-card-interactive::after {
+  display: none !important;
+}
+
+:root[data-design-theme="material_design"] .funky-aura-card {
+  background-image: none !important;
 }
 
 :root[data-design-theme="material_design"] .ios-glass-card,
@@ -268,6 +299,7 @@
   background-color: var(--md-secondary-container) !important;
   border-color: transparent !important;
   box-shadow: none !important;
+  transform: none !important;
 }
 
 /* M3 Flat Solid Icon (drops inner glass highlight while keeping semantic fill) */
@@ -380,7 +412,8 @@
 
 :root[data-design-theme="material_design"] .pebble-spring:active,
 :root[data-design-theme="material_design"] .ios-glass-interactive:active,
-:root[data-design-theme="material_design"] .oneui-card-interactive:active {
+:root[data-design-theme="material_design"] .oneui-card-interactive:active,
+:root[data-design-theme="material_design"] [data-liquid-pressed="true"] {
   transform: scale(0.985);
 }
 
@@ -447,35 +480,64 @@
    Snow Animated Theme (Arctic Frost & Winter Sky)
    ============================================================================ */
 :root[data-design-theme="snow_animated"] {
-  --bg-canvas: #061222;
-  --glass-base-rgb: 15, 31, 52;
-  --glass-sheet-bg: rgba(11, 24, 42, 0.92);
-  --glass-sticky-bg: rgba(7, 18, 34, 0.88);
+  --bg-canvas: #051123;
+  --glass-base-rgb: 14, 33, 58;
+  --glass-surface-alpha: 0.52;
+  --glass-edge-tl: rgba(240, 249, 255, 0.52);
+  --glass-edge-mid: rgba(186, 230, 253, 0.22);
+  --glass-edge-br: rgba(125, 211, 252, 0.12);
+  --glass-top-refraction: rgba(240, 249, 255, 0.54);
+  --glass-rim-glow: rgba(186, 230, 253, 0.36);
+  --glass-glow-soft: rgba(125, 211, 252, 0.18);
+  --glass-glow-strong: rgba(186, 230, 253, 0.3);
+  --glass-spotlight-color: rgba(224, 242, 254, 0.18);
+  --glass-dock-bg: rgba(11, 27, 48, 0.86);
+  --glass-sheet-bg: rgba(10, 24, 44, 0.92);
+  --glass-sticky-bg: rgba(6, 17, 34, 0.88);
   --glass-sheen: linear-gradient(
-    165deg,
-    rgba(219, 234, 254, 0.13) 0%,
-    rgba(186, 230, 253, 0.04) 48%,
-    rgba(147, 197, 253, 0.015) 100%
+    162deg,
+    rgba(240, 249, 255, 0.18) 0%,
+    rgba(186, 230, 253, 0.06) 44%,
+    rgba(147, 197, 253, 0.02) 100%
   );
+  --glass-ambient-shadow:
+    0 24px 52px -20px rgba(2, 12, 28, 0.78),
+    0 8px 24px -10px rgba(56, 189, 248, 0.14),
+    0 0 0 0.5px rgba(224, 242, 254, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 :root[data-design-theme="snow_animated"][data-theme="amoled"] {
-  --bg-canvas: #030914;
-  --glass-base-rgb: 10, 20, 36;
-  --glass-sticky-bg: rgba(3, 9, 20, 0.92);
+  --bg-canvas: #020812;
+  --glass-base-rgb: 9, 20, 38;
+  --glass-sticky-bg: rgba(2, 8, 18, 0.92);
+  --glass-edge-tl: rgba(224, 242, 254, 0.44);
 }
 
 :root[data-design-theme="snow_animated"][data-theme="light"] {
-  --bg-canvas: #E6F0FD;
-  --glass-base-rgb: 250, 253, 255;
-  --glass-sheet-bg: rgba(248, 252, 255, 0.94);
-  --glass-sticky-bg: rgba(230, 240, 253, 0.9);
+  --bg-canvas: #E4F0FE;
+  --glass-base-rgb: 248, 252, 255;
+  --glass-edge-tl: rgba(255, 255, 255, 0.98);
+  --glass-edge-mid: rgba(224, 242, 254, 0.78);
+  --glass-edge-br: rgba(56, 189, 248, 0.22);
+  --glass-top-refraction: rgba(255, 255, 255, 1);
+  --glass-rim-glow: rgba(125, 211, 252, 0.45);
+  --glass-glow-soft: rgba(56, 189, 248, 0.15);
+  --glass-glow-strong: rgba(56, 189, 248, 0.26);
+  --glass-spotlight-color: rgba(255, 255, 255, 0.48);
+  --glass-dock-bg: rgba(244, 250, 255, 0.9);
+  --glass-sheet-bg: rgba(248, 252, 255, 0.95);
+  --glass-sticky-bg: rgba(228, 240, 254, 0.9);
   --glass-sheen: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(219, 234, 254, 0.42) 55%,
-    rgba(191, 219, 254, 0.22) 100%
+    162deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(219, 234, 254, 0.48) 54%,
+    rgba(186, 230, 253, 0.24) 100%
   );
+  --glass-ambient-shadow:
+    0 20px 44px -18px rgba(14, 116, 144, 0.18),
+    0 6px 18px -8px rgba(56, 189, 248, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
 }
 
 /* Surface Finish Modifiers */
@@ -537,17 +599,24 @@
     overflow-x: clip;
   }
 
+  button,
+  [role="button"],
+  [role="tab"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   h1,
   .ios-display-title {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
-    letter-spacing: -0.03em;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.036em;
     text-wrap: balance;
   }
 
   h2,
   h3 {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
-    letter-spacing: -0.02em;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.024em;
     text-wrap: balance;
   }
 
@@ -564,7 +633,7 @@
   }
 
   /* ==========================================================================
-     Multi-Layer iOS 26 Liquid Glass Material
+     Multi-Layer iOS 26 Liquid Glass Material (with subtle optical glow)
      ========================================================================== */
   .ios-glass-card,
   .oneui-card,
@@ -574,20 +643,44 @@
     isolation: isolate;
     background-color: rgba(var(--glass-base-rgb), var(--glass-surface-alpha));
     background-image: var(--glass-sheen);
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     border-radius: var(--card-radius);
     border: 0;
     contain: layout style;
     box-shadow:
       inset 0 1px 0 var(--glass-top-refraction),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.03),
       var(--glass-ambient-shadow);
     transition:
-      transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 120ms ease,
-      opacity 120ms ease;
+      transform 380ms cubic-bezier(0.34, 1.72, 0.64, 1),
+      background-color 180ms ease,
+      box-shadow 220ms ease,
+      opacity 140ms ease;
   }
 
+  /* Playful metric-specific tinted corner glow aura for Liquid Glass / Snow cards */
+  .funky-aura-card {
+    background-image:
+      radial-gradient(
+        180px circle at 12% 0%,
+        color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 16%, transparent) 0%,
+        transparent 72%
+      ),
+      var(--glass-sheen);
+  }
+
+  :root[data-theme="light"] .funky-aura-card {
+    background-image:
+      radial-gradient(
+        180px circle at 12% 0%,
+        color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 11%, transparent) 0%,
+        transparent 72%
+      ),
+      var(--glass-sheen);
+  }
+
+  /* Optical rim refraction border */
   .ios-glass-card::before,
   .oneui-card::before,
   .ios-glass-interactive::before,
@@ -602,7 +695,8 @@
     background: linear-gradient(
       142deg,
       var(--glass-edge-tl) 0%,
-      var(--glass-edge-mid) 48%,
+      var(--glass-rim-glow) 28%,
+      var(--glass-edge-mid) 56%,
       var(--glass-edge-br) 100%
     );
     -webkit-mask:
@@ -614,23 +708,88 @@
     z-index: 2;
   }
 
+  /* Localized pointer-tracking liquid glass spotlight glow */
+  .ios-glass-card::after,
+  .oneui-card::after,
+  .ios-glass-interactive::after,
+  .oneui-card-interactive::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    background: radial-gradient(
+      320px circle at var(--touch-x, 50%) var(--touch-y, 50%),
+      var(--glass-spotlight-color) 0%,
+      color-mix(in srgb, var(--accent-primary) 4%, transparent) 46%,
+      transparent 76%
+    );
+    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ios-glass-card[data-liquid-glow="true"]::after,
+  .oneui-card[data-liquid-glow="true"]::after,
+  .ios-glass-interactive[data-liquid-glow="true"]::after,
+  .oneui-card-interactive[data-liquid-glow="true"]::after {
+    opacity: 1;
+  }
+
   .ios-glass-hero,
   .oneui-card-hero {
     border-radius: var(--card-radius-hero);
-    background-color: rgba(var(--glass-base-rgb), calc(var(--glass-surface-alpha) + 0.04));
+    background-color: rgba(var(--glass-base-rgb), calc(var(--glass-surface-alpha) + 0.05));
+    box-shadow:
+      inset 0 1px 0 var(--glass-top-refraction),
+      inset 0 0 28px -18px var(--glass-glow-soft),
+      var(--glass-ambient-shadow),
+      0 0 42px -18px var(--glass-glow-strong);
+  }
+
+  :root[data-theme="light"] .ios-glass-hero,
+  :root[data-theme="light"] .oneui-card-hero {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      var(--glass-ambient-shadow),
+      0 0 32px -16px var(--glass-glow-strong);
   }
 
   @media (hover: hover) {
     .ios-glass-interactive:hover,
     .oneui-card-interactive:hover {
       background-color: rgba(var(--glass-base-rgb), calc(var(--glass-surface-alpha) + 0.08));
-      transform: translateY(-1px);
+      transform: translate3d(0, -1.5px, 0);
+      box-shadow:
+        inset 0 1px 0 var(--glass-top-refraction),
+        inset 0 0 22px -14px var(--glass-glow-soft),
+        var(--glass-ambient-shadow),
+        0 12px 30px -16px var(--glass-glow-strong);
     }
   }
 
   .ios-glass-interactive:active,
   .oneui-card-interactive:active {
-    transform: scale(0.985);
+    transform: scale3d(1.01, 0.98, 1);
+  }
+
+  /* Elastic drag state controlled by LiquidTouchEffects */
+  [data-liquid-dragging="true"] {
+    transition:
+      background-color 140ms ease,
+      box-shadow 140ms ease,
+      opacity 120ms ease !important;
+  }
+
+  .ios-glass-card[data-liquid-pressed="true"],
+  .oneui-card[data-liquid-pressed="true"],
+  .ios-glass-interactive[data-liquid-pressed="true"],
+  .oneui-card-interactive[data-liquid-pressed="true"] {
+    box-shadow:
+      inset 0 1px 0 var(--glass-top-refraction),
+      inset 0 0 28px -12px var(--glass-glow-strong),
+      var(--glass-ambient-shadow),
+      0 0 34px -10px var(--glass-glow-strong);
   }
 
   /* Floating Dock Pill & Modal Sheet Glass */
@@ -639,24 +798,27 @@
     isolation: isolate;
     background-color: var(--glass-dock-bg);
     background-image: var(--glass-sheen);
-    backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(200%);
-    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(200%);
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(205%);
+    backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(205%);
     transform: translateZ(0);
     box-shadow:
       inset 0 1px 0 var(--glass-top-refraction),
-      0 20px 44px -12px rgba(0, 0, 0, 0.56);
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+      0 22px 46px -12px rgba(0, 0, 0, 0.62),
+      0 0 32px -12px var(--glass-glow-strong);
   }
 
   :root[data-theme="light"] .ios-glass-pill-frame {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      0 16px 38px -12px rgba(15, 23, 42, 0.18);
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 18px 40px -12px rgba(15, 23, 42, 0.18),
+      0 0 26px -10px var(--glass-glow-strong);
   }
 
   .ios-sticky-header {
     background-color: var(--glass-sticky-bg);
-    backdrop-filter: blur(26px) saturate(190%);
-    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(195%);
+    backdrop-filter: blur(28px) saturate(195%);
     border-bottom: 1px solid var(--border-hairline);
   }
 
@@ -665,23 +827,35 @@
     isolation: isolate;
     background-color: var(--glass-sheet-bg);
     background-image: var(--glass-sheen);
-    backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(200%);
-    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(200%);
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(205%);
+    backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(205%);
     box-shadow:
       inset 0 1px 0 var(--glass-top-refraction),
-      0 -12px 48px -12px rgba(0, 0, 0, 0.65);
+      0 -12px 48px -12px rgba(0, 0, 0, 0.65),
+      0 -4px 28px -16px var(--glass-glow-soft);
   }
 
   .liquid-cta {
     background: linear-gradient(
       135deg,
-      var(--accent-primary) 0%,
-      color-mix(in srgb, var(--accent-primary) 72%, var(--accent-secondary) 28%) 100%
+      color-mix(in srgb, var(--accent-primary) 92%, #ffffff 8%) 0%,
+      color-mix(in srgb, var(--accent-primary) 68%, var(--accent-secondary) 32%) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.35),
-      0 10px 24px -10px color-mix(in srgb, var(--accent-primary) 55%, transparent);
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      0 10px 26px -8px color-mix(in srgb, var(--accent-primary) 62%, transparent),
+      0 0 18px -6px color-mix(in srgb, var(--accent-secondary) 44%, transparent);
+  }
+
+  @media (hover: hover) {
+    .liquid-cta:hover {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.52),
+        0 14px 32px -8px color-mix(in srgb, var(--accent-primary) 72%, transparent),
+        0 0 24px -4px color-mix(in srgb, var(--accent-secondary) 55%, transparent);
+      filter: brightness(1.04);
+    }
   }
 
   .ios-segment-track {
@@ -694,37 +868,56 @@
     border: 1px solid var(--border-subtle);
     box-shadow:
       inset 0 1px 0 var(--glass-top-refraction),
-      0 4px 12px -4px rgba(0, 0, 0, 0.28);
+      0 4px 14px -4px rgba(0, 0, 0, 0.3),
+      0 0 12px -4px var(--glass-glow-soft);
   }
 
   :root[data-theme="light"] .ios-segment-thumb {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      0 3px 10px -3px rgba(15, 23, 42, 0.14);
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 3px 10px -3px rgba(15, 23, 42, 0.14),
+      0 0 10px -4px var(--glass-glow-soft);
   }
 
   .oneui-subsurface {
-    background-color: rgba(255, 255, 255, 0.055);
+    background-color: rgba(255, 255, 255, 0.058);
     border: 1px solid var(--border-hairline);
     border-radius: var(--card-radius-inner);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
   :root[data-theme="light"] .oneui-subsurface {
-    background-color: rgba(15, 23, 42, 0.045);
+    background-color: rgba(15, 23, 42, 0.042);
     border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
   }
 
   .pebble-spring {
     transition:
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 390ms cubic-bezier(0.34, 1.72, 0.64, 1),
       background-color 160ms ease,
       border-color 160ms ease,
-      box-shadow 180ms ease,
+      box-shadow 200ms ease,
+      filter 160ms ease,
       opacity 140ms ease;
   }
 
   .pebble-spring:active {
-    transform: scale(0.97);
+    transform: scale3d(1.045, 0.925, 1);
+  }
+
+  .icon-badge-surface {
+    transition:
+      transform 380ms cubic-bezier(0.34, 1.78, 0.64, 1),
+      background-color 180ms ease,
+      box-shadow 200ms ease;
+  }
+
+  @media (hover: hover) {
+    .ios-glass-interactive:hover .icon-badge-surface,
+    .pebble-spring:hover .icon-badge-surface {
+      transform: scale(1.1) rotate(-5deg);
+    }
   }
 
   .tabular-nums {
@@ -909,12 +1102,15 @@
     text-rendering: optimizeLegibility;
   }
 
-  .icon-badge-surface {
-    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms ease;
-  }
-
   :root[data-reduce-motion="true"] {
     scroll-behavior: auto;
+  }
+
+  :root[data-reduce-motion="true"] .ios-glass-card::after,
+  :root[data-reduce-motion="true"] .oneui-card::after,
+  :root[data-reduce-motion="true"] .ios-glass-interactive::after,
+  :root[data-reduce-motion="true"] .oneui-card-interactive::after {
+    display: none !important;
   }
 
   :root[data-reduce-motion="true"] .water-wave-animate,

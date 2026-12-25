@@ -13,7 +13,7 @@ import type {
   GenderOption,
   ThemeMode,
 } from '../types/health';
-import { formatDisplayVersion } from '../utils/appVersion';
+import { CURRENT_RELEASE_HIGHLIGHTS, formatDisplayVersion } from '../utils/appVersion';
 import { calculateBmi, formatWater, formatWeight } from '../utils/healthMath';
 import {
   ACTION_COOLDOWN_MS,
@@ -2289,6 +2289,51 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                   </div>
                 </div>
               )}
+
+              <div className="px-4 py-3.5 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="material-symbols-rounded text-[16px] shrink-0"
+                      style={{ color: 'var(--accent-soft)' }}
+                      aria-hidden="true"
+                    >
+                      auto_awesome
+                    </span>
+                    <p className="text-[13px] font-bold oneui-text-primary truncate">
+                      What&apos;s New in {currentVersion}
+                    </p>
+                  </div>
+                  <span className="font-mono text-[10px] oneui-text-secondary shrink-0">
+                    {CURRENT_RELEASE_HIGHLIGHTS.length} highlights
+                  </span>
+                </div>
+
+                <ul className="flex flex-col">
+                  {CURRENT_RELEASE_HIGHLIGHTS.map((item, idx) => (
+                    <li
+                      key={item.title}
+                      className={`py-2 first:pt-0.5 last:pb-0.5 flex items-start gap-2.5 ${
+                        idx > 0 ? 'border-t oneui-divider' : ''
+                      }`}
+                    >
+                      <span
+                        className="w-1.5 h-1.5 rounded-full mt-[7px] shrink-0"
+                        style={{ backgroundColor: 'var(--accent-primary)' }}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold oneui-text-primary leading-snug">
+                          {item.title}
+                        </p>
+                        <p className="text-[11px] oneui-text-secondary leading-relaxed mt-0.5">
+                          {item.detail}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
               <div className="px-4 py-3.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">

@@ -239,12 +239,19 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
       {/* iOS Health Summary Cards with Crisp Unclipped Headers, Values & Full-Width Subtitles */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" style={{ gap: 'var(--bento-gap)' }}>
         {cards.map((c, idx) => (
-          <RevealOnScroll key={c.id} delayMs={settings.reduceMotion ? 0 : Math.min(idx * 25, 160)}>
+          <RevealOnScroll
+            key={c.id}
+            delayMs={settings.reduceMotion ? 0 : Math.min(idx * 25, 160)}
+            className="h-full"
+          >
             <button
               type="button"
               onClick={() => setActiveSheet(c.id)}
-              className="ios-glass-card ios-glass-interactive w-full h-full flex flex-col justify-between gap-2.5 text-left"
-              style={{ padding: 'var(--card-padding)' }}
+              className="ios-glass-card ios-glass-interactive funky-aura-card pebble-spring w-full h-full min-h-[124px] flex flex-col justify-between gap-2.5 text-left"
+              style={{
+                padding: 'var(--card-padding)',
+                '--card-aura-color': c.color,
+              } as React.CSSProperties}
             >
               <div className="flex items-center justify-between gap-2 w-full">
                 <span className="inline-flex items-center gap-1.5 min-w-0">
@@ -287,8 +294,8 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
 
       {/* Live Cross-Metric Health Intersection Matrix + Reports Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12" style={{ gap: 'var(--bento-gap)' }}>
-        <RevealOnScroll delayMs={settings.reduceMotion ? 0 : 80} className="lg:col-span-7">
-          <section className="ios-glass-card h-full flex flex-col gap-4" style={{ padding: 'var(--card-padding)' }}>
+        <RevealOnScroll delayMs={settings.reduceMotion ? 0 : 80} className="lg:col-span-7 h-full">
+          <section className="ios-glass-card h-full flex flex-col justify-between gap-4" style={{ padding: 'var(--card-padding)' }}>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="material-symbols-rounded text-[20px] text-[#38BDF8]" aria-hidden="true">
@@ -305,8 +312,8 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 divide-x oneui-divider border-t border-b oneui-divider py-3.5">
-              <div className="pr-3">
+            <div className="grid grid-cols-3 divide-x oneui-divider border-t border-b oneui-divider py-3.5 text-center">
+              <div className="pr-2 flex flex-col items-center">
                 <p className="ios-micro-label oneui-text-secondary">All 3 Goals</p>
                 <p className="text-[22px] font-bold text-[#30D158] tabular-nums mt-0.5">
                   {intersections.allThreeGoalsDays}d
@@ -316,7 +323,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
                 </p>
               </div>
 
-              <div className="px-3">
+              <div className="px-2 flex flex-col items-center">
                 <p className="ios-micro-label oneui-text-secondary">Rest &amp; Active</p>
                 <p className="text-[22px] font-bold text-[#A78BFA] tabular-nums mt-0.5">
                   {intersections.sleepAndStepsGoodDays}d
@@ -326,7 +333,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
                 </p>
               </div>
 
-              <div className="pl-3">
+              <div className="pl-2 flex flex-col items-center">
                 <p className="ios-micro-label oneui-text-secondary">Hydrated</p>
                 <p className="text-[22px] font-bold text-[#38BDF8] tabular-nums mt-0.5">
                   {intersections.hydrationAndActivityDays}d
@@ -373,19 +380,22 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
         </RevealOnScroll>
 
         {/* Weekly & Monthly Reports Card */}
-        <RevealOnScroll delayMs={settings.reduceMotion ? 0 : 120} className="lg:col-span-5">
+        <RevealOnScroll delayMs={settings.reduceMotion ? 0 : 120} className="lg:col-span-5 h-full">
           <button
             type="button"
             onClick={() => setActiveSheet('reports')}
-            className="ios-glass-card ios-glass-interactive w-full h-full flex items-center justify-between gap-4 text-left"
+            className="ios-glass-card ios-glass-interactive pebble-spring w-full h-full flex items-center justify-between gap-4 text-left"
             style={{ padding: 'var(--card-padding)' }}
           >
             <div className="flex items-center gap-3.5 min-w-0">
               <div
-                className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 border"
+                className="icon-badge-surface w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 border"
                 style={{
-                  backgroundColor: 'color-mix(in srgb, var(--accent-primary) 14%, transparent)',
-                  borderColor: 'color-mix(in srgb, var(--accent-primary) 26%, transparent)',
+                  background:
+                    'linear-gradient(155deg, color-mix(in srgb, var(--accent-primary) 24%, rgba(255,255,255,0.1)) 0%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 100%)',
+                  borderColor: 'color-mix(in srgb, var(--accent-primary) 32%, transparent)',
+                  boxShadow:
+                    'inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 16px -8px color-mix(in srgb, var(--accent-primary) 55%, transparent)',
                   color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)',
                 }}
               >

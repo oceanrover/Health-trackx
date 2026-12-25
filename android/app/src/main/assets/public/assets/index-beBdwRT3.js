@@ -11542,7 +11542,7 @@ function removeItem(arr, item) {
 	if (index > -1) arr.splice(index, 1);
 }
 // node_modules/motion-utils/dist/es/clamp.mjs
-var clamp = (min, max, v) => {
+var clamp$1 = (min, max, v) => {
 	if (v > max) return max;
 	if (v < min) return min;
 	return v;
@@ -11912,7 +11912,7 @@ var number = {
 };
 var alpha = {
 	...number,
-	transform: (v) => clamp(0, 1, v)
+	transform: (v) => clamp$1(0, 1, v)
 };
 var scale = {
 	...number,
@@ -11947,7 +11947,7 @@ var splitColor = (aName, bName, cName) => (v) => {
 	};
 };
 // node_modules/motion-dom/dist/es/value/types/color/rgba.mjs
-var clampRgbUnit = (v) => clamp(0, 255, v);
+var clampRgbUnit = (v) => clamp$1(0, 255, v);
 var rgbUnit = {
 	...number,
 	transform: (v) => Math.round(clampRgbUnit(v))
@@ -12372,8 +12372,8 @@ function findSpring({ duration = springDefaults.duration, bounce = springDefault
 	/**
 	* Restrict dampingRatio and duration to within acceptable ranges.
 	*/
-	dampingRatio = clamp(springDefaults.minDamping, springDefaults.maxDamping, dampingRatio);
-	duration = clamp(springDefaults.minDuration, springDefaults.maxDuration, /* @__PURE__ */ millisecondsToSeconds(duration));
+	dampingRatio = clamp$1(springDefaults.minDamping, springDefaults.maxDamping, dampingRatio);
+	duration = clamp$1(springDefaults.minDuration, springDefaults.maxDuration, /* @__PURE__ */ millisecondsToSeconds(duration));
 	if (dampingRatio < 1) {
 		/**
 		* Underdamped spring
@@ -12446,7 +12446,7 @@ function getSpringOptions(options) {
 			const visualDuration = options.visualDuration;
 			const root = 2 * Math.PI / (visualDuration * 1.2);
 			const stiffness = root * root;
-			const damping = 2 * clamp(.05, 1, 1 - (options.bounce || 0)) * Math.sqrt(stiffness);
+			const damping = 2 * clamp$1(.05, 1, 1 - (options.bounce || 0)) * Math.sqrt(stiffness);
 			springOptions = {
 				...springOptions,
 				mass: springDefaults.mass,
@@ -12723,7 +12723,7 @@ function interpolate(input, output, { clamp: isClamp = true, ease, mixer } = {})
 		const progressInRange = /* @__PURE__ */ progress(input[i], input[i + 1], v);
 		return mixers[i](progressInRange);
 	};
-	return isClamp ? (v) => interpolator(clamp(input[0], input[inputLength - 1], v)) : interpolator;
+	return isClamp ? (v) => interpolator(clamp$1(input[0], input[inputLength - 1], v)) : interpolator;
 }
 // node_modules/motion-dom/dist/es/animation/keyframes/offsets/fill.mjs
 function fillOffset(offset, remaining) {
@@ -12952,7 +12952,7 @@ var JSAnimation = class extends WithPromise {
 					if (repeatDelay) iterationProgress -= repeatDelay / resolvedDuration;
 				} else if (repeatType === "mirror") frameGenerator = mirroredGenerator;
 			}
-			elapsed = clamp(0, 1, iterationProgress) * resolvedDuration;
+			elapsed = clamp$1(0, 1, iterationProgress) * resolvedDuration;
 		}
 		/**
 		* If we're in negative time, set state as the initial keyframe.
@@ -13671,7 +13671,7 @@ var NativeAnimationExtended = class extends NativeAnimation {
 		* elapsed time, causing incorrect sampling and visual jumps.
 		*/
 		const sampleTime = Math.max(sampleDelta, time.now() - this.startTime);
-		const delta = clamp(0, sampleDelta, sampleTime - sampleDelta);
+		const delta = clamp$1(0, sampleDelta, sampleTime - sampleDelta);
 		const current = sampleAnimation.sample(sampleTime).value;
 		/**
 		* Write the estimated value to inline style so it persists
@@ -17739,7 +17739,7 @@ function createProjectionNode$1({ attachResizeListener, defaultParent, measureSc
 			* to leave a flash of incorrectly styled content.
 			*/
 			const now = time.now();
-			frameData.delta = clamp(0, 1e3 / 60, now - frameData.timestamp);
+			frameData.delta = clamp$1(0, 1e3 / 60, now - frameData.timestamp);
 			frameData.timestamp = now;
 			frameData.isProcessing = true;
 			frameSteps.update.process(frameData);
@@ -20187,7 +20187,7 @@ function calcOrigin(source, target) {
 	const targetLength = calcLength(target);
 	if (targetLength > sourceLength) origin = /* @__PURE__ */ progress(target.min, target.max - sourceLength, source.min);
 	else if (sourceLength > targetLength) origin = /* @__PURE__ */ progress(source.min, source.max - targetLength, target.min);
-	return clamp(0, 1, origin);
+	return clamp$1(0, 1, origin);
 }
 /**
 * Rebase the calculated viewport constraints relative to the layout.min point.
@@ -60321,7 +60321,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/preferences/dist/esm/index.js
-var Preferences = registerPlugin("Preferences", { web: () => __vitePreload(() => import("./web-BWjaZ60P.js").then((m) => new m.PreferencesWeb()), []) });
+var Preferences = registerPlugin("Preferences", { web: () => __vitePreload(() => import("./web-K5dSQMMr.js").then((m) => new m.PreferencesWeb()), []) });
 // src/services/storage/healthStorage.ts
 var PREFS_KEY = "aether_health_v4";
 var IDB_NAME = "aether_health_db";
@@ -60410,14 +60410,48 @@ async function savePersistedHealth(data) {
 		value: json
 	}), writeIndexedDb(json)]);
 }
+var GUEST_MODE_KEY = "aether_guest_accepted_v1";
+function readGuestModeAcceptedSync() {
+	try {
+		return typeof window !== "undefined" && window.localStorage.getItem(GUEST_MODE_KEY) === "1";
+	} catch {
+		return false;
+	}
+}
+async function loadGuestModeAccepted() {
+	try {
+		if ((await Preferences.get({ key: GUEST_MODE_KEY })).value === "1") {
+			try {
+				window.localStorage.setItem(GUEST_MODE_KEY, "1");
+			} catch {}
+			return true;
+		}
+	} catch {}
+	return readGuestModeAcceptedSync();
+}
+async function saveGuestModeAccepted(accepted) {
+	try {
+		if (accepted) window.localStorage.setItem(GUEST_MODE_KEY, "1");
+		else window.localStorage.removeItem(GUEST_MODE_KEY);
+	} catch {}
+	await Promise.allSettled([accepted ? Preferences.set({
+		key: GUEST_MODE_KEY,
+		value: "1"
+	}) : Preferences.remove({ key: GUEST_MODE_KEY })]);
+}
 async function clearAllPersistedHealth() {
 	try {
 		window.localStorage.removeItem(PREFS_KEY);
+		window.localStorage.removeItem(GUEST_MODE_KEY);
 	} catch {}
-	await Promise.allSettled([Preferences.remove({ key: PREFS_KEY }), writeIndexedDb("")]);
+	await Promise.allSettled([
+		Preferences.remove({ key: PREFS_KEY }),
+		Preferences.remove({ key: GUEST_MODE_KEY }),
+		writeIndexedDb("")
+	]);
 }
 // node_modules/@capacitor/device/dist/esm/index.js
-var Device = registerPlugin("Device", { web: () => __vitePreload(() => import("./web-5KVKorRV.js").then((m) => new m.DeviceWeb()), []) });
+var Device = registerPlugin("Device", { web: () => __vitePreload(() => import("./web-Cq4ViJbL.js").then((m) => new m.DeviceWeb()), []) });
 // node_modules/@capacitor/synapse/dist/synapse.mjs
 function s(t) {
 	t.CapacitorUtils.Synapse = new Proxy({}, { get(e, n) {
@@ -60452,7 +60486,7 @@ function f(t = !1) {
 	typeof window > "u" || (window.CapacitorUtils = window.CapacitorUtils || {}, window.Capacitor !== void 0 && !t ? s(window) : window.cordova !== void 0 && u(window));
 }
 // node_modules/@capacitor/geolocation/dist/esm/index.js
-var Geolocation = registerPlugin("Geolocation", { web: () => __vitePreload(() => import("./web-CZqXY1DV.js").then((m) => new m.GeolocationWeb()), []) });
+var Geolocation = registerPlugin("Geolocation", { web: () => __vitePreload(() => import("./web-9v05eXEE.js").then((m) => new m.GeolocationWeb()), []) });
 f();
 // node_modules/@capacitor/haptics/dist/esm/definitions.js
 var ImpactStyle;
@@ -60498,7 +60532,7 @@ var NotificationType;
 	NotificationType["Error"] = "ERROR";
 })(NotificationType || (NotificationType = {}));
 // node_modules/@capacitor/haptics/dist/esm/index.js
-var Haptics = registerPlugin("Haptics", { web: () => __vitePreload(() => import("./web-BTeC0Zee.js").then((m) => new m.HapticsWeb()), []) });
+var Haptics = registerPlugin("Haptics", { web: () => __vitePreload(() => import("./web-Dghv4jcj.js").then((m) => new m.HapticsWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -60514,7 +60548,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-tRIR7PjB.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-Bek0pZas.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // src/services/sensors/sensorBridge.ts
 var HardwareSensorsNative = registerPlugin("HardwareSensors");
 function parseHourlyMap(raw) {
@@ -61518,7 +61552,7 @@ var DEFAULT_CARD_DENSITY = "standard";
 var DEFAULT_FONT_SCALE = "standard";
 var DEFAULT_MOTION_EFFECTS = {
 	bounce: true,
-	stretch: false,
+	stretch: true,
 	jiggle: false,
 	ripple: false
 };
@@ -62101,7 +62135,7 @@ function HealthProvider({ children }) {
 	const [undoToast, setUndoToast] = (0, import_react.useState)(null);
 	const [firebaseUser, setFirebaseUser] = (0, import_react.useState)(null);
 	const [authReady, setAuthReady] = (0, import_react.useState)(false);
-	const [guestModeAccepted, setGuestModeAccepted] = (0, import_react.useState)(false);
+	const [guestModeAccepted, setGuestModeAccepted] = (0, import_react.useState)(() => readGuestModeAcceptedSync());
 	const [cloudSyncing, setCloudSyncing] = (0, import_react.useState)(false);
 	const [cloudError, setCloudError] = (0, import_react.useState)(null);
 	const [lastCloudSyncAt, setLastCloudSyncAt] = (0, import_react.useState)(null);
@@ -62121,10 +62155,13 @@ function HealthProvider({ children }) {
 	(0, import_react.useEffect)(() => {
 		let mounted = true;
 		(async () => {
-			const saved = await loadPersistedHealth();
+			const [saved, savedGuest] = await Promise.all([loadPersistedHealth(), loadGuestModeAccepted()]);
 			if (!mounted) return;
+			if (savedGuest) setGuestModeAccepted(true);
 			if (saved) {
-				setHasCompletedSetup(Boolean(saved.hasCompletedSetup));
+				const completed = Boolean(saved.hasCompletedSetup);
+				setHasCompletedSetup(completed);
+				if (completed) setGuestModeAccepted(true);
 				if (saved.profile) setProfile({
 					...DEFAULT_PROFILE,
 					...saved.profile,
@@ -63344,6 +63381,7 @@ function HealthProvider({ children }) {
 	const signOutAccount = (0, import_react.useCallback)(async () => {
 		hydratedCloudUidRef.current = null;
 		await signOutGoogle();
+		await saveGuestModeAccepted(false);
 		setGuestModeAccepted(false);
 		setCloudError(null);
 		setLastCloudSyncAt(null);
@@ -63351,6 +63389,7 @@ function HealthProvider({ children }) {
 	const continueWithoutGoogle = (0, import_react.useCallback)(() => {
 		setCloudError(null);
 		setGuestModeAccepted(true);
+		saveGuestModeAccepted(true);
 	}, []);
 	const syncNowToCloud = (0, import_react.useCallback)(async () => {
 		if (!firebaseUser) return {
@@ -63471,6 +63510,8 @@ function HealthProvider({ children }) {
 		}]);
 		setTargets(nextTargets);
 		setHasCompletedSetup(true);
+		setGuestModeAccepted(true);
+		saveGuestModeAccepted(true);
 	}, [profile.name, profile.weightKg]);
 	const exportBackupJson = (0, import_react.useCallback)(() => {
 		return JSON.stringify({
@@ -63566,6 +63607,7 @@ function HealthProvider({ children }) {
 		setSettings(DEFAULT_SETTINGS);
 		setSelectedDateKey(today);
 		setHasCompletedSetup(false);
+		setGuestModeAccepted(false);
 		setActiveTab("home");
 		setActiveSheet(null);
 	}, []);
@@ -63839,18 +63881,12 @@ function useScrollSentinel() {
 // src/components/BrandIcon.tsx
 function BrandIcon({ size = 40, className = "", rounded = "squircle", title }) {
 	const uid = (0, import_react.useId)().replace(/:/g, "");
-	const bgGradId = `ah-bg-${uid}`;
-	const glowGradId = `ah-glow-${uid}`;
-	const rimGradId = `ah-rim-${uid}`;
-	const blueGradId = `ah-blue-${uid}`;
-	const coralGradId = `ah-coral-${uid}`;
-	const greenGradId = `ah-green-${uid}`;
-	const waterGradId = `ah-water-${uid}`;
-	const dropClipId = `ah-drop-${uid}`;
-	const topSheenId = `ah-sheen-${uid}`;
-	const outerC = 2 * Math.PI * 168;
-	const midC = 2 * Math.PI * 138;
-	const innerC = 2 * Math.PI * 108;
+	const bgGradId = `ah-min-bg-${uid}`;
+	const auraGradId = `ah-min-aura-${uid}`;
+	const rimGradId = `ah-min-rim-${uid}`;
+	const arcGradId = `ah-min-arc-${uid}`;
+	const dotGradId = `ah-min-dot-${uid}`;
+	const sheenGradId = `ah-min-sheen-${uid}`;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 		width: size,
 		height: size,
@@ -63862,40 +63898,41 @@ function BrandIcon({ size = 40, className = "", rounded = "squircle", title }) {
 		"aria-hidden": title ? void 0 : true,
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
 					id: bgGradId,
-					cx: "50%",
-					cy: "32%",
-					r: "76%",
+					x1: "16%",
+					y1: "0%",
+					x2: "84%",
+					y2: "100%",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "0%",
-							stopColor: "#142343"
+							stopColor: "#162238"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "56%",
-							stopColor: "#091022"
+							offset: "52%",
+							stopColor: "#0A101E"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "100%",
-							stopColor: "#050914"
+							stopColor: "#050811"
 						})
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
-					id: glowGradId,
+					id: auraGradId,
 					cx: "50%",
-					cy: "46%",
-					r: "52%",
+					cy: "40%",
+					r: "58%",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "0%",
-							stopColor: "#0A84FF",
-							stopOpacity: "0.34"
+							stopColor: "#38BDF8",
+							stopOpacity: "0.32"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "55%",
-							stopColor: "#38BDF8",
+							stopColor: "#0A84FF",
 							stopOpacity: "0.1"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
@@ -63908,19 +63945,19 @@ function BrandIcon({ size = 40, className = "", rounded = "squircle", title }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
 					id: rimGradId,
 					x1: "12%",
-					y1: "8%",
+					y1: "4%",
 					x2: "88%",
-					y2: "92%",
+					y2: "96%",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "0%",
 							stopColor: "#FFFFFF",
-							stopOpacity: "0.34"
+							stopOpacity: "0.42"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-							offset: "48%",
-							stopColor: "#FFFFFF",
-							stopOpacity: "0.12"
+							offset: "45%",
+							stopColor: "#BAE6FD",
+							stopOpacity: "0.14"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 							offset: "100%",
@@ -63930,86 +63967,62 @@ function BrandIcon({ size = 40, className = "", rounded = "squircle", title }) {
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-					id: blueGradId,
-					x1: "0%",
-					y1: "0%",
-					x2: "100%",
-					y2: "100%",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "0%",
-						stopColor: "#0A84FF"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "100%",
-						stopColor: "#38BDF8"
-					})]
+					id: arcGradId,
+					x1: "112",
+					y1: "384",
+					x2: "400",
+					y2: "160",
+					gradientUnits: "userSpaceOnUse",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+							offset: "0%",
+							stopColor: "#0A84FF"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+							offset: "48%",
+							stopColor: "#38BDF8"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+							offset: "100%",
+							stopColor: "#30D158"
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
+					id: dotGradId,
+					cx: "35%",
+					cy: "32%",
+					r: "72%",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+							offset: "0%",
+							stopColor: "#F0FDF4"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+							offset: "38%",
+							stopColor: "#6EE7B7"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+							offset: "100%",
+							stopColor: "#30D158"
+						})
+					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-					id: coralGradId,
-					x1: "0%",
+					id: sheenGradId,
+					x1: "50%",
 					y1: "0%",
-					x2: "100%",
-					y2: "100%",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "0%",
-						stopColor: "#FF375F"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "100%",
-						stopColor: "#FF7A59"
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-					id: greenGradId,
-					x1: "0%",
-					y1: "0%",
-					x2: "100%",
-					y2: "100%",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "0%",
-						stopColor: "#30D158"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "100%",
-						stopColor: "#34D399"
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-					id: waterGradId,
-					x1: "0%",
-					y1: "0%",
-					x2: "0%",
-					y2: "100%",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "0%",
-						stopColor: "#38BDF8",
-						stopOpacity: "0.88"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-						offset: "100%",
-						stopColor: "#0A84FF",
-						stopOpacity: "0.96"
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-					id: topSheenId,
-					x1: "0%",
-					y1: "0%",
-					x2: "0%",
+					x2: "50%",
 					y2: "100%",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 						offset: "0%",
 						stopColor: "#FFFFFF",
-						stopOpacity: "0.45"
+						stopOpacity: "0.22"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
 						offset: "100%",
 						stopColor: "#FFFFFF",
 						stopOpacity: "0"
 					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("clipPath", {
-					id: dropClipId,
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-						cx: "256",
-						cy: "256",
-						r: "78"
-					})
 				})
 			] }),
 			rounded === "circle" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
@@ -64023,7 +64036,7 @@ function BrandIcon({ size = 40, className = "", rounded = "squircle", title }) {
 					cx: "256",
 					cy: "256",
 					r: "248",
-					fill: `url(#${glowGradId})`
+					fill: `url(#${auraGradId})`
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 					cx: "256",
@@ -64038,7 +64051,7 @@ function BrandIcon({ size = 40, className = "", rounded = "squircle", title }) {
 					y: "8",
 					width: "496",
 					height: "496",
-					rx: "116",
+					rx: "124",
 					fill: `url(#${bgGradId})`
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
@@ -64046,119 +64059,40 @@ function BrandIcon({ size = 40, className = "", rounded = "squircle", title }) {
 					y: "8",
 					width: "496",
 					height: "496",
-					rx: "116",
-					fill: `url(#${glowGradId})`
+					rx: "124",
+					fill: `url(#${auraGradId})`
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+					x: "38",
+					y: "24",
+					width: "436",
+					height: "196",
+					rx: "98",
+					fill: `url(#${sheenGradId})`,
+					opacity: "0.45"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
 					x: "13",
 					y: "13",
 					width: "486",
 					height: "486",
-					rx: "111",
+					rx: "119",
 					stroke: `url(#${rimGradId})`,
 					strokeWidth: "10"
 				})
 			] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "256",
-				cy: "256",
-				r: "204",
-				fill: "#FFFFFF",
-				fillOpacity: "0.045",
-				stroke: "#FFFFFF",
-				strokeOpacity: "0.16",
-				strokeWidth: "4"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "256",
-				cy: "256",
-				r: "168",
-				stroke: "#FFFFFF",
-				strokeOpacity: "0.1",
-				strokeWidth: "20"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "256",
-				cy: "256",
-				r: "138",
-				stroke: "#FFFFFF",
-				strokeOpacity: "0.09",
-				strokeWidth: "20"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "256",
-				cy: "256",
-				r: "108",
-				stroke: "#FFFFFF",
-				strokeOpacity: "0.08",
-				strokeWidth: "20"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
-				transform: "rotate(-90 256 256)",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-						cx: "256",
-						cy: "256",
-						r: "168",
-						stroke: `url(#${blueGradId})`,
-						strokeWidth: "20",
-						strokeLinecap: "round",
-						strokeDasharray: `${outerC * .86} ${outerC}`
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-						cx: "256",
-						cy: "256",
-						r: "138",
-						stroke: `url(#${coralGradId})`,
-						strokeWidth: "20",
-						strokeLinecap: "round",
-						strokeDasharray: `${midC * .78} ${midC}`
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-						cx: "256",
-						cy: "256",
-						r: "108",
-						stroke: `url(#${greenGradId})`,
-						strokeWidth: "20",
-						strokeLinecap: "round",
-						strokeDasharray: `${innerC * .82} ${innerC}`
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "256",
-				cy: "256",
-				r: "78",
-				fill: "#0B1429",
-				fillOpacity: "0.86"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
-				clipPath: `url(#${dropClipId})`,
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-					d: "M168 248 C198 232 228 264 256 248 C284 232 314 264 344 248 L344 344 L168 344 Z",
-					fill: `url(#${waterGradId})`
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ellipse", {
-					cx: "256",
-					cy: "204",
-					rx: "52",
-					ry: "22",
-					fill: `url(#${topSheenId})`
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-				cx: "256",
-				cy: "256",
-				r: "78",
-				stroke: "#FFFFFF",
-				strokeOpacity: "0.24",
-				strokeWidth: "4"
-			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M196 260 H224 L238 226 L254 282 L270 238 L284 260 H316",
-				stroke: "#FFFFFF",
-				strokeWidth: "12",
+				d: "M148 364L234 156C243 134 269 134 278 156L364 364",
+				stroke: `url(#${arcGradId})`,
+				strokeWidth: "52",
 				strokeLinecap: "round",
 				strokeLinejoin: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "256",
+				cy: "306",
+				r: "34",
+				fill: `url(#${dotGradId})`
 			})
 		]
 	});
@@ -64567,24 +64501,34 @@ var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
 			]
 		});
 		if (motionBounce || motionStretch) {
-			const boost = Math.min(.06, Math.max(0, steps - 1) * .025);
-			const peakX = motionStretch ? 1.1 + boost : 1.035;
-			const peakY = motionStretch ? .92 : .975;
+			const boost = Math.min(.08, Math.max(0, steps - 1) * .035);
+			const peakX = motionStretch ? 1.15 + boost : 1.06;
+			const peakY = motionStretch ? .88 : .95;
 			lensScaleXCtrlRef.current = animate(lensScaleX, [
 				1,
 				peakX,
 				1
 			], {
-				duration: .16,
-				ease: "easeOut"
+				duration: .21,
+				ease: [
+					.22,
+					1,
+					.36,
+					1
+				]
 			});
 			lensScaleYCtrlRef.current = animate(lensScaleY, [
 				1,
 				peakY,
 				1
 			], {
-				duration: .16,
-				ease: "easeOut"
+				duration: .21,
+				ease: [
+					.22,
+					1,
+					.36,
+					1
+				]
 			});
 		} else {
 			lensScaleX.set(1);
@@ -64794,9 +64738,9 @@ var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "w-full h-full rounded-full",
 						style: {
-							background: "linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 86%, #ffffff 14%) 0%, var(--accent-primary) 100%)",
-							border: "1px solid rgba(255, 255, 255, 0.28)",
-							boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 18px -6px color-mix(in srgb, var(--accent-primary) 55%, transparent)"
+							background: "linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 82%, #ffffff 18%) 0%, var(--accent-primary) 100%)",
+							border: "1px solid rgba(255, 255, 255, 0.34)",
+							boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px -4px color-mix(in srgb, var(--accent-primary) 68%, transparent), 0 0 18px -2px color-mix(in srgb, var(--accent-secondary) 52%, transparent)"
 						}
 					})
 				}), NAV_ITEMS$1.map((item, idx) => {
@@ -64812,7 +64756,7 @@ var LiquidBottomNav = import_react.memo(function LiquidBottomNav() {
 						style: { color: isHighlighted ? "#ffffff" : "var(--text-secondary)" },
 						className: "relative z-10 flex flex-col items-center justify-center gap-0.5 h-[50px] rounded-full transition-colors duration-75 active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] hover:opacity-100",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: `material-symbols-rounded text-[21px] transition-transform duration-100 ${isHighlighted ? "-translate-y-0.5 scale-105" : ""}`,
+							className: `material-symbols-rounded text-[21px] transition-transform duration-150 ${isHighlighted ? "-translate-y-0.5 scale-110" : ""}`,
 							style: { fontVariationSettings: isHighlighted ? "'FILL' 1" : "'FILL' 0" },
 							"aria-hidden": "true",
 							children: item.icon
@@ -64924,7 +64868,7 @@ function AppShell({ children }) {
 					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: () => setActiveTab("profile"),
-						className: `pebble-spring oneui-subsurface p-3 flex items-center gap-3 text-left min-h-[58px] hover:opacity-95 ${isMaterialTheme ? "rounded-2xl" : ""}`,
+						className: `pebble-spring oneui-subsurface p-3 flex items-center gap-3 text-left min-h-[58px] ${isMaterialTheme ? "rounded-2xl hover:bg-[var(--md-state-hover)]" : isLight ? "hover:bg-white/75" : "hover:bg-white/[0.08]"}`,
 						children: [avatarSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 							src: avatarSrc,
 							alt: profile.name,
@@ -64989,7 +64933,7 @@ function AppShell({ children }) {
 										(sensorStatus === "needs_permission" || sensorStatus === "denied") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											onClick: () => void enableMotionSensors(),
-											className: "pebble-spring min-h-[38px] px-3 sm:px-3.5 rounded-full ios-glass-card text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap",
+											className: "pebble-spring h-10 px-3 sm:px-3.5 rounded-full ios-glass-card ios-glass-interactive text-[11px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap",
 											style: { color: isLight ? "var(--accent-primary)" : "var(--accent-soft)" },
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "material-symbols-rounded text-[15px]",
@@ -65000,7 +64944,7 @@ function AppShell({ children }) {
 											type: "button",
 											onClick: () => setActiveTab("profile"),
 											title: authUser.email || "Google Sync Connected",
-											className: "pebble-spring hidden sm:flex min-h-[38px] px-3.5 rounded-full ios-glass-card text-[11px] font-semibold items-center gap-1.5 whitespace-nowrap text-[#30D158]",
+											className: "pebble-spring hidden sm:flex h-10 px-3.5 rounded-full ios-glass-card ios-glass-interactive text-[11px] font-semibold items-center justify-center gap-1.5 whitespace-nowrap text-[#30D158]",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "material-symbols-rounded text-[15px]",
 												children: cloudSyncing ? "sync" : "cloud_done"
@@ -65010,7 +64954,7 @@ function AppShell({ children }) {
 											type: "button",
 											onClick: () => setActiveTab("profile"),
 											"aria-label": "Open profile and settings",
-											className: "pebble-spring h-10 w-10 sm:w-auto sm:px-1.5 sm:pr-2.5 md:hidden rounded-full ios-glass-card flex items-center justify-center sm:justify-start gap-2",
+											className: "pebble-spring h-10 w-10 sm:w-auto sm:px-1.5 sm:pr-2.5 md:hidden rounded-full ios-glass-card ios-glass-interactive flex items-center justify-center sm:justify-start gap-2",
 											children: [avatarSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 												src: avatarSrc,
 												alt: profile.name,
@@ -67243,6 +67187,230 @@ function GoogleMark() {
 		]
 	});
 }
+// src/components/LiquidTouchEffects.tsx
+var INTERACTIVE_SELECTOR$1 = [
+	"button:not(:disabled)",
+	"[role=\"button\"]",
+	"[role=\"tab\"]",
+	"a[href]",
+	".ios-glass-interactive",
+	".oneui-card-interactive",
+	".pebble-spring"
+].join(", ");
+var GLASS_SURFACE_SELECTOR = [
+	".ios-glass-card",
+	".oneui-card",
+	".ios-glass-interactive",
+	".oneui-card-interactive"
+].join(", ");
+var SKIP_SELECTOR = [
+	"nav[aria-label=\"Primary navigation\"]",
+	"input",
+	"textarea",
+	"select",
+	"[contenteditable=\"true\"]",
+	"[data-no-liquid-stretch=\"true\"]"
+].join(", ");
+function clamp(value, min, max) {
+	return Math.max(min, Math.min(max, value));
+}
+function updateSpotlight(el, clientX, clientY, rect) {
+	const r = rect ?? el.getBoundingClientRect();
+	const x = clamp(clientX - r.left, 0, Math.max(1, r.width));
+	const y = clamp(clientY - r.top, 0, Math.max(1, r.height));
+	el.style.setProperty("--touch-x", `${Math.round(x)}px`);
+	el.style.setProperty("--touch-y", `${Math.round(y)}px`);
+	el.setAttribute("data-liquid-glow", "true");
+}
+function clearSpotlight(el) {
+	if (!el) return;
+	el.removeAttribute("data-liquid-glow");
+}
+/**
+* Zero-re-render compositor-only interaction engine for Liquid Glass mode:
+* - Tracks pointer spotlight glow (--touch-x / --touch-y) on glass cards
+* - Adds elastic squash-and-stretch + damped directional drag pull on press
+* - Preserves native vertical scrolling and isolates the bottom nav swipe engine
+*/
+function LiquidTouchEffects({ enabled, stretchEnabled = true }) {
+	(0, import_react.useEffect)(() => {
+		if (!enabled || typeof window === "undefined" || typeof document === "undefined") return;
+		const supportsFineHover = typeof window.matchMedia === "function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+		let activeEl = null;
+		let activeCard = null;
+		let hoverCard = null;
+		let activePointerId = null;
+		let startX = 0;
+		let startY = 0;
+		let activeRect = null;
+		let cardRect = null;
+		let isLargeEl = false;
+		let rafId = null;
+		let pendingMove = null;
+		const clearTimers = /* @__PURE__ */ new WeakMap();
+		const cancelPendingGlowClear = (el) => {
+			const existing = clearTimers.get(el);
+			if (existing !== void 0) {
+				window.clearTimeout(existing);
+				clearTimers.delete(el);
+			}
+		};
+		const scheduleGlowClear = (el, delayMs = 240) => {
+			if (!el) return;
+			if (supportsFineHover && el === hoverCard) return;
+			cancelPendingGlowClear(el);
+			const timer = window.setTimeout(() => {
+				if (el !== activeCard && el !== activeEl && el !== hoverCard) clearSpotlight(el);
+				clearTimers.delete(el);
+			}, delayMs);
+			clearTimers.set(el, timer);
+		};
+		const releaseActive = () => {
+			if (rafId !== null) {
+				window.cancelAnimationFrame(rafId);
+				rafId = null;
+			}
+			pendingMove = null;
+			if (activeEl) {
+				activeEl.removeAttribute("data-liquid-dragging");
+				activeEl.removeAttribute("data-liquid-pressed");
+				activeEl.style.transform = "";
+			}
+			if (activeCard && activeCard !== activeEl) activeCard.removeAttribute("data-liquid-pressed");
+			const prevEl = activeEl;
+			const prevCard = activeCard;
+			activeEl = null;
+			activeCard = null;
+			activePointerId = null;
+			activeRect = null;
+			cardRect = null;
+			scheduleGlowClear(prevEl, 220);
+			if (prevCard && prevCard !== prevEl) scheduleGlowClear(prevCard, 280);
+		};
+		const flushMove = () => {
+			rafId = null;
+			const point = pendingMove;
+			if (!point) return;
+			pendingMove = null;
+			if (activeCard && cardRect) updateSpotlight(activeCard, point.x, point.y, cardRect);
+			if (activeEl && activeRect && activeEl !== activeCard && activeEl.matches(GLASS_SURFACE_SELECTOR)) updateSpotlight(activeEl, point.x, point.y, activeRect);
+			if (activeEl && stretchEnabled) {
+				const dx = point.x - startX;
+				const dy = point.y - startY;
+				const absX = Math.abs(dx);
+				const absY = Math.abs(dy);
+				if (isLargeEl && absY > 26 && absY > absX * 1.4) {
+					releaseActive();
+					return;
+				}
+				const pullGain = isLargeEl ? .04 : .09;
+				const maxPull = isLargeEl ? 6 : 9;
+				const tx = clamp(dx * pullGain, -maxPull, maxPull);
+				const ty = clamp(dy * pullGain, -maxPull, maxPull);
+				const stretchFactor = clamp(Math.hypot(dx, dy) / (isLargeEl ? 175 : 95), 0, 1);
+				const horizontalBias = absX >= absY;
+				const baseScaleX = isLargeEl ? 1.014 : 1.042;
+				const baseScaleY = isLargeEl ? .982 : .942;
+				const sx = horizontalBias ? clamp(baseScaleX + stretchFactor * (isLargeEl ? .014 : .036), .93, 1.08) : clamp(baseScaleX - stretchFactor * (isLargeEl ? .018 : .038), .93, 1.06);
+				const sy = horizontalBias ? clamp(baseScaleY - stretchFactor * (isLargeEl ? .014 : .028), .9, 1.05) : clamp(baseScaleY + stretchFactor * (isLargeEl ? .022 : .056), .92, 1.07);
+				activeEl.setAttribute("data-liquid-dragging", "true");
+				activeEl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
+			}
+		};
+		const handlePointerDown = (event) => {
+			if (event.button > 0) return;
+			const target = event.target;
+			if (!target || target.closest(SKIP_SELECTOR)) return;
+			const interactive = target.closest(INTERACTIVE_SELECTOR$1);
+			const card = target.closest(GLASS_SURFACE_SELECTOR);
+			if (!interactive && !card) return;
+			releaseActive();
+			activePointerId = event.pointerId;
+			startX = event.clientX;
+			startY = event.clientY;
+			activeEl = interactive || card;
+			activeCard = card;
+			if (activeEl) {
+				cancelPendingGlowClear(activeEl);
+				activeRect = activeEl.getBoundingClientRect();
+				isLargeEl = activeRect.width >= 190 || activeRect.height >= 120;
+				activeEl.setAttribute("data-liquid-pressed", "true");
+				if (activeEl.matches(GLASS_SURFACE_SELECTOR)) updateSpotlight(activeEl, event.clientX, event.clientY, activeRect);
+				if (stretchEnabled) {
+					const sx = isLargeEl ? 1.01 : 1.032;
+					const sy = isLargeEl ? .986 : .952;
+					activeEl.style.transform = `scale3d(${sx}, ${sy}, 1)`;
+				}
+			}
+			if (activeCard) {
+				cancelPendingGlowClear(activeCard);
+				cardRect = activeCard === activeEl ? activeRect : activeCard.getBoundingClientRect();
+				activeCard.setAttribute("data-liquid-pressed", "true");
+				updateSpotlight(activeCard, event.clientX, event.clientY, cardRect ?? void 0);
+			}
+		};
+		const handlePointerMove = (event) => {
+			if (activePointerId !== null && event.pointerId === activePointerId) {
+				pendingMove = {
+					x: event.clientX,
+					y: event.clientY
+				};
+				if (rafId === null) rafId = window.requestAnimationFrame(flushMove);
+				return;
+			}
+			if (!supportsFineHover) return;
+			const target = event.target;
+			if (!target || target.closest(SKIP_SELECTOR)) {
+				if (hoverCard) {
+					clearSpotlight(hoverCard);
+					hoverCard = null;
+				}
+				return;
+			}
+			const nextCard = target.closest(GLASS_SURFACE_SELECTOR);
+			if (hoverCard && hoverCard !== nextCard) clearSpotlight(hoverCard);
+			hoverCard = nextCard;
+			if (hoverCard) {
+				cancelPendingGlowClear(hoverCard);
+				updateSpotlight(hoverCard, event.clientX, event.clientY);
+			}
+		};
+		const handlePointerUpOrCancel = (event) => {
+			if (activePointerId === null || event.pointerId !== activePointerId) return;
+			releaseActive();
+		};
+		const handlePointerLeaveWindow = () => {
+			releaseActive();
+			if (hoverCard) {
+				clearSpotlight(hoverCard);
+				hoverCard = null;
+			}
+		};
+		document.addEventListener("pointerdown", handlePointerDown, {
+			passive: true,
+			capture: true
+		});
+		document.addEventListener("pointermove", handlePointerMove, { passive: true });
+		document.addEventListener("pointerup", handlePointerUpOrCancel, { passive: true });
+		document.addEventListener("pointercancel", handlePointerUpOrCancel, { passive: true });
+		window.addEventListener("pointerleave", handlePointerLeaveWindow);
+		window.addEventListener("blur", handlePointerLeaveWindow);
+		return () => {
+			releaseActive();
+			if (hoverCard) {
+				clearSpotlight(hoverCard);
+				hoverCard = null;
+			}
+			document.removeEventListener("pointerdown", handlePointerDown, { capture: true });
+			document.removeEventListener("pointermove", handlePointerMove);
+			document.removeEventListener("pointerup", handlePointerUpOrCancel);
+			document.removeEventListener("pointercancel", handlePointerUpOrCancel);
+			window.removeEventListener("pointerleave", handlePointerLeaveWindow);
+			window.removeEventListener("blur", handlePointerLeaveWindow);
+		};
+	}, [enabled, stretchEnabled]);
+	return null;
+}
 // src/components/MaterialDesignEffects.tsx
 var INTERACTIVE_SELECTOR = "button:not(:disabled), [role=\"tab\"], [role=\"button\"], a[href], .ios-glass-interactive, .oneui-card-interactive";
 var MaterialDesignEffects = ({ enabled }) => {
@@ -67775,24 +67943,69 @@ function StepperRow({ label, value, valueColor, onDecrease, onIncrease, decrease
 }
 // src/components/SnowfallCanvas.tsx
 function createSnowflake(width, height, initialRandomY) {
-	const tierRoll = Math.random();
-	const tier = tierRoll < .48 ? 0 : tierRoll < .84 ? 1 : 2;
-	const radius = tier === 0 ? 1.4 + Math.random() * 1.1 : tier === 1 ? 2.5 + Math.random() * 1.5 : 4.1 + Math.random() * 1.8;
-	const speedY = tier === 0 ? 24 + Math.random() * 18 : tier === 1 ? 40 + Math.random() * 24 : 56 + Math.random() * 28;
+	const roll = Math.random();
+	const tier = roll < .36 ? 0 : roll < .72 ? 1 : roll < .91 ? 2 : 3;
+	const radius = tier === 0 ? .9 + Math.random() * .9 : tier === 1 ? 2 + Math.random() * 1.4 : tier === 2 ? 4.4 + Math.random() * 2.6 : 6.2 + Math.random() * 3.8;
+	const speedY = tier === 0 ? 16 + Math.random() * 14 : tier === 1 ? 30 + Math.random() * 22 : tier === 2 ? 42 + Math.random() * 24 : 68 + Math.random() * 34;
+	const opacity = tier === 0 ? .32 + Math.random() * .24 : tier === 1 ? .56 + Math.random() * .28 : tier === 2 ? .74 + Math.random() * .22 : .4 + Math.random() * .24;
 	return {
 		x: Math.random() * Math.max(1, width),
-		y: initialRandomY ? Math.random() * Math.max(1, height) : -radius * 4,
+		y: initialRandomY ? Math.random() * Math.max(1, height) : -radius * 3 - Math.random() * 24,
 		radius,
 		speedY,
-		speedX: -8 + Math.random() * 16,
-		swayAmp: tier === 0 ? 10 + Math.random() * 12 : 16 + Math.random() * 18,
-		swayFreq: .45 + Math.random() * .8,
+		speedX: -6 + Math.random() * 14,
+		vxBoost: 0,
+		vyBoost: 0,
+		swayAmp: tier === 0 ? 6 + Math.random() * 8 : tier === 1 ? 14 + Math.random() * 14 : tier === 2 ? 18 + Math.random() * 18 : 28 + Math.random() * 22,
+		swayFreq: .38 + Math.random() * .65,
+		flutterFreq: 1.4 + Math.random() * 1.6,
 		phase: Math.random() * Math.PI * 2,
-		spin: Math.random() * Math.PI,
-		spinSpeed: (-.6 + Math.random() * 1.2) * (tier === 2 ? 1 : .4),
-		opacity: tier === 0 ? .42 + Math.random() * .25 : tier === 1 ? .62 + Math.random() * .28 : .78 + Math.random() * .2,
-		tier
+		spin: Math.random() * Math.PI * 2,
+		spinSpeed: (Math.random() < .5 ? -1 : 1) * (.28 + Math.random() * .55),
+		opacity,
+		twinklePhase: Math.random() * Math.PI * 2,
+		tier,
+		branchRatio: .56 + Math.random() * .14
 	};
+}
+function drawDendriticCrystal(ctx, x, y, radius, angle, branchRatio, color, haloColor, lineWidth) {
+	const halo = ctx.createRadialGradient(x, y, 0, x, y, radius * 1.8);
+	halo.addColorStop(0, haloColor);
+	halo.addColorStop(1, "rgba(186, 230, 253, 0)");
+	ctx.fillStyle = halo;
+	ctx.beginPath();
+	ctx.arc(x, y, radius * 1.8, 0, Math.PI * 2);
+	ctx.fill();
+	ctx.save();
+	ctx.translate(x, y);
+	ctx.rotate(angle);
+	ctx.strokeStyle = color;
+	ctx.lineWidth = lineWidth;
+	ctx.lineCap = "round";
+	ctx.beginPath();
+	const bDist = radius * branchRatio;
+	const bLen = radius * .34;
+	for (let i = 0; i < 6; i++) {
+		const a = i * Math.PI / 3;
+		const cos = Math.cos(a);
+		const sin = Math.sin(a);
+		ctx.moveTo(0, 0);
+		ctx.lineTo(cos * radius, sin * radius);
+		const bx = cos * bDist;
+		const by = sin * bDist;
+		const leftA = a - Math.PI / 4;
+		const rightA = a + Math.PI / 4;
+		ctx.moveTo(bx, by);
+		ctx.lineTo(bx + Math.cos(leftA) * bLen, by + Math.sin(leftA) * bLen);
+		ctx.moveTo(bx, by);
+		ctx.lineTo(bx + Math.cos(rightA) * bLen, by + Math.sin(rightA) * bLen);
+	}
+	ctx.stroke();
+	ctx.fillStyle = color;
+	ctx.beginPath();
+	ctx.arc(0, 0, Math.max(.8, lineWidth * 1.05), 0, Math.PI * 2);
+	ctx.fill();
+	ctx.restore();
 }
 var SnowfallCanvas = ({ effectiveTheme, reduceMotion }) => {
 	const canvasRef = (0, import_react.useRef)(null);
@@ -67816,53 +68029,82 @@ var SnowfallCanvas = ({ effectiveTheme, reduceMotion }) => {
 			canvas.style.height = `${height}px`;
 		};
 		resize();
-		const targetCount = Math.max(58, Math.min(115, Math.round(width * height / 11500)));
+		const targetCount = Math.max(76, Math.min(148, Math.round(width * height / 8600)));
 		const flakes = Array.from({ length: targetCount }, () => createSnowflake(width, height, true));
+		const pointer = {
+			x: -9999,
+			y: -9999,
+			vx: 0,
+			vy: 0,
+			lastX: 0,
+			lastY: 0,
+			active: false
+		};
+		const onPointerMove = (e) => {
+			if (pointer.active) {
+				pointer.vx = Math.max(-45, Math.min(45, e.clientX - pointer.lastX));
+				pointer.vy = Math.max(-30, Math.min(30, e.clientY - pointer.lastY));
+			}
+			pointer.x = e.clientX;
+			pointer.y = e.clientY;
+			pointer.lastX = e.clientX;
+			pointer.lastY = e.clientY;
+			pointer.active = true;
+		};
+		const onPointerLeave = () => {
+			pointer.active = false;
+			pointer.vx = 0;
+			pointer.vy = 0;
+		};
 		const drawFrame = (elapsedSec) => {
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 			ctx.clearRect(0, 0, width, height);
 			const isLight = themeRef.current === "light";
-			const breezeShift = Math.sin(elapsedSec * .35) * 12;
+			const windGust = Math.sin(elapsedSec * .24) * 18 + Math.sin(elapsedSec * .61 + 1.3) * 7;
 			for (let i = 0; i < flakes.length; i++) {
 				const f = flakes[i];
-				const swayOffset = Math.sin(elapsedSec * f.swayFreq + f.phase) * f.swayAmp + breezeShift * (f.tier * .35);
-				const drawX = ((f.x + swayOffset) % (width + 32) + (width + 32)) % (width + 32) - 16;
-				if (f.tier === 2) {
-					const glow = ctx.createRadialGradient(drawX, f.y, 0, drawX, f.y, f.radius * 2.2);
+				const parallax = f.tier === 0 ? .22 : f.tier === 1 ? .48 : f.tier === 2 ? .78 : 1.15;
+				const swayOffset = Math.sin(elapsedSec * f.swayFreq + f.phase) * f.swayAmp + Math.cos(elapsedSec * f.flutterFreq + f.phase) * (f.tier >= 2 ? 4.2 : 1.4) + windGust * parallax;
+				const wrapW = width + 48;
+				const drawX = ((f.x + swayOffset) % wrapW + wrapW) % wrapW - 24;
+				const twinkle = .86 + .14 * Math.sin(elapsedSec * 2.1 + f.twinklePhase);
+				const alpha = Math.min(.98, f.opacity * twinkle);
+				if (f.tier === 3) {
+					const grad = ctx.createRadialGradient(drawX, f.y, 0, drawX, f.y, f.radius * 1.45);
 					if (isLight) {
-						glow.addColorStop(0, "rgba(255, 255, 255, 0.96)");
-						glow.addColorStop(.45, `rgba(59, 130, 246, ${Math.min(.55, f.opacity * .6)})`);
-						glow.addColorStop(1, "rgba(59, 130, 246, 0)");
+						grad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(.76, alpha * 1.15).toFixed(2)})`);
+						grad.addColorStop(.55, `rgba(125, 211, 252, ${(alpha * .38).toFixed(2)})`);
+						grad.addColorStop(1, "rgba(125, 211, 252, 0)");
 					} else {
-						glow.addColorStop(0, `rgba(255, 255, 255, ${Math.min(.96, f.opacity)})`);
-						glow.addColorStop(.5, `rgba(186, 230, 253, ${f.opacity * .45})`);
-						glow.addColorStop(1, "rgba(186, 230, 253, 0)");
+						grad.addColorStop(0, `rgba(248, 252, 255, ${(alpha * .92).toFixed(2)})`);
+						grad.addColorStop(.52, `rgba(186, 230, 253, ${(alpha * .34).toFixed(2)})`);
+						grad.addColorStop(1, "rgba(186, 230, 253, 0)");
 					}
-					ctx.fillStyle = glow;
+					ctx.fillStyle = grad;
 					ctx.beginPath();
-					ctx.arc(drawX, f.y, f.radius * 2.2, 0, Math.PI * 2);
+					ctx.arc(drawX, f.y, f.radius * 1.45, 0, Math.PI * 2);
 					ctx.fill();
-					const angleBase = f.spin + elapsedSec * f.spinSpeed;
-					const armLen = f.radius * 1.15;
-					ctx.strokeStyle = isLight ? `rgba(255, 255, 255, ${Math.min(.95, f.opacity * .92).toFixed(2)})` : `rgba(240, 249, 255, ${Math.min(.95, f.opacity * .88).toFixed(2)})`;
-					ctx.lineWidth = 1.05;
-					ctx.lineCap = "round";
-					ctx.beginPath();
-					for (let arm = 0; arm < 3; arm++) {
-						const a = angleBase + arm * Math.PI / 3;
-						const dx = Math.cos(a) * armLen;
-						const dy = Math.sin(a) * armLen;
-						ctx.moveTo(drawX - dx, f.y - dy);
-						ctx.lineTo(drawX + dx, f.y + dy);
-					}
-					ctx.stroke();
+				} else if (f.tier === 2) {
+					const stroke = isLight ? `rgba(255, 255, 255, ${Math.min(.96, alpha * 1.05).toFixed(2)})` : `rgba(240, 249, 255, ${alpha.toFixed(2)})`;
+					const halo = isLight ? `rgba(56, 189, 248, ${(alpha * .42).toFixed(2)})` : `rgba(186, 230, 253, ${(alpha * .32).toFixed(2)})`;
+					drawDendriticCrystal(ctx, drawX, f.y, f.radius, f.spin + elapsedSec * f.spinSpeed, f.branchRatio, stroke, halo, Math.max(.85, f.radius * .16));
 				} else if (f.tier === 1) {
-					ctx.fillStyle = isLight ? `rgba(255, 255, 255, ${Math.min(.92, f.opacity + .14).toFixed(2)})` : `rgba(240, 249, 255, ${Math.min(.9, f.opacity + .08).toFixed(2)})`;
+					const grad = ctx.createRadialGradient(drawX, f.y, 0, drawX, f.y, f.radius * 1.35);
+					if (isLight) {
+						grad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(.94, alpha + .18).toFixed(2)})`);
+						grad.addColorStop(.65, `rgba(96, 165, 250, ${(alpha * .35).toFixed(2)})`);
+						grad.addColorStop(1, "rgba(96, 165, 250, 0)");
+					} else {
+						grad.addColorStop(0, `rgba(248, 252, 255, ${alpha.toFixed(2)})`);
+						grad.addColorStop(.6, `rgba(224, 242, 254, ${(alpha * .36).toFixed(2)})`);
+						grad.addColorStop(1, "rgba(224, 242, 254, 0)");
+					}
+					ctx.fillStyle = grad;
 					ctx.beginPath();
-					ctx.arc(drawX, f.y, f.radius, 0, Math.PI * 2);
+					ctx.arc(drawX, f.y, f.radius * 1.35, 0, Math.PI * 2);
 					ctx.fill();
 				} else {
-					ctx.fillStyle = isLight ? `rgba(96, 165, 250, ${Math.min(.7, f.opacity * .8).toFixed(2)})` : `rgba(224, 242, 254, ${Math.min(.75, f.opacity).toFixed(2)})`;
+					ctx.fillStyle = isLight ? `rgba(56, 189, 248, ${(alpha * .72).toFixed(2)})` : `rgba(224, 242, 254, ${alpha.toFixed(2)})`;
 					ctx.beginPath();
 					ctx.arc(drawX, f.y, f.radius, 0, Math.PI * 2);
 					ctx.fill();
@@ -67883,20 +68125,42 @@ var SnowfallCanvas = ({ effectiveTheme, reduceMotion }) => {
 			const dt = Math.min(.05, Math.max(.001, (now - lastTime) / 1e3));
 			lastTime = now;
 			elapsedSec += dt;
+			const windDrift = Math.sin(elapsedSec * .24) * 14;
+			const damp = Math.pow(.22, dt);
 			for (let i = 0; i < flakes.length; i++) {
 				const f = flakes[i];
-				f.y += f.speedY * dt;
-				f.x += f.speedX * dt;
-				if (f.y > height + f.radius * 4) flakes[i] = createSnowflake(width, height, false);
+				const parallax = f.tier === 0 ? .3 : f.tier === 1 ? .6 : f.tier === 2 ? .85 : 1.15;
+				if (pointer.active) {
+					const dx = f.x - pointer.x;
+					const dy = f.y - pointer.y;
+					const distSq = dx * dx + dy * dy;
+					if (distSq < 14400 && distSq > 1) {
+						const dist = Math.sqrt(distSq);
+						const force = (1 - dist / 120) * (f.tier >= 2 ? 18 : 10);
+						f.vxBoost += (dx / dist * force * .35 + pointer.vx * .55) * dt * 12;
+						f.vyBoost += (dy / dist * force * .14 + pointer.vy * .2) * dt * 10;
+					}
+				}
+				f.vxBoost *= damp;
+				f.vyBoost *= damp;
+				f.y += (f.speedY + f.vyBoost) * dt;
+				f.x += (f.speedX + windDrift * parallax + f.vxBoost) * dt;
+				if (f.y > height + f.radius * 4 + 18) flakes[i] = createSnowflake(width, height, false);
 			}
+			pointer.vx *= damp;
+			pointer.vy *= damp;
 			drawFrame(elapsedSec);
 			rafId = window.requestAnimationFrame(tick);
 		};
 		rafId = window.requestAnimationFrame(tick);
 		window.addEventListener("resize", resize);
+		window.addEventListener("pointermove", onPointerMove, { passive: true });
+		window.addEventListener("pointerleave", onPointerLeave);
 		return () => {
 			window.cancelAnimationFrame(rafId);
 			window.removeEventListener("resize", resize);
+			window.removeEventListener("pointermove", onPointerMove);
+			window.removeEventListener("pointerleave", onPointerLeave);
 		};
 	}, [reduceMotion, effectiveTheme]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
@@ -67907,17 +68171,14 @@ var SnowfallCanvas = ({ effectiveTheme, reduceMotion }) => {
 	});
 };
 // src/components/StartupSplash.tsx
-var OUTER_RADIUS = 66;
-var MID_RADIUS = 55;
-var INNER_RADIUS = 44;
-var OUTER_C = 2 * Math.PI * OUTER_RADIUS;
-var MID_C = 2 * Math.PI * MID_RADIUS;
-var INNER_C = 2 * Math.PI * INNER_RADIUS;
+var BRAND_LETTERS = "Aether".split("");
 function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = false }) {
-	const ringGradOuterId = (0, import_react.useId)();
-	const ringGradMidId = (0, import_react.useId)();
-	const ringGradInnerId = (0, import_react.useId)();
-	const waveGradId = (0, import_react.useId)();
+	const uid = (0, import_react.useId)().replace(/:/g, "");
+	const bgGradId = `splash-bg-${uid}`;
+	const rimGradId = `splash-rim-${uid}`;
+	const arcGradId = `splash-arc-${uid}`;
+	const dotGradId = `splash-dot-${uid}`;
+	const sheenGradId = `splash-sheen-${uid}`;
 	const onCompleteRef = (0, import_react.useRef)(onComplete);
 	onCompleteRef.current = onComplete;
 	const prefersReduced = Boolean(reduceMotion) || typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -67929,19 +68190,17 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 		return () => window.clearTimeout(timer);
 	}, [prefersReduced]);
 	const isLight = effectiveTheme === "light";
-	const isOled = effectiveTheme === "amoled";
-	const trackStroke = isLight ? "rgba(15, 23, 42, 0.11)" : "rgba(255, 255, 255, 0.11)";
-	const canvasBg = isLight ? "radial-gradient(circle at 50% 35%, #F8FBFF 0%, #E7EFFC 55%, #DCE7F8 100%)" : isOled ? "radial-gradient(circle at 50% 38%, #0B1222 0%, #03050B 62%, #000000 100%)" : "radial-gradient(circle at 50% 36%, #101B33 0%, #080E1D 56%, #050914 100%)";
+	const canvasBg = isLight ? "radial-gradient(circle at 50% 34%, #F8FBFF 0%, #E6F0FE 54%, #D9E6FA 100%)" : effectiveTheme === "amoled" ? "radial-gradient(circle at 50% 38%, #0C1528 0%, #03060D 60%, #000000 100%)" : "radial-gradient(circle at 50% 35%, #11203D 0%, #080F20 55%, #040812 100%)";
 	const titleColor = isLight ? "#0F172A" : "#F8FAFC";
 	const subtitleColor = isLight ? "#475569" : "#94A3B8";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
 		initial: { opacity: 1 },
 		exit: {
 			opacity: 0,
-			scale: prefersReduced ? 1 : 1.025
+			scale: prefersReduced ? 1 : 1.045
 		},
 		transition: {
-			duration: prefersReduced ? .1 : .24,
+			duration: prefersReduced ? .1 : .28,
 			ease: [
 				.22,
 				1,
@@ -67960,12 +68219,20 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 				"aria-hidden": "true",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
 					initial: prefersReduced ? false : {
-						scale: .88,
-						opacity: .38
+						scale: .72,
+						opacity: .24
 					},
 					animate: prefersReduced ? { opacity: .5 } : {
-						scale: [.88, 1.08],
-						opacity: [.38, .62]
+						scale: [
+							.72,
+							1.18,
+							1.04
+						],
+						opacity: [
+							.24,
+							.68,
+							.52
+						]
 					},
 					transition: {
 						duration: prefersReduced ? .01 : 1.05,
@@ -67976,19 +68243,28 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							1
 						]
 					},
-					style: { background: "radial-gradient(circle, color-mix(in srgb, var(--accent-primary) 40%, transparent) 0%, color-mix(in srgb, var(--accent-primary) 14%, transparent) 42%, transparent 72%)" },
-					className: "absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[480px] sm:h-[480px] rounded-full"
+					style: { background: "radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(10, 132, 255, 0.14) 44%, transparent 72%)" },
+					className: "absolute left-1/2 top-[40%] -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[490px] sm:h-[490px] rounded-full"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
 					initial: prefersReduced ? false : {
-						scale: .82,
-						opacity: .28
+						scale: .68,
+						opacity: .2
 					},
-					animate: prefersReduced ? { opacity: .4 } : {
-						scale: [.82, 1.06],
-						opacity: [.28, .52]
+					animate: prefersReduced ? { opacity: .38 } : {
+						scale: [
+							.68,
+							1.2,
+							1.02
+						],
+						opacity: [
+							.2,
+							.52,
+							.36
+						]
 					},
 					transition: {
-						duration: prefersReduced ? .01 : 1.05,
+						duration: prefersReduced ? .01 : 1.1,
+						delay: .08,
 						ease: [
 							.22,
 							1,
@@ -67996,40 +68272,24 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							1
 						]
 					},
-					style: { background: "radial-gradient(circle, color-mix(in srgb, var(--accent-secondary) 32%, transparent) 0%, transparent 70%)" },
-					className: "absolute left-[48%] top-[52%] -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[400px] sm:h-[400px] rounded-full"
+					style: { background: "radial-gradient(circle, rgba(48, 209, 88, 0.32) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 72%)" },
+					className: "absolute left-[54%] top-[54%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] sm:w-[380px] sm:h-[380px] rounded-full"
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
-				initial: prefersReduced ? false : {
-					scale: .92,
-					opacity: 0
-				},
-				animate: {
-					scale: 1,
-					opacity: 1
-				},
-				transition: {
-					duration: prefersReduced ? .01 : .28,
-					ease: [
-						.22,
-						1,
-						.36,
-						1
-					]
-				},
-				className: "relative w-40 h-40 flex items-center justify-center mb-6",
-				children: [!prefersReduced && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative flex items-center justify-center mb-7",
+				children: [!prefersReduced && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
 					initial: {
-						scale: .9,
-						opacity: .45
+						scale: .72,
+						opacity: .58
 					},
 					animate: {
-						scale: 1.14,
+						scale: 1.85,
 						opacity: 0
 					},
 					transition: {
-						duration: .95,
+						duration: .92,
+						delay: .14,
 						ease: [
 							.22,
 							1,
@@ -68037,314 +68297,398 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							1
 						]
 					},
-					style: { border: `1px solid ${isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(255, 255, 255, 0.2)"}` },
-					className: "absolute inset-0 rounded-full pointer-events-none",
+					style: { border: `1.5px solid ${isLight ? "rgba(10, 132, 255, 0.28)" : "rgba(125, 211, 252, 0.34)"}` },
+					className: "pointer-events-none absolute w-28 h-28 rounded-[34px]",
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative w-36 h-36 rounded-full ios-glass-card ios-glass-hero overflow-hidden flex items-center justify-center",
-					children: [
-						!prefersReduced && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-							initial: {
-								x: "-140%",
-								opacity: 0
-							},
-							animate: {
-								x: "220%",
-								opacity: [
-									0,
-									.65,
-									0
-								]
-							},
-							transition: {
-								duration: .72,
-								delay: .16,
-								ease: [
-									.22,
-									1,
-									.36,
-									1
-								]
-							},
-							style: { background: "linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.28) 50%, transparent 80%)" },
-							className: "pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12",
-							"aria-hidden": "true"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-							className: "w-32 h-32 -rotate-90",
-							viewBox: "0 0 160 160",
-							"aria-hidden": "true",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-										id: ringGradOuterId,
-										x1: "0%",
-										y1: "0%",
-										x2: "100%",
-										y2: "100%",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "0%",
-											stopColor: "var(--accent-primary)"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "100%",
-											stopColor: "var(--accent-secondary)"
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-										id: ringGradMidId,
-										x1: "0%",
-										y1: "0%",
-										x2: "100%",
-										y2: "100%",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "0%",
-											stopColor: "#FF375F"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "100%",
-											stopColor: "#FF7A59"
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-										id: ringGradInnerId,
-										x1: "0%",
-										y1: "0%",
-										x2: "100%",
-										y2: "100%",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "0%",
-											stopColor: "#30D158"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "100%",
-											stopColor: "#34D399"
-										})]
-									})
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-									cx: "80",
-									cy: "80",
-									r: OUTER_RADIUS,
-									fill: "none",
-									stroke: trackStroke,
-									strokeWidth: "6"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-									cx: "80",
-									cy: "80",
-									r: MID_RADIUS,
-									fill: "none",
-									stroke: trackStroke,
-									strokeWidth: "6"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-									cx: "80",
-									cy: "80",
-									r: INNER_RADIUS,
-									fill: "none",
-									stroke: trackStroke,
-									strokeWidth: "6"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.circle, {
-									cx: "80",
-									cy: "80",
-									r: OUTER_RADIUS,
-									fill: "none",
-									stroke: `url(#${ringGradOuterId})`,
-									strokeWidth: "6",
-									strokeLinecap: "round",
-									strokeDasharray: OUTER_C,
-									initial: { strokeDashoffset: OUTER_C },
-									animate: { strokeDashoffset: OUTER_C * .14 },
-									transition: {
-										duration: prefersReduced ? .01 : .85,
-										delay: prefersReduced ? 0 : .04,
-										ease: [
-											.22,
-											1,
-											.36,
-											1
-										]
-									}
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.circle, {
-									cx: "80",
-									cy: "80",
-									r: MID_RADIUS,
-									fill: "none",
-									stroke: `url(#${ringGradMidId})`,
-									strokeWidth: "6",
-									strokeLinecap: "round",
-									strokeDasharray: MID_C,
-									initial: { strokeDashoffset: MID_C },
-									animate: { strokeDashoffset: MID_C * .22 },
-									transition: {
-										duration: prefersReduced ? .01 : .8,
-										delay: prefersReduced ? 0 : .1,
-										ease: [
-											.22,
-											1,
-											.36,
-											1
-										]
-									}
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.circle, {
-									cx: "80",
-									cy: "80",
-									r: INNER_RADIUS,
-									fill: "none",
-									stroke: `url(#${ringGradInnerId})`,
-									strokeWidth: "6",
-									strokeLinecap: "round",
-									strokeDasharray: INNER_C,
-									initial: { strokeDashoffset: INNER_C },
-									animate: { strokeDashoffset: INNER_C * .18 },
-									transition: {
-										duration: prefersReduced ? .01 : .75,
-										delay: prefersReduced ? 0 : .16,
-										ease: [
-											.22,
-											1,
-											.36,
-											1
-										]
-									}
-								})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+					initial: {
+						scale: .65,
+						opacity: .45
+					},
+					animate: {
+						scale: 2.15,
+						opacity: 0
+					},
+					transition: {
+						duration: 1,
+						delay: .28,
+						ease: [
+							.22,
+							1,
+							.36,
+							1
+						]
+					},
+					style: { border: `1px solid ${isLight ? "rgba(48, 209, 88, 0.26)" : "rgba(74, 222, 128, 0.28)"}` },
+					className: "pointer-events-none absolute w-28 h-28 rounded-[34px]",
+					"aria-hidden": "true"
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
+					initial: prefersReduced ? false : {
+						y: -38,
+						scaleX: .74,
+						scaleY: 1.24,
+						opacity: 0,
+						rotate: -6
+					},
+					animate: prefersReduced ? { opacity: 1 } : {
+						y: [
+							-38,
+							6,
+							-4,
+							0
+						],
+						scaleX: [
+							.74,
+							1.18,
+							.94,
+							1
+						],
+						scaleY: [
+							1.24,
+							.84,
+							1.06,
+							1
+						],
+						rotate: [
+							-6,
+							3,
+							-1,
+							0
+						],
+						opacity: [
+							0,
+							1,
+							1,
+							1
+						]
+					},
+					transition: {
+						duration: prefersReduced ? .01 : .76,
+						times: [
+							0,
+							.44,
+							.74,
+							1
+						],
+						ease: [
+							.22,
+							1,
+							.36,
+							1
+						]
+					},
+					style: { boxShadow: isLight ? "0 24px 48px -18px rgba(10, 132, 255, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.72)" : "0 28px 60px -16px rgba(10, 132, 255, 0.48), 0 0 38px rgba(56, 189, 248, 0.22)" },
+					className: "relative w-28 h-28 sm:w-32 sm:h-32 rounded-[32px] overflow-hidden",
+					children: [!prefersReduced && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
+						initial: {
+							x: "-145%",
+							opacity: 0
+						},
+						animate: {
+							x: "230%",
+							opacity: [
+								0,
+								.72,
+								0
 							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
-							initial: prefersReduced ? false : {
-								scale: .88,
-								opacity: 0
-							},
-							animate: {
-								scale: 1,
-								opacity: 1
-							},
-							transition: {
-								duration: prefersReduced ? .01 : .34,
-								ease: [
-									.22,
-									1,
-									.36,
-									1
-								]
-							},
-							className: "absolute w-[72px] h-[72px] rounded-full ios-glass-card overflow-hidden flex items-center justify-center",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
-								initial: prefersReduced ? { height: "78%" } : { height: "24%" },
-								animate: { height: "78%" },
+						},
+						transition: {
+							duration: .7,
+							delay: .34,
+							ease: [
+								.22,
+								1,
+								.36,
+								1
+							]
+						},
+						style: { background: "linear-gradient(108deg, transparent 22%, rgba(255,255,255,0.42) 50%, transparent 78%)" },
+						className: "pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 z-10",
+						"aria-hidden": "true"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+						viewBox: "0 0 512 512",
+						fill: "none",
+						className: "w-full h-full",
+						"aria-hidden": "true",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+									id: bgGradId,
+									x1: "16%",
+									y1: "0%",
+									x2: "84%",
+									y2: "100%",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "0%",
+											stopColor: "#162238"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "52%",
+											stopColor: "#0A101E"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "100%",
+											stopColor: "#050811"
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+									id: rimGradId,
+									x1: "12%",
+									y1: "4%",
+									x2: "88%",
+									y2: "96%",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "0%",
+											stopColor: "#FFFFFF",
+											stopOpacity: "0.46"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "45%",
+											stopColor: "#BAE6FD",
+											stopOpacity: "0.16"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "100%",
+											stopColor: "#FFFFFF",
+											stopOpacity: "0.05"
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+									id: arcGradId,
+									x1: "112",
+									y1: "384",
+									x2: "400",
+									y2: "160",
+									gradientUnits: "userSpaceOnUse",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "0%",
+											stopColor: "#0A84FF"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "48%",
+											stopColor: "#38BDF8"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "100%",
+											stopColor: "#30D158"
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
+									id: dotGradId,
+									cx: "35%",
+									cy: "32%",
+									r: "72%",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "0%",
+											stopColor: "#F0FDF4"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "38%",
+											stopColor: "#6EE7B7"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+											offset: "100%",
+											stopColor: "#30D158"
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+									id: sheenGradId,
+									x1: "50%",
+									y1: "0%",
+									x2: "50%",
+									y2: "100%",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "0%",
+										stopColor: "#FFFFFF",
+										stopOpacity: "0.22"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "100%",
+										stopColor: "#FFFFFF",
+										stopOpacity: "0"
+									})]
+								})
+							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+								x: "0",
+								y: "0",
+								width: "512",
+								height: "512",
+								fill: `url(#${bgGradId})`
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+								x: "36",
+								y: "18",
+								width: "440",
+								height: "198",
+								rx: "98",
+								fill: `url(#${sheenGradId})`,
+								opacity: "0.48"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+								x: "6",
+								y: "6",
+								width: "500",
+								height: "500",
+								rx: "124",
+								stroke: `url(#${rimGradId})`,
+								strokeWidth: "12"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.path, {
+								d: "M148 364L234 156C243 134 269 134 278 156L364 364",
+								stroke: `url(#${arcGradId})`,
+								strokeWidth: "52",
+								strokeLinecap: "round",
+								strokeLinejoin: "round",
+								initial: prefersReduced ? false : {
+									pathLength: 0,
+									opacity: .35
+								},
+								animate: {
+									pathLength: 1,
+									opacity: 1
+								},
 								transition: {
-									duration: prefersReduced ? .01 : .88,
-									delay: prefersReduced ? 0 : .06,
+									duration: prefersReduced ? .01 : .62,
+									delay: prefersReduced ? 0 : .14,
 									ease: [
 										.22,
 										1,
 										.36,
 										1
 									]
+								}
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.circle, {
+								cx: "256",
+								cy: "306",
+								r: "34",
+								fill: `url(#${dotGradId})`,
+								style: { transformOrigin: "256px 306px" },
+								initial: prefersReduced ? false : {
+									scale: 0,
+									opacity: 0
 								},
-								className: "pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden",
-								"aria-hidden": "true",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-									className: "w-[200%] h-full water-wave-animate opacity-90",
-									viewBox: "0 0 200 60",
-									preserveAspectRatio: "none",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-										id: waveGradId,
-										x1: "0%",
-										y1: "0%",
-										x2: "0%",
-										y2: "100%",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "0%",
-											stopColor: "var(--accent-secondary)",
-											stopOpacity: "0.68"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "100%",
-											stopColor: "var(--accent-primary)",
-											stopOpacity: "0.92"
-										})]
-									}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-										d: "M0,14 C25,4 50,24 75,14 C100,4 125,24 150,14 C175,4 200,24 200,14 L200,60 L0,60 Z",
-										fill: `url(#${waveGradId})`
-									})]
-								})
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-								className: "relative z-10 w-9 h-9",
-								viewBox: "0 0 44 44",
-								fill: "none",
-								"aria-hidden": "true",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.path, {
-									d: "M6 24H13.5L17.5 14L22 30L26.5 18L30.5 24H38",
-									stroke: isLight ? "#0F172A" : "#FFFFFF",
-									strokeWidth: "3.2",
-									strokeLinecap: "round",
-									strokeLinejoin: "round",
-									initial: {
-										pathLength: 0,
-										opacity: .5
-									},
-									animate: {
-										pathLength: 1,
-										opacity: 1
-									},
-									transition: {
-										duration: prefersReduced ? .01 : .65,
-										delay: prefersReduced ? 0 : .12,
-										ease: [
-											.22,
-											1,
-											.36,
-											1
-										]
-									}
-								})
-							})]
-						})
-					]
+								animate: prefersReduced ? {
+									scale: 1,
+									opacity: 1
+								} : {
+									scale: [
+										0,
+										1.32,
+										.9,
+										1
+									],
+									opacity: 1
+								},
+								transition: {
+									duration: prefersReduced ? .01 : .5,
+									delay: prefersReduced ? 0 : .34,
+									times: [
+										0,
+										.52,
+										.78,
+										1
+									],
+									ease: [
+										.22,
+										1,
+										.36,
+										1
+									]
+								}
+							})
+						]
+					})]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
-				initial: prefersReduced ? false : {
-					opacity: 0,
-					y: 8
-				},
-				animate: {
-					opacity: 1,
-					y: 0
-				},
-				transition: {
-					duration: prefersReduced ? .01 : .28,
-					delay: prefersReduced ? 0 : .06,
-					ease: [
-						.22,
-						1,
-						.36,
-						1
-					]
-				},
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "text-center flex flex-col items-center",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
 						style: { color: titleColor },
-						className: "ios-display-title text-[28px] sm:text-[32px] leading-[1.12] font-extrabold",
-						children: "Aether Health"
+						className: "ios-display-title text-[32px] sm:text-[36px] leading-[1.08] font-extrabold tracking-[-0.04em] flex items-baseline justify-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "inline-flex",
+							children: BRAND_LETTERS.map((ch, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.span, {
+								initial: prefersReduced ? false : {
+									y: 14,
+									opacity: 0,
+									scaleY: .7
+								},
+								animate: {
+									y: 0,
+									opacity: 1,
+									scaleY: 1
+								},
+								transition: {
+									type: "spring",
+									stiffness: 520,
+									damping: 22,
+									delay: prefersReduced ? 0 : .2 + idx * .032
+								},
+								className: "inline-block",
+								children: ch
+							}, `${ch}-${idx}`))
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.span, {
+							initial: prefersReduced ? false : {
+								y: 14,
+								opacity: 0
+							},
+							animate: {
+								y: 0,
+								opacity: 1
+							},
+							transition: {
+								type: "spring",
+								stiffness: 420,
+								damping: 24,
+								delay: prefersReduced ? 0 : .42
+							},
+							style: {
+								background: "linear-gradient(120deg, #0A84FF 0%, #38BDF8 52%, #30D158 100%)",
+								WebkitBackgroundClip: "text",
+								backgroundClip: "text",
+								color: "transparent"
+							},
+							className: "inline-block",
+							children: "Health"
+						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.p, {
+						initial: prefersReduced ? false : {
+							opacity: 0,
+							y: 6
+						},
+						animate: {
+							opacity: 1,
+							y: 0
+						},
+						transition: {
+							duration: prefersReduced ? .01 : .34,
+							delay: prefersReduced ? 0 : .48
+						},
 						style: { color: subtitleColor },
-						className: "text-[13px] font-medium mt-1 tracking-[0.01em]",
-						children: "Real sensor wellness"
+						className: "text-[13px] font-medium mt-1.5 tracking-[0.01em]",
+						children: "Move light · Feel alive"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "mt-6 h-1.5 w-36 rounded-full overflow-hidden p-[1px]",
-						style: { backgroundColor: isLight ? "rgba(15, 23, 42, 0.1)" : "rgba(255, 255, 255, 0.1)" },
+						className: "mt-6 h-1.5 w-40 rounded-full overflow-hidden p-[1px]",
+						style: { backgroundColor: isLight ? "rgba(15, 23, 42, 0.09)" : "rgba(255, 255, 255, 0.1)" },
 						"aria-hidden": "true",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
 							initial: { scaleX: prefersReduced ? 1 : 0 },
 							animate: { scaleX: 1 },
 							transition: {
-								duration: prefersReduced ? .01 : 1.08,
-								delay: prefersReduced ? 0 : .04,
+								duration: prefersReduced ? .01 : 1.05,
+								delay: prefersReduced ? 0 : .06,
 								ease: [
 									.22,
 									1,
@@ -68354,7 +68698,8 @@ function StartupSplash({ onComplete, effectiveTheme = "dark", reduceMotion = fal
 							},
 							style: {
 								transformOrigin: "left center",
-								background: "linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-secondary) 58%, #30D158 100%)"
+								background: "linear-gradient(90deg, #0A84FF 0%, #38BDF8 55%, #30D158 100%)",
+								boxShadow: "0 0 12px rgba(56, 189, 248, 0.55)"
 							},
 							className: "h-full w-full rounded-full"
 						})
@@ -68432,10 +68777,35 @@ function UndoToast() {
 	});
 }
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-Ca468itf.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-B9spLMeV.js").then((m) => new m.AppWeb()), []) });
 // src/utils/appVersion.ts
-var APP_VERSION = "2026.12.1";
+var APP_VERSION = "2026.12.2";
 var APP_RELEASE_CHANNEL = "Stable";
+var CURRENT_RELEASE_HIGHLIGHTS = [
+	{
+		title: "Minimal App Icon",
+		detail: "Redesigned squircle mark with a clean gradient arch and vitality dot across app and browser icons."
+	},
+	{
+		title: "Bouncy Opening Animation",
+		detail: "Playful squash-and-stretch icon entrance with glowing arc sweep, staggered wordmark, and tap-to-skip."
+	},
+	{
+		title: "Persistent Login & Setup",
+		detail: "Signing in, continuing offline, or finishing setup is remembered across restarts so the login page stops repeating."
+	},
+	{
+		title: "Realistic Snowfall Theme",
+		detail: "Multi-layer parallax winter snow with branched dendritic crystals, bokeh depth, harmonic wind gusts, and touch breeze."
+	},
+	{
+		title: "Glassy Bouncy UI Refresh",
+		detail: "Crisper Plus Jakarta Sans headings, subtle per-metric corner glow auras, elastic button rebound, and playful icon tilt."
+	}
+];
+function parseReleaseNotesLines(raw) {
+	return raw.split(/\r?\n/).map((line) => line.replace(/^\s*(?:[-*•]|\d+\.)\s+/, "").trim()).filter((line) => line.length > 0 && !line.startsWith("#"));
+}
 function parseAppVersion(raw) {
 	const cleaned = raw.trim().replace(/^v/i, "");
 	const [corePart, prePart] = cleaned.split(/[-+]/, 2);
@@ -68470,7 +68840,7 @@ function formatVersionTag(raw) {
 	return trimmed.startsWith("v") || trimmed.startsWith("V") ? trimmed : `v${trimmed}`;
 }
 function formatDisplayVersion(version, build) {
-	const clean = version.trim().replace(/^v/i, "") || "2026.12.1";
+	const clean = version.trim().replace(/^v/i, "") || "2026.12.2";
 	if (build && build !== "web" && build.trim()) return `${clean} · Build ${build.trim()}`;
 	return `${clean} · ${APP_RELEASE_CHANNEL}`;
 }
@@ -69154,10 +69524,27 @@ function UpdateBottomSheet() {
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "max-h-44 overflow-y-auto pr-1",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "font-body text-[13px] oneui-text-primary leading-relaxed whitespace-pre-wrap break-words",
-							children: cleanNotes
-						})
+						children: (() => {
+							const lines = parseReleaseNotesLines(cleanNotes);
+							if (lines.length <= 1) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "font-body text-[13px] oneui-text-primary leading-relaxed whitespace-pre-wrap break-words",
+								children: cleanNotes
+							});
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+								className: "flex flex-col gap-2",
+								children: lines.map((line, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+									className: "flex items-start gap-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "w-1.5 h-1.5 rounded-full mt-[7px] shrink-0",
+										style: { backgroundColor: "var(--accent-soft)" },
+										"aria-hidden": "true"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-body text-[13px] oneui-text-primary leading-relaxed break-words",
+										children: line
+									})]
+								}, idx))
+							});
+						})()
 					})]
 				}),
 				downloadState === "downloading" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(motion.div, {
@@ -73175,8 +73562,11 @@ var ActivityScreen = import_react.memo(function ActivityScreen() {
 					})
 				]
 			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "ios-glass-card ios-glass-hero",
-				style: { padding: "var(--card-padding)" },
+				className: "ios-glass-card ios-glass-hero funky-aura-card",
+				style: {
+					padding: "var(--card-padding)",
+					"--card-aura-color": "#30D158"
+				},
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-start justify-between gap-3 mb-4",
@@ -73201,13 +73591,17 @@ var ActivityScreen = import_react.memo(function ActivityScreen() {
 						children: GPS_WORKOUTS.map((w) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => startWorkout(w.type),
-							className: "pebble-spring active:scale-[0.97] rounded-[20px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-2 hover:bg-white/10 min-h-[132px] justify-center transition-transform",
+							className: `pebble-spring h-full rounded-[22px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-2.5 min-h-[140px] justify-center group border transition-colors ${isLight ? "hover:bg-white/80" : "hover:bg-white/[0.09]"}`,
+							style: settings.designTheme === "material_design" ? void 0 : {
+								borderColor: `color-mix(in srgb, ${w.color} 24%, transparent)`,
+								backgroundImage: `radial-gradient(120px circle at 50% 18%, color-mix(in srgb, ${w.color} ${isLight ? "10%" : "15%"}, transparent) 0%, transparent 72%)`
+							},
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "m3-flat-icon w-12 h-12 rounded-full flex items-center justify-center shadow-sm",
+								className: "m3-flat-icon icon-badge-surface w-12 h-12 rounded-full flex items-center justify-center shadow-sm",
 								style: {
 									backgroundColor: w.color,
 									backgroundImage: `linear-gradient(145deg, ${w.color}, ${w.colorEnd})`,
-									boxShadow: `inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 18px -6px color-mix(in srgb, ${w.color} 55%, transparent)`,
+									boxShadow: `inset 0 1px 0 rgba(255,255,255,0.42), 0 10px 22px -6px color-mix(in srgb, ${w.color} 62%, transparent), 0 0 18px -6px color-mix(in srgb, ${w.colorEnd} 45%, transparent)`,
 									color: "#ffffff"
 								},
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -73215,13 +73609,16 @@ var ActivityScreen = import_react.memo(function ActivityScreen() {
 									style: { fontVariationSettings: "'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24" },
 									children: w.icon
 								})
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[14px] font-bold oneui-text-primary block leading-tight",
-								children: w.label
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[11px] oneui-text-secondary leading-tight block mt-0.5",
-								children: w.subtitle
-							})] })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-col items-center",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[14px] font-bold oneui-text-primary block leading-tight",
+									children: w.label
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[11px] oneui-text-secondary leading-tight block mt-1",
+									children: w.subtitle
+								})]
+							})]
 						}, w.type))
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -73238,7 +73635,7 @@ var ActivityScreen = import_react.memo(function ActivityScreen() {
 									e.preventDefault();
 									handleOpenIndoor(preset);
 								},
-								className: "pebble-spring active:scale-[0.97] min-h-[42px] px-4 rounded-full oneui-subsurface flex items-center gap-1.5 text-[12px] font-semibold oneui-text-primary whitespace-nowrap",
+								className: `pebble-spring min-h-[40px] px-4 rounded-full oneui-subsurface flex items-center justify-center gap-1.5 text-[12px] font-semibold oneui-text-primary whitespace-nowrap ${isLight ? "hover:bg-white/80" : "hover:bg-white/[0.1]"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "material-symbols-rounded text-[16px]",
 									style: { color: preset.color },
@@ -73247,7 +73644,7 @@ var ActivityScreen = import_react.memo(function ActivityScreen() {
 							}, preset.type)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => handleOpenIndoor(INDOOR_WORKOUTS[0]),
-								className: "pebble-spring active:scale-[0.97] min-h-[42px] px-4 rounded-full oneui-subsurface text-[12px] font-semibold oneui-text-secondary hover:oneui-text-primary whitespace-nowrap",
+								className: `pebble-spring min-h-[40px] px-4 rounded-full oneui-subsurface flex items-center justify-center text-[12px] font-semibold oneui-text-secondary hover:oneui-text-primary whitespace-nowrap ${isLight ? "hover:bg-white/80" : "hover:bg-white/[0.1]"}`,
 								children: "+ Manual"
 							})]
 						})]
@@ -73443,14 +73840,15 @@ var ActivityScreen = import_react.memo(function ActivityScreen() {
 								type: "button",
 								onClick: () => setExpandedWorkoutId(isExpanded ? null : w.id),
 								"aria-expanded": isExpanded,
-								className: "w-full flex items-center justify-between gap-3 text-left min-h-[48px] rounded-[14px] focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)]",
+								className: `pebble-spring w-full flex items-center justify-between gap-3 text-left min-h-[50px] px-2 -mx-2 rounded-[14px] focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] ${isLight ? "hover:bg-slate-900/[0.04]" : "hover:bg-white/[0.045]"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center gap-3 min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0 border",
+										className: "icon-badge-surface w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0 border",
 										style: {
-											backgroundColor: "color-mix(in srgb, var(--accent-primary) 14%, transparent)",
-											borderColor: "color-mix(in srgb, var(--accent-primary) 26%, transparent)"
+											background: "linear-gradient(155deg, color-mix(in srgb, var(--accent-primary) 22%, rgba(255,255,255,0.08)) 0%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 100%)",
+											borderColor: "color-mix(in srgb, var(--accent-primary) 28%, transparent)",
+											boxShadow: "inset 0 1px 0 rgba(255,255,255,0.22)"
 										},
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "material-symbols-rounded text-[19px]",
@@ -73724,9 +74122,9 @@ function DuotoneBadge({ icon, color, size = "md" }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 		className: `icon-badge-surface ${box} flex items-center justify-center shrink-0 border`,
 		style: {
-			background: `linear-gradient(155deg, color-mix(in srgb, ${color} 22%, rgba(255,255,255,0.08)) 0%, color-mix(in srgb, ${color} 10%, transparent) 100%)`,
-			borderColor: `color-mix(in srgb, ${color} 28%, transparent)`,
-			boxShadow: "inset 0 1px 0 rgba(255,255,255,0.22)"
+			background: `linear-gradient(155deg, color-mix(in srgb, ${color} 24%, rgba(255,255,255,0.1)) 0%, color-mix(in srgb, ${color} 10%, transparent) 100%)`,
+			borderColor: `color-mix(in srgb, ${color} 32%, transparent)`,
+			boxShadow: `inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 16px -8px color-mix(in srgb, ${color} 55%, transparent)`
 		},
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 			className: `material-symbols-rounded ${glyph}`,
@@ -73779,8 +74177,11 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 	const renderCard = (id) => {
 		switch (id) {
 			case "steps_hero": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "ios-glass-card ios-glass-hero ios-glass-interactive text-left",
-				style: { padding: "var(--card-padding)" },
+				className: "ios-glass-card ios-glass-hero ios-glass-interactive funky-aura-card text-left",
+				style: {
+					padding: "var(--card-padding)",
+					"--card-aura-color": "var(--accent-primary)"
+				},
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					role: "button",
 					tabIndex: 0,
@@ -73949,10 +74350,10 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-3 divide-x oneui-divider border-t oneui-divider mt-5 pt-3.5",
+							className: "grid grid-cols-3 divide-x oneui-divider border-t oneui-divider mt-5 pt-3.5 text-center",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pr-3 flex flex-col gap-0.5",
+									className: "pr-2 flex flex-col items-center gap-0.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "text-[11px] font-medium oneui-text-secondary",
 										children: "Distance"
@@ -73962,7 +74363,7 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "px-3 flex flex-col gap-0.5",
+									className: "px-2 flex flex-col items-center gap-0.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "text-[11px] font-medium oneui-text-secondary",
 										children: "Burned"
@@ -73972,7 +74373,7 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pl-3 flex flex-col gap-0.5",
+									className: "pl-2 flex flex-col items-center gap-0.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "text-[11px] font-medium oneui-text-secondary",
 										children: "Active"
@@ -73998,8 +74399,11 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 				})]
 			});
 			case "activity": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "ios-glass-card ios-glass-interactive h-full flex flex-col justify-between min-h-[186px] gap-3",
-				style: { padding: "var(--card-padding)" },
+				className: "ios-glass-card ios-glass-interactive funky-aura-card h-full flex flex-col justify-between min-h-[186px] gap-3",
+				style: {
+					padding: "var(--card-padding)",
+					"--card-aura-color": "#30D158"
+				},
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setActiveTab("activity"),
@@ -74067,8 +74471,11 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 				})]
 			});
 			case "water": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "ios-glass-card ios-glass-interactive h-full flex flex-col justify-between min-h-[186px] gap-3 overflow-hidden",
-				style: { padding: "var(--card-padding)" },
+				className: "ios-glass-card ios-glass-interactive funky-aura-card h-full flex flex-col justify-between min-h-[186px] gap-3 overflow-hidden",
+				style: {
+					padding: "var(--card-padding)",
+					"--card-aura-color": "#38BDF8"
+				},
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						"aria-hidden": "true",
@@ -74127,21 +74534,23 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => logWater(250),
-							className: "pebble-spring min-h-[38px] rounded-full text-[11px] font-bold whitespace-nowrap border tabular-nums",
+							className: "pebble-spring min-h-[40px] rounded-full text-[11px] font-bold whitespace-nowrap border tabular-nums flex items-center justify-center",
 							style: {
 								backgroundColor: "rgba(56, 189, 248, 0.2)",
-								borderColor: "rgba(56, 189, 248, 0.34)",
-								color: waterColor
+								borderColor: "rgba(56, 189, 248, 0.36)",
+								color: waterColor,
+								boxShadow: "inset 0 1px 0 rgba(255,255,255,0.22)"
 							},
 							children: ["+", formatWater(250, settings.units.water)]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => logWater(500),
-							className: "pebble-spring min-h-[38px] rounded-full text-[11px] font-bold whitespace-nowrap border tabular-nums",
+							className: "pebble-spring min-h-[40px] rounded-full text-[11px] font-bold whitespace-nowrap border tabular-nums flex items-center justify-center",
 							style: {
-								backgroundColor: "rgba(56, 189, 248, 0.26)",
-								borderColor: "rgba(56, 189, 248, 0.42)",
-								color: waterColor
+								backgroundColor: "rgba(56, 189, 248, 0.28)",
+								borderColor: "rgba(56, 189, 248, 0.44)",
+								color: waterColor,
+								boxShadow: "inset 0 1px 0 rgba(255,255,255,0.26)"
 							},
 							children: ["+", formatWater(500, settings.units.water)]
 						})]
@@ -74149,8 +74558,11 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 				]
 			});
 			case "sleep": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "ios-glass-card ios-glass-interactive h-full flex flex-col justify-between min-h-[186px] gap-3",
-				style: { padding: "var(--card-padding)" },
+				className: "ios-glass-card ios-glass-interactive funky-aura-card h-full flex flex-col justify-between min-h-[186px] gap-3",
+				style: {
+					padding: "var(--card-padding)",
+					"--card-aura-color": "#A78BFA"
+				},
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setActiveSheet("sleep"),
@@ -74190,8 +74602,11 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 				})]
 			});
 			case "heart_rate": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "ios-glass-card ios-glass-interactive h-full flex flex-col justify-between min-h-[186px] gap-3",
-				style: { padding: "var(--card-padding)" },
+				className: "ios-glass-card ios-glass-interactive funky-aura-card h-full flex flex-col justify-between min-h-[186px] gap-3",
+				style: {
+					padding: "var(--card-padding)",
+					"--card-aura-color": "#FF375F"
+				},
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setActiveSheet("heart_body"),
@@ -74238,8 +74653,11 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 				})]
 			});
 			case "nutrition": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "ios-glass-card ios-glass-interactive h-full flex flex-col justify-between min-h-[186px] gap-3",
-				style: { padding: "var(--card-padding)" },
+				className: "ios-glass-card ios-glass-interactive funky-aura-card h-full flex flex-col justify-between min-h-[186px] gap-3",
+				style: {
+					padding: "var(--card-padding)",
+					"--card-aura-color": "#FF9F0A"
+				},
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setActiveSheet("nutrition"),
@@ -74287,8 +74705,11 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 			case "google_health": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 				type: "button",
 				onClick: () => setActiveSheet("google_health"),
-				className: "ios-glass-card ios-glass-interactive w-full h-full flex items-center justify-between gap-3 cursor-pointer text-left",
-				style: { padding: "var(--card-padding)" },
+				className: "ios-glass-card ios-glass-interactive funky-aura-card w-full h-full flex items-center justify-between gap-3 cursor-pointer text-left",
+				style: {
+					padding: "var(--card-padding)",
+					"--card-aura-color": "#30D158"
+				},
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center gap-3 min-w-0",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DuotoneBadge, {
@@ -74317,8 +74738,11 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 			case "intersection": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 				type: "button",
 				onClick: () => setActiveTab("insights"),
-				className: "ios-glass-card ios-glass-interactive w-full h-full flex flex-col justify-between gap-3 cursor-pointer text-left",
-				style: { padding: "var(--card-padding)" },
+				className: "ios-glass-card ios-glass-interactive funky-aura-card w-full h-full flex flex-col justify-between gap-3 cursor-pointer text-left",
+				style: {
+					padding: "var(--card-padding)",
+					"--card-aura-color": "#38BDF8"
+				},
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center justify-between gap-2 w-full",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -74339,37 +74763,37 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 					className: "text-[12px] oneui-text-secondary leading-relaxed",
 					children: "Log steps, water, and sleep across multiple days to see how your habits reinforce one another."
 				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid grid-cols-3 divide-x oneui-divider border-t oneui-divider pt-3 w-full",
+					className: "grid grid-cols-3 divide-x oneui-divider border-t oneui-divider pt-3 w-full text-center",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pr-2",
+							className: "pr-2 flex flex-col items-center",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "ios-micro-label oneui-text-secondary block",
 								children: "All 3"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-[16px] font-bold tabular-nums",
+								className: "text-[16px] font-bold tabular-nums mt-0.5",
 								style: { color: greenColor },
 								children: [intersections.allThreeGoalsDays, "d"]
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "px-2.5",
+							className: "px-2 flex flex-col items-center",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "ios-micro-label oneui-text-secondary block",
 								children: "Rest+Step"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-[16px] font-bold tabular-nums",
+								className: "text-[16px] font-bold tabular-nums mt-0.5",
 								style: { color: sleepColor },
 								children: [intersections.sleepAndStepsGoodDays, "d"]
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pl-2.5",
+							className: "pl-2 flex flex-col items-center",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "ios-micro-label oneui-text-secondary block",
 								children: "Hydrate"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-[16px] font-bold tabular-nums",
+								className: "text-[16px] font-bold tabular-nums mt-0.5",
 								style: { color: waterColor },
 								children: [intersections.hydrationAndActivityDays, "d"]
 							})]
@@ -74378,8 +74802,11 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 				})]
 			});
 			case "weekly_chart": return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "ios-glass-card",
-				style: { padding: "var(--card-padding)" },
+				className: "ios-glass-card funky-aura-card",
+				style: {
+					padding: "var(--card-padding)",
+					"--card-aura-color": "var(--accent-secondary)"
+				},
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center justify-between gap-2 mb-4",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
@@ -74408,16 +74835,16 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => selectDate(day.dateKey),
-							className: "flex flex-col items-center gap-1.5 h-full justify-end group",
+							className: `pebble-spring flex flex-col items-center gap-1.5 h-full justify-end group rounded-[14px] py-1.5 px-0.5 ${isLight ? "hover:bg-slate-900/[0.04]" : "hover:bg-white/[0.05]"}`,
 							"aria-label": `${day.dayShort}: ${day.stepsCount} steps`,
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[10px] font-semibold oneui-text-secondary tabular-nums",
+									className: `text-[10px] font-semibold tabular-nums transition-colors ${isSelected ? "oneui-text-primary" : "oneui-text-secondary"}`,
 									children: day.stepsCount >= 1e3 ? `${(day.stepsCount / 1e3).toFixed(1)}k` : day.stepsCount > 0 ? day.stepsCount : "0"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "w-full max-w-[20px] h-16 rounded-full flex items-end overflow-hidden p-0.5",
-									style: { backgroundColor: isLight ? "rgba(15,23,42,0.05)" : "rgba(255,255,255,0.05)" },
+									className: "w-full max-w-[22px] h-16 rounded-full flex items-end overflow-hidden p-0.5 transition-shadow group-hover:ring-1 group-hover:ring-white/15",
+									style: { backgroundColor: isLight ? "rgba(15,23,42,0.05)" : "rgba(255,255,255,0.06)" },
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(motion.div, {
 										initial: settings.reduceMotion ? false : { scaleY: 0 },
 										animate: { scaleY: 1 },
@@ -74439,12 +74866,13 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 											height: `${day.stepsCount > 0 ? Math.max(10, pct) : 6}%`,
 											transformOrigin: "bottom center",
 											opacity: day.stepsCount > 0 ? 1 : .45,
+											boxShadow: isSelected && day.stepsCount > 0 ? "0 0 12px -1px color-mix(in srgb, var(--accent-secondary) 70%, transparent)" : metGoal ? "0 0 12px -1px rgba(48, 209, 88, 0.55)" : "none",
 											background: metGoal ? "linear-gradient(180deg, #30D158, #22C55E)" : isSelected ? "linear-gradient(180deg, var(--accent-secondary), var(--accent-primary))" : "color-mix(in srgb, var(--accent-primary) 42%, transparent)"
 										}
 									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: `text-[11px] ${isSelected ? "oneui-text-primary font-bold" : "oneui-text-secondary"}`,
+									className: `text-[11px] leading-none transition-colors ${isSelected ? "oneui-text-primary font-bold" : "oneui-text-secondary"}`,
 									children: day.dayLetter
 								})
 							]
@@ -74462,7 +74890,7 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 			style: { gap: "var(--bento-gap)" },
 			children: visibleCards.map((card, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RevealOnScroll, {
 				delayMs: settings.reduceMotion ? 0 : Math.min(idx * 18, 72),
-				className: getGridSpanClass(card.id),
+				className: `${getGridSpanClass(card.id)} h-full`,
 				children: renderCard(card.id)
 			}, card.id))
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RevealOnScroll, {
@@ -74650,11 +75078,15 @@ var InsightsScreen = import_react.memo(function InsightsScreen() {
 			style: { gap: "var(--bento-gap)" },
 			children: cards.map((c, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RevealOnScroll, {
 				delayMs: settings.reduceMotion ? 0 : Math.min(idx * 25, 160),
+				className: "h-full",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setActiveSheet(c.id),
-					className: "ios-glass-card ios-glass-interactive w-full h-full flex flex-col justify-between gap-2.5 text-left",
-					style: { padding: "var(--card-padding)" },
+					className: "ios-glass-card ios-glass-interactive funky-aura-card pebble-spring w-full h-full min-h-[124px] flex flex-col justify-between gap-2.5 text-left",
+					style: {
+						padding: "var(--card-padding)",
+						"--card-aura-color": c.color
+					},
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center justify-between gap-2 w-full",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
@@ -74697,9 +75129,9 @@ var InsightsScreen = import_react.memo(function InsightsScreen() {
 			style: { gap: "var(--bento-gap)" },
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RevealOnScroll, {
 				delayMs: settings.reduceMotion ? 0 : 80,
-				className: "lg:col-span-7",
+				className: "lg:col-span-7 h-full",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "ios-glass-card h-full flex flex-col gap-4",
+					className: "ios-glass-card h-full flex flex-col justify-between gap-4",
 					style: { padding: "var(--card-padding)" },
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -74724,10 +75156,10 @@ var InsightsScreen = import_react.memo(function InsightsScreen() {
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-3 divide-x oneui-divider border-t border-b oneui-divider py-3.5",
+							className: "grid grid-cols-3 divide-x oneui-divider border-t border-b oneui-divider py-3.5 text-center",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pr-3",
+									className: "pr-2 flex flex-col items-center",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "ios-micro-label oneui-text-secondary",
@@ -74744,7 +75176,7 @@ var InsightsScreen = import_react.memo(function InsightsScreen() {
 									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "px-3",
+									className: "px-2 flex flex-col items-center",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "ios-micro-label oneui-text-secondary",
@@ -74761,7 +75193,7 @@ var InsightsScreen = import_react.memo(function InsightsScreen() {
 									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pl-3",
+									className: "pl-2 flex flex-col items-center",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "ios-micro-label oneui-text-secondary",
@@ -74818,19 +75250,20 @@ var InsightsScreen = import_react.memo(function InsightsScreen() {
 				})
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RevealOnScroll, {
 				delayMs: settings.reduceMotion ? 0 : 120,
-				className: "lg:col-span-5",
+				className: "lg:col-span-5 h-full",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setActiveSheet("reports"),
-					className: "ios-glass-card ios-glass-interactive w-full h-full flex items-center justify-between gap-4 text-left",
+					className: "ios-glass-card ios-glass-interactive pebble-spring w-full h-full flex items-center justify-between gap-4 text-left",
 					style: { padding: "var(--card-padding)" },
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center gap-3.5 min-w-0",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 border",
+							className: "icon-badge-surface w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 border",
 							style: {
-								backgroundColor: "color-mix(in srgb, var(--accent-primary) 14%, transparent)",
-								borderColor: "color-mix(in srgb, var(--accent-primary) 26%, transparent)",
+								background: "linear-gradient(155deg, color-mix(in srgb, var(--accent-primary) 24%, rgba(255,255,255,0.1)) 0%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 100%)",
+								borderColor: "color-mix(in srgb, var(--accent-primary) 32%, transparent)",
+								boxShadow: "inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 16px -8px color-mix(in srgb, var(--accent-primary) 55%, transparent)",
 								color: isLight ? "var(--accent-primary)" : "var(--accent-soft)"
 							},
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -74912,7 +75345,7 @@ function FeedbackCard({ authUser, designTheme, appVersion, appBuild, reduceMotio
 	const [statusMsg, setStatusMsg] = (0, import_react.useState)(null);
 	const [history, setHistory] = (0, import_react.useState)(() => loadSavedFeedback());
 	const [showHistory, setShowHistory] = (0, import_react.useState)(false);
-	const effectiveVersion = (appVersion || "2026.12.1").trim();
+	const effectiveVersion = (appVersion || "2026.12.2").trim();
 	(0, import_react.useEffect)(() => {
 		if (!lastSubmitAt) return void 0;
 		const tick = () => {
@@ -77233,6 +77666,46 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "px-4 py-3.5 flex flex-col gap-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2 min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "material-symbols-rounded text-[16px] shrink-0",
+											style: { color: "var(--accent-soft)" },
+											"aria-hidden": "true",
+											children: "auto_awesome"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-[13px] font-bold oneui-text-primary truncate",
+											children: ["What's New in ", currentVersion]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono text-[10px] oneui-text-secondary shrink-0",
+										children: [CURRENT_RELEASE_HIGHLIGHTS.length, " highlights"]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+									className: "flex flex-col",
+									children: CURRENT_RELEASE_HIGHLIGHTS.map((item, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+										className: `py-2 first:pt-0.5 last:pb-0.5 flex items-start gap-2.5 ${idx > 0 ? "border-t oneui-divider" : ""}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "w-1.5 h-1.5 rounded-full mt-[7px] shrink-0",
+											style: { backgroundColor: "var(--accent-primary)" },
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[12px] font-semibold oneui-text-primary leading-snug",
+												children: item.title
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[11px] oneui-text-secondary leading-relaxed mt-0.5",
+												children: item.detail
+											})]
+										})]
+									}, item.title))
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "px-4 py-3.5 flex items-center justify-between gap-3",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0",
@@ -77467,6 +77940,10 @@ function AppRoot() {
 					reduceMotion: settings.reduceMotion
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MaterialDesignEffects, { enabled: settings.designTheme === "material_design" && !settings.reduceMotion }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LiquidTouchEffects, {
+					enabled: settings.designTheme !== "material_design" && !settings.reduceMotion,
+					stretchEnabled: settings.motionEffects.stretch
+				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "relative z-[1]",
 					children: [
@@ -77517,7 +77994,7 @@ function AppRoot() {
 										1
 									]
 								},
-								children: !authUser && !guestModeAccepted ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleStartupScreen, {}) : !hasCompletedSetup ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OnboardingFlow, {}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+								children: !authUser && !guestModeAccepted && !hasCompletedSetup ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleStartupScreen, {}) : !hasCompletedSetup ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OnboardingFlow, {}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AppShell, { children: [
 										visitedTabs.home && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: activeTab === "home" ? "block" : "hidden",

@@ -278,7 +278,7 @@ export const DEFAULT_CARD_DENSITY: CardDensityMode = 'standard';
 export const DEFAULT_FONT_SCALE: FontScaleMode = 'standard';
 export const DEFAULT_MOTION_EFFECTS: MotionEffectsConfig = {
   bounce: true,
-  stretch: false,
+  stretch: true,
   jiggle: false,
   ripple: false,
 };

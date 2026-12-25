@@ -14,20 +14,12 @@ export function BrandIcon({
   title,
 }: BrandIconProps) {
   const uid = useId().replace(/:/g, '');
-  const bgGradId = `ah-bg-${uid}`;
-  const glowGradId = `ah-glow-${uid}`;
-  const rimGradId = `ah-rim-${uid}`;
-  const blueGradId = `ah-blue-${uid}`;
-  const coralGradId = `ah-coral-${uid}`;
-  const greenGradId = `ah-green-${uid}`;
-  const waterGradId = `ah-water-${uid}`;
-  const dropClipId = `ah-drop-${uid}`;
-  const topSheenId = `ah-sheen-${uid}`;
-
-  // Ring circumferences at r=168, r=138, r=108
-  const outerC = 2 * Math.PI * 168; // ~1055.58
-  const midC = 2 * Math.PI * 138;   // ~867.08
-  const innerC = 2 * Math.PI * 108; // ~678.58
+  const bgGradId = `ah-min-bg-${uid}`;
+  const auraGradId = `ah-min-aura-${uid}`;
+  const rimGradId = `ah-min-rim-${uid}`;
+  const arcGradId = `ah-min-arc-${uid}`;
+  const dotGradId = `ah-min-dot-${uid}`;
+  const sheenGradId = `ah-min-sheen-${uid}`;
 
   return (
     <svg
@@ -41,157 +33,84 @@ export function BrandIcon({
       aria-hidden={title ? undefined : true}
     >
       <defs>
-        <radialGradient id={bgGradId} cx="50%" cy="32%" r="76%">
-          <stop offset="0%" stopColor="#142343" />
-          <stop offset="56%" stopColor="#091022" />
-          <stop offset="100%" stopColor="#050914" />
-        </radialGradient>
+        <linearGradient id={bgGradId} x1="16%" y1="0%" x2="84%" y2="100%">
+          <stop offset="0%" stopColor="#162238" />
+          <stop offset="52%" stopColor="#0A101E" />
+          <stop offset="100%" stopColor="#050811" />
+        </linearGradient>
 
-        <radialGradient id={glowGradId} cx="50%" cy="46%" r="52%">
-          <stop offset="0%" stopColor="#0A84FF" stopOpacity="0.34" />
-          <stop offset="55%" stopColor="#38BDF8" stopOpacity="0.1" />
+        <radialGradient id={auraGradId} cx="50%" cy="40%" r="58%">
+          <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.32" />
+          <stop offset="55%" stopColor="#0A84FF" stopOpacity="0.1" />
           <stop offset="100%" stopColor="#0A84FF" stopOpacity="0" />
         </radialGradient>
 
-        <linearGradient id={rimGradId} x1="12%" y1="8%" x2="88%" y2="92%">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.34" />
-          <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0.12" />
+        <linearGradient id={rimGradId} x1="12%" y1="4%" x2="88%" y2="96%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.42" />
+          <stop offset="45%" stopColor="#BAE6FD" stopOpacity="0.14" />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.04" />
         </linearGradient>
 
-        <linearGradient id={blueGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={arcGradId} x1="112" y1="384" x2="400" y2="160" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#0A84FF" />
-          <stop offset="100%" stopColor="#38BDF8" />
+          <stop offset="48%" stopColor="#38BDF8" />
+          <stop offset="100%" stopColor="#30D158" />
         </linearGradient>
 
-        <linearGradient id={coralGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FF375F" />
-          <stop offset="100%" stopColor="#FF7A59" />
-        </linearGradient>
+        <radialGradient id={dotGradId} cx="35%" cy="32%" r="72%">
+          <stop offset="0%" stopColor="#F0FDF4" />
+          <stop offset="38%" stopColor="#6EE7B7" />
+          <stop offset="100%" stopColor="#30D158" />
+        </radialGradient>
 
-        <linearGradient id={greenGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#30D158" />
-          <stop offset="100%" stopColor="#34D399" />
-        </linearGradient>
-
-        <linearGradient id={waterGradId} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.88" />
-          <stop offset="100%" stopColor="#0A84FF" stopOpacity="0.96" />
-        </linearGradient>
-
-        <linearGradient id={topSheenId} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
+        <linearGradient id={sheenGradId} x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
-
-        <clipPath id={dropClipId}>
-          <circle cx="256" cy="256" r="78" />
-        </clipPath>
       </defs>
 
-      {/* Squircle or circular Liquid Glass backdrop */}
       {rounded === 'circle' ? (
         <>
           <circle cx="256" cy="256" r="248" fill={`url(#${bgGradId})`} />
-          <circle cx="256" cy="256" r="248" fill={`url(#${glowGradId})`} />
-          <circle
-            cx="256"
-            cy="256"
-            r="242"
-            stroke={`url(#${rimGradId})`}
-            strokeWidth="10"
-          />
+          <circle cx="256" cy="256" r="248" fill={`url(#${auraGradId})`} />
+          <circle cx="256" cy="256" r="242" stroke={`url(#${rimGradId})`} strokeWidth="10" />
         </>
       ) : (
         <>
-          <rect x="8" y="8" width="496" height="496" rx="116" fill={`url(#${bgGradId})`} />
-          <rect x="8" y="8" width="496" height="496" rx="116" fill={`url(#${glowGradId})`} />
+          <rect x="8" y="8" width="496" height="496" rx="124" fill={`url(#${bgGradId})`} />
+          <rect x="8" y="8" width="496" height="496" rx="124" fill={`url(#${auraGradId})`} />
+          <rect
+            x="38"
+            y="24"
+            width="436"
+            height="196"
+            rx="98"
+            fill={`url(#${sheenGradId})`}
+            opacity="0.45"
+          />
           <rect
             x="13"
             y="13"
             width="486"
             height="486"
-            rx="111"
+            rx="119"
             stroke={`url(#${rimGradId})`}
             strokeWidth="10"
           />
         </>
       )}
 
-      {/* Subtle frosted outer glass disc halo */}
-      <circle
-        cx="256"
-        cy="256"
-        r="204"
-        fill="#FFFFFF"
-        fillOpacity="0.045"
-        stroke="#FFFFFF"
-        strokeOpacity="0.16"
-        strokeWidth="4"
-      />
-
-      {/* Ring tracks */}
-      <circle cx="256" cy="256" r="168" stroke="#FFFFFF" strokeOpacity="0.1" strokeWidth="20" />
-      <circle cx="256" cy="256" r="138" stroke="#FFFFFF" strokeOpacity="0.09" strokeWidth="20" />
-      <circle cx="256" cy="256" r="108" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="20" />
-
-      {/* 3 Concentric Liquid Fitness Rings matching StartupSplash */}
-      <g transform="rotate(-90 256 256)">
-        <circle
-          cx="256"
-          cy="256"
-          r="168"
-          stroke={`url(#${blueGradId})`}
-          strokeWidth="20"
-          strokeLinecap="round"
-          strokeDasharray={`${outerC * 0.86} ${outerC}`}
-        />
-        <circle
-          cx="256"
-          cy="256"
-          r="138"
-          stroke={`url(#${coralGradId})`}
-          strokeWidth="20"
-          strokeLinecap="round"
-          strokeDasharray={`${midC * 0.78} ${midC}`}
-        />
-        <circle
-          cx="256"
-          cy="256"
-          r="108"
-          stroke={`url(#${greenGradId})`}
-          strokeWidth="20"
-          strokeLinecap="round"
-          strokeDasharray={`${innerC * 0.82} ${innerC}`}
-        />
-      </g>
-
-      {/* Center Liquid Droplet Core + Rising Wave + ECG */}
-      <circle cx="256" cy="256" r="78" fill="#0B1429" fillOpacity="0.86" />
-      <g clipPath={`url(#${dropClipId})`}>
-        <path
-          d="M168 248 C198 232 228 264 256 248 C284 232 314 264 344 248 L344 344 L168 344 Z"
-          fill={`url(#${waterGradId})`}
-        />
-        <ellipse cx="256" cy="204" rx="52" ry="22" fill={`url(#${topSheenId})`} />
-      </g>
-      <circle
-        cx="256"
-        cy="256"
-        r="78"
-        stroke="#FFFFFF"
-        strokeOpacity="0.24"
-        strokeWidth="4"
-      />
-
-      {/* Crisp ECG Waveform */}
+      {/* Minimal sculptural A-pulse arch */}
       <path
-        d="M196 260 H224 L238 226 L254 282 L270 238 L284 260 H316"
-        stroke="#FFFFFF"
-        strokeWidth="12"
+        d="M148 364L234 156C243 134 269 134 278 156L364 364"
+        stroke={`url(#${arcGradId})`}
+        strokeWidth="52"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+
+      {/* Luminous vitality dot floating cleanly inside the arch */}
+      <circle cx="256" cy="306" r="34" fill={`url(#${dotGradId})`} />
     </svg>
   );
 }

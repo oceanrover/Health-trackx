@@ -5,6 +5,7 @@ import { AppShell } from './components/AppShell';
 import { ConfettiBurst } from './components/ConfettiBurst';
 import { DetailSheets } from './components/DetailSheets';
 import { GoogleStartupScreen } from './components/GoogleStartupScreen';
+import { LiquidTouchEffects } from './components/LiquidTouchEffects';
 import { MaterialDesignEffects } from './components/MaterialDesignEffects';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { SnowfallCanvas } from './components/SnowfallCanvas';
@@ -113,6 +114,10 @@ function AppRoot() {
         <MaterialDesignEffects
           enabled={settings.designTheme === 'material_design' && !settings.reduceMotion}
         />
+        <LiquidTouchEffects
+          enabled={settings.designTheme !== 'material_design' && !settings.reduceMotion}
+          stretchEnabled={settings.motionEffects.stretch}
+        />
 
         <div className="relative z-[1]">
         {quotaExceeded && (
@@ -161,7 +166,7 @@ function AppRoot() {
                 ease: [0.22, 1, 0.36, 1],
               }}
             >
-              {!authUser && !guestModeAccepted ? (
+              {!authUser && !guestModeAccepted && !hasCompletedSetup ? (
                 <GoogleStartupScreen />
               ) : !hasCompletedSetup ? (
                 <OnboardingFlow />

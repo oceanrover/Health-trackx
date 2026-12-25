@@ -1,6 +1,41 @@
-export const APP_VERSION = '2026.12.1';
+export const APP_VERSION = '2026.12.2';
 export const APP_RELEASE_CHANNEL = 'Stable';
 export const APP_VERSION_PATTERN_LABEL = 'YYYY.MM.BUILD';
+
+export interface ReleaseHighlight {
+  title: string;
+  detail: string;
+}
+
+export const CURRENT_RELEASE_HIGHLIGHTS: readonly ReleaseHighlight[] = [
+  {
+    title: 'Minimal App Icon',
+    detail: 'Redesigned squircle mark with a clean gradient arch and vitality dot across app and browser icons.',
+  },
+  {
+    title: 'Bouncy Opening Animation',
+    detail: 'Playful squash-and-stretch icon entrance with glowing arc sweep, staggered wordmark, and tap-to-skip.',
+  },
+  {
+    title: 'Persistent Login & Setup',
+    detail: 'Signing in, continuing offline, or finishing setup is remembered across restarts so the login page stops repeating.',
+  },
+  {
+    title: 'Realistic Snowfall Theme',
+    detail: 'Multi-layer parallax winter snow with branched dendritic crystals, bokeh depth, harmonic wind gusts, and touch breeze.',
+  },
+  {
+    title: 'Glassy Bouncy UI Refresh',
+    detail: 'Crisper Plus Jakarta Sans headings, subtle per-metric corner glow auras, elastic button rebound, and playful icon tilt.',
+  },
+];
+
+export function parseReleaseNotesLines(raw: string): string[] {
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*(?:[-*•]|\d+\.)\s+/, '').trim())
+    .filter((line) => line.length > 0 && !line.startsWith('#'));
+}
 
 export interface ParsedAppVersion {
   nums: number[];

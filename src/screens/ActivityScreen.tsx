@@ -229,7 +229,13 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
             </div>
           </motion.section>
         ) : (
-          <section className="ios-glass-card ios-glass-hero" style={{ padding: 'var(--card-padding)' }}>
+          <section
+            className="ios-glass-card ios-glass-hero funky-aura-card"
+            style={{
+              padding: 'var(--card-padding)',
+              '--card-aura-color': '#30D158',
+            } as React.CSSProperties}
+          >
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <h2 className="text-[17px] font-bold oneui-text-primary">
@@ -256,14 +262,24 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                   key={w.type}
                   type="button"
                   onClick={() => startWorkout(w.type)}
-                  className="pebble-spring active:scale-[0.97] rounded-[20px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-2 hover:bg-white/10 min-h-[132px] justify-center transition-transform"
+                  className={`pebble-spring h-full rounded-[22px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-2.5 min-h-[140px] justify-center group border transition-colors ${
+                    isLight ? 'hover:bg-white/80' : 'hover:bg-white/[0.09]'
+                  }`}
+                  style={
+                    settings.designTheme === 'material_design'
+                      ? undefined
+                      : {
+                          borderColor: `color-mix(in srgb, ${w.color} 24%, transparent)`,
+                          backgroundImage: `radial-gradient(120px circle at 50% 18%, color-mix(in srgb, ${w.color} ${isLight ? '10%' : '15%'}, transparent) 0%, transparent 72%)`,
+                        }
+                  }
                 >
                   <span
-                    className="m3-flat-icon w-12 h-12 rounded-full flex items-center justify-center shadow-sm"
+                    className="m3-flat-icon icon-badge-surface w-12 h-12 rounded-full flex items-center justify-center shadow-sm"
                     style={{
                       backgroundColor: w.color,
                       backgroundImage: `linear-gradient(145deg, ${w.color}, ${w.colorEnd})`,
-                      boxShadow: `inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 18px -6px color-mix(in srgb, ${w.color} 55%, transparent)`,
+                      boxShadow: `inset 0 1px 0 rgba(255,255,255,0.42), 0 10px 22px -6px color-mix(in srgb, ${w.color} 62%, transparent), 0 0 18px -6px color-mix(in srgb, ${w.colorEnd} 45%, transparent)`,
                       color: '#ffffff',
                     }}
                   >
@@ -276,11 +292,11 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                       {w.icon}
                     </span>
                   </span>
-                  <div>
+                  <div className="flex flex-col items-center">
                     <span className="text-[14px] font-bold oneui-text-primary block leading-tight">
                       {w.label}
                     </span>
-                    <span className="text-[11px] oneui-text-secondary leading-tight block mt-0.5">
+                    <span className="text-[11px] oneui-text-secondary leading-tight block mt-1">
                       {w.subtitle}
                     </span>
                   </div>
@@ -300,7 +316,9 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                       e.preventDefault();
                       handleOpenIndoor(preset);
                     }}
-                    className="pebble-spring active:scale-[0.97] min-h-[42px] px-4 rounded-full oneui-subsurface flex items-center gap-1.5 text-[12px] font-semibold oneui-text-primary whitespace-nowrap"
+                    className={`pebble-spring min-h-[40px] px-4 rounded-full oneui-subsurface flex items-center justify-center gap-1.5 text-[12px] font-semibold oneui-text-primary whitespace-nowrap ${
+                      isLight ? 'hover:bg-white/80' : 'hover:bg-white/[0.1]'
+                    }`}
                   >
                     <span
                       className="material-symbols-rounded text-[16px]"
@@ -314,7 +332,9 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                 <button
                   type="button"
                   onClick={() => handleOpenIndoor(INDOOR_WORKOUTS[0])}
-                  className="pebble-spring active:scale-[0.97] min-h-[42px] px-4 rounded-full oneui-subsurface text-[12px] font-semibold oneui-text-secondary hover:oneui-text-primary whitespace-nowrap"
+                  className={`pebble-spring min-h-[40px] px-4 rounded-full oneui-subsurface flex items-center justify-center text-[12px] font-semibold oneui-text-secondary hover:oneui-text-primary whitespace-nowrap ${
+                    isLight ? 'hover:bg-white/80' : 'hover:bg-white/[0.1]'
+                  }`}
                 >
                   + Manual
                 </button>
@@ -503,14 +523,18 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                     type="button"
                     onClick={() => setExpandedWorkoutId(isExpanded ? null : w.id)}
                     aria-expanded={isExpanded}
-                    className="w-full flex items-center justify-between gap-3 text-left min-h-[48px] rounded-[14px] focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)]"
+                    className={`pebble-spring w-full flex items-center justify-between gap-3 text-left min-h-[50px] px-2 -mx-2 rounded-[14px] focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] ${
+                      isLight ? 'hover:bg-slate-900/[0.04]' : 'hover:bg-white/[0.045]'
+                    }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
-                        className="w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0 border"
+                        className="icon-badge-surface w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0 border"
                         style={{
-                          backgroundColor: 'color-mix(in srgb, var(--accent-primary) 14%, transparent)',
-                          borderColor: 'color-mix(in srgb, var(--accent-primary) 26%, transparent)',
+                          background:
+                            'linear-gradient(155deg, color-mix(in srgb, var(--accent-primary) 22%, rgba(255,255,255,0.08)) 0%, color-mix(in srgb, var(--accent-primary) 10%, transparent) 100%)',
+                          borderColor: 'color-mix(in srgb, var(--accent-primary) 28%, transparent)',
+                          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)',
                         }}
                       >
                         <span

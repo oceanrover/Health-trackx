@@ -28,7 +28,10 @@ import {
 } from '../services/firebase/firebaseClient';
 import {
   clearAllPersistedHealth,
+  loadGuestModeAccepted,
   loadPersistedHealth,
+  readGuestModeAcceptedSync,
+  saveGuestModeAccepted,
   savePersistedHealth,
 } from '../services/storage/healthStorage';
 import {
@@ -437,7 +440,9 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [guestModeAccepted, setGuestModeAccepted] = useState(false);
+  const [guestModeAccepted, setGuestModeAccepted] = useState<boolean>(() =>
+    readGuestModeAcceptedSync()
+  );
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
   const [lastCloudSyncAt, setLastCloudSyncAt] = useState<string | null>(null);
@@ -466,10 +471,20 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
     (async () => {
-      const saved = await loadPersistedHealth();
+      const [saved, savedGuest] = await Promise.all([
+        loadPersistedHealth(),
+        loadGuestModeAccepted(),
+      ]);
       if (!mounted) return;
+      if (savedGuest) {
+        setGuestModeAccepted(true);
+      }
       if (saved) {
-        setHasCompletedSetup(Boolean(saved.hasCompletedSetup));
+        const completed = Boolean(saved.hasCompletedSetup);
+        setHasCompletedSetup(completed);
+        if (completed) {
+          setGuestModeAccepted(true);
+        }
         if (saved.profile) {
           setProfile({
             ...DEFAULT_PROFILE,
@@ -1892,6 +1907,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   const signOutAccount = useCallback(async () => {
     hydratedCloudUidRef.current = null;
     await signOutGoogle();
+    await saveGuestModeAccepted(false);
     setGuestModeAccepted(false);
     setCloudError(null);
     setLastCloudSyncAt(null);
@@ -1900,6 +1916,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   const continueWithoutGoogle = useCallback(() => {
     setCloudError(null);
     setGuestModeAccepted(true);
+    void saveGuestModeAccepted(true);
   }, []);
 
   const syncNowToCloud = useCallback(async () => {
@@ -2026,6 +2043,8 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       );
       setTargets(nextTargets);
       setHasCompletedSetup(true);
+      setGuestModeAccepted(true);
+      void saveGuestModeAccepted(true);
     },
     [profile.name, profile.weightKg]
   );
@@ -2120,6 +2139,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     setSettings(DEFAULT_SETTINGS);
     setSelectedDateKey(today);
     setHasCompletedSetup(false);
+    setGuestModeAccepted(false);
     setActiveTab('home');
     setActiveSheet(null);
   }, []);

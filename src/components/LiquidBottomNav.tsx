@@ -293,16 +293,16 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
       lensXCtrlRef.current = animate(lensIndexMv, targetIdx, xTransition);
 
       if (motionBounce || motionStretch) {
-        const boost = Math.min(0.06, Math.max(0, steps - 1) * 0.025);
-        const peakX = motionStretch ? 1.1 + boost : 1.035;
-        const peakY = motionStretch ? 0.92 : 0.975;
+        const boost = Math.min(0.08, Math.max(0, steps - 1) * 0.035);
+        const peakX = motionStretch ? 1.15 + boost : 1.06;
+        const peakY = motionStretch ? 0.88 : 0.95;
         lensScaleXCtrlRef.current = animate(lensScaleX, [1, peakX, 1], {
-          duration: 0.16,
-          ease: 'easeOut',
+          duration: 0.21,
+          ease: [0.22, 1, 0.36, 1],
         });
         lensScaleYCtrlRef.current = animate(lensScaleY, [1, peakY, 1], {
-          duration: 0.16,
-          ease: 'easeOut',
+          duration: 0.21,
+          ease: [0.22, 1, 0.36, 1],
         });
       } else {
         lensScaleX.set(1);
@@ -581,10 +581,10 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
               className="w-full h-full rounded-full"
               style={{
                 background:
-                  'linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 86%, #ffffff 14%) 0%, var(--accent-primary) 100%)',
-                border: '1px solid rgba(255, 255, 255, 0.28)',
+                  'linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 82%, #ffffff 18%) 0%, var(--accent-primary) 100%)',
+                border: '1px solid rgba(255, 255, 255, 0.34)',
                 boxShadow:
-                  'inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 18px -6px color-mix(in srgb, var(--accent-primary) 55%, transparent)',
+                  'inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px -4px color-mix(in srgb, var(--accent-primary) 68%, transparent), 0 0 18px -2px color-mix(in srgb, var(--accent-secondary) 52%, transparent)',
               }}
             />
           </motion.div>
@@ -609,8 +609,8 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
                 className="relative z-10 flex flex-col items-center justify-center gap-0.5 h-[50px] rounded-full transition-colors duration-75 active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] hover:opacity-100"
               >
                 <span
-                  className={`material-symbols-rounded text-[21px] transition-transform duration-100 ${
-                    isHighlighted ? '-translate-y-0.5 scale-105' : ''
+                  className={`material-symbols-rounded text-[21px] transition-transform duration-150 ${
+                    isHighlighted ? '-translate-y-0.5 scale-110' : ''
                   }`}
                   style={{
                     fontVariationSettings: isHighlighted ? "'FILL' 1" : "'FILL' 0",
