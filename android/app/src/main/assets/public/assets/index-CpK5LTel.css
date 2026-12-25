@@ -480,29 +480,45 @@
     mask-mode: match-source, match-source;
   }
 
+  .ios-glass-card[data-liquid-glow="true"]:before, .oneui-card[data-liquid-glow="true"]:before, .ios-glass-interactive[data-liquid-glow="true"]:before, .oneui-card-interactive[data-liquid-glow="true"]:before {
+    background: radial-gradient(210px circle at var(--touch-x, 50%) var(--touch-y, 50%), var(--glass-rim-hot) 0%, var(--card-aura-color, var(--accent-soft)) 38%, transparent 74%), linear-gradient(142deg, var(--glass-edge-tl) 0%, var(--glass-rim-glow) 28%, var(--glass-edge-mid) 56%, var(--glass-edge-br) 100%);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ios-glass-card[data-liquid-glow="true"]:before, .oneui-card[data-liquid-glow="true"]:before, .ios-glass-interactive[data-liquid-glow="true"]:before, .oneui-card-interactive[data-liquid-glow="true"]:before {
+      background: radial-gradient(210px circle at var(--touch-x, 50%) var(--touch-y, 50%), var(--glass-rim-hot) 0%, color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 22%, transparent) 38%, transparent 74%), linear-gradient(142deg, var(--glass-edge-tl) 0%, var(--glass-rim-glow) 28%, var(--glass-edge-mid) 56%, var(--glass-edge-br) 100%);
+    }
+  }
+
   .ios-glass-card:after, .oneui-card:after, .ios-glass-interactive:after, .oneui-card-interactive:after {
     content: "";
     border-radius: inherit;
     pointer-events: none;
     z-index: 1;
     opacity: 0;
-    background: radial-gradient(320px circle at var(--touch-x, 50%) var(--touch-y, 50%), var(--glass-spotlight-color) 0%, var(--accent-primary) 46%, transparent 76%);
+    background: radial-gradient(165px circle at var(--touch-x, 50%) var(--touch-y, 50%), var(--glass-spotlight-core) 0%, var(--card-aura-color, var(--accent-soft)) 46%, transparent 76%), radial-gradient(330px circle at var(--touch-x, 50%) var(--touch-y, 50%), var(--glass-spotlight-color) 0%, var(--card-aura-color, var(--accent-primary)) 52%, transparent 80%);
     position: absolute;
     inset: 0;
   }
 
   @supports (color: color-mix(in lab, red, red)) {
     .ios-glass-card:after, .oneui-card:after, .ios-glass-interactive:after, .oneui-card-interactive:after {
-      background: radial-gradient(320px circle at var(--touch-x, 50%) var(--touch-y, 50%), var(--glass-spotlight-color) 0%, color-mix(in srgb, var(--accent-primary) 4%, transparent) 46%, transparent 76%);
+      background: radial-gradient(165px circle at var(--touch-x, 50%) var(--touch-y, 50%), var(--glass-spotlight-core) 0%, color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 4%, transparent) 46%, transparent 76%), radial-gradient(330px circle at var(--touch-x, 50%) var(--touch-y, 50%), var(--glass-spotlight-color) 0%, color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 3%, transparent) 52%, transparent 80%);
     }
   }
 
   .ios-glass-card:after, .oneui-card:after, .ios-glass-interactive:after, .oneui-card-interactive:after {
-    transition: opacity .24s cubic-bezier(.22, 1, .36, 1);
+    transition: opacity .42s cubic-bezier(.22, 1, .36, 1);
   }
 
   .ios-glass-card[data-liquid-glow="true"]:after, .oneui-card[data-liquid-glow="true"]:after, .ios-glass-interactive[data-liquid-glow="true"]:after, .oneui-card-interactive[data-liquid-glow="true"]:after {
-    opacity: 1;
+    opacity: .68;
+    transition: opacity .18s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .ios-glass-card[data-liquid-pressed="true"]:after, .oneui-card[data-liquid-pressed="true"]:after, .ios-glass-interactive[data-liquid-pressed="true"]:after, .oneui-card-interactive[data-liquid-pressed="true"]:after {
+    opacity: .96;
+    transition: opacity .1s ease-out;
   }
 
   .ios-glass-hero, .oneui-card-hero {
@@ -532,7 +548,13 @@
   }
 
   .ios-glass-card[data-liquid-pressed="true"], .oneui-card[data-liquid-pressed="true"], .ios-glass-interactive[data-liquid-pressed="true"], .oneui-card-interactive[data-liquid-pressed="true"] {
-    box-shadow: inset 0 1px 0 var(--glass-top-refraction), inset 0 0 28px -12px var(--glass-glow-strong), var(--glass-ambient-shadow), 0 0 34px -10px var(--glass-glow-strong);
+    box-shadow: inset 0 1px 0 var(--glass-top-refraction), inset 0 0 24px -12px var(--card-aura-color, var(--accent-primary)), var(--glass-ambient-shadow), 0 0 32px -12px var(--card-aura-color, var(--accent-primary));
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ios-glass-card[data-liquid-pressed="true"], .oneui-card[data-liquid-pressed="true"], .ios-glass-interactive[data-liquid-pressed="true"], .oneui-card-interactive[data-liquid-pressed="true"] {
+      box-shadow: inset 0 1px 0 var(--glass-top-refraction), inset 0 0 24px -12px color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 32%, transparent), var(--glass-ambient-shadow), 0 0 32px -12px color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 34%, transparent);
+    }
   }
 
   .ios-glass-pill-frame {
@@ -2960,6 +2982,11 @@
     letter-spacing: .01em;
   }
 
+  .tracking-\[0\.015em\] {
+    --tw-tracking: .015em;
+    letter-spacing: .015em;
+  }
+
   .tracking-tight {
     --tw-tracking: var(--tracking-tight);
     letter-spacing: var(--tracking-tight);
@@ -4138,7 +4165,7 @@
     color: var(--text-secondary);
   }
 
-  .oneui-divider {
+  .oneui-divider, :where(.divide-y.oneui-divider > :not(:last-child)), :where(.divide-x.oneui-divider > :not(:last-child)), :where(.divide-y.oneui-divider > :not([hidden]) ~ :not([hidden])), :where(.divide-x.oneui-divider > :not([hidden]) ~ :not([hidden])) {
     border-color: var(--border-hairline);
   }
 }
@@ -4185,12 +4212,32 @@
 }
 
 :root {
-  --glass-spotlight-color: var(--accent-soft);
+  --glass-spotlight-core: var(--card-aura-color, var(--accent-soft));
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   :root {
-    --glass-spotlight-color: color-mix(in srgb, var(--accent-soft) 13%, #ffffff17);
+    --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 15%, #ffffff14);
+  }
+}
+
+:root {
+  --glass-spotlight-color: var(--card-aura-color, var(--accent-soft));
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root {
+    --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 9%, #ffffff06);
+  }
+}
+
+:root {
+  --glass-rim-hot: var(--card-aura-color, var(--accent-soft));
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root {
+    --glass-rim-hot: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 58%, #ffffff9e);
   }
 }
 
@@ -4264,12 +4311,32 @@
 }
 
 :root[data-theme="amoled"] {
-  --glass-spotlight-color: var(--accent-soft);
+  --glass-spotlight-core: var(--card-aura-color, var(--accent-soft));
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   :root[data-theme="amoled"] {
-    --glass-spotlight-color: color-mix(in srgb, var(--accent-soft) 16%, #ffffff1a);
+    --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 18%, #ffffff1a);
+  }
+}
+
+:root[data-theme="amoled"] {
+  --glass-spotlight-color: var(--card-aura-color, var(--accent-soft));
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-theme="amoled"] {
+    --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 11%, #ffffff08);
+  }
+}
+
+:root[data-theme="amoled"] {
+  --glass-rim-hot: var(--card-aura-color, var(--accent-soft));
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-theme="amoled"] {
+    --glass-rim-hot: color-mix(in srgb, var(--card-aura-color, var(--accent-soft)) 64%, #ffffffad);
   }
 }
 
@@ -4315,12 +4382,32 @@
 }
 
 :root[data-theme="light"] {
-  --glass-spotlight-color: var(--accent-primary);
+  --glass-spotlight-core: var(--card-aura-color, var(--accent-primary));
 }
 
 @supports (color: color-mix(in lab, red, red)) {
   :root[data-theme="light"] {
-    --glass-spotlight-color: color-mix(in srgb, var(--accent-primary) 9%, #ffffff59);
+    --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 9%, #ffffff6b);
+  }
+}
+
+:root[data-theme="light"] {
+  --glass-spotlight-color: var(--card-aura-color, var(--accent-primary));
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-theme="light"] {
+    --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 5%, #ffffff24);
+  }
+}
+
+:root[data-theme="light"] {
+  --glass-rim-hot: var(--card-aura-color, var(--accent-primary));
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-theme="light"] {
+    --glass-rim-hot: color-mix(in srgb, var(--card-aura-color, var(--accent-primary)) 42%, #ffffffeb);
   }
 }
 
@@ -4947,7 +5034,27 @@
   --glass-rim-glow: #bae6fd5c;
   --glass-glow-soft: #7dd3fc2e;
   --glass-glow-strong: #bae6fd4d;
-  --glass-spotlight-color: #e0f2fe2e;
+  --glass-spotlight-core: var(--card-aura-color, #7dd3fc);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="snow_animated"] {
+    --glass-spotlight-core: color-mix(in srgb, var(--card-aura-color, #7dd3fc) 14%, #f0f9ff1f);
+  }
+}
+
+:root[data-design-theme="snow_animated"] {
+  --glass-spotlight-color: var(--card-aura-color, #7dd3fc);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :root[data-design-theme="snow_animated"] {
+    --glass-spotlight-color: color-mix(in srgb, var(--card-aura-color, #7dd3fc) 10%, #e0f2fe0a);
+  }
+}
+
+:root[data-design-theme="snow_animated"] {
+  --glass-rim-hot: #f0f9ffc7;
   --glass-dock-bg: #0b1b30db;
   --glass-sheet-bg: #0a182ceb;
   --glass-sticky-bg: #061122e0;
@@ -4978,7 +5085,9 @@
   --glass-rim-glow: #7dd3fc73;
   --glass-glow-soft: #38bdf826;
   --glass-glow-strong: #38bdf842;
-  --glass-spotlight-color: #ffffff7a;
+  --glass-spotlight-core: #ffffff70;
+  --glass-spotlight-color: #bae6fd26;
+  --glass-rim-hot: #a5ddf7f5;
   --glass-dock-bg: #f4faffe6;
   --glass-sheet-bg: #f8fcfff2;
   --glass-sticky-bg: #e4f0fee6;

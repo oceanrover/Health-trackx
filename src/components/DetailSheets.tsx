@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useHealth } from '../hooks/useHealth';
 import {
@@ -177,6 +177,21 @@ function DetailSheetModal() {
   );
   const [sleepInputError, setSleepInputError] = useState<string | null>(null);
   const [hcFeedback, setHcFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveSheet(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [setActiveSheet]);
 
   const bmi = useMemo(
     () => calculateBmi(profile.weightKg, profile.heightCm),

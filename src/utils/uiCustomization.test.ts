@@ -9,12 +9,14 @@ import {
   DEFAULT_MOTION_EFFECTS,
   DEFAULT_SURFACE_EFFECT,
   DESIGN_THEME_OPTIONS,
+  LIQUID_DRAG_CLICK_SUPPRESS_PX,
   MATERIAL_EMPHASIZED_EASE,
   SPLASH_DURATION_MS,
   SPLASH_REDUCED_DURATION_MS,
   clampGlassBlurPx,
   clampGlassOpacity,
   computeGlassCssTokens,
+  computeSnowflakeCount,
   deriveCustomAccentTokens,
   detectMotionPreset,
   getBottomLensMotion,
@@ -33,6 +35,7 @@ import {
   resolvePlateIdFromAccent,
   resolveSpecularPreset,
   resolveSurfaceEffect,
+  shouldSuppressClickAfterDrag,
 } from './uiCustomization.ts';
 
 test('resolveColorPlate returns curated iOS presets and falls back cleanly', () => {
@@ -260,3 +263,24 @@ test('Material Design 3 uses emphasized easing curves without rubber-band lens s
   const reducedTab = getTabSwitchTransition(DEFAULT_MOTION_EFFECTS, true, 'material_design');
   assert.equal(reducedTab.duration, 0.01);
 });
+
+test('shouldSuppressClickAfterDrag guards genuine stretch-drags without blocking taps', () => {
+  assert.equal(LIQUID_DRAG_CLICK_SUPPRESS_PX, 14);
+  assert.equal(shouldSuppressClickAfterDrag(0), false);
+  assert.equal(shouldSuppressClickAfterDrag(8), false);
+  assert.equal(shouldSuppressClickAfterDrag(14), false);
+  assert.equal(shouldSuppressClickAfterDrag(14.5), true);
+  assert.equal(shouldSuppressClickAfterDrag(48), true);
+  assert.equal(shouldSuppressClickAfterDrag(Number.NaN), false);
+  assert.equal(shouldSuppressClickAfterDrag(-20), false);
+  assert.equal(shouldSuppressClickAfterDrag(10, 8), true);
+});
+
+test('computeSnowflakeCount scales gracefully and clamps across mobile and desktop viewports', () => {
+  assert.equal(computeSnowflakeCount(320, 568), 76);
+  assert.equal(computeSnowflakeCount(390, 844), 76);
+  assert.equal(computeSnowflakeCount(1280, 800), 119);
+  assert.equal(computeSnowflakeCount(2560, 1440), 148);
+  assert.equal(computeSnowflakeCount(0, -100), 76);
+});
+

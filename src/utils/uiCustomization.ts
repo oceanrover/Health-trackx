@@ -843,3 +843,27 @@ export function loadAppearanceFromLocalStorage(): Partial<AppearancePreferencesS
     return null;
   }
 }
+
+export const LIQUID_DRAG_CLICK_SUPPRESS_PX = 14;
+
+/**
+ * Returns true when a pointer interaction dragged far enough to count as a
+ * stretch-drag gesture rather than a tap, preventing accidental modal opens.
+ */
+export function shouldSuppressClickAfterDrag(
+  maxDragDistancePx: number,
+  thresholdPx: number = LIQUID_DRAG_CLICK_SUPPRESS_PX
+): boolean {
+  if (!Number.isFinite(maxDragDistancePx) || maxDragDistancePx < 0) return false;
+  return maxDragDistancePx > thresholdPx;
+}
+
+/**
+ * Scales snowfall particle density gracefully across mobile and desktop viewports.
+ */
+export function computeSnowflakeCount(width: number, height: number): number {
+  const safeW = Number.isFinite(width) && width > 0 ? width : 390;
+  const safeH = Number.isFinite(height) && height > 0 ? height : 844;
+  return Math.max(76, Math.min(148, Math.round((safeW * safeH) / 8600)));
+}
+

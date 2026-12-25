@@ -22,7 +22,7 @@ function getGreeting(): string {
   return 'Good evening';
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export const AppShell = React.memo(function AppShell({ children }: { children: React.ReactNode }) {
   const { activeTab, setActiveTab } = useActiveTab();
   const {
     weekDays,
@@ -46,6 +46,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const sorted = [...weekDays].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
     return sorted;
   }, [weekDays]);
+
+  const greeting = useMemo(() => getGreeting(), [todayDateKey]);
 
   const avatarSrc = sanitizeImageSrc(profile.photoDataUrl || authUser?.photoURL);
 
@@ -216,7 +218,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center justify-between gap-3 h-[64px] py-1.5">
               <div className="min-w-0 flex flex-col justify-center">
                 <span className="ios-micro-label oneui-text-secondary leading-none mb-1.5 truncate whitespace-nowrap block">
-                  {getGreeting()}, {profile.firstName}
+                  {greeting}, {profile.firstName}
                 </span>
                 <h1 className="ios-display-title font-extrabold oneui-text-primary leading-none truncate text-[24px] sm:text-[26px] md:text-[28px]">
                   {activeTab === 'profile' ? (
@@ -366,4 +368,4 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <LiquidBottomNav />
     </div>
   );
-}
+});

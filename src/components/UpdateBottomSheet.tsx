@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAppUpdater } from '../hooks/useAppUpdater';
 import { useHealth } from '../hooks/useHealth';
@@ -23,6 +23,22 @@ export function UpdateBottomSheet() {
     retryInstallCached,
   } = useAppUpdater();
   const { settings } = useHealth();
+
+  useEffect(() => {
+    if (!sheetOpen || !availableRelease) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        dismissSheet();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [sheetOpen, availableRelease, dismissSheet]);
 
   const totalLabel = formatBytes(
     progress.totalBytes > 0 ? progress.totalBytes : availableRelease?.apkSizeBytes ?? null

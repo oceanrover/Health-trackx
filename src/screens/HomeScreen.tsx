@@ -293,21 +293,21 @@ export const HomeScreen = React.memo(function HomeScreen() {
               {/* Hairline-divided Stat Summary Strip (no nested box clutter) */}
               <div className="grid grid-cols-3 divide-x oneui-divider border-t oneui-divider mt-5 pt-3.5 text-center">
                 <div className="pr-2 flex flex-col items-center gap-0.5">
-                  <span className="text-[11px] font-medium oneui-text-secondary">Distance</span>
+                  <span className="text-[11px] font-medium tracking-[0.015em] oneui-text-secondary">Distance</span>
                   <span className="text-[16px] font-bold oneui-text-primary tabular-nums whitespace-nowrap">
                     {formatDistance(stepsDistanceKm, settings.units.distance)}
                   </span>
                 </div>
 
                 <div className="px-2 flex flex-col items-center gap-0.5">
-                  <span className="text-[11px] font-medium oneui-text-secondary">Burned</span>
+                  <span className="text-[11px] font-medium tracking-[0.015em] oneui-text-secondary">Burned</span>
                   <span className="text-[16px] font-bold text-[#FF375F] tabular-nums whitespace-nowrap">
                     {stepsCaloriesKcal.toLocaleString()} kcal
                   </span>
                 </div>
 
                 <div className="pl-2 flex flex-col items-center gap-0.5">
-                  <span className="text-[11px] font-medium oneui-text-secondary">Active</span>
+                  <span className="text-[11px] font-medium tracking-[0.015em] oneui-text-secondary">Active</span>
                   <span className="text-[16px] font-bold text-[#30D158] tabular-nums whitespace-nowrap">
                     {activeMinutesToday} min
                   </span>

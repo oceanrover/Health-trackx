@@ -12,6 +12,7 @@ export const MaterialDesignEffects: React.FC<MaterialDesignEffectsProps> = ({ en
 
   useEffect(() => {
     if (!enabled) return;
+    const cleanupTimers = new Set<number>();
 
     const spawnRipple = (clientX: number, clientY: number, targetEl: HTMLElement) => {
       const container = overlayRef.current;
@@ -54,14 +55,18 @@ export const MaterialDesignEffects: React.FC<MaterialDesignEffectsProps> = ({ en
       container.appendChild(clip);
 
       let removed = false;
+      let timerId = 0;
       const cleanup = () => {
         if (removed) return;
         removed = true;
+        cleanupTimers.delete(timerId);
+        window.clearTimeout(timerId);
         clip.remove();
       };
 
       wave.addEventListener('animationend', cleanup, { once: true });
-      window.setTimeout(cleanup, 540);
+      timerId = window.setTimeout(cleanup, 540);
+      cleanupTimers.add(timerId);
     };
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -77,6 +82,8 @@ export const MaterialDesignEffects: React.FC<MaterialDesignEffectsProps> = ({ en
     document.addEventListener('pointerdown', handlePointerDown, { passive: true });
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown);
+      cleanupTimers.forEach((id) => window.clearTimeout(id));
+      cleanupTimers.clear();
       overlayRef.current?.replaceChildren();
     };
   }, [enabled]);

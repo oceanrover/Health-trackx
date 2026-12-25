@@ -14,11 +14,14 @@ interface ConfettiPiece {
 const COLORS = ['#0381FE', '#25C77A', '#32B5F9', '#8B7CFF', '#FF7A45', '#FACC15'];
 
 export function ConfettiBurst() {
-  const { confettiBurstId } = useHealth();
+  const { confettiBurstId, settings } = useHealth();
   const [pieces, setPieces] = useState<ConfettiPiece[]>([]);
 
   useEffect(() => {
-    if (confettiBurstId === 0) return;
+    if (confettiBurstId === 0 || settings.reduceMotion) {
+      setPieces([]);
+      return undefined;
+    }
     const generated: ConfettiPiece[] = Array.from({ length: 28 }, (_, i) => ({
       id: confettiBurstId * 100 + i,
       x: 10 + ((i * 31) % 80),
@@ -33,7 +36,9 @@ export function ConfettiBurst() {
       setPieces([]);
     }, 2400);
     return () => window.clearTimeout(timer);
-  }, [confettiBurstId]);
+  }, [confettiBurstId, settings.reduceMotion]);
+
+  if (pieces.length === 0) return null;
 
   return (
     <div

@@ -2133,8 +2133,8 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                 <div className="px-4 py-2.5 text-[12px] text-[#30D158]">{dataMessage}</div>
               )}
 
-              <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-3 min-w-0">
+              <div className={`p-4 flex items-center justify-between gap-3 ${confirmReset ? 'flex-wrap' : ''}`}>
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <IosRowIcon icon="restart_alt" color="#FF375F" />
                   <div className="min-w-0">
                     <p className="text-[14px] font-semibold text-[#FF7A59]">
@@ -2146,7 +2146,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                   </div>
                 </div>
                 {confirmReset ? (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => void resetAllData()}

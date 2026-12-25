@@ -21764,7 +21764,7 @@ var AmbientMeshCanvas = import_react.memo(({ activeTab, effectiveTheme, designTh
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "pointer-events-none absolute bottom-[-18%] right-[-8%] h-[48vw] max-h-[440px] w-[62vw] rounded-full",
 			style: { background: isLight ? "radial-gradient(circle, rgba(191, 219, 254, 0.32) 0%, transparent 70%)" : "radial-gradient(circle, rgba(147, 197, 253, 0.16) 0%, transparent 72%)" }
-		})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		})] }) : enabled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: `${reduceMotion ? "" : "ambient-mesh-orb"} absolute -left-[18%] -top-[12%] h-[62vw] max-h-[540px] w-[62vw] max-w-[540px] rounded-full`,
 				style: {
@@ -21791,7 +21791,7 @@ var AmbientMeshCanvas = import_react.memo(({ activeTab, effectiveTheme, designTh
 					background: `radial-gradient(circle at 50% 50%, ${palette.tertiary} 0%, color-mix(in srgb, var(--accent-soft) 10%, transparent) 44%, transparent 74%)`
 				}
 			})
-		] })
+		] }) : null
 	});
 });
 // node_modules/@capacitor/core/dist/index.js
@@ -60321,7 +60321,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/preferences/dist/esm/index.js
-var Preferences = registerPlugin("Preferences", { web: () => __vitePreload(() => import("./web-K5dSQMMr.js").then((m) => new m.PreferencesWeb()), []) });
+var Preferences = registerPlugin("Preferences", { web: () => __vitePreload(() => import("./web-LoLBmnLS.js").then((m) => new m.PreferencesWeb()), []) });
 // src/services/storage/healthStorage.ts
 var PREFS_KEY = "aether_health_v4";
 var IDB_NAME = "aether_health_db";
@@ -60451,7 +60451,7 @@ async function clearAllPersistedHealth() {
 	]);
 }
 // node_modules/@capacitor/device/dist/esm/index.js
-var Device = registerPlugin("Device", { web: () => __vitePreload(() => import("./web-Cq4ViJbL.js").then((m) => new m.DeviceWeb()), []) });
+var Device = registerPlugin("Device", { web: () => __vitePreload(() => import("./web-D8fgUZAa.js").then((m) => new m.DeviceWeb()), []) });
 // node_modules/@capacitor/synapse/dist/synapse.mjs
 function s(t) {
 	t.CapacitorUtils.Synapse = new Proxy({}, { get(e, n) {
@@ -60486,7 +60486,7 @@ function f(t = !1) {
 	typeof window > "u" || (window.CapacitorUtils = window.CapacitorUtils || {}, window.Capacitor !== void 0 && !t ? s(window) : window.cordova !== void 0 && u(window));
 }
 // node_modules/@capacitor/geolocation/dist/esm/index.js
-var Geolocation = registerPlugin("Geolocation", { web: () => __vitePreload(() => import("./web-9v05eXEE.js").then((m) => new m.GeolocationWeb()), []) });
+var Geolocation = registerPlugin("Geolocation", { web: () => __vitePreload(() => import("./web-CguzL1Uv.js").then((m) => new m.GeolocationWeb()), []) });
 f();
 // node_modules/@capacitor/haptics/dist/esm/definitions.js
 var ImpactStyle;
@@ -60532,7 +60532,7 @@ var NotificationType;
 	NotificationType["Error"] = "ERROR";
 })(NotificationType || (NotificationType = {}));
 // node_modules/@capacitor/haptics/dist/esm/index.js
-var Haptics = registerPlugin("Haptics", { web: () => __vitePreload(() => import("./web-Dghv4jcj.js").then((m) => new m.HapticsWeb()), []) });
+var Haptics = registerPlugin("Haptics", { web: () => __vitePreload(() => import("./web-BhdZu53F.js").then((m) => new m.HapticsWeb()), []) });
 // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
 /**
 * Day of the week. Used for scheduling notifications on a particular weekday.
@@ -60548,7 +60548,7 @@ var Weekday;
 	Weekday[Weekday["Saturday"] = 7] = "Saturday";
 })(Weekday || (Weekday = {}));
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-Bek0pZas.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-CQ6opwK6.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // src/services/sensors/sensorBridge.ts
 var HardwareSensorsNative = registerPlugin("HardwareSensors");
 function parseHourlyMap(raw) {
@@ -61926,6 +61926,20 @@ function loadAppearanceFromLocalStorage() {
 	} catch {
 		return null;
 	}
+}
+/**
+* Returns true when a pointer interaction dragged far enough to count as a
+* stretch-drag gesture rather than a tap, preventing accidental modal opens.
+*/
+function shouldSuppressClickAfterDrag(maxDragDistancePx, thresholdPx = 14) {
+	if (!Number.isFinite(maxDragDistancePx) || maxDragDistancePx < 0) return false;
+	return maxDragDistancePx > thresholdPx;
+}
+/**
+* Scales snowfall particle density gracefully across mobile and desktop viewports.
+*/
+function computeSnowflakeCount(width, height) {
+	return Math.max(76, Math.min(148, Math.round((Number.isFinite(width) && width > 0 ? width : 390) * (Number.isFinite(height) && height > 0 ? height : 844) / 8600)));
 }
 // src/hooks/useHealth.tsx
 var DEFAULT_HOME_CARDS = [
@@ -63865,13 +63879,23 @@ function useScrollSentinel() {
 	const sentinelRef = (0, import_react.useRef)(null);
 	const [isScrolled, setIsScrolled] = (0, import_react.useState)(false);
 	(0, import_react.useEffect)(() => {
+		const syncScroll = () => {
+			setIsScrolled(window.scrollY > 6);
+		};
+		syncScroll();
+		window.addEventListener("scroll", syncScroll, { passive: true });
 		const el = sentinelRef.current;
-		if (!el || typeof IntersectionObserver === "undefined") return;
-		const observer = new IntersectionObserver(([entry]) => {
-			setIsScrolled(!entry.isIntersecting);
-		}, { threshold: 0 });
-		observer.observe(el);
-		return () => observer.disconnect();
+		let observer = null;
+		if (el && typeof IntersectionObserver !== "undefined") {
+			observer = new IntersectionObserver(([entry]) => {
+				setIsScrolled(!entry.isIntersecting || window.scrollY > 6);
+			}, { threshold: 0 });
+			observer.observe(el);
+		}
+		return () => {
+			window.removeEventListener("scroll", syncScroll);
+			observer?.disconnect();
+		};
 	}, []);
 	return {
 		sentinelRef,
@@ -64242,6 +64266,9 @@ var NAV_ITEMS$1 = [
 	}
 ];
 var SnowCollectionCap = import_react.memo(function SnowCollectionCap({ reduceMotion }) {
+	const uid = (0, import_react.useId)().replace(/:/g, "");
+	const backGradId = `dock-snow-back-${uid}`;
+	const frontGradId = `dock-snow-front-${uid}`;
 	const [snowLevel, setSnowLevel] = (0, import_react.useState)(SNOW_COLLECTION_INITIAL_DUSTING);
 	const [scatterBurstKey, setScatterBurstKey] = (0, import_react.useState)(0);
 	const [isScattering, setIsScattering] = (0, import_react.useState)(false);
@@ -64273,8 +64300,13 @@ var SnowCollectionCap = import_react.memo(function SnowCollectionCap({ reduceMot
 		}
 		const tickMs = 420;
 		const interval = window.setInterval(() => {
+			if (document.hidden) return;
 			if (Date.now() < scatterCooldownUntilRef.current) return;
-			setSnowLevel((prev) => advanceSnowCollection(prev, tickMs / 1e3, false));
+			if (snowLevelRef.current >= 1) return;
+			setSnowLevel((prev) => {
+				const next = advanceSnowCollection(prev, tickMs / 1e3, false);
+				return Math.abs(next - prev) < 5e-4 ? prev : next;
+			});
 		}, tickMs);
 		return () => {
 			window.clearInterval(interval);
@@ -64331,7 +64363,7 @@ var SnowCollectionCap = import_react.memo(function SnowCollectionCap({ reduceMot
 				},
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-						id: "dock-snow-back",
+						id: backGradId,
 						x1: "0",
 						y1: "0",
 						x2: "0",
@@ -64346,7 +64378,7 @@ var SnowCollectionCap = import_react.memo(function SnowCollectionCap({ reduceMot
 							stopOpacity: "0.68"
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-						id: "dock-snow-front",
+						id: frontGradId,
 						x1: "0",
 						y1: "0",
 						x2: "0",
@@ -64371,11 +64403,11 @@ var SnowCollectionCap = import_react.memo(function SnowCollectionCap({ reduceMot
 					})] }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
 						d: "M12,18 C40,9 66,5 96,9 C126,13 152,3 188,6 C224,9 252,2 288,7 C318,11 338,11 348,18 L348,22 L12,22 Z",
-						fill: "url(#dock-snow-back)"
+						fill: `url(#${backGradId})`
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
 						d: "M4,18 C22,12 46,6 76,10 C104,14 130,5 164,8 C196,11 224,4 258,9 C292,14 322,8 356,18 C350,21 334,20 318,22 C304,24 294,19 276,20 C256,21 246,25 228,21 C208,18 192,23 172,20 C148,18 134,25 112,21 C90,18 76,24 54,20 C36,18 18,22 4,18 Z",
-						fill: "url(#dock-snow-front)"
+						fill: `url(#${frontGradId})`
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
 						d: "M14,15 C36,10 58,8 84,11 C112,14 134,7 166,9 C198,11 224,6 258,10 C290,14 318,10 346,16",
@@ -64799,7 +64831,7 @@ function getGreeting() {
 	if (hr < 17) return "Good afternoon";
 	return "Good evening";
 }
-function AppShell({ children }) {
+var AppShell = import_react.memo(function AppShell({ children }) {
 	const { activeTab, setActiveTab } = useActiveTab();
 	const { weekDays, selectedDateKey, todayDateKey, selectDate, profile, settings, authUser, cloudSyncing, sensorStatus, effectiveTheme, enableMotionSensors } = useHealth();
 	const isLight = effectiveTheme === "light";
@@ -64808,6 +64840,7 @@ function AppShell({ children }) {
 	const orderedWeekDays = (0, import_react.useMemo)(() => {
 		return [...weekDays].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 	}, [weekDays]);
+	const greeting = (0, import_react.useMemo)(() => getGreeting(), [todayDateKey]);
 	const avatarSrc = sanitizeImageSrc(profile.photoDataUrl || authUser?.photoURL);
 	const pageTitle = activeTab === "home" ? "Today" : activeTab === "activity" ? "Activity" : activeTab === "insights" ? "Insights" : "Profile & Settings";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -64913,7 +64946,7 @@ function AppShell({ children }) {
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "ios-micro-label oneui-text-secondary leading-none mb-1.5 truncate whitespace-nowrap block",
 										children: [
-											getGreeting(),
+											greeting,
 											", ",
 											profile.firstName
 										]
@@ -65019,7 +65052,7 @@ function AppShell({ children }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LiquidBottomNav, {})
 		]
 	});
-}
+});
 // src/components/ConfettiBurst.tsx
 var COLORS = [
 	"#0381FE",
@@ -65030,10 +65063,13 @@ var COLORS = [
 	"#FACC15"
 ];
 function ConfettiBurst() {
-	const { confettiBurstId } = useHealth();
+	const { confettiBurstId, settings } = useHealth();
 	const [pieces, setPieces] = (0, import_react.useState)([]);
 	(0, import_react.useEffect)(() => {
-		if (confettiBurstId === 0) return;
+		if (confettiBurstId === 0 || settings.reduceMotion) {
+			setPieces([]);
+			return;
+		}
 		const generated = Array.from({ length: 28 }, (_, i) => ({
 			id: confettiBurstId * 100 + i,
 			x: 10 + i * 31 % 80,
@@ -65047,7 +65083,8 @@ function ConfettiBurst() {
 			setPieces([]);
 		}, 2400);
 		return () => window.clearTimeout(timer);
-	}, [confettiBurstId]);
+	}, [confettiBurstId, settings.reduceMotion]);
+	if (pieces.length === 0) return null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		"aria-hidden": "true",
 		className: "fixed inset-0 z-[70] pointer-events-none overflow-hidden",
@@ -65210,6 +65247,18 @@ function DetailSheetModal() {
 	const [newWeightInput, setNewWeightInput] = (0, import_react.useState)(() => settings.units.weight === "lb" ? (profile.weightKg * 2.20462).toFixed(1) : profile.weightKg.toFixed(1));
 	const [sleepInputError, setSleepInputError] = (0, import_react.useState)(null);
 	const [hcFeedback, setHcFeedback] = (0, import_react.useState)(null);
+	(0, import_react.useEffect)(() => {
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		const handleKeyDown = (event) => {
+			if (event.key === "Escape") setActiveSheet(null);
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			window.removeEventListener("keydown", handleKeyDown);
+		};
+	}, [setActiveSheet]);
 	const bmi = (0, import_react.useMemo)(() => calculateBmi(profile.weightKg, profile.heightCm), [profile.weightKg, profile.heightCm]);
 	const titleMap = {
 		steps: "Steps & Activity Trends",
@@ -67230,6 +67279,7 @@ function clearSpotlight(el) {
 * Zero-re-render compositor-only interaction engine for Liquid Glass mode:
 * - Tracks pointer spotlight glow (--touch-x / --touch-y) on glass cards
 * - Adds elastic squash-and-stretch + damped directional drag pull on press
+* - Suppresses synthetic clicks after genuine stretch-drags so modals don't open accidentally
 * - Preserves native vertical scrolling and isolates the bottom nav swipe engine
 */
 function LiquidTouchEffects({ enabled, stretchEnabled = true }) {
@@ -67239,15 +67289,47 @@ function LiquidTouchEffects({ enabled, stretchEnabled = true }) {
 		let activeEl = null;
 		let activeCard = null;
 		let hoverCard = null;
+		let hoverCardRect = null;
 		let activePointerId = null;
 		let startX = 0;
 		let startY = 0;
+		let dragMovedMax = 0;
 		let activeRect = null;
 		let cardRect = null;
 		let isLargeEl = false;
 		let rafId = null;
+		let hoverRafId = null;
+		let clickSuppressTimer = null;
+		let clickSuppressHandler = null;
 		let pendingMove = null;
+		let pendingHover = null;
 		const clearTimers = /* @__PURE__ */ new WeakMap();
+		const clearClickSuppressor = () => {
+			if (clickSuppressTimer !== null) {
+				window.clearTimeout(clickSuppressTimer);
+				clickSuppressTimer = null;
+			}
+			if (clickSuppressHandler) {
+				document.removeEventListener("click", clickSuppressHandler, { capture: true });
+				clickSuppressHandler = null;
+			}
+		};
+		const armClickSuppressor = () => {
+			clearClickSuppressor();
+			const handler = (event) => {
+				event.preventDefault();
+				event.stopPropagation();
+				clearClickSuppressor();
+			};
+			clickSuppressHandler = handler;
+			document.addEventListener("click", handler, {
+				capture: true,
+				once: true
+			});
+			clickSuppressTimer = window.setTimeout(() => {
+				clearClickSuppressor();
+			}, 180);
+		};
 		const cancelPendingGlowClear = (el) => {
 			const existing = clearTimers.get(el);
 			if (existing !== void 0) {
@@ -67265,12 +67347,17 @@ function LiquidTouchEffects({ enabled, stretchEnabled = true }) {
 			}, delayMs);
 			clearTimers.set(el, timer);
 		};
-		const releaseActive = () => {
+		const releaseActive = (suppressIfDragged = false) => {
 			if (rafId !== null) {
 				window.cancelAnimationFrame(rafId);
 				rafId = null;
 			}
+			if (pendingMove && activePointerId !== null) {
+				const dist = Math.hypot(pendingMove.x - startX, pendingMove.y - startY);
+				if (dist > dragMovedMax) dragMovedMax = dist;
+			}
 			pendingMove = null;
+			if (suppressIfDragged && shouldSuppressClickAfterDrag(dragMovedMax)) armClickSuppressor();
 			if (activeEl) {
 				activeEl.removeAttribute("data-liquid-dragging");
 				activeEl.removeAttribute("data-liquid-pressed");
@@ -67284,30 +67371,54 @@ function LiquidTouchEffects({ enabled, stretchEnabled = true }) {
 			activePointerId = null;
 			activeRect = null;
 			cardRect = null;
-			scheduleGlowClear(prevEl, 220);
-			if (prevCard && prevCard !== prevEl) scheduleGlowClear(prevCard, 280);
+			dragMovedMax = 0;
+			scheduleGlowClear(prevEl, 180);
+			if (prevCard && prevCard !== prevEl) scheduleGlowClear(prevCard, 220);
+		};
+		const flushHover = () => {
+			hoverRafId = null;
+			const item = pendingHover;
+			if (!item) return;
+			pendingHover = null;
+			if (hoverCard && hoverCard !== item.card) {
+				clearSpotlight(hoverCard);
+				hoverCardRect = null;
+			}
+			if (!item.card) {
+				hoverCard = null;
+				hoverCardRect = null;
+				return;
+			}
+			if (hoverCard !== item.card || !hoverCardRect) {
+				hoverCard = item.card;
+				hoverCardRect = hoverCard.getBoundingClientRect();
+			}
+			cancelPendingGlowClear(hoverCard);
+			updateSpotlight(hoverCard, item.x, item.y, hoverCardRect);
 		};
 		const flushMove = () => {
 			rafId = null;
 			const point = pendingMove;
 			if (!point) return;
 			pendingMove = null;
+			const dx = point.x - startX;
+			const dy = point.y - startY;
+			const absX = Math.abs(dx);
+			const absY = Math.abs(dy);
+			const dist = Math.hypot(dx, dy);
+			if (dist > dragMovedMax) dragMovedMax = dist;
 			if (activeCard && cardRect) updateSpotlight(activeCard, point.x, point.y, cardRect);
 			if (activeEl && activeRect && activeEl !== activeCard && activeEl.matches(GLASS_SURFACE_SELECTOR)) updateSpotlight(activeEl, point.x, point.y, activeRect);
 			if (activeEl && stretchEnabled) {
-				const dx = point.x - startX;
-				const dy = point.y - startY;
-				const absX = Math.abs(dx);
-				const absY = Math.abs(dy);
 				if (isLargeEl && absY > 26 && absY > absX * 1.4) {
-					releaseActive();
+					releaseActive(true);
 					return;
 				}
 				const pullGain = isLargeEl ? .04 : .09;
 				const maxPull = isLargeEl ? 6 : 9;
 				const tx = clamp(dx * pullGain, -maxPull, maxPull);
 				const ty = clamp(dy * pullGain, -maxPull, maxPull);
-				const stretchFactor = clamp(Math.hypot(dx, dy) / (isLargeEl ? 175 : 95), 0, 1);
+				const stretchFactor = clamp(dist / (isLargeEl ? 175 : 95), 0, 1);
 				const horizontalBias = absX >= absY;
 				const baseScaleX = isLargeEl ? 1.014 : 1.042;
 				const baseScaleY = isLargeEl ? .982 : .942;
@@ -67324,10 +67435,11 @@ function LiquidTouchEffects({ enabled, stretchEnabled = true }) {
 			const interactive = target.closest(INTERACTIVE_SELECTOR$1);
 			const card = target.closest(GLASS_SURFACE_SELECTOR);
 			if (!interactive && !card) return;
-			releaseActive();
+			releaseActive(false);
 			activePointerId = event.pointerId;
 			startX = event.clientX;
 			startY = event.clientY;
+			dragMovedMax = 0;
 			activeEl = interactive || card;
 			activeCard = card;
 			if (activeEl) {
@@ -67351,6 +67463,8 @@ function LiquidTouchEffects({ enabled, stretchEnabled = true }) {
 		};
 		const handlePointerMove = (event) => {
 			if (activePointerId !== null && event.pointerId === activePointerId) {
+				const dist = Math.hypot(event.clientX - startX, event.clientY - startY);
+				if (dist > dragMovedMax) dragMovedMax = dist;
 				pendingMove = {
 					x: event.clientX,
 					y: event.clientY
@@ -67360,30 +67474,38 @@ function LiquidTouchEffects({ enabled, stretchEnabled = true }) {
 			}
 			if (!supportsFineHover) return;
 			const target = event.target;
-			if (!target || target.closest(SKIP_SELECTOR)) {
-				if (hoverCard) {
-					clearSpotlight(hoverCard);
-					hoverCard = null;
-				}
-				return;
-			}
-			const nextCard = target.closest(GLASS_SURFACE_SELECTOR);
-			if (hoverCard && hoverCard !== nextCard) clearSpotlight(hoverCard);
-			hoverCard = nextCard;
-			if (hoverCard) {
-				cancelPendingGlowClear(hoverCard);
-				updateSpotlight(hoverCard, event.clientX, event.clientY);
-			}
+			const nextCard = target && !target.closest(SKIP_SELECTOR) ? target.closest(GLASS_SURFACE_SELECTOR) : null;
+			pendingHover = {
+				x: event.clientX,
+				y: event.clientY,
+				card: nextCard
+			};
+			if (hoverRafId === null) hoverRafId = window.requestAnimationFrame(flushHover);
 		};
-		const handlePointerUpOrCancel = (event) => {
+		const handlePointerUp = (event) => {
 			if (activePointerId === null || event.pointerId !== activePointerId) return;
-			releaseActive();
+			const dist = Math.hypot(event.clientX - startX, event.clientY - startY);
+			if (dist > dragMovedMax) dragMovedMax = dist;
+			releaseActive(true);
+		};
+		const handlePointerCancel = (event) => {
+			if (activePointerId === null || event.pointerId !== activePointerId) return;
+			releaseActive(false);
+		};
+		const handleScrollOrResize = () => {
+			hoverCardRect = null;
 		};
 		const handlePointerLeaveWindow = () => {
-			releaseActive();
+			releaseActive(false);
+			if (hoverRafId !== null) {
+				window.cancelAnimationFrame(hoverRafId);
+				hoverRafId = null;
+			}
+			pendingHover = null;
 			if (hoverCard) {
 				clearSpotlight(hoverCard);
 				hoverCard = null;
+				hoverCardRect = null;
 			}
 		};
 		document.addEventListener("pointerdown", handlePointerDown, {
@@ -67391,20 +67513,34 @@ function LiquidTouchEffects({ enabled, stretchEnabled = true }) {
 			capture: true
 		});
 		document.addEventListener("pointermove", handlePointerMove, { passive: true });
-		document.addEventListener("pointerup", handlePointerUpOrCancel, { passive: true });
-		document.addEventListener("pointercancel", handlePointerUpOrCancel, { passive: true });
+		document.addEventListener("pointerup", handlePointerUp, { passive: true });
+		document.addEventListener("pointercancel", handlePointerCancel, { passive: true });
+		window.addEventListener("scroll", handleScrollOrResize, {
+			passive: true,
+			capture: true
+		});
+		window.addEventListener("resize", handleScrollOrResize, { passive: true });
 		window.addEventListener("pointerleave", handlePointerLeaveWindow);
 		window.addEventListener("blur", handlePointerLeaveWindow);
 		return () => {
-			releaseActive();
+			clearClickSuppressor();
+			releaseActive(false);
+			if (hoverRafId !== null) {
+				window.cancelAnimationFrame(hoverRafId);
+				hoverRafId = null;
+			}
+			pendingHover = null;
 			if (hoverCard) {
 				clearSpotlight(hoverCard);
 				hoverCard = null;
+				hoverCardRect = null;
 			}
 			document.removeEventListener("pointerdown", handlePointerDown, { capture: true });
 			document.removeEventListener("pointermove", handlePointerMove);
-			document.removeEventListener("pointerup", handlePointerUpOrCancel);
-			document.removeEventListener("pointercancel", handlePointerUpOrCancel);
+			document.removeEventListener("pointerup", handlePointerUp);
+			document.removeEventListener("pointercancel", handlePointerCancel);
+			window.removeEventListener("scroll", handleScrollOrResize, { capture: true });
+			window.removeEventListener("resize", handleScrollOrResize);
 			window.removeEventListener("pointerleave", handlePointerLeaveWindow);
 			window.removeEventListener("blur", handlePointerLeaveWindow);
 		};
@@ -67417,6 +67553,7 @@ var MaterialDesignEffects = ({ enabled }) => {
 	const overlayRef = (0, import_react.useRef)(null);
 	(0, import_react.useEffect)(() => {
 		if (!enabled) return;
+		const cleanupTimers = /* @__PURE__ */ new Set();
 		const spawnRipple = (clientX, clientY, targetEl) => {
 			const container = overlayRef.current;
 			if (!container) return;
@@ -67445,13 +67582,17 @@ var MaterialDesignEffects = ({ enabled }) => {
 			clip.appendChild(wave);
 			container.appendChild(clip);
 			let removed = false;
+			let timerId = 0;
 			const cleanup = () => {
 				if (removed) return;
 				removed = true;
+				cleanupTimers.delete(timerId);
+				window.clearTimeout(timerId);
 				clip.remove();
 			};
 			wave.addEventListener("animationend", cleanup, { once: true });
-			window.setTimeout(cleanup, 540);
+			timerId = window.setTimeout(cleanup, 540);
+			cleanupTimers.add(timerId);
 		};
 		const handlePointerDown = (e) => {
 			if (e.button > 0) return;
@@ -67463,6 +67604,8 @@ var MaterialDesignEffects = ({ enabled }) => {
 		document.addEventListener("pointerdown", handlePointerDown, { passive: true });
 		return () => {
 			document.removeEventListener("pointerdown", handlePointerDown);
+			cleanupTimers.forEach((id) => window.clearTimeout(id));
+			cleanupTimers.clear();
 			overlayRef.current?.replaceChildren();
 		};
 	}, [enabled]);
@@ -68010,7 +68153,11 @@ function drawDendriticCrystal(ctx, x, y, radius, angle, branchRatio, color, halo
 var SnowfallCanvas = ({ effectiveTheme, reduceMotion }) => {
 	const canvasRef = (0, import_react.useRef)(null);
 	const themeRef = (0, import_react.useRef)(effectiveTheme);
+	const redrawStaticRef = (0, import_react.useRef)(null);
 	themeRef.current = effectiveTheme;
+	(0, import_react.useEffect)(() => {
+		if (reduceMotion && redrawStaticRef.current) redrawStaticRef.current();
+	}, [effectiveTheme, reduceMotion]);
 	(0, import_react.useEffect)(() => {
 		const canvas = canvasRef.current;
 		if (!canvas) return;
@@ -68019,6 +68166,16 @@ var SnowfallCanvas = ({ effectiveTheme, reduceMotion }) => {
 		let width = window.innerWidth;
 		let height = window.innerHeight;
 		let dpr = Math.min(2, window.devicePixelRatio || 1);
+		const flakes = Array.from({ length: computeSnowflakeCount(width, height) }, () => createSnowflake(width, height, true));
+		const syncFlakeCount = () => {
+			const target = computeSnowflakeCount(width, height);
+			if (flakes.length < target) while (flakes.length < target) flakes.push(createSnowflake(width, height, true));
+			else if (flakes.length > target) flakes.length = target;
+			for (let i = 0; i < flakes.length; i++) {
+				if (flakes[i].x > width + 24) flakes[i].x = Math.random() * Math.max(1, width);
+				if (flakes[i].y > height + 24) flakes[i].y = Math.random() * Math.max(1, height);
+			}
+		};
 		const resize = () => {
 			width = window.innerWidth;
 			height = window.innerHeight;
@@ -68027,10 +68184,10 @@ var SnowfallCanvas = ({ effectiveTheme, reduceMotion }) => {
 			canvas.height = Math.max(1, Math.floor(height * dpr));
 			canvas.style.width = `${width}px`;
 			canvas.style.height = `${height}px`;
+			syncFlakeCount();
+			if (reduceMotion) redrawStaticRef.current?.();
 		};
 		resize();
-		const targetCount = Math.max(76, Math.min(148, Math.round(width * height / 8600)));
-		const flakes = Array.from({ length: targetCount }, () => createSnowflake(width, height, true));
 		const pointer = {
 			x: -9999,
 			y: -9999,
@@ -68111,17 +68268,25 @@ var SnowfallCanvas = ({ effectiveTheme, reduceMotion }) => {
 				}
 			}
 		};
+		redrawStaticRef.current = () => drawFrame(0);
 		if (reduceMotion) {
 			drawFrame(0);
 			window.addEventListener("resize", resize);
 			return () => {
+				redrawStaticRef.current = null;
 				window.removeEventListener("resize", resize);
 			};
 		}
 		let rafId = 0;
+		let disposed = false;
+		let isPaused = document.hidden;
 		let lastTime = performance.now();
 		let elapsedSec = 0;
 		const tick = (now) => {
+			if (disposed || isPaused) {
+				rafId = 0;
+				return;
+			}
 			const dt = Math.min(.05, Math.max(.001, (now - lastTime) / 1e3));
 			lastTime = now;
 			elapsedSec += dt;
@@ -68152,17 +68317,34 @@ var SnowfallCanvas = ({ effectiveTheme, reduceMotion }) => {
 			drawFrame(elapsedSec);
 			rafId = window.requestAnimationFrame(tick);
 		};
-		rafId = window.requestAnimationFrame(tick);
+		const handleVisibilityChange = () => {
+			if (document.hidden) {
+				isPaused = true;
+				if (rafId) {
+					window.cancelAnimationFrame(rafId);
+					rafId = 0;
+				}
+			} else if (!disposed) {
+				isPaused = false;
+				lastTime = performance.now();
+				if (!rafId) rafId = window.requestAnimationFrame(tick);
+			}
+		};
+		if (!isPaused) rafId = window.requestAnimationFrame(tick);
 		window.addEventListener("resize", resize);
 		window.addEventListener("pointermove", onPointerMove, { passive: true });
 		window.addEventListener("pointerleave", onPointerLeave);
+		document.addEventListener("visibilitychange", handleVisibilityChange);
 		return () => {
-			window.cancelAnimationFrame(rafId);
+			disposed = true;
+			redrawStaticRef.current = null;
+			if (rafId) window.cancelAnimationFrame(rafId);
 			window.removeEventListener("resize", resize);
 			window.removeEventListener("pointermove", onPointerMove);
 			window.removeEventListener("pointerleave", onPointerLeave);
+			document.removeEventListener("visibilitychange", handleVisibilityChange);
 		};
-	}, [reduceMotion, effectiveTheme]);
+	}, [reduceMotion]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
 		ref: canvasRef,
 		"data-testid": "snowfall-canvas",
@@ -68777,7 +68959,7 @@ function UndoToast() {
 	});
 }
 // node_modules/@capacitor/app/dist/esm/index.js
-var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-B9spLMeV.js").then((m) => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreload(() => import("./web-5ZGACHnq.js").then((m) => new m.AppWeb()), []) });
 // src/utils/appVersion.ts
 var APP_VERSION = "2026.12.2";
 var APP_RELEASE_CHANNEL = "Stable";
@@ -69141,6 +69323,7 @@ function AppUpdaterProvider({ children, autoCheckEnabled }) {
 	const lastManualCheckAtRef = (0, import_react.useRef)(null);
 	const cooldownTimerRef = (0, import_react.useRef)(null);
 	const hasAutoCheckedRef = (0, import_react.useRef)(false);
+	const checkingRef = (0, import_react.useRef)(false);
 	const isNativeAndroid = Capacitor.isNativePlatform();
 	(0, import_react.useEffect)(() => {
 		return () => {
@@ -69148,13 +69331,19 @@ function AppUpdaterProvider({ children, autoCheckEnabled }) {
 		};
 	}, []);
 	(0, import_react.useEffect)(() => {
+		let cancelled = false;
 		getCurrentAppVersion().then(({ version, build }) => {
+			if (cancelled) return;
 			setCurrentVersion(version);
 			setCurrentBuild(build);
 		});
 		getLastCheckTimestamp().then((ts) => {
-			if (ts) setLastCheckedAt(ts);
+			if (cancelled || !ts) return;
+			setLastCheckedAt(ts);
 		});
+		return () => {
+			cancelled = true;
+		};
 	}, []);
 	const toggleAutoCheckOnLaunch = (0, import_react.useCallback)((enabled) => {
 		setAutoCheckOnLaunch(enabled);
@@ -69165,9 +69354,9 @@ function AppUpdaterProvider({ children, autoCheckEnabled }) {
 	const checkNow = (0, import_react.useCallback)(async (opts) => {
 		const force = opts?.force ?? true;
 		const silent = Boolean(opts?.silent);
-		if (!silent) {
-			if (checking || isCooldownActive(lastManualCheckAtRef.current)) return;
-		}
+		if (checkingRef.current) return;
+		if (!silent && isCooldownActive(lastManualCheckAtRef.current)) return;
+		checkingRef.current = true;
 		setChecking(true);
 		if (!silent) setStatusMessage(null);
 		try {
@@ -69203,6 +69392,7 @@ function AppUpdaterProvider({ children, autoCheckEnabled }) {
 		} catch {
 			if (!silent) setStatusMessage(GENERIC_SERVICE_ERROR);
 		} finally {
+			checkingRef.current = false;
 			setChecking(false);
 			if (!silent) {
 				lastManualCheckAtRef.current = Date.now();
@@ -69213,7 +69403,7 @@ function AppUpdaterProvider({ children, autoCheckEnabled }) {
 				}, ACTION_COOLDOWN_MS);
 			}
 		}
-	}, [checking, isNativeAndroid]);
+	}, [isNativeAndroid]);
 	const openUpdateSheet = (0, import_react.useCallback)(() => {
 		if (availableRelease) setSheetOpen(true);
 		else checkNow({
@@ -69385,6 +69575,23 @@ function useAppUpdater() {
 function UpdateBottomSheet() {
 	const { currentVersion, isNativeAndroid, availableRelease, sheetOpen, downloadState, progress, downloadError, dismissSheet, startUpdate, cancelUpdate, openInstallPermissionSettings, retryInstallCached } = useAppUpdater();
 	const { settings } = useHealth();
+	(0, import_react.useEffect)(() => {
+		if (!sheetOpen || !availableRelease) return void 0;
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		const handleKeyDown = (event) => {
+			if (event.key === "Escape") dismissSheet();
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			window.removeEventListener("keydown", handleKeyDown);
+		};
+	}, [
+		sheetOpen,
+		availableRelease,
+		dismissSheet
+	]);
 	const totalLabel = formatBytes(progress.totalBytes > 0 ? progress.totalBytes : availableRelease?.apkSizeBytes ?? null);
 	const downloadedLabel = formatBytes(progress.bytesDownloaded);
 	const clampedPct = Math.max(0, Math.min(100, Math.round(progress.progress)));
@@ -74355,7 +74562,7 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "pr-2 flex flex-col items-center gap-0.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[11px] font-medium oneui-text-secondary",
+										className: "text-[11px] font-medium tracking-[0.015em] oneui-text-secondary",
 										children: "Distance"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "text-[16px] font-bold oneui-text-primary tabular-nums whitespace-nowrap",
@@ -74365,7 +74572,7 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "px-2 flex flex-col items-center gap-0.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[11px] font-medium oneui-text-secondary",
+										className: "text-[11px] font-medium tracking-[0.015em] oneui-text-secondary",
 										children: "Burned"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "text-[16px] font-bold text-[#FF375F] tabular-nums whitespace-nowrap",
@@ -74375,7 +74582,7 @@ var HomeScreen = import_react.memo(function HomeScreen() {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "pl-2 flex flex-col items-center gap-0.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[11px] font-medium oneui-text-secondary",
+										className: "text-[11px] font-medium tracking-[0.015em] oneui-text-secondary",
 										children: "Active"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "text-[16px] font-bold text-[#30D158] tabular-nums whitespace-nowrap",
@@ -75345,17 +75552,38 @@ function FeedbackCard({ authUser, designTheme, appVersion, appBuild, reduceMotio
 	const [statusMsg, setStatusMsg] = (0, import_react.useState)(null);
 	const [history, setHistory] = (0, import_react.useState)(() => loadSavedFeedback());
 	const [showHistory, setShowHistory] = (0, import_react.useState)(false);
+	const mountedRef = (0, import_react.useRef)(true);
+	(0, import_react.useEffect)(() => {
+		mountedRef.current = true;
+		return () => {
+			mountedRef.current = false;
+		};
+	}, []);
 	const effectiveVersion = (appVersion || "2026.12.2").trim();
 	(0, import_react.useEffect)(() => {
-		if (!lastSubmitAt) return void 0;
+		if (!lastSubmitAt) {
+			setCooldownRemaining(0);
+			return;
+		}
+		let intervalId = null;
 		const tick = () => {
 			const elapsed = Date.now() - lastSubmitAt;
 			const leftMs = Math.max(0, ACTION_COOLDOWN_MS - elapsed);
-			setCooldownRemaining(Math.ceil(leftMs / 1e3));
+			const nextSec = Math.ceil(leftMs / 1e3);
+			setCooldownRemaining((prev) => prev === nextSec ? prev : nextSec);
+			if (leftMs <= 0) {
+				if (intervalId !== null) {
+					window.clearInterval(intervalId);
+					intervalId = null;
+				}
+				setLastSubmitAt(null);
+			}
 		};
 		tick();
-		const interval = window.setInterval(tick, 250);
-		return () => window.clearInterval(interval);
+		if (Date.now() - lastSubmitAt < 3e3) intervalId = window.setInterval(tick, 250);
+		return () => {
+			if (intervalId !== null) window.clearInterval(intervalId);
+		};
 	}, [lastSubmitAt]);
 	const cooldownActive = isCooldownActive(lastSubmitAt, Date.now(), ACTION_COOLDOWN_MS);
 	const trimmedLen = message.trim().length;
@@ -75391,7 +75619,7 @@ function FeedbackCard({ authUser, designTheme, appVersion, appBuild, reduceMotio
 				appVersion: effectiveVersion,
 				designTheme
 			});
-			const nextHistory = [{
+			const item = {
 				id,
 				category,
 				rating,
@@ -75400,9 +75628,13 @@ function FeedbackCard({ authUser, designTheme, appVersion, appBuild, reduceMotio
 				designTheme,
 				createdAtIso: (/* @__PURE__ */ new Date()).toISOString(),
 				syncedToCloud
-			}, ...history].slice(0, 15);
-			setHistory(nextHistory);
-			saveLocalFeedback(nextHistory);
+			};
+			setHistory((prev) => {
+				const nextHistory = [item, ...prev].slice(0, 15);
+				saveLocalFeedback(nextHistory);
+				return nextHistory;
+			});
+			if (!mountedRef.current) return;
 			setMessage("");
 			setLastSubmitAt(Date.now());
 			setStatusMsg({
@@ -75410,7 +75642,7 @@ function FeedbackCard({ authUser, designTheme, appVersion, appBuild, reduceMotio
 				text: syncedToCloud ? "Thank you! Your feedback was synced to Google Cloud." : "Thank you! Your feedback was saved privately on this device."
 			});
 		} catch {
-			const nextHistory = [{
+			const item = {
 				id,
 				category,
 				rating,
@@ -75419,16 +75651,20 @@ function FeedbackCard({ authUser, designTheme, appVersion, appBuild, reduceMotio
 				designTheme,
 				createdAtIso: (/* @__PURE__ */ new Date()).toISOString(),
 				syncedToCloud: false
-			}, ...history].slice(0, 15);
-			setHistory(nextHistory);
-			saveLocalFeedback(nextHistory);
+			};
+			setHistory((prev) => {
+				const nextHistory = [item, ...prev].slice(0, 15);
+				saveLocalFeedback(nextHistory);
+				return nextHistory;
+			});
+			if (!mountedRef.current) return;
 			setLastSubmitAt(Date.now());
 			setStatusMsg({
 				type: "error",
 				text: `${toSafeErrorMessage()} Saved on device instead.`
 			});
 		} finally {
-			setSubmitting(false);
+			if (mountedRef.current) setSubmitting(false);
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
@@ -77535,9 +77771,9 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 								children: dataMessage
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-4 flex items-center justify-between gap-3 flex-wrap",
+								className: `p-4 flex items-center justify-between gap-3 ${confirmReset ? "flex-wrap" : ""}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-3 min-w-0",
+									className: "flex items-center gap-3 min-w-0 flex-1",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IosRowIcon, {
 										icon: "restart_alt",
 										color: "#FF375F"
@@ -77552,7 +77788,7 @@ var SettingsScreen = import_react.memo(function SettingsScreen() {
 										})]
 									})]
 								}), confirmReset ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-2",
+									className: "flex items-center gap-2 shrink-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => void resetAllData(),
@@ -77915,6 +78151,11 @@ function AppRoot() {
 		setVisitedTabs((prev) => prev[activeTab] ? prev : {
 			...prev,
 			[activeTab]: true
+		});
+		if (typeof window !== "undefined" && window.scrollY > 0) window.scrollTo({
+			top: 0,
+			left: 0,
+			behavior: "instant"
 		});
 	}, [activeTab]);
 	(0, import_react.useEffect)(() => {

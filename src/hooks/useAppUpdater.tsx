@@ -125,6 +125,7 @@ export function AppUpdaterProvider({
   const lastManualCheckAtRef = useRef<number | null>(null);
   const cooldownTimerRef = useRef<number | null>(null);
   const hasAutoCheckedRef = useRef(false);
+  const checkingRef = useRef(false);
   const isNativeAndroid = Capacitor.isNativePlatform();
 
   useEffect(() => {
@@ -136,13 +137,19 @@ export function AppUpdaterProvider({
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     void getCurrentAppVersion().then(({ version, build }) => {
+      if (cancelled) return;
       setCurrentVersion(version);
       setCurrentBuild(build);
     });
     void getLastCheckTimestamp().then((ts) => {
-      if (ts) setLastCheckedAt(ts);
+      if (cancelled || !ts) return;
+      setLastCheckedAt(ts);
     });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const toggleAutoCheckOnLaunch = useCallback((enabled: boolean) => {
@@ -160,11 +167,13 @@ export function AppUpdaterProvider({
     async (opts?: { force?: boolean; silent?: boolean }) => {
       const force = opts?.force ?? true;
       const silent = Boolean(opts?.silent);
-      if (!silent) {
-        if (checking || isCooldownActive(lastManualCheckAtRef.current)) {
-          return;
-        }
+      if (checkingRef.current) {
+        return;
       }
+      if (!silent && isCooldownActive(lastManualCheckAtRef.current)) {
+        return;
+      }
+      checkingRef.current = true;
       setChecking(true);
       if (!silent) {
         setStatusMessage(null);
@@ -220,6 +229,7 @@ export function AppUpdaterProvider({
           setStatusMessage(GENERIC_SERVICE_ERROR);
         }
       } finally {
+        checkingRef.current = false;
         setChecking(false);
         if (!silent) {
           lastManualCheckAtRef.current = Date.now();
@@ -231,7 +241,7 @@ export function AppUpdaterProvider({
         }
       }
     },
-    [checking, isNativeAndroid]
+    [isNativeAndroid]
   );
 
   const openUpdateSheet = useCallback(() => {

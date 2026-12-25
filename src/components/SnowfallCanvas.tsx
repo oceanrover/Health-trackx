@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import type { ResolvedThemeMode } from '../types/health';
+import { computeSnowflakeCount } from '../utils/uiCustomization';
 
 interface SnowfallCanvasProps {
   effectiveTheme: ResolvedThemeMode;
@@ -153,7 +154,14 @@ export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const themeRef = useRef<ResolvedThemeMode>(effectiveTheme);
+  const redrawStaticRef = useRef<(() => void) | null>(null);
   themeRef.current = effectiveTheme;
+
+  useEffect(() => {
+    if (reduceMotion && redrawStaticRef.current) {
+      redrawStaticRef.current();
+    }
+  }, [effectiveTheme, reduceMotion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -165,6 +173,26 @@ export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
     let height = window.innerHeight;
     let dpr = Math.min(2, window.devicePixelRatio || 1);
 
+    const flakes: Snowflake[] = Array.from(
+      { length: computeSnowflakeCount(width, height) },
+      () => createSnowflake(width, height, true)
+    );
+
+    const syncFlakeCount = () => {
+      const target = computeSnowflakeCount(width, height);
+      if (flakes.length < target) {
+        while (flakes.length < target) {
+          flakes.push(createSnowflake(width, height, true));
+        }
+      } else if (flakes.length > target) {
+        flakes.length = target;
+      }
+      for (let i = 0; i < flakes.length; i++) {
+        if (flakes[i].x > width + 24) flakes[i].x = Math.random() * Math.max(1, width);
+        if (flakes[i].y > height + 24) flakes[i].y = Math.random() * Math.max(1, height);
+      }
+    };
+
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
@@ -173,14 +201,13 @@ export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
       canvas.height = Math.max(1, Math.floor(height * dpr));
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
+      syncFlakeCount();
+      if (reduceMotion) {
+        redrawStaticRef.current?.();
+      }
     };
 
     resize();
-
-    const targetCount = Math.max(76, Math.min(148, Math.round((width * height) / 8600)));
-    const flakes: Snowflake[] = Array.from({ length: targetCount }, () =>
-      createSnowflake(width, height, true)
-    );
 
     const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, lastX: 0, lastY: 0, active: false };
     const onPointerMove = (e: PointerEvent) => {
@@ -282,19 +309,28 @@ export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
       }
     };
 
+    redrawStaticRef.current = () => drawFrame(0);
+
     if (reduceMotion) {
       drawFrame(0);
       window.addEventListener('resize', resize);
       return () => {
+        redrawStaticRef.current = null;
         window.removeEventListener('resize', resize);
       };
     }
 
     let rafId = 0;
+    let disposed = false;
+    let isPaused = document.hidden;
     let lastTime = performance.now();
     let elapsedSec = 0;
 
     const tick = (now: number) => {
+      if (disposed || isPaused) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
       elapsedSec += dt;
@@ -337,18 +373,40 @@ export const SnowfallCanvas: React.FC<SnowfallCanvasProps> = ({
       rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        isPaused = true;
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!disposed) {
+        isPaused = false;
+        lastTime = performance.now();
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      }
+    };
+
+    if (!isPaused) {
+      rafId = window.requestAnimationFrame(tick);
+    }
     window.addEventListener('resize', resize);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerleave', onPointerLeave);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      disposed = true;
+      redrawStaticRef.current = null;
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [reduceMotion, effectiveTheme]);
+  }, [reduceMotion]);
 
   return (
     <canvas

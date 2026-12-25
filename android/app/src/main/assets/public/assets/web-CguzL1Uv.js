@@ -1,4 +1,4 @@
-import { r as WebPlugin } from "./index-beBdwRT3.js";
+import { r as WebPlugin } from "./index-BiCqgdjL.js";
 // node_modules/@capacitor/geolocation/dist/esm/web.js
 var GeolocationWeb = class extends WebPlugin {
 	async getCurrentPosition(options) {

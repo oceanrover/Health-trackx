@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   saveFeedbackToCloud,
@@ -82,19 +82,45 @@ export function FeedbackCard({
   } | null>(null);
   const [history, setHistory] = useState<SavedFeedbackItem[]>(() => loadSavedFeedback());
   const [showHistory, setShowHistory] = useState(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const effectiveVersion = (appVersion || APP_VERSION).trim();
 
   useEffect(() => {
-    if (!lastSubmitAt) return undefined;
+    if (!lastSubmitAt) {
+      setCooldownRemaining(0);
+      return undefined;
+    }
+    let intervalId: number | null = null;
     const tick = () => {
       const elapsed = Date.now() - lastSubmitAt;
       const leftMs = Math.max(0, ACTION_COOLDOWN_MS - elapsed);
-      setCooldownRemaining(Math.ceil(leftMs / 1000));
+      const nextSec = Math.ceil(leftMs / 1000);
+      setCooldownRemaining((prev) => (prev === nextSec ? prev : nextSec));
+      if (leftMs <= 0) {
+        if (intervalId !== null) {
+          window.clearInterval(intervalId);
+          intervalId = null;
+        }
+        setLastSubmitAt(null);
+      }
     };
     tick();
-    const interval = window.setInterval(tick, 250);
-    return () => window.clearInterval(interval);
+    if (Date.now() - lastSubmitAt < ACTION_COOLDOWN_MS) {
+      intervalId = window.setInterval(tick, 250);
+    }
+    return () => {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+      }
+    };
   }, [lastSubmitAt]);
 
   const cooldownActive = isCooldownActive(lastSubmitAt, Date.now(), ACTION_COOLDOWN_MS);
@@ -150,9 +176,12 @@ export function FeedbackCard({
         createdAtIso: new Date().toISOString(),
         syncedToCloud,
       };
-      const nextHistory = [item, ...history].slice(0, 15);
-      setHistory(nextHistory);
-      saveLocalFeedback(nextHistory);
+      setHistory((prev) => {
+        const nextHistory = [item, ...prev].slice(0, 15);
+        saveLocalFeedback(nextHistory);
+        return nextHistory;
+      });
+      if (!mountedRef.current) return;
       setMessage('');
       setLastSubmitAt(Date.now());
       setStatusMsg({
@@ -173,16 +202,21 @@ export function FeedbackCard({
         createdAtIso: new Date().toISOString(),
         syncedToCloud: false,
       };
-      const nextHistory = [item, ...history].slice(0, 15);
-      setHistory(nextHistory);
-      saveLocalFeedback(nextHistory);
+      setHistory((prev) => {
+        const nextHistory = [item, ...prev].slice(0, 15);
+        saveLocalFeedback(nextHistory);
+        return nextHistory;
+      });
+      if (!mountedRef.current) return;
       setLastSubmitAt(Date.now());
       setStatusMsg({
         type: 'error',
         text: `${toSafeErrorMessage()} Saved on device instead.`,
       });
     } finally {
-      setSubmitting(false);
+      if (mountedRef.current) {
+        setSubmitting(false);
+      }
     }
   };
 

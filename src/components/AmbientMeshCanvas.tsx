@@ -127,7 +127,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
             }}
           />
         </>
-      ) : (
+      ) : enabled ? (
         <>
           {/* Primary organic atmospheric bloom (multi-stop gradient avoids heavy GPU Gaussian blur) */}
           <div
@@ -161,7 +161,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
             }}
           />
         </>
-      )}
+      ) : null}
     </div>
   );
 });

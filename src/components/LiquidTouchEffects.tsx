@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { shouldSuppressClickAfterDrag } from '../utils/uiCustomization';
 
 interface LiquidTouchEffectsProps {
   enabled: boolean;
@@ -53,6 +54,7 @@ function clearSpotlight(el: HTMLElement | null) {
  * Zero-re-render compositor-only interaction engine for Liquid Glass mode:
  * - Tracks pointer spotlight glow (--touch-x / --touch-y) on glass cards
  * - Adds elastic squash-and-stretch + damped directional drag pull on press
+ * - Suppresses synthetic clicks after genuine stretch-drags so modals don't open accidentally
  * - Preserves native vertical scrolling and isolates the bottom nav swipe engine
  */
 export function LiquidTouchEffects({ enabled, stretchEnabled = true }: LiquidTouchEffectsProps) {
@@ -68,15 +70,46 @@ export function LiquidTouchEffects({ enabled, stretchEnabled = true }: LiquidTou
     let activeEl: HTMLElement | null = null;
     let activeCard: HTMLElement | null = null;
     let hoverCard: HTMLElement | null = null;
+    let hoverCardRect: DOMRect | null = null;
     let activePointerId: number | null = null;
     let startX = 0;
     let startY = 0;
+    let dragMovedMax = 0;
     let activeRect: DOMRect | null = null;
     let cardRect: DOMRect | null = null;
     let isLargeEl = false;
     let rafId: number | null = null;
+    let hoverRafId: number | null = null;
+    let clickSuppressTimer: number | null = null;
+    let clickSuppressHandler: ((e: MouseEvent) => void) | null = null;
     let pendingMove: { x: number; y: number } | null = null;
+    let pendingHover: { x: number; y: number; card: HTMLElement | null } | null = null;
     const clearTimers = new WeakMap<HTMLElement, number>();
+
+    const clearClickSuppressor = () => {
+      if (clickSuppressTimer !== null) {
+        window.clearTimeout(clickSuppressTimer);
+        clickSuppressTimer = null;
+      }
+      if (clickSuppressHandler) {
+        document.removeEventListener('click', clickSuppressHandler, { capture: true });
+        clickSuppressHandler = null;
+      }
+    };
+
+    const armClickSuppressor = () => {
+      clearClickSuppressor();
+      const handler = (event: MouseEvent) => {
+        event.preventDefault();
+        event.stopPropagation();
+        clearClickSuppressor();
+      };
+      clickSuppressHandler = handler;
+      document.addEventListener('click', handler, { capture: true, once: true });
+      clickSuppressTimer = window.setTimeout(() => {
+        clearClickSuppressor();
+      }, 180);
+    };
 
     const cancelPendingGlowClear = (el: HTMLElement) => {
       const existing = clearTimers.get(el);
@@ -99,12 +132,20 @@ export function LiquidTouchEffects({ enabled, stretchEnabled = true }: LiquidTou
       clearTimers.set(el, timer);
     };
 
-    const releaseActive = () => {
+    const releaseActive = (suppressIfDragged = false) => {
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
+      if (pendingMove && activePointerId !== null) {
+        const dist = Math.hypot(pendingMove.x - startX, pendingMove.y - startY);
+        if (dist > dragMovedMax) dragMovedMax = dist;
+      }
       pendingMove = null;
+
+      if (suppressIfDragged && shouldSuppressClickAfterDrag(dragMovedMax)) {
+        armClickSuppressor();
+      }
 
       if (activeEl) {
         activeEl.removeAttribute('data-liquid-dragging');
@@ -122,11 +163,37 @@ export function LiquidTouchEffects({ enabled, stretchEnabled = true }: LiquidTou
       activePointerId = null;
       activeRect = null;
       cardRect = null;
+      dragMovedMax = 0;
 
-      scheduleGlowClear(prevEl, 220);
+      scheduleGlowClear(prevEl, 180);
       if (prevCard && prevCard !== prevEl) {
-        scheduleGlowClear(prevCard, 280);
+        scheduleGlowClear(prevCard, 220);
       }
+    };
+
+    const flushHover = () => {
+      hoverRafId = null;
+      const item = pendingHover;
+      if (!item) return;
+      pendingHover = null;
+
+      if (hoverCard && hoverCard !== item.card) {
+        clearSpotlight(hoverCard);
+        hoverCardRect = null;
+      }
+
+      if (!item.card) {
+        hoverCard = null;
+        hoverCardRect = null;
+        return;
+      }
+
+      if (hoverCard !== item.card || !hoverCardRect) {
+        hoverCard = item.card;
+        hoverCardRect = hoverCard.getBoundingClientRect();
+      }
+      cancelPendingGlowClear(hoverCard);
+      updateSpotlight(hoverCard, item.x, item.y, hoverCardRect);
     };
 
     const flushMove = () => {
@@ -134,6 +201,15 @@ export function LiquidTouchEffects({ enabled, stretchEnabled = true }: LiquidTou
       const point = pendingMove;
       if (!point) return;
       pendingMove = null;
+
+      const dx = point.x - startX;
+      const dy = point.y - startY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+      const dist = Math.hypot(dx, dy);
+      if (dist > dragMovedMax) {
+        dragMovedMax = dist;
+      }
 
       if (activeCard && cardRect) {
         updateSpotlight(activeCard, point.x, point.y, cardRect);
@@ -143,14 +219,9 @@ export function LiquidTouchEffects({ enabled, stretchEnabled = true }: LiquidTou
       }
 
       if (activeEl && stretchEnabled) {
-        const dx = point.x - startX;
-        const dy = point.y - startY;
-        const absX = Math.abs(dx);
-        const absY = Math.abs(dy);
-
         // Gently hand off to native vertical scroll if user drags vertically on large cards
         if (isLargeEl && absY > 26 && absY > absX * 1.4) {
-          releaseActive();
+          releaseActive(true);
           return;
         }
 
@@ -159,7 +230,7 @@ export function LiquidTouchEffects({ enabled, stretchEnabled = true }: LiquidTou
         const tx = clamp(dx * pullGain, -maxPull, maxPull);
         const ty = clamp(dy * pullGain, -maxPull, maxPull);
 
-        const stretchFactor = clamp(Math.hypot(dx, dy) / (isLargeEl ? 175 : 95), 0, 1);
+        const stretchFactor = clamp(dist / (isLargeEl ? 175 : 95), 0, 1);
         const horizontalBias = absX >= absY;
         const baseScaleX = isLargeEl ? 1.014 : 1.042;
         const baseScaleY = isLargeEl ? 0.982 : 0.942;
@@ -186,11 +257,12 @@ export function LiquidTouchEffects({ enabled, stretchEnabled = true }: LiquidTou
 
       if (!interactive && !card) return;
 
-      releaseActive();
+      releaseActive(false);
 
       activePointerId = event.pointerId;
       startX = event.clientX;
       startY = event.clientY;
+      dragMovedMax = 0;
       activeEl = interactive || card;
       activeCard = card;
 
@@ -221,6 +293,10 @@ export function LiquidTouchEffects({ enabled, stretchEnabled = true }: LiquidTou
 
     const handlePointerMove = (event: PointerEvent) => {
       if (activePointerId !== null && event.pointerId === activePointerId) {
+        const dist = Math.hypot(event.clientX - startX, event.clientY - startY);
+        if (dist > dragMovedMax) {
+          dragMovedMax = dist;
+        }
         pendingMove = { x: event.clientX, y: event.clientY };
         if (rafId === null) {
           rafId = window.requestAnimationFrame(flushMove);
@@ -230,55 +306,74 @@ export function LiquidTouchEffects({ enabled, stretchEnabled = true }: LiquidTou
 
       if (!supportsFineHover) return;
       const target = event.target as HTMLElement | null;
-      if (!target || target.closest(SKIP_SELECTOR)) {
-        if (hoverCard) {
-          clearSpotlight(hoverCard);
-          hoverCard = null;
-        }
-        return;
-      }
-
-      const nextCard = target.closest(GLASS_SURFACE_SELECTOR) as HTMLElement | null;
-      if (hoverCard && hoverCard !== nextCard) {
-        clearSpotlight(hoverCard);
-      }
-      hoverCard = nextCard;
-      if (hoverCard) {
-        cancelPendingGlowClear(hoverCard);
-        updateSpotlight(hoverCard, event.clientX, event.clientY);
+      const nextCard =
+        target && !target.closest(SKIP_SELECTOR)
+          ? (target.closest(GLASS_SURFACE_SELECTOR) as HTMLElement | null)
+          : null;
+      pendingHover = { x: event.clientX, y: event.clientY, card: nextCard };
+      if (hoverRafId === null) {
+        hoverRafId = window.requestAnimationFrame(flushHover);
       }
     };
 
-    const handlePointerUpOrCancel = (event: PointerEvent) => {
+    const handlePointerUp = (event: PointerEvent) => {
       if (activePointerId === null || event.pointerId !== activePointerId) return;
-      releaseActive();
+      const dist = Math.hypot(event.clientX - startX, event.clientY - startY);
+      if (dist > dragMovedMax) dragMovedMax = dist;
+      releaseActive(true);
+    };
+
+    const handlePointerCancel = (event: PointerEvent) => {
+      if (activePointerId === null || event.pointerId !== activePointerId) return;
+      releaseActive(false);
+    };
+
+    const handleScrollOrResize = () => {
+      hoverCardRect = null;
     };
 
     const handlePointerLeaveWindow = () => {
-      releaseActive();
+      releaseActive(false);
+      if (hoverRafId !== null) {
+        window.cancelAnimationFrame(hoverRafId);
+        hoverRafId = null;
+      }
+      pendingHover = null;
       if (hoverCard) {
         clearSpotlight(hoverCard);
         hoverCard = null;
+        hoverCardRect = null;
       }
     };
 
     document.addEventListener('pointerdown', handlePointerDown, { passive: true, capture: true });
     document.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.addEventListener('pointerup', handlePointerUpOrCancel, { passive: true });
-    document.addEventListener('pointercancel', handlePointerUpOrCancel, { passive: true });
+    document.addEventListener('pointerup', handlePointerUp, { passive: true });
+    document.addEventListener('pointercancel', handlePointerCancel, { passive: true });
+    window.addEventListener('scroll', handleScrollOrResize, { passive: true, capture: true });
+    window.addEventListener('resize', handleScrollOrResize, { passive: true });
     window.addEventListener('pointerleave', handlePointerLeaveWindow);
     window.addEventListener('blur', handlePointerLeaveWindow);
 
     return () => {
-      releaseActive();
+      clearClickSuppressor();
+      releaseActive(false);
+      if (hoverRafId !== null) {
+        window.cancelAnimationFrame(hoverRafId);
+        hoverRafId = null;
+      }
+      pendingHover = null;
       if (hoverCard) {
         clearSpotlight(hoverCard);
         hoverCard = null;
+        hoverCardRect = null;
       }
       document.removeEventListener('pointerdown', handlePointerDown, { capture: true });
       document.removeEventListener('pointermove', handlePointerMove);
-      document.removeEventListener('pointerup', handlePointerUpOrCancel);
-      document.removeEventListener('pointercancel', handlePointerUpOrCancel);
+      document.removeEventListener('pointerup', handlePointerUp);
+      document.removeEventListener('pointercancel', handlePointerCancel);
+      window.removeEventListener('scroll', handleScrollOrResize, { capture: true });
+      window.removeEventListener('resize', handleScrollOrResize);
       window.removeEventListener('pointerleave', handlePointerLeaveWindow);
       window.removeEventListener('blur', handlePointerLeaveWindow);
     };

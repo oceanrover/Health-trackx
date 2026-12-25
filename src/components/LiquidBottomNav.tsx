@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useTransform } from 'motion/react';
 import { useActiveTab, useHealth } from '../hooks/useHealth';
 import { triggerLightHaptic } from '../services/sensors/sensorBridge';
@@ -28,6 +28,10 @@ interface SnowCapProps {
 }
 
 const SnowCollectionCap = React.memo(function SnowCollectionCap({ reduceMotion }: SnowCapProps) {
+  const uid = useId().replace(/:/g, '');
+  const backGradId = `dock-snow-back-${uid}`;
+  const frontGradId = `dock-snow-front-${uid}`;
+
   const [snowLevel, setSnowLevel] = useState(SNOW_COLLECTION_INITIAL_DUSTING);
   const [scatterBurstKey, setScatterBurstKey] = useState(0);
   const [isScattering, setIsScattering] = useState(false);
@@ -67,8 +71,13 @@ const SnowCollectionCap = React.memo(function SnowCollectionCap({ reduceMotion }
 
     const tickMs = 420;
     const interval = window.setInterval(() => {
+      if (document.hidden) return;
       if (Date.now() < scatterCooldownUntilRef.current) return;
-      setSnowLevel((prev) => advanceSnowCollection(prev, tickMs / 1000, false));
+      if (snowLevelRef.current >= 1) return;
+      setSnowLevel((prev) => {
+        const next = advanceSnowCollection(prev, tickMs / 1000, false);
+        return Math.abs(next - prev) < 0.0005 ? prev : next;
+      });
     }, tickMs);
 
     return () => {
@@ -139,11 +148,11 @@ const SnowCollectionCap = React.memo(function SnowCollectionCap({ reduceMotion }
         }}
       >
         <defs>
-          <linearGradient id="dock-snow-back" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={backGradId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.92" />
             <stop offset="100%" stopColor="#93C5FD" stopOpacity="0.68" />
           </linearGradient>
-          <linearGradient id="dock-snow-front" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={frontGradId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
             <stop offset="64%" stopColor="#F0F9FF" stopOpacity="0.98" />
             <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.88" />
@@ -152,11 +161,11 @@ const SnowCollectionCap = React.memo(function SnowCollectionCap({ reduceMotion }
 
         <path
           d="M12,18 C40,9 66,5 96,9 C126,13 152,3 188,6 C224,9 252,2 288,7 C318,11 338,11 348,18 L348,22 L12,22 Z"
-          fill="url(#dock-snow-back)"
+          fill={`url(#${backGradId})`}
         />
         <path
           d="M4,18 C22,12 46,6 76,10 C104,14 130,5 164,8 C196,11 224,4 258,9 C292,14 322,8 356,18 C350,21 334,20 318,22 C304,24 294,19 276,20 C256,21 246,25 228,21 C208,18 192,23 172,20 C148,18 134,25 112,21 C90,18 76,24 54,20 C36,18 18,22 4,18 Z"
-          fill="url(#dock-snow-front)"
+          fill={`url(#${frontGradId})`}
         />
         <path
           d="M14,15 C36,10 58,8 84,11 C112,14 134,7 166,9 C198,11 224,6 258,10 C290,14 318,10 346,16"
