@@ -41,7 +41,13 @@ export function GoogleStartupScreen() {
   };
 
   return (
-    <div className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col justify-between px-5 py-4 md:px-10 md:py-8 overflow-x-hidden relative">
+    <div
+      className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col justify-between px-5 md:px-10 overflow-x-hidden relative"
+      style={{
+        paddingTop: 'calc(var(--safe-top) + 1rem)',
+        paddingBottom: 'calc(var(--safe-bottom) + 1rem)',
+      }}
+    >
       {/* Minimal Header — zero pill clutter */}
       <header className="w-full max-w-[440px] md:max-w-4xl mx-auto flex items-center justify-between gap-4 relative z-10">
         <div className="flex items-center gap-2.5">

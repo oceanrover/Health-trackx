@@ -77,7 +77,13 @@ export function OnboardingFlow() {
   const firstNamePreview = name.trim().split(/\s+/)[0] || 'there';
 
   return (
-    <div className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col justify-between px-4 py-6 md:px-10 md:py-10 overflow-x-hidden">
+    <div
+      className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col justify-between px-4 md:px-10 overflow-x-hidden"
+      style={{
+        paddingTop: 'calc(var(--safe-top) + 1.5rem)',
+        paddingBottom: 'calc(var(--safe-bottom) + 1.5rem)',
+      }}
+    >
       <header className="w-full max-w-[440px] md:max-w-xl mx-auto flex items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <BrandIcon size={28} className="shrink-0" />

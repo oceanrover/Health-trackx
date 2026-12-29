@@ -15,13 +15,6 @@ const NAV_ITEMS: { id: AppTab; label: string; icon: string }[] = [
   { id: 'profile', label: 'Profile', icon: 'person' },
 ];
 
-function getGreeting(): string {
-  const hr = new Date().getHours();
-  if (hr < 12) return 'Good morning';
-  if (hr < 17) return 'Good afternoon';
-  return 'Good evening';
-}
-
 export const AppShell = React.memo(function AppShell({ children }: { children: React.ReactNode }) {
   const { activeTab, setActiveTab } = useActiveTab();
   const {
@@ -46,8 +39,6 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
     const sorted = [...weekDays].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
     return sorted;
   }, [weekDays]);
-
-  const greeting = useMemo(() => getGreeting(), [todayDateKey]);
 
   const avatarSrc = sanitizeImageSrc(profile.photoDataUrl || authUser?.photoURL);
 
@@ -117,7 +108,7 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
                           }`
                         : `px-3.5 min-h-[46px] rounded-[16px] font-semibold ${
                             active
-                              ? 'text-white'
+                              ? 'oneui-text-primary'
                               : 'oneui-text-secondary hover:oneui-text-primary hover:bg-white/5'
                           }`
                     }`}
@@ -127,7 +118,19 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
                         className={
                           isMaterialTheme
                             ? 'absolute inset-0 rounded-full m3-drawer-pill'
-                            : 'absolute inset-0 rounded-[16px] liquid-cta'
+                            : 'absolute inset-0 rounded-[16px]'
+                        }
+                        style={
+                          isMaterialTheme
+                            ? undefined
+                            : {
+                                backgroundColor: isLight
+                                  ? 'rgba(15, 23, 42, 0.08)'
+                                  : 'rgba(255, 255, 255, 0.08)',
+                                border: isLight
+                                  ? '1px solid rgba(15, 23, 42, 0.08)'
+                                  : '1px solid rgba(255, 255, 255, 0.08)',
+                              }
                         }
                         aria-hidden="true"
                       />
@@ -171,7 +174,14 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
                 }`}
               />
             ) : (
-              <div className="w-10 h-10 rounded-full liquid-cta flex items-center justify-center text-[13px] font-bold text-white shrink-0">
+              <div
+                className="w-10 h-10 rounded-full flex items-center justify-center text-[13px] font-bold shrink-0 border"
+                style={{
+                  backgroundColor: isLight ? 'rgba(15, 23, 42, 0.07)' : 'rgba(255, 255, 255, 0.08)',
+                  borderColor: isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.08)',
+                  color: 'var(--text-primary)',
+                }}
+              >
                 {profile.initials}
               </div>
             )}
@@ -200,28 +210,28 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
           className={`sticky top-0 z-30 w-full transition-[background-color,border-color,box-shadow] duration-200 ${
             isScrolled
               ? isMaterialTheme
-                ? 'border-b'
-                : 'ios-sticky-header shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)]'
+                ? 'border-b shadow-[0_6px_18px_-10px_rgba(0,0,0,0.28)]'
+                : 'ios-sticky-header shadow-[0_10px_28px_-12px_rgba(0,0,0,0.48)]'
               : 'bg-transparent border-b border-transparent'
           }`}
-          style={
-            isScrolled && isMaterialTheme
+          style={{
+            paddingTop: 'var(--safe-top)',
+            ...(isScrolled && isMaterialTheme
               ? {
-                  backgroundColor: 'var(--md-surface-container)',
+                  backgroundColor: 'color-mix(in srgb, var(--md-surface-container) 94%, transparent)',
                   borderColor: 'var(--md-outline-variant)',
                 }
-              : undefined
-          }
+              : undefined),
+          }}
         >
           <div className="w-full max-w-[460px] md:max-w-4xl lg:max-w-5xl mx-auto px-4 md:px-6">
-            {/* Top Bar: Stable iOS Navigation Title + Status / Avatar Pill */}
-            <div className="flex items-center justify-between gap-3 h-[64px] py-1.5">
+            {/* Minimal Top Bar matching clean hardware-monitor header */}
+            <div className="flex items-center justify-between gap-3 h-[58px] py-1">
               <div className="min-w-0 flex flex-col justify-center">
-                <span className="ios-micro-label oneui-text-secondary leading-none mb-1.5 truncate whitespace-nowrap block">
-                  {greeting}, {profile.firstName}
-                </span>
-                <h1 className="ios-display-title font-extrabold oneui-text-primary leading-none truncate text-[24px] sm:text-[26px] md:text-[28px]">
-                  {activeTab === 'profile' ? (
+                <h1 className="ios-display-title font-bold oneui-text-primary leading-none truncate text-[22px] sm:text-[24px] md:text-[26px] tracking-[-0.025em]">
+                  {activeTab === 'home' ? (
+                    'Aether Health'
+                  ) : activeTab === 'profile' ? (
                     <>
                       <span className="sm:hidden">Profile</span>
                       <span className="hidden sm:inline">{pageTitle}</span>
@@ -232,16 +242,20 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
                 </h1>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 {(sensorStatus === 'needs_permission' || sensorStatus === 'denied') && (
                   <button
                     type="button"
                     onClick={() => void enableMotionSensors()}
-                    className="pebble-spring h-10 px-3 sm:px-3.5 rounded-full ios-glass-card ios-glass-interactive text-[11px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
-                    style={{ color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
+                    aria-label="Enable step sensor"
+                    title="Enable step sensor"
+                    className={`pebble-spring h-10 w-10 rounded-full flex items-center justify-center transition-colors ${
+                      isLight
+                        ? 'text-slate-700 hover:bg-slate-900/[0.06]'
+                        : 'text-white/80 hover:bg-white/[0.08]'
+                    }`}
                   >
-                    <span className="material-symbols-rounded text-[15px]">sensors</span>
-                    <span>Allow Steps</span>
+                    <span className="material-symbols-rounded text-[21px]">sensors</span>
                   </button>
                 )}
 
@@ -250,12 +264,16 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
                     type="button"
                     onClick={() => setActiveTab('profile')}
                     title={authUser.email || 'Google Sync Connected'}
-                    className="pebble-spring hidden sm:flex h-10 px-3.5 rounded-full ios-glass-card ios-glass-interactive text-[11px] font-semibold items-center justify-center gap-1.5 whitespace-nowrap text-[#30D158]"
+                    aria-label={cloudSyncing ? 'Syncing cloud backup' : 'Cloud backup synced'}
+                    className={`pebble-spring hidden sm:flex h-10 w-10 rounded-full items-center justify-center transition-colors ${
+                      isLight
+                        ? 'text-emerald-700 hover:bg-slate-900/[0.06]'
+                        : 'text-[#66DA8E] hover:bg-white/[0.08]'
+                    }`}
                   >
-                    <span className="material-symbols-rounded text-[15px]">
+                    <span className="material-symbols-rounded text-[20px]">
                       {cloudSyncing ? 'sync' : 'cloud_done'}
                     </span>
-                    <span>{cloudSyncing ? 'Syncing' : 'Synced'}</span>
                   </button>
                 )}
 
@@ -263,32 +281,42 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
                   type="button"
                   onClick={() => setActiveTab('profile')}
                   aria-label="Open profile and settings"
-                  className="pebble-spring h-10 w-10 sm:w-auto sm:px-1.5 sm:pr-2.5 md:hidden rounded-full ios-glass-card ios-glass-interactive flex items-center justify-center sm:justify-start gap-2"
+                  className={`pebble-spring h-10 w-10 md:hidden rounded-full flex items-center justify-center transition-colors ${
+                    isLight ? 'hover:bg-slate-900/[0.06]' : 'hover:bg-white/[0.08]'
+                  }`}
                 >
                   {avatarSrc ? (
                     <img
                       src={avatarSrc}
                       alt={profile.name}
                       referrerPolicy="no-referrer"
-                      className="w-7 h-7 rounded-full object-cover shrink-0 ring-1 ring-white/25"
+                      className={`w-7 h-7 rounded-full object-cover shrink-0 ring-1 ${
+                        isLight ? 'ring-black/15' : 'ring-white/20'
+                      }`}
                     />
                   ) : (
                     <span
-                      className="w-7 h-7 rounded-full liquid-cta flex items-center justify-center text-[11px] font-bold text-white shrink-0"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 border"
+                      style={{
+                        backgroundColor: isLight
+                          ? 'rgba(15, 23, 42, 0.08)'
+                          : 'rgba(255, 255, 255, 0.1)',
+                        borderColor: isLight
+                          ? 'rgba(15, 23, 42, 0.1)'
+                          : 'rgba(255, 255, 255, 0.12)',
+                        color: 'var(--text-primary)',
+                      }}
                     >
                       {profile.initials}
                     </span>
                   )}
-                  <span className="hidden sm:inline text-[11px] font-semibold oneui-text-primary max-w-[68px] truncate">
-                    {profile.firstName}
-                  </span>
                 </button>
               </div>
             </div>
 
-            {/* 7-Day Interactive Circular Calendar Strip Inside Frosted Sticky Header */}
-            <div className={activeTab === 'profile' ? 'hidden' : 'pb-2.5 pt-1'}>
-                <div className="ios-glass-card rounded-full px-2 py-1.5 grid grid-cols-7 gap-1">
+            {/* Quiet 7-Day Calendar Strip */}
+            <div className={activeTab === 'profile' ? 'hidden' : 'pb-2 pt-0.5'}>
+                <div className="ios-glass-card rounded-[20px] px-1.5 py-1 grid grid-cols-7 gap-1">
                   {orderedWeekDays.map((day) => {
                     const selected = day.dateKey === selectedDateKey;
                     const isToday = day.dateKey === todayDateKey;
@@ -299,11 +327,9 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
                         type="button"
                         onClick={() => selectDate(day.dateKey)}
                         aria-label={`${day.fullDateLabel}`}
-                        className={`pebble-spring relative min-h-[44px] w-full max-w-[52px] mx-auto py-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                        className={`pebble-spring relative min-h-[42px] w-full max-w-[50px] mx-auto py-1 rounded-[14px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
                           selected
-                            ? isMaterialTheme
-                              ? 'font-bold'
-                              : 'text-white'
+                            ? 'font-bold'
                             : isMaterialTheme
                             ? isToday
                               ? 'oneui-text-primary hover:bg-[var(--md-state-hover)]'
@@ -313,8 +339,14 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
                             : 'oneui-text-secondary hover:oneui-text-primary hover:bg-white/5'
                         }`}
                         style={
-                          isMaterialTheme && selected
-                            ? { color: 'var(--md-on-secondary-container)' }
+                          selected
+                            ? {
+                                color: isMaterialTheme
+                                  ? 'var(--md-on-secondary-container)'
+                                  : isLight
+                                  ? '#059669'
+                                  : '#66DA8E',
+                              }
                             : undefined
                         }
                       >
@@ -327,13 +359,25 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
                               settings.reduceMotion,
                               settings.designTheme
                             )}
-                            className={`absolute inset-0.5 rounded-full ${
-                              isMaterialTheme ? 'm3-drawer-pill' : 'liquid-cta'
+                            className={`absolute inset-0.5 rounded-[12px] ${
+                              isMaterialTheme ? 'm3-drawer-pill' : ''
                             }`}
+                            style={
+                              isMaterialTheme
+                                ? undefined
+                                : {
+                                    backgroundColor: isLight
+                                      ? 'rgba(5, 150, 105, 0.12)'
+                                      : 'rgba(102, 218, 142, 0.14)',
+                                    border: isLight
+                                      ? '1px solid rgba(5, 150, 105, 0.22)'
+                                      : '1px solid rgba(102, 218, 142, 0.22)',
+                                  }
+                            }
                             aria-hidden="true"
                           />
                         )}
-                        <span className="text-[10px] font-semibold opacity-85 relative z-10 leading-none">
+                        <span className="text-[10px] font-semibold opacity-80 relative z-10 leading-none">
                           {day.dayLetter}
                         </span>
                         <span className="text-[13px] font-bold tabular-nums leading-none relative z-10">
@@ -345,8 +389,8 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
                               ? selected
                                 ? isMaterialTheme
                                   ? 'bg-[var(--md-on-secondary-container)] opacity-90'
-                                  : 'bg-white/90 opacity-100'
-                                : 'bg-[var(--accent-primary)] opacity-85'
+                                  : 'bg-[#66DA8E] opacity-100'
+                                : 'bg-[#66DA8E] opacity-80'
                               : 'opacity-0'
                           }`}
                           aria-hidden="true"

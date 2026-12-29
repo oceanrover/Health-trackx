@@ -594,17 +594,17 @@ export function computeGlassCssTokens(input: {
 
   const isSnow = designTheme === 'snow_animated';
 
-  // Map 20%-95% user slider into visually authentic glass surface alpha
+  // Map 20%-95% user slider into calm low-light obsidian surface alpha
   const surfaceAlpha = isLight
-    ? Number((0.36 + opacityNorm * 0.56).toFixed(3))
+    ? Number((0.46 + opacityNorm * 0.48).toFixed(3))
     : isOled
-    ? Number((0.28 + opacityNorm * 0.6).toFixed(3))
-    : Number((0.22 + opacityNorm * 0.62).toFixed(3));
+    ? Number((0.52 + opacityNorm * 0.42).toFixed(3))
+    : Number((0.5 + opacityNorm * 0.44).toFixed(3));
 
-  const surfaceStrongAlpha = Number(Math.min(0.96, surfaceAlpha + 0.16).toFixed(3));
+  const surfaceStrongAlpha = Number(Math.min(0.96, surfaceAlpha + 0.1).toFixed(3));
   const subsurfaceAlpha = isLight
-    ? Number(Math.max(0.28, surfaceAlpha - 0.14).toFixed(3))
-    : Number(Math.max(0.18, surfaceAlpha - 0.12).toFixed(3));
+    ? Number(Math.max(0.32, surfaceAlpha - 0.14).toFixed(3))
+    : Number(Math.max(0.28, surfaceAlpha - 0.18).toFixed(3));
 
   if (isLight) {
     const tl = clampA(Math.max(0.28, spec.edgeTopLeftAlpha * 1.9));
@@ -613,48 +613,47 @@ export function computeGlassCssTokens(input: {
     const topRef = clampA(Math.max(0.32, spec.topRefractionAlpha * 1.7));
     return {
       blurPx: isSnow ? Math.max(20, blurBoost) : blurBoost,
-      surfaceAlpha: isSnow ? Number(Math.min(0.84, surfaceAlpha + 0.04).toFixed(3)) : surfaceAlpha,
+      surfaceAlpha: isSnow ? Number(Math.min(0.86, surfaceAlpha + 0.04).toFixed(3)) : surfaceAlpha,
       surfaceStrongAlpha,
       subsurfaceAlpha,
-      edgeTopLeft: isSnow ? `rgba(255, 255, 255, ${tl})` : `rgba(255, 255, 255, ${tl})`,
+      edgeTopLeft: `rgba(255, 255, 255, ${tl})`,
       edgeMid: isSnow
         ? `rgba(100, 149, 214, ${Number((mid * 0.55).toFixed(3))})`
-        : `rgba(15, 23, 42, ${Number((mid * 0.42).toFixed(3))})`,
+        : `rgba(15, 23, 42, ${Number((mid * 0.36).toFixed(3))})`,
       edgeBottomRight: isSnow
         ? `rgba(71, 118, 184, ${Number((br * 0.85).toFixed(3))})`
-        : `rgba(15, 23, 42, ${Number((br * 0.72).toFixed(3))})`,
+        : `rgba(15, 23, 42, ${Number((br * 0.65).toFixed(3))})`,
       topRefraction: `rgba(255, 255, 255, ${topRef})`,
-      ambientShadow: isSnow
-        ? '0 14px 34px -18px rgba(30, 64, 125, 0.14), 0 4px 12px -4px rgba(56, 130, 214, 0.06)'
-        : '0 14px 34px -18px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06)',
-      dockBg: `rgba(255, 255, 255, ${Number(Math.min(0.95, Math.max(0.86, surfaceStrongAlpha + 0.08)).toFixed(3))})`,
+      ambientShadow:
+        '0 10px 26px -18px rgba(15, 23, 42, 0.09), 0 3px 10px -6px rgba(15, 23, 42, 0.04)',
+      dockBg: `rgba(255, 255, 255, ${Number(Math.min(0.82, Math.max(0.68, surfaceStrongAlpha - 0.04)).toFixed(3))})`,
     };
   }
 
-  const tl = clampA(isSnow ? Math.max(0.18, spec.edgeTopLeftAlpha + 0.04) : spec.edgeTopLeftAlpha);
-  const mid = clampA(isSnow ? spec.edgeMidAlpha + 0.025 : spec.edgeMidAlpha);
-  const br = clampA(spec.edgeBottomRightAlpha);
-  const topRef = clampA(isSnow ? Math.max(0.18, spec.topRefractionAlpha + 0.04) : spec.topRefractionAlpha);
+  const tl = clampA(isSnow ? Math.max(0.12, spec.edgeTopLeftAlpha) : Math.max(0.045, spec.edgeTopLeftAlpha * 0.52));
+  const mid = clampA(isSnow ? spec.edgeMidAlpha : Math.max(0.025, spec.edgeMidAlpha * 0.5));
+  const br = clampA(Math.max(0.015, spec.edgeBottomRightAlpha * 0.55));
+  const topRef = clampA(isSnow ? Math.max(0.11, spec.topRefractionAlpha) : Math.max(0.04, spec.topRefractionAlpha * 0.48));
 
   return {
     blurPx: isSnow ? Math.max(20, blurBoost) : blurBoost,
-    surfaceAlpha: isSnow ? Number(Math.max(0.34, surfaceAlpha - 0.04).toFixed(3)) : surfaceAlpha,
+    surfaceAlpha: isSnow ? Number(Math.max(0.42, surfaceAlpha - 0.08).toFixed(3)) : surfaceAlpha,
     surfaceStrongAlpha,
     subsurfaceAlpha,
     edgeTopLeft: isSnow ? `rgba(218, 240, 255, ${tl})` : `rgba(255, 255, 255, ${tl})`,
-    edgeMid: isSnow ? `rgba(186, 230, 253, ${mid})` : `rgba(255, 255, 255, ${mid})`,
-    edgeBottomRight: isSnow ? `rgba(147, 197, 253, ${br})` : `rgba(255, 255, 255, ${br})`,
-    topRefraction: isSnow ? `rgba(224, 242, 254, ${topRef})` : `rgba(255, 255, 255, ${topRef})`,
+    edgeMid: isSnow ? `rgba(203, 213, 225, ${mid})` : `rgba(255, 255, 255, ${mid})`,
+    edgeBottomRight: isSnow ? `rgba(148, 163, 184, ${br})` : `rgba(255, 255, 255, ${br})`,
+    topRefraction: isSnow ? `rgba(241, 245, 249, ${topRef})` : `rgba(255, 255, 255, ${topRef})`,
     ambientShadow: isOled
-      ? '0 22px 46px -20px rgba(0, 0, 0, 0.92), 0 6px 18px -6px rgba(0, 0, 0, 0.65)'
+      ? '0 12px 28px -20px rgba(0, 0, 0, 0.9), 0 0 0 0.5px rgba(255, 255, 255, 0.018)'
       : isSnow
-      ? '0 22px 48px -20px rgba(4, 18, 38, 0.78), 0 6px 18px -6px rgba(14, 52, 92, 0.34)'
-      : '0 22px 48px -20px rgba(2, 6, 23, 0.72), 0 6px 18px -6px rgba(2, 6, 23, 0.42)',
+      ? '0 18px 38px -20px rgba(2, 10, 22, 0.68), 0 6px 14px -8px rgba(2, 10, 22, 0.3)'
+      : '0 12px 28px -20px rgba(0, 0, 0, 0.78), 0 0 0 0.5px rgba(255, 255, 255, 0.02)',
     dockBg: isOled
-      ? `rgba(12, 13, 18, ${Number(Math.min(0.94, Math.max(0.86, surfaceStrongAlpha + 0.12)).toFixed(3))})`
+      ? `rgba(14, 18, 18, ${Number(Math.min(0.82, Math.max(0.68, surfaceStrongAlpha - 0.08)).toFixed(3))})`
       : isSnow
-      ? `rgba(12, 26, 46, ${Number(Math.min(0.92, Math.max(0.82, surfaceStrongAlpha + 0.1)).toFixed(3))})`
-      : `rgba(15, 22, 38, ${Number(Math.min(0.92, Math.max(0.84, surfaceStrongAlpha + 0.12)).toFixed(3))})`,
+      ? `rgba(12, 23, 38, ${Number(Math.min(0.74, Math.max(0.58, surfaceStrongAlpha - 0.12)).toFixed(3))})`
+      : `rgba(15, 19, 20, ${Number(Math.min(0.82, Math.max(0.68, surfaceStrongAlpha - 0.08)).toFixed(3))})`,
   };
 }
 

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { AreaSparkline, PillBarHistory } from '../components/BentoSparkVisuals';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 import { useHealth } from '../hooks/useHealth';
 import {
@@ -10,85 +11,6 @@ import {
   formatWeight,
 } from '../utils/healthMath';
 import { resolveColorPlate, SURFACE_EFFECT_OPTIONS } from '../utils/uiCustomization';
-
-function MiniSparkline({
-  values,
-  color,
-  variant = 'line',
-}: {
-  values: number[];
-  color: string;
-  variant?: 'line' | 'bars';
-}) {
-  const safe = values.length > 0 ? values : [0, 0, 0, 0, 0, 0, 0];
-  const max = Math.max(1, ...safe);
-
-  if (variant === 'bars') {
-    return (
-      <svg viewBox="0 0 64 24" className="w-[64px] h-[24px] shrink-0" aria-hidden="true">
-        {safe.map((val, idx) => {
-          const barH = Math.max(3, Math.round((val / max) * 20));
-          const x = idx * 9 + 1;
-          const y = 22 - barH;
-          return (
-            <rect
-              key={idx}
-              x={x}
-              y={y}
-              width="6"
-              height={barH}
-              rx="3"
-              fill={color}
-              fillOpacity={val > 0 ? 0.85 : 0.2}
-            />
-          );
-        })}
-      </svg>
-    );
-  }
-
-  const hasData = safe.some((v) => v > 0);
-  if (!hasData) {
-    return (
-      <svg viewBox="0 0 64 24" className="w-[64px] h-[24px] shrink-0" aria-hidden="true">
-        <line
-          x1="2"
-          y1="19"
-          x2="62"
-          y2="19"
-          stroke={color}
-          strokeOpacity={0.28}
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeDasharray="4 4"
-        />
-      </svg>
-    );
-  }
-
-  const stepX = safe.length > 1 ? 60 / (safe.length - 1) : 60;
-  const pts = safe.map((v, i) => {
-    const x = 2 + i * stepX;
-    const y = 20 - Math.round((v / max) * 16);
-    return `${x},${y}`;
-  });
-  const linePath = `M ${pts.join(' L ')}`;
-  const areaPath = `${linePath} L ${2 + (safe.length - 1) * stepX},22 L 2,22 Z`;
-
-  return (
-    <svg viewBox="0 0 64 24" className="w-[64px] h-[24px] shrink-0" aria-hidden="true">
-      <path d={areaPath} fill={color} fillOpacity={0.16} />
-      <path
-        d={linePath}
-        fill="none"
-        stroke={color}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export const InsightsScreen = React.memo(function InsightsScreen() {
   const {
@@ -131,14 +53,14 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
       id: 'steps' as const,
       category: 'Steps',
       icon: 'footprint',
-      color: isLight ? '#059669' : '#30D158',
+      color: isLight ? '#059669' : '#66DA8E',
       value: currentDay.stepsCount.toLocaleString(),
       sub: bestStepsDay
         ? `Best ${bestStepsDay.stepsCount.toLocaleString()} · ${formatDistance(
             stepsDistanceKm,
             settings.units.distance
           )}`
-        : 'Hourly & 30-day trends',
+        : '30-day trends',
       series: stepsSeries,
       chartVariant: 'bars' as const,
     },
@@ -146,7 +68,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
       id: 'sleep' as const,
       category: 'Sleep',
       icon: 'bedtime',
-      color: isLight ? '#6D28D9' : '#A78BFA',
+      color: isLight ? '#6D28D9' : '#A7B4F8',
       value:
         currentDay.sleepMins > 0
           ? formatSleepMinutes(currentDay.sleepMins)
@@ -154,15 +76,15 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
       sub:
         currentDay.bedtimeLabel && currentDay.wakeLabel
           ? `${currentDay.bedtimeLabel} – ${currentDay.wakeLabel}`
-          : 'Tap to log or connect sleep',
+          : 'Tap to log sleep',
       series: sleepSeries,
       chartVariant: 'bars' as const,
     },
     {
       id: 'heart_body' as const,
-      category: 'Heart & Body',
+      category: 'Heart',
       icon: 'favorite',
-      color: isLight ? '#E11D48' : '#FF375F',
+      color: isLight ? '#C2410C' : '#EC9A6A',
       value:
         currentDay.heartRateBpm !== null
           ? `${currentDay.heartRateBpm} bpm`
@@ -170,7 +92,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
       sub:
         currentDay.heartRateBpm !== null
           ? `BMI ${bmi.value} · ${formatWeight(profile.weightKg, settings.units.weight)}`
-          : `${formatWeight(profile.weightKg, settings.units.weight)} · Tap for vitals`,
+          : `${formatWeight(profile.weightKg, settings.units.weight)} · Vitals`,
       series: hrSeries,
       chartVariant: 'line' as const,
     },
@@ -178,7 +100,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
       id: 'water' as const,
       category: 'Hydration',
       icon: 'water_drop',
-      color: isLight ? '#0284C7' : '#38BDF8',
+      color: isLight ? '#0284C7' : '#70C2FF',
       value: formatWater(currentDay.waterMl, settings.units.water),
       sub: `Goal ${formatWater(targets.waterMl, settings.units.water)}`,
       series: waterSeries,
@@ -188,7 +110,7 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
       id: 'nutrition' as const,
       category: 'Nutrition',
       icon: 'restaurant',
-      color: isLight ? '#D97706' : '#FF9F0A',
+      color: isLight ? '#D97706' : '#ECC164',
       value: `${currentDay.calories.toLocaleString()} kcal`,
       sub: `${currentDay.proteinG}g / ${targets.proteinG}g protein`,
       series: caloriesSeries,
@@ -198,34 +120,37 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
       id: 'achievements' as const,
       category: 'Badges',
       icon: 'emoji_events',
-      color: isLight ? '#B45309' : '#FACC15',
+      color: isLight ? '#B45309' : '#ECC164',
       value: `${unlockedBadges.length} / 6`,
-      sub: `Unlocked · ${streakDays}d streak`,
+      sub: `${streakDays}d streak`,
       series: orderedWeek.map((d) => (d.stepsCount >= 1000 ? 1 : 0)),
       chartVariant: 'bars' as const,
     },
     {
       id: 'google_health' as const,
-      category: 'Health Connect',
+      category: 'Connect',
       icon: 'health_and_safety',
-      color: isLight ? '#059669' : '#30D158',
+      color: isLight ? '#059669' : '#66DA8E',
       value: currentDay.wearableDeviceName
-        ? 'Connected'
+        ? 'Synced'
         : permissionMatrix.healthConnect === 'granted'
         ? 'Ready'
-        : 'Not linked',
+        : 'Off',
       sub: currentDay.wearableDeviceName
         ? `RHR ${currentDay.restingHeartRateBpm ?? '--'} bpm`
-        : 'Steps, sleep & wearable sync',
+        : 'Wearable sync',
       series: null,
       chartVariant: 'line' as const,
     },
     {
       id: 'customize_home' as const,
-      category: 'Appearance',
+      category: 'Theme',
       icon: 'tune',
-      color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)',
-      value: resolveColorPlate(settings.colorPlate, settings.accent).name.replace(/^iOS\s+/, ''),
+      color: isLight ? '#0284C7' : '#70C2FF',
+      value: resolveColorPlate(settings.colorPlate, settings.accent).name
+        .replace(/^iOS\s+/, '')
+        .replace(/^Electric\s+/, '')
+        .replace(/^Fitness\s+/, ''),
       sub:
         SURFACE_EFFECT_OPTIONS.find((s) => s.id === settings.surfaceEffect)?.label ??
         'Liquid Glass',
@@ -236,57 +161,85 @@ export const InsightsScreen = React.memo(function InsightsScreen() {
 
   return (
     <div className="flex flex-col" style={{ gap: 'var(--bento-gap)' }}>
-      {/* iOS Health Summary Cards with Crisp Unclipped Headers, Values & Full-Width Subtitles */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" style={{ gap: 'var(--bento-gap)' }}>
+      {/* 2x2 Mobile / 4-Col Desktop Obsidian Bento Summary Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4" style={{ gap: 'var(--bento-gap)' }}>
         {cards.map((c, idx) => (
           <RevealOnScroll
             key={c.id}
-            delayMs={settings.reduceMotion ? 0 : Math.min(idx * 25, 160)}
+            delayMs={settings.reduceMotion ? 0 : Math.min(idx * 20, 120)}
             className="h-full"
           >
             <button
               type="button"
               onClick={() => setActiveSheet(c.id)}
-              className="ios-glass-card ios-glass-interactive funky-aura-card pebble-spring w-full h-full min-h-[124px] flex flex-col justify-between gap-2.5 text-left"
+              className={`ios-glass-card ios-glass-interactive pebble-spring w-full h-full min-h-[154px] flex flex-col justify-between text-left overflow-hidden ${
+                c.series ? 'pb-0' : ''
+              }`}
               style={{
-                padding: 'var(--card-padding)',
-                '--card-aura-color': c.color,
-              } as React.CSSProperties}
+                padding: c.series ? undefined : 'var(--card-padding)',
+                backgroundImage: isLight
+                  ? undefined
+                  : `linear-gradient(180deg, rgba(255,255,255,0.015) 0%, transparent 56%, color-mix(in srgb, ${c.color} 6%, transparent) 100%)`,
+              }}
             >
-              <div className="flex items-center justify-between gap-2 w-full">
-                <span className="inline-flex items-center gap-1.5 min-w-0">
+              <div
+                className="flex flex-col gap-2 w-full"
+                style={c.series ? { padding: 'var(--card-padding)', paddingBottom: 6 } : undefined}
+              >
+                <div className="flex items-start justify-between gap-2 w-full">
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    <span
+                      className="material-symbols-rounded text-[18px] shrink-0"
+                      style={{ color: c.color }}
+                      aria-hidden="true"
+                    >
+                      {c.icon}
+                    </span>
+                    <span className="text-[13.5px] font-semibold oneui-text-primary leading-tight truncate">
+                      {c.category}
+                    </span>
+                  </span>
                   <span
-                    className="material-symbols-rounded text-[16px] shrink-0"
-                    style={{ color: c.color }}
+                    className={`material-symbols-rounded text-[17px] shrink-0 ${
+                      isLight ? 'text-slate-400' : 'text-white/40'
+                    }`}
                     aria-hidden="true"
                   >
-                    {c.icon}
+                    chevron_right
                   </span>
-                  <span
-                    className="text-[12px] font-semibold truncate"
-                    style={{ color: c.color }}
-                  >
-                    {c.category}
-                  </span>
-                </span>
-                <span className="material-symbols-rounded text-[18px] oneui-text-secondary shrink-0">
-                  chevron_right
-                </span>
-              </div>
+                </div>
 
-              <div className="flex flex-col gap-1 w-full min-w-0">
-                <div className="flex items-end justify-between gap-2 w-full">
-                  <p className="text-[20px] font-bold oneui-text-primary tabular-nums leading-tight min-w-0 truncate">
+                <div className="mt-1 min-w-0">
+                  <p className="text-[24px] sm:text-[26px] font-bold oneui-text-primary tabular-nums leading-none tracking-[-0.025em] truncate">
                     {c.value}
                   </p>
-                  {c.series && (
-                    <MiniSparkline values={c.series} color={c.color} variant={c.chartVariant} />
+                  <p className="text-[11.5px] oneui-text-secondary leading-snug truncate mt-2">
+                    {c.sub}
+                  </p>
+                </div>
+              </div>
+
+              {c.series && (
+                <div
+                  className={c.chartVariant === 'bars' ? 'w-full px-3.5 pb-3 pt-1 mt-auto' : 'w-full mt-auto pt-1'}
+                >
+                  {c.chartVariant === 'bars' ? (
+                    <PillBarHistory
+                      values={c.series}
+                      primaryColor={c.color}
+                      secondaryColor={isLight ? '#0284C7' : '#70C2FF'}
+                      height={28}
+                    />
+                  ) : (
+                    <AreaSparkline
+                      values={c.series}
+                      color={c.color}
+                      height={34}
+                      idleCurve={c.id === 'heart_body'}
+                    />
                   )}
                 </div>
-                <p className="text-[11px] oneui-text-secondary leading-snug truncate">
-                  {c.sub}
-                </p>
-              </div>
+              )}
             </button>
           </RevealOnScroll>
         ))}

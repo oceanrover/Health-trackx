@@ -764,9 +764,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
             : '#061222'
           : effectiveTheme === 'light'
           ? '#EFF4FC'
-          : effectiveTheme === 'dark'
-          ? '#090F1E'
-          : '#020307'
+          : '#000000'
       );
     }
   }, [

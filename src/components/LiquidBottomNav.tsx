@@ -239,6 +239,9 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
   const lensXCtrlRef = useRef<AnimControls | null>(null);
   const lensScaleXCtrlRef = useRef<AnimControls | null>(null);
   const lensScaleYCtrlRef = useRef<AnimControls | null>(null);
+  const dockScaleXCtrlRef = useRef<AnimControls | null>(null);
+  const dockScaleYCtrlRef = useRef<AnimControls | null>(null);
+  const dockXCtrlRef = useRef<AnimControls | null>(null);
 
   const activeIndex = Math.max(
     0,
@@ -248,11 +251,14 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
 
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
 
-  // Direct MotionValues drive the sliding pill on the compositor thread with zero mid-flight restarts
+  // Direct MotionValues drive the sliding pill and dock rebound on the compositor thread
   const lensIndexMv = useMotionValue(activeIndex);
   const lensX = useTransform(lensIndexMv, (v) => `${v * 100}%`);
   const lensScaleX = useMotionValue(1);
   const lensScaleY = useMotionValue(1);
+  const dockScaleX = useMotionValue(1);
+  const dockScaleY = useMotionValue(1);
+  const dockX = useMotionValue(0);
 
   const isSnowTheme = settings.designTheme === 'snow_animated';
   const isMaterialTheme = settings.designTheme === 'material_design';
@@ -264,13 +270,65 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
     lensXCtrlRef.current?.stop();
     lensScaleXCtrlRef.current?.stop();
     lensScaleYCtrlRef.current?.stop();
+    dockScaleXCtrlRef.current?.stop();
+    dockScaleYCtrlRef.current?.stop();
+    dockXCtrlRef.current?.stop();
     lensXCtrlRef.current = null;
     lensScaleXCtrlRef.current = null;
     lensScaleYCtrlRef.current = null;
+    dockScaleXCtrlRef.current = null;
+    dockScaleYCtrlRef.current = null;
+    dockXCtrlRef.current = null;
   }, []);
 
+  const triggerDockBounce = useCallback(
+    (direction: -1 | 0 | 1 = 0) => {
+      dockScaleXCtrlRef.current?.stop();
+      dockScaleYCtrlRef.current?.stop();
+      dockXCtrlRef.current?.stop();
+
+      if (reduceMotion) {
+        dockScaleX.set(1);
+        dockScaleY.set(1);
+        dockX.set(0);
+        return;
+      }
+
+      if (isMaterialTheme) {
+        dockScaleX.set(1);
+        dockScaleY.set(1);
+        dockX.set(0);
+        return;
+      }
+
+      if (motionBounce || motionStretch) {
+        dockScaleXCtrlRef.current = animate(dockScaleX, [1, 1.012, 0.997, 1], {
+          duration: 0.28,
+          ease: [0.22, 1, 0.36, 1],
+        });
+        dockScaleYCtrlRef.current = animate(dockScaleY, [1, 0.982, 1.006, 1], {
+          duration: 0.28,
+          ease: [0.22, 1, 0.36, 1],
+        });
+        if (direction !== 0) {
+          dockXCtrlRef.current = animate(dockX, [0, direction * 2.2, -direction * 0.6, 0], {
+            duration: 0.3,
+            ease: [0.22, 1, 0.36, 1],
+          });
+        } else {
+          dockXCtrlRef.current = animate(dockX, 0, {
+            type: 'spring',
+            stiffness: 460,
+            damping: 32,
+          });
+        }
+      }
+    },
+    [dockScaleX, dockScaleY, dockX, isMaterialTheme, motionBounce, motionStretch, reduceMotion]
+  );
+
   const animatePillTo = useCallback(
-    (targetIdx: number, steps: number) => {
+    (targetIdx: number, steps: number, direction: -1 | 0 | 1 = 0) => {
       lensXCtrlRef.current?.stop();
       lensScaleXCtrlRef.current?.stop();
       lensScaleYCtrlRef.current?.stop();
@@ -279,54 +337,82 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
         lensIndexMv.set(targetIdx);
         lensScaleX.set(1);
         lensScaleY.set(1);
+        dockX.set(0);
+        dockScaleX.set(1);
+        dockScaleY.set(1);
         return;
       }
 
       if (isMaterialTheme) {
+        const m3Boost = Math.min(0.03, Math.max(0, steps - 1) * 0.012);
         lensXCtrlRef.current = animate(lensIndexMv, targetIdx, {
-          duration: 0.16,
+          type: 'spring',
+          stiffness: 450,
+          damping: 32,
+          mass: 0.6,
+        });
+        lensScaleXCtrlRef.current = animate(lensScaleX, [1, 1.06 + m3Boost, 0.99, 1], {
+          duration: 0.26,
           ease: MATERIAL_EMPHASIZED_EASE,
         });
-        lensScaleX.set(1);
-        lensScaleY.set(1);
+        lensScaleYCtrlRef.current = animate(lensScaleY, [1, 0.95, 1.01, 1], {
+          duration: 0.26,
+          ease: MATERIAL_EMPHASIZED_EASE,
+        });
         return;
       }
 
-      // Snappy zero-wobble spring tuned for rapid back-and-forth swapping
+      // Smooth damped organic spring — gentle settle with zero cartoon wobble
       const xTransition = motionStretch
-        ? { type: 'spring' as const, stiffness: 600, damping: 34, mass: 0.46 }
+        ? { type: 'spring' as const, stiffness: 430, damping: 30, mass: 0.62 }
         : motionBounce
-        ? { type: 'spring' as const, stiffness: 640, damping: 42, mass: 0.44 }
-        : { duration: 0.12, ease: [0.22, 1, 0.36, 1] as const };
+        ? { type: 'spring' as const, stiffness: 460, damping: 33, mass: 0.6 }
+        : { type: 'spring' as const, stiffness: 540, damping: 38, mass: 0.56 };
 
       lensXCtrlRef.current = animate(lensIndexMv, targetIdx, xTransition);
 
       if (motionBounce || motionStretch) {
-        const boost = Math.min(0.08, Math.max(0, steps - 1) * 0.035);
-        const peakX = motionStretch ? 1.15 + boost : 1.06;
-        const peakY = motionStretch ? 0.88 : 0.95;
-        lensScaleXCtrlRef.current = animate(lensScaleX, [1, peakX, 1], {
-          duration: 0.21,
+        const boost = Math.min(0.045, Math.max(0, steps - 1) * 0.018);
+        const peakX = motionStretch ? 1.09 + boost : 1.045 + boost * 0.5;
+        const peakY = motionStretch ? 0.935 : 0.965;
+        lensScaleXCtrlRef.current = animate(lensScaleX, [1, peakX, 0.985, 1], {
+          duration: 0.3,
           ease: [0.22, 1, 0.36, 1],
         });
-        lensScaleYCtrlRef.current = animate(lensScaleY, [1, peakY, 1], {
-          duration: 0.21,
+        lensScaleYCtrlRef.current = animate(lensScaleY, [1, peakY, 1.018, 1], {
+          duration: 0.3,
           ease: [0.22, 1, 0.36, 1],
         });
       } else {
         lensScaleX.set(1);
         lensScaleY.set(1);
       }
+
+      triggerDockBounce(direction);
     },
-    [isMaterialTheme, lensIndexMv, lensScaleX, lensScaleY, motionBounce, motionStretch, reduceMotion]
+    [
+      dockScaleX,
+      dockScaleY,
+      dockX,
+      isMaterialTheme,
+      lensIndexMv,
+      lensScaleX,
+      lensScaleY,
+      motionBounce,
+      motionStretch,
+      reduceMotion,
+      triggerDockBounce,
+    ]
   );
 
   // Animate indicator smoothly whenever activeIndex changes (tap or after swipe release)
   useEffect(() => {
-    const steps = Math.max(1, Math.abs(activeIndex - prevIndexRef.current));
+    const rawDelta = activeIndex - prevIndexRef.current;
+    const steps = Math.max(1, Math.abs(rawDelta));
+    const direction: -1 | 0 | 1 = rawDelta > 0 ? 1 : rawDelta < 0 ? -1 : 0;
     prevIndexRef.current = activeIndex;
     if (isDraggingRef.current) return;
-    animatePillTo(activeIndex, steps);
+    animatePillTo(activeIndex, steps, direction);
   }, [activeIndex, animatePillTo]);
 
   useEffect(() => {
@@ -338,9 +424,12 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
       if (tab !== activeTab) {
         void triggerLightHaptic();
         setActiveTab(tab);
+      } else {
+        // Playful tap rebound even when re-tapping the current tab
+        triggerDockBounce(0);
       }
     },
-    [activeTab, setActiveTab]
+    [activeTab, setActiveTab, triggerDockBounce]
   );
 
   const resolveFractionFromClientX = (clientX: number) => {
@@ -387,9 +476,9 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
         didSwipeRef.current = true;
         isDraggingRef.current = true;
         stopLensAnimations();
-        if (!reduceMotion && !isMaterialTheme) {
-          lensScaleX.set(motionStretch ? 1.07 : 1.025);
-          lensScaleY.set(motionStretch ? 0.94 : 0.98);
+        if (!reduceMotion) {
+          lensScaleX.set(isMaterialTheme ? 1.06 : motionStretch ? 1.12 : 1.05);
+          lensScaleY.set(isMaterialTheme ? 0.94 : motionStretch ? 0.9 : 0.95);
         }
         setPreviewIndex(activeIndex);
         try {
@@ -403,6 +492,19 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
       dragFractionRef.current = nextFrac;
       // Direct 1:1 pill motion with zero React re-renders or spring lag
       lensIndexMv.set(nextFrac);
+
+      // Gentle elastic rubber-band nudge on whole dock when pulling past first/last tab
+      if (!reduceMotion && !isMaterialTheme && trackRectRef.current) {
+        const { left, width } = trackRectRef.current;
+        const right = left + width;
+        const overshoot =
+          e.clientX < left
+            ? Math.max(-44, e.clientX - left) * 0.22
+            : e.clientX > right
+            ? Math.min(44, e.clientX - right) * 0.22
+            : 0;
+        dockX.set(overshoot);
+      }
 
       const nearest = Math.round(nextFrac);
       setPreviewIndex((prev) => {
@@ -458,15 +560,24 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
       setPreviewIndex(null);
 
       const targetTab = NAV_ITEMS[targetIdx]?.id;
-      const steps = Math.max(1, Math.abs(targetIdx - dragStartIndexRef.current));
+      const rawDelta = targetIdx - dragStartIndexRef.current;
+      const steps = Math.max(1, Math.abs(rawDelta));
+      const direction: -1 | 0 | 1 = rawDelta > 0 ? 1 : rawDelta < 0 ? -1 : 0;
       if (targetTab && targetTab !== activeTab) {
         void triggerLightHaptic();
         setActiveTab(targetTab);
       } else {
-        animatePillTo(activeIndex, steps);
+        animatePillTo(activeIndex, steps, direction);
       }
     } else {
       setPreviewIndex(null);
+      if (!reduceMotion) {
+        dockXCtrlRef.current = animate(dockX, 0, {
+          type: 'spring',
+          stiffness: 420,
+          damping: 22,
+        });
+      }
     }
   };
 
@@ -478,7 +589,7 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
         className="fixed inset-x-0 bottom-0 w-full md:hidden z-40 m3-nav-bar"
         style={{
           paddingTop: '6px',
-          paddingBottom: 'max(8px, env(safe-area-inset-bottom))',
+          paddingBottom: 'max(10px, var(--safe-bottom))',
         }}
       >
         <nav aria-label="Primary navigation" className="w-full max-w-[520px] mx-auto px-2 select-none touch-none">
@@ -490,7 +601,7 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
             onPointerCancel={(e) => finishGesture(e, true)}
             className="relative grid grid-cols-4 items-center touch-none"
           >
-            {/* Compositor-Driven M3 64×32 Stadium Active Indicator Pill (Icon Only) */}
+            {/* Compositor-Driven M3 64×32 Stadium Active Indicator Pill with Bouncy Spring */}
             <motion.div
               aria-hidden="true"
               style={{
@@ -512,20 +623,30 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
               const isHighlighted = highlightedIndex === idx;
               const isActivePage = activeTab === item.id;
               return (
-                <button
+                <motion.button
                   key={item.id}
                   type="button"
                   aria-current={isActivePage ? 'page' : undefined}
+                  whileTap={reduceMotion ? undefined : { scale: 0.93, y: 1 }}
+                  transition={{ type: 'spring', stiffness: 480, damping: 30 }}
                   onClick={() => {
                     if (didSwipeRef.current || performance.now() < suppressClickUntilRef.current) {
                       return;
                     }
                     selectTabWithHaptic(item.id);
                   }}
-                  className="relative z-10 flex flex-col items-center justify-start pt-[8px] gap-[5px] h-[58px] rounded-2xl transition-colors duration-100 active:opacity-85 focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]"
+                  className="relative z-10 flex flex-col items-center justify-start pt-[8px] gap-[5px] h-[58px] rounded-2xl transition-colors duration-100 focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]"
                 >
-                  <span
+                  <motion.span
                     className="material-symbols-rounded text-[22px] leading-none"
+                    animate={
+                      reduceMotion
+                        ? undefined
+                        : isHighlighted
+                        ? { scale: 1.06, y: -1 }
+                        : { scale: 1, y: 0 }
+                    }
+                    transition={{ type: 'spring', stiffness: 440, damping: 28 }}
                     style={{
                       color: isHighlighted
                         ? 'var(--md-on-secondary-container)'
@@ -537,7 +658,7 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
                     aria-hidden="true"
                   >
                     {item.icon}
-                  </span>
+                  </motion.span>
                   <span
                     className={`text-[11px] leading-none tracking-[0.01em] whitespace-nowrap ${
                       isHighlighted ? 'font-bold' : 'font-medium'
@@ -548,7 +669,7 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
                   >
                     {item.label}
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -559,15 +680,23 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
 
   return (
     <div
-      className="fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[424px] md:hidden z-40"
-      style={{ bottom: 'max(14px, env(safe-area-inset-bottom))' }}
+      className="fixed inset-x-0 flex justify-center px-3 md:hidden z-40 pointer-events-none"
+      style={{ bottom: 'max(14px, var(--safe-bottom))' }}
     >
-      {isSnowTheme && <SnowCollectionCap reduceMotion={reduceMotion} />}
-
-      <nav
-        aria-label="Primary navigation"
-        className="ios-glass-pill-frame rounded-full p-1.5 select-none touch-none overflow-hidden"
+      <motion.div
+        className="relative w-full max-w-[424px] pointer-events-auto will-change-transform"
+        style={{
+          x: dockX,
+          scaleX: dockScaleX,
+          scaleY: dockScaleY,
+        }}
       >
+        {isSnowTheme && <SnowCollectionCap reduceMotion={reduceMotion} />}
+
+        <nav
+          aria-label="Primary navigation"
+          className="ios-glass-pill-frame rounded-full p-1.5 select-none touch-none overflow-hidden"
+        >
         <div
           ref={trackRef}
           onPointerDown={handlePointerDown}
@@ -576,7 +705,7 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
           onPointerCancel={(e) => finishGesture(e, true)}
           className="relative grid grid-cols-4 items-center touch-none"
         >
-          {/* Compositor-Driven Sliding Indicator Pill */}
+          {/* Compositor-Driven Sliding Bouncy Glass Indicator Pill */}
           <motion.div
             aria-hidden="true"
             style={{
@@ -589,11 +718,14 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
             <div
               className="w-full h-full rounded-full"
               style={{
-                background:
-                  'linear-gradient(180deg, color-mix(in srgb, var(--accent-primary) 90%, #ffffff 10%) 0%, var(--accent-primary) 100%)',
-                border: '1px solid rgba(255, 255, 255, 0.18)',
-                boxShadow:
-                  'inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px -6px color-mix(in srgb, var(--accent-primary) 32%, transparent), 0 0 10px -6px color-mix(in srgb, var(--accent-secondary) 18%, transparent)',
+                backgroundColor:
+                  settings.theme === 'light'
+                    ? 'rgba(5, 150, 105, 0.14)'
+                    : 'rgba(102, 218, 142, 0.16)',
+                border:
+                  settings.theme === 'light'
+                    ? '1px solid rgba(5, 150, 105, 0.22)'
+                    : '1px solid rgba(102, 218, 142, 0.24)',
               }}
             />
           </motion.div>
@@ -602,10 +734,12 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
             const isHighlighted = highlightedIndex === idx;
             const isActivePage = activeTab === item.id;
             return (
-              <button
+              <motion.button
                 key={item.id}
                 type="button"
                 aria-current={isActivePage ? 'page' : undefined}
+                whileTap={reduceMotion ? undefined : { scale: 0.92, y: 1 }}
+                transition={{ type: 'spring', stiffness: 480, damping: 28, mass: 0.58 }}
                 onClick={() => {
                   if (didSwipeRef.current || performance.now() < suppressClickUntilRef.current) {
                     return;
@@ -613,33 +747,50 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
                   selectTabWithHaptic(item.id);
                 }}
                 style={{
-                  color: isHighlighted ? '#ffffff' : 'var(--text-secondary)',
+                  color: isHighlighted
+                    ? settings.theme === 'light'
+                      ? '#059669'
+                      : '#66DA8E'
+                    : 'var(--text-secondary)',
                 }}
-                className="relative z-10 flex flex-col items-center justify-center gap-0.5 h-[50px] rounded-full transition-colors duration-75 active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] hover:opacity-100"
+                className="relative z-10 flex flex-col items-center justify-center gap-0.5 h-[50px] rounded-full transition-colors duration-75 focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] hover:opacity-100"
               >
-                <span
-                  className={`material-symbols-rounded text-[21px] transition-transform duration-150 ${
-                    isHighlighted ? '-translate-y-0.5 scale-110' : ''
-                  }`}
+                <motion.span
+                  className="material-symbols-rounded text-[21px]"
+                  animate={
+                    reduceMotion
+                      ? undefined
+                      : isHighlighted
+                      ? { y: -1, scale: 1.07 }
+                      : { y: 0, scale: 1 }
+                  }
+                  transition={{ type: 'spring', stiffness: 440, damping: 26, mass: 0.58 }}
                   style={{
                     fontVariationSettings: isHighlighted ? "'FILL' 1" : "'FILL' 0",
                   }}
                   aria-hidden="true"
                 >
                   {item.icon}
-                </span>
-                <span
-                  className={`text-[10px] leading-none font-semibold tracking-tight whitespace-nowrap transition-opacity duration-75 ${
-                    isHighlighted ? 'opacity-100' : 'opacity-90'
-                  }`}
+                </motion.span>
+                <motion.span
+                  animate={
+                    reduceMotion
+                      ? undefined
+                      : isHighlighted
+                      ? { opacity: 1, scale: 1.01 }
+                      : { opacity: 0.88, scale: 1 }
+                  }
+                  transition={{ type: 'spring', stiffness: 440, damping: 28 }}
+                  className="text-[10px] leading-none font-semibold tracking-tight whitespace-nowrap"
                 >
                   {item.label}
-                </span>
-              </button>
+                </motion.span>
+              </motion.button>
             );
           })}
         </div>
       </nav>
+      </motion.div>
     </div>
   );
 });

@@ -7,8 +7,6 @@ import { useHealth } from '../hooks/useHealth';
 import { extractSha1Fingerprint } from '../services/firebase/authErrors';
 import { formatBytes, formatRelativeTime } from '../services/updater/appUpdater';
 import type {
-  CardDensityMode,
-  CardStyleMode,
   FontScaleMode,
   GenderOption,
   ThemeMode,
@@ -23,10 +21,6 @@ import {
 import {
   CURATED_ACCENT_PLATES,
   DESIGN_THEME_OPTIONS,
-  MOTION_PRESET_OPTIONS,
-  SPECULAR_PRESET_OPTIONS,
-  SURFACE_EFFECT_OPTIONS,
-  detectMotionPreset,
   getMotionSpring,
   getTabSwitchTransition,
   normalizeHexColor,
@@ -34,22 +28,10 @@ import {
 } from '../utils/uiCustomization';
 
 const THEME_OPTIONS: { id: ThemeMode; label: string; icon: string }[] = [
-  { id: 'dark', label: 'Dark Obsidian', icon: 'nights_stay' },
-  { id: 'amoled', label: 'Pure OLED', icon: 'contrast' },
-  { id: 'light', label: 'Frosted Light', icon: 'light_mode' },
-  { id: 'auto', label: 'Auto', icon: 'brightness_auto' },
-];
-
-const CARD_RADIUS_OPTIONS: { id: CardStyleMode; label: string; px: string }[] = [
-  { id: 'compact', label: 'Compact', px: '16px' },
-  { id: 'balanced', label: 'Standard iOS', px: '24px' },
-  { id: 'pillowy', label: 'Extra Plush', px: '32px' },
-];
-
-const CARD_DENSITY_OPTIONS: { id: CardDensityMode; label: string }[] = [
-  { id: 'compact', label: 'Compact' },
-  { id: 'standard', label: 'Standard' },
-  { id: 'spacious', label: 'Spacious' },
+  { id: 'dark', label: 'Dark', icon: 'nights_stay' },
+  { id: 'amoled', label: 'OLED Black', icon: 'contrast' },
+  { id: 'light', label: 'Light', icon: 'light_mode' },
+  { id: 'auto', label: 'System Auto', icon: 'brightness_auto' },
 ];
 
 const FONT_SCALE_OPTIONS: { id: FontScaleMode; label: string }[] = [
@@ -67,7 +49,9 @@ const GENDER_OPTIONS: { id: GenderOption; label: string }[] = [
 
 function SectionTitle({ title }: { title: string }) {
   return (
-    <h2 className="ios-micro-label oneui-text-secondary px-1 mt-2 mb-1.5">{title}</h2>
+    <h2 className="ios-micro-label m3-section-label oneui-text-secondary px-1 mt-2 mb-1.5">
+      {title}
+    </h2>
   );
 }
 
@@ -75,11 +59,11 @@ function IosRowIcon({ icon, color }: { icon: string; color: string }) {
   return (
     <span
       aria-hidden="true"
-      className="m3-flat-icon w-[32px] h-[32px] rounded-[10px] flex items-center justify-center text-white shrink-0 border border-white/20"
+      className="m3-flat-icon m3-row-icon w-[32px] h-[32px] rounded-[10px] flex items-center justify-center text-white shrink-0 border border-white/20"
       style={{
         backgroundColor: color,
         backgroundImage: `linear-gradient(155deg, ${color} 0%, color-mix(in srgb, ${color} 78%, #000000 22%) 100%)`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.28)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2)',
       }}
     >
       <span
@@ -114,18 +98,8 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
     updateDesignTheme,
     updateColorPlate,
     updateCustomAccentHex,
-    updateSurfaceEffect,
-    updateGlassBlur,
-    updateGlassOpacity,
-    updateSpecularPreset,
-    updateMotionEffects,
-    applyMotionPreset,
-    updateCardStyle,
-    updateCardDensity,
     updateFontScale,
-    toggleAmbientGlow,
     toggleReduceMotion,
-    toggleHighContrastBorders,
     resetAppearanceDefaults,
     toggleHomeCard,
     moveHomeCard,
@@ -157,8 +131,6 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
       resolveAccentTokens(settings.colorPlate, settings.accent, settings.customAccentHex).tokens
         .primary
   );
-  const [previewPulseKey, setPreviewPulseKey] = useState(0);
-  const [previewMiniTab, setPreviewMiniTab] = useState<'focus' | 'motion' | 'glass'>('motion');
 
   const {
     currentVersion,
@@ -175,16 +147,13 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
   } = useAppUpdater();
 
   const isLight = effectiveTheme === 'light';
+  const isMaterial = settings.designTheme === 'material_design';
   const bmi = calculateBmi(profile.weightKg, profile.heightCm);
   const parsedCloudError = useMemo(() => extractSha1Fingerprint(cloudError), [cloudError]);
 
   const activeAccent = useMemo(
     () => resolveAccentTokens(settings.colorPlate, settings.accent, settings.customAccentHex),
     [settings.colorPlate, settings.accent, settings.customAccentHex]
-  );
-  const activeMotionPreset = useMemo(
-    () => detectMotionPreset(settings.motionEffects),
-    [settings.motionEffects]
   );
 
   const handleCopySha1 = async () => {
@@ -270,9 +239,9 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
       >
         {(
           [
-            { id: 'profile', label: 'Profile & Cloud' },
-            { id: 'customize', label: 'Customize UI' },
-            { id: 'settings', label: 'App Settings' },
+            { id: 'profile', label: 'Profile' },
+            { id: 'customize', label: 'Appearance' },
+            { id: 'settings', label: 'Settings' },
           ] as const
         ).map((tab) => {
           const active = activeSubTab === tab.id;
@@ -707,351 +676,33 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
           )}
           className="flex flex-col gap-4"
         >
-          {/* LIVE ANIMATED APPEARANCE STUDIO PREVIEW + ONE-TAP RESET */}
-          <section className="ios-glass-card ios-glass-hero p-4 md:p-5 overflow-hidden">
-            <div className="flex items-center justify-between gap-2.5 flex-wrap mb-3.5">
-              <div>
-                <span className="ios-micro-label oneui-text-secondary block">
-                  Interactive Theme &amp; Motion Stage
-                </span>
-                <h2 className="text-[16px] font-bold oneui-text-primary">
-                  {settings.designTheme === 'material_design'
-                    ? 'Google Material Design Studio'
-                    : settings.designTheme === 'snow_animated'
-                    ? 'Snow Animated Winter Studio'
-                    : 'iOS 26 Appearance Studio'}
-                </h2>
-              </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPreviewPulseKey((k) => k + 1);
-                    setPreviewMiniTab((prev) =>
-                      prev === 'focus' ? 'motion' : prev === 'motion' ? 'glass' : 'focus'
-                    );
-                  }}
-                  className="pebble-spring min-h-[38px] px-3.5 rounded-full oneui-subsurface text-[12px] font-semibold oneui-text-primary flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="material-symbols-rounded text-[16px]"
-                    style={{ color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
-                  >
-                    play_circle
-                  </span>
-                  <span>Replay Motion</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetAppearanceDefaults();
-                    setHexDraft('#0A84FF');
-                    setPreviewPulseKey((k) => k + 1);
-                  }}
-                  className="pebble-spring min-h-[38px] px-3.5 rounded-full oneui-subsurface text-[12px] font-semibold oneui-text-primary flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <span aria-hidden="true" className="material-symbols-rounded text-[16px]">
-                    restart_alt
-                  </span>
-                  <span>Reset to Default Liquid Glass</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Live Animated Miniature Surface Over Drifting Mesh / Material / Snow Backdrop */}
-            <div
-              className="relative rounded-[22px] p-4 overflow-hidden border"
-              style={{
-                borderColor: 'var(--border-subtle)',
-                background:
-                  settings.designTheme === 'material_design'
-                    ? isLight
-                      ? '#E8EEF8'
-                      : '#171A21'
-                    : settings.designTheme === 'snow_animated'
-                    ? isLight
-                      ? 'linear-gradient(180deg, #D8E9FF 0%, #EEF5FF 100%)'
-                      : 'linear-gradient(180deg, #061529 0%, #0D223D 100%)'
-                    : isLight
-                    ? '#E7EFFC'
-                    : '#060B16',
-              }}
-            >
-              {/* Animated ambient mesh orbs inside preview (hidden in Material Design 3) */}
-              {settings.designTheme !== 'material_design' && (
-                <>
-                  <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute -left-8 -top-10 w-44 h-44 rounded-full ${
-                      settings.ambientGlow && !settings.reduceMotion ? 'studio-orb-float' : ''
-                    }`}
-                    style={{
-                      opacity: settings.ambientGlow ? (isLight ? 0.24 : 0.3) : 0,
-                      background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, color-mix(in srgb, ${activeAccent.tokens.primary} 14%, transparent) 44%, transparent 72%)`,
-                    }}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute -right-8 -bottom-10 w-44 h-44 rounded-full ${
-                      settings.ambientGlow && !settings.reduceMotion ? 'studio-orb-float' : ''
-                    }`}
-                    style={{
-                      opacity: settings.ambientGlow ? (isLight ? 0.2 : 0.25) : 0,
-                      animationDelay: '-3.6s',
-                      background: `radial-gradient(circle, ${activeAccent.tokens.secondary} 0%, color-mix(in srgb, ${activeAccent.tokens.secondary} 12%, transparent) 44%, transparent 72%)`,
-                    }}
-                  />
-                </>
-              )}
-
-              {/* Live preview snowfall particles when Snow Animated theme is active */}
-              {settings.designTheme === 'snow_animated' && (
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-                  {[
-                    { left: '8%', top: '24%', size: 4, dur: '3.4s', delay: '-0.4s' },
-                    { left: '21%', top: '48%', size: 3, dur: '4.1s', delay: '-1.8s' },
-                    { left: '36%', top: '30%', size: 5, dur: '3.8s', delay: '-0.9s' },
-                    { left: '52%', top: '60%', size: 3.5, dur: '4.4s', delay: '-2.2s' },
-                    { left: '68%', top: '28%', size: 4.5, dur: '3.2s', delay: '-1.3s' },
-                    { left: '83%', top: '52%', size: 3, dur: '3.9s', delay: '-2.7s' },
-                    { left: '92%', top: '36%', size: 4, dur: '4.2s', delay: '-0.7s' },
-                  ].map((flake, idx) => (
-                    <span
-                      key={idx}
-                      className={`${settings.reduceMotion ? '' : 'snow-mini-flake'} absolute rounded-full`}
-                      style={
-                        {
-                          left: flake.left,
-                          top: flake.top,
-                          width: `${flake.size}px`,
-                          height: `${flake.size}px`,
-                          opacity: 0.78,
-                          backgroundColor: isLight ? 'rgba(255,255,255,0.95)' : 'rgba(224,242,254,0.9)',
-                          boxShadow: isLight
-                            ? '0 0 4px rgba(96,165,250,0.28)'
-                            : '0 0 5px rgba(186,230,253,0.38)',
-                          '--snow-dur': flake.dur,
-                          '--snow-delay': flake.delay,
-                        } as React.CSSProperties
-                      }
-                    />
-                  ))}
-                </div>
-              )}
-
-              <motion.div
-                key={`studio-card-${previewPulseKey}`}
-                initial={
-                  settings.reduceMotion
-                    ? false
-                    : {
-                        scale: settings.motionEffects.stretch ? 0.96 : 0.985,
-                        y: settings.motionEffects.bounce ? 6 : 2,
-                      }
-                }
-                animate={{ scale: 1, y: 0 }}
-                whileTap={settings.reduceMotion ? undefined : { scale: 0.98 }}
-                transition={getMotionSpring(
-                  settings.motionEffects,
-                  'default',
-                  settings.reduceMotion,
-                  settings.designTheme
-                )}
-                className="ios-glass-card relative overflow-hidden flex items-center justify-between gap-3.5"
-                style={{ padding: 'var(--card-padding)' }}
-              >
-                {/* Specular light shimmer sweep or Material 3 tonal wave */}
-                {!settings.reduceMotion && settings.designTheme === 'material_design' && (
-                  <span
-                    key={`md-wave-${previewPulseKey}`}
-                    data-testid="material-studio-motion"
-                    aria-hidden="true"
-                    className="md-studio-wave pointer-events-none absolute -left-8 -top-8 w-44 h-44 rounded-full"
-                    style={{
-                      background: `radial-gradient(circle, color-mix(in srgb, ${activeAccent.tokens.primary} 16%, transparent) 0%, transparent 72%)`,
-                    }}
-                  />
-                )}
-                {!settings.reduceMotion && settings.designTheme !== 'material_design' && (
-                  <span
-                    key={`shimmer-${previewPulseKey}`}
-                    aria-hidden="true"
-                    className="studio-shimmer-sweep pointer-events-none absolute inset-y-0 left-0 w-24"
-                    style={{
-                      background:
-                        'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.11) 50%, transparent 100%)',
-                    }}
-                  />
-                )}
-
-                <div className="flex items-center gap-3 min-w-0 relative z-10">
-                  {/* Animated miniature SVG fitness ring */}
-                  <svg viewBox="0 0 48 48" className="w-12 h-12 shrink-0" aria-hidden="true">
-                    <circle
-                      cx="24"
-                      cy="24"
-                      r="18"
-                      fill="none"
-                      stroke={isLight ? 'rgba(15,23,42,0.1)' : 'rgba(255,255,255,0.12)'}
-                      strokeWidth="5"
-                    />
-                    <motion.circle
-                      key={`ring-${previewPulseKey}-${activeAccent.tokens.primary}`}
-                      cx="24"
-                      cy="24"
-                      r="18"
-                      fill="none"
-                      stroke={activeAccent.tokens.primary}
-                      strokeWidth="5"
-                      strokeLinecap="round"
-                      transform="rotate(-90 24 24)"
-                      strokeDasharray={113.1}
-                      initial={
-                        settings.reduceMotion
-                          ? { strokeDashoffset: 113.1 * (1 - 0.74) }
-                          : { strokeDashoffset: 113.1 }
-                      }
-                      animate={{ strokeDashoffset: 113.1 * (1 - 0.74) }}
-                      transition={getMotionSpring(
-                        settings.motionEffects,
-                        'default',
-                        settings.reduceMotion,
-                        settings.designTheme
-                      )}
-                    />
-                  </svg>
-
-                  <div className="min-w-0">
-                    <span className="ios-micro-label oneui-text-secondary block truncate">
-                      {settings.designTheme === 'material_design' ? (
-                        <span>Material 3 · Tonal Elevation</span>
-                      ) : settings.designTheme === 'snow_animated' ? (
-                        <span>Snow Animated · Alpine Frost</span>
-                      ) : (
-                        <>
-                          <span className="sm:hidden">
-                            Live · {settings.glassBlurPx}px · {settings.glassOpacity}%
-                          </span>
-                          <span className="hidden sm:inline">
-                            Live Sample · {settings.glassBlurPx}px Blur · {settings.glassOpacity}% Fill
-                          </span>
-                        </>
-                      )}
-                    </span>
-                    <p className="text-[17px] sm:text-[18px] font-bold oneui-text-primary tabular-nums mt-0.5 whitespace-nowrap">
-                      7,420{' '}
-                      <span className="text-[11px] font-medium oneui-text-secondary">
-                        / 10k steps
-                      </span>
-                    </p>
-                    <div className="w-36 max-w-full h-1.5 rounded-full oneui-subsurface overflow-hidden mt-1.5">
-                      <motion.div
-                        key={`bar-${previewPulseKey}`}
-                        initial={settings.reduceMotion ? { scaleX: 1 } : { scaleX: 0.24 }}
-                        animate={{ scaleX: 1 }}
-                        transition={getMotionSpring(
-                          settings.motionEffects,
-                          'default',
-                          settings.reduceMotion,
-                          settings.designTheme
-                        )}
-                        className="h-full w-[74%] rounded-full"
-                        style={{
-                          transformOrigin: 'left center',
-                          background: `linear-gradient(90deg, ${activeAccent.tokens.primary}, ${activeAccent.tokens.secondary})`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <motion.span
-                  key={`badge-${previewPulseKey}`}
-                  initial={settings.reduceMotion ? false : { scale: 0.88 }}
-                  animate={{ scale: 1 }}
-                  transition={getMotionSpring(
-                    settings.motionEffects,
-                    'lens',
-                    settings.reduceMotion,
-                    settings.designTheme
-                  )}
-                  className="relative z-10 px-3 py-1.5 rounded-full text-white text-[12px] font-bold tabular-nums shrink-0"
-                  style={{
-                    background: `linear-gradient(135deg, ${activeAccent.tokens.primary}, ${activeAccent.tokens.secondary})`,
-                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35)',
-                  }}
-                >
-                  74%
-                </motion.span>
-              </motion.div>
-
-              {/* Interactive Motion Preview Dock */}
-              <div className="mt-3 ios-segment-track p-1 rounded-full grid grid-cols-3 gap-1 relative z-10">
-                {(
-                  [
-                    { id: 'focus', label: 'Focus', icon: 'center_focus_strong' },
-                    { id: 'motion', label: 'Motion', icon: 'motion_photos_on' },
-                    { id: 'glass', label: 'Glass', icon: 'blur_on' },
-                  ] as const
-                ).map((item) => {
-                  const active = previewMiniTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setPreviewMiniTab(item.id);
-                        setPreviewPulseKey((k) => k + 1);
-                      }}
-                      className={`relative min-h-[34px] px-2 rounded-full text-[11px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${
-                        active ? 'text-white' : 'oneui-text-secondary hover:oneui-text-primary'
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="studio-mini-dock-pill"
-                          transition={getMotionSpring(
-                            settings.motionEffects,
-                            'lens',
-                            settings.reduceMotion,
-                            settings.designTheme
-                          )}
-                          className="absolute inset-0 rounded-full liquid-cta"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span
-                        aria-hidden="true"
-                        className="material-symbols-rounded text-[14px] relative z-10"
-                      >
-                        {item.icon}
-                      </span>
-                      <span className="relative z-10">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* THEME SECTION: Liquid Glass | Google Material Design | Snow Animated */}
+          {/* THEME SECTION: Liquid Glass | Material Design 3 | Snow Animated */}
           <div>
             <SectionTitle title="Theme" />
             <section
               aria-label="Theme selection"
               className="ios-glass-card p-4 flex flex-col gap-3"
             >
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div>
-                  <h3 className="text-[14px] font-bold oneui-text-primary">Visual Design Theme</h3>
-                  <p className="text-[11px] oneui-text-secondary">
-                    Switch between translucent Liquid Glass, Google Material Design 3, or live Snow Animated atmosphere
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-[15px] font-bold oneui-text-primary">Design Style</h3>
+                  <p className="text-[12px] oneui-text-secondary mt-0.5 leading-snug">
+                    Choose Liquid Glass, Material Design 3, or Snow Animated
                   </p>
                 </div>
-                <span className="ios-micro-label oneui-text-secondary">
-                  {DESIGN_THEME_OPTIONS.find((t) => t.id === settings.designTheme)?.shortLabel}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetAppearanceDefaults();
+                    setHexDraft('#0A84FF');
+                  }}
+                  className="pebble-spring min-h-[36px] px-3.5 rounded-full oneui-subsurface text-[12px] font-semibold oneui-text-primary flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <span aria-hidden="true" className="material-symbols-rounded text-[16px]">
+                    restart_alt
+                  </span>
+                  <span>Reset</span>
+                </button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1060,17 +711,12 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                   const isMaterialOpt = themeOpt.id === 'material_design';
                   const isSnowOpt = themeOpt.id === 'snow_animated';
                   return (
-                    <motion.button
+                    <button
                       key={themeOpt.id}
                       type="button"
-                      whileHover={settings.reduceMotion ? undefined : { y: -1 }}
-                      whileTap={settings.reduceMotion ? undefined : { scale: 0.98 }}
-                      onClick={() => {
-                        updateDesignTheme(themeOpt.id);
-                        setPreviewPulseKey((k) => k + 1);
-                      }}
+                      onClick={() => updateDesignTheme(themeOpt.id)}
                       aria-pressed={active}
-                      className={`pebble-spring relative rounded-[18px] p-3 text-left border flex flex-row sm:flex-col items-center sm:items-stretch gap-3 sm:gap-2.5 overflow-hidden ${
+                      className={`pebble-spring relative rounded-[18px] p-3 text-left border flex flex-row sm:flex-col items-center sm:items-stretch gap-3 sm:gap-2.5 overflow-hidden transition-colors ${
                         active
                           ? 'border-[var(--accent-primary)]'
                           : 'oneui-subsurface border-transparent hover:border-white/15'
@@ -1078,23 +724,25 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                       style={
                         active
                           ? {
-                              backgroundColor: isLight
+                              backgroundColor: isMaterial
+                                ? 'var(--md-secondary-container)'
+                                : isLight
                                 ? 'color-mix(in srgb, var(--accent-primary) 9%, #FFFFFF)'
                                 : 'color-mix(in srgb, var(--accent-primary) 12%, rgba(255,255,255,0.04))',
                             }
                           : undefined
                       }
                     >
-                      {/* Theme Visual Swatch Thumbnail */}
+                      {/* Clean Compact Theme Swatch Thumbnail */}
                       <div
                         aria-hidden="true"
-                        className="relative w-[92px] h-[60px] shrink-0 sm:w-full sm:h-[68px] rounded-[12px] overflow-hidden border p-2 flex flex-col justify-between"
+                        className="relative w-[84px] h-[54px] shrink-0 sm:w-full sm:h-[62px] rounded-[12px] overflow-hidden border p-2 flex flex-col justify-between"
                         style={{
                           borderColor: isMaterialOpt
-                            ? 'rgba(142,145,153,0.32)'
+                            ? 'rgba(142,145,153,0.3)'
                             : isSnowOpt
-                            ? 'rgba(186,230,253,0.38)'
-                            : 'rgba(255,255,255,0.2)',
+                            ? 'rgba(186,230,253,0.32)'
+                            : 'rgba(255,255,255,0.16)',
                           background: isMaterialOpt
                             ? isLight
                               ? '#EFF3FA'
@@ -1108,52 +756,11 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                             : 'linear-gradient(145deg, #0C1A32 0%, #070E1C 100%)',
                         }}
                       >
-                        {isSnowOpt && (
-                          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                            {[
-                              { left: '22%', top: '34%', size: 3.5, dur: '2.9s', delay: '-0.4s' },
-                              { left: '46%', top: '52%', size: 4, dur: '3.4s', delay: '-1.5s' },
-                              { left: '68%', top: '28%', size: 3, dur: '2.7s', delay: '-0.9s' },
-                              { left: '84%', top: '48%', size: 3.5, dur: '3.1s', delay: '-2.1s' },
-                            ].map((f, i) => (
-                              <span
-                                key={i}
-                                className={`${settings.reduceMotion ? '' : 'snow-mini-flake'} absolute rounded-full`}
-                                style={
-                                  {
-                                    left: f.left,
-                                    top: f.top,
-                                    width: `${f.size}px`,
-                                    height: `${f.size}px`,
-                                    opacity: 0.85,
-                                    backgroundColor: '#FFFFFF',
-                                    boxShadow: '0 0 4px rgba(186,230,253,0.4)',
-                                    '--snow-dur': f.dur,
-                                    '--snow-delay': f.delay,
-                                  } as React.CSSProperties
-                                }
-                              />
-                            ))}
-                          </div>
-                        )}
-
-                        {!isMaterialOpt && !isSnowOpt && (
-                          <div
-                            className="absolute -right-3 -top-3 w-14 h-14 rounded-full"
-                            style={{
-                              background: `radial-gradient(circle, ${activeAccent.tokens.primary} 0%, transparent 72%)`,
-                              opacity: 0.28,
-                            }}
-                          />
-                        )}
-
                         <div className="relative z-10 flex items-center justify-between">
                           <span
                             className="material-symbols-rounded text-[16px]"
                             style={{
-                              color: isMaterialOpt
-                                ? activeAccent.tokens.primary
-                                : isSnowOpt
+                              color: isSnowOpt
                                 ? isLight
                                   ? '#0284C7'
                                   : '#BAE6FD'
@@ -1193,7 +800,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                                 style={{
                                   backgroundColor: isLight
                                     ? activeAccent.tokens.primary
-                                    : `color-mix(in srgb, ${activeAccent.tokens.primary} 52%, #FFFFFF)`,
+                                    : `color-mix(in srgb, ${activeAccent.tokens.primary} 56%, #FFFFFF)`,
                                 }}
                               />
                             </span>
@@ -1202,20 +809,20 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                           </div>
                         ) : (
                           <div
-                            className="relative z-10 h-5 rounded-[8px] px-2 flex items-center justify-between"
+                            className="relative z-10 h-4 rounded-[7px] px-2 flex items-center justify-between"
                             style={{
                               background: isSnowOpt
                                 ? isLight
-                                  ? 'rgba(255,255,255,0.75)'
+                                  ? 'rgba(255,255,255,0.72)'
                                   : 'rgba(15, 36, 62, 0.72)'
                                 : isLight
-                                ? 'rgba(255,255,255,0.72)'
-                                : 'rgba(255,255,255,0.12)',
-                              border: '1px solid rgba(255,255,255,0.24)',
+                                ? 'rgba(255,255,255,0.7)'
+                                : 'rgba(255,255,255,0.1)',
+                              border: '1px solid rgba(255,255,255,0.18)',
                             }}
                           >
                             <span
-                              className="h-1.5 w-12 rounded-full"
+                              className="h-1.5 w-10 rounded-full"
                               style={{
                                 backgroundColor: isSnowOpt
                                   ? isLight
@@ -1224,22 +831,20 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                                   : activeAccent.tokens.primary,
                               }}
                             />
-                            <span className="h-1.5 w-4 rounded-full bg-current opacity-30" />
+                            <span className="h-1.5 w-3.5 rounded-full bg-current opacity-30" />
                           </div>
                         )}
                       </div>
 
                       <div className="min-w-0">
-                        <div className="flex items-center justify-between gap-1.5">
-                          <span className="text-[13px] font-bold oneui-text-primary truncate">
-                            {themeOpt.label}
-                          </span>
-                        </div>
+                        <span className="text-[13px] font-bold oneui-text-primary block truncate">
+                          {themeOpt.label}
+                        </span>
                         <span className="text-[11px] oneui-text-secondary block leading-snug mt-0.5">
                           {themeOpt.description}
                         </span>
                       </div>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
@@ -1247,13 +852,12 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            {/* LEFT COLUMN: Theme Mode, Liquid Glass Intensity, Specular Finish & Corner/Density */}
+            {/* LEFT COLUMN: Appearance & Display */}
             <div className="lg:col-span-6 flex flex-col gap-3">
-              <SectionTitle title="Theme Mode & Surface Finish" />
+              <SectionTitle title="Appearance" />
               <section className="ios-glass-card divide-y oneui-divider overflow-hidden">
-                {/* 4-Way Theme Mode */}
                 <div className="p-4 flex flex-col gap-2.5">
-                  <span className="text-[13px] font-semibold oneui-text-primary">Theme Mode</span>
+                  <span className="text-[13px] font-semibold oneui-text-primary">Color Mode</span>
                   <div className="grid grid-cols-2 gap-2">
                     {THEME_OPTIONS.map((t) => {
                       const active = settings.theme === t.id;
@@ -1261,187 +865,36 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                         <button
                           key={t.id}
                           type="button"
-                          onClick={() => {
-                            updateTheme(t.id);
-                            setPreviewPulseKey((k) => k + 1);
-                          }}
+                          onClick={() => updateTheme(t.id)}
                           aria-pressed={active}
-                          className={`pebble-spring relative min-h-[42px] px-2.5 rounded-[14px] text-[12px] font-semibold flex items-center justify-center gap-1.5 border whitespace-nowrap overflow-hidden ${
+                          className={`pebble-spring relative min-h-[44px] px-3 text-[13px] font-semibold flex items-center justify-center gap-1.5 border whitespace-nowrap overflow-hidden transition-colors ${
+                            isMaterial ? 'rounded-full' : 'rounded-[14px]'
+                          } ${
                             active
-                              ? 'text-white border-white/30'
+                              ? isMaterial
+                                ? 'border-[var(--accent-primary)]'
+                                : 'text-white border-white/25 liquid-cta'
+                              : isMaterial
+                              ? 'bg-transparent oneui-text-secondary border-[var(--md-outline)] hover:bg-[var(--md-state-hover)]'
                               : 'oneui-subsurface oneui-text-secondary border-transparent hover:oneui-text-primary'
                           }`}
+                          style={
+                            active && isMaterial
+                              ? {
+                                  backgroundColor: 'var(--md-secondary-container)',
+                                  color: 'var(--md-on-secondary-container)',
+                                  borderColor: 'transparent',
+                                }
+                              : undefined
+                          }
                         >
-                          {active && (
-                            <motion.span
-                              layoutId="theme-mode-active"
-                              transition={getMotionSpring(
-                                settings.motionEffects,
-                                'lens',
-                                settings.reduceMotion
-                              )}
-                              className="absolute inset-0 rounded-[13px] liquid-cta"
-                              aria-hidden="true"
-                            />
-                          )}
                           <span
                             aria-hidden="true"
-                            className="material-symbols-rounded text-[16px] relative z-10"
+                            className="material-symbols-rounded text-[17px]"
                           >
-                            {t.icon}
+                            {active && isMaterial ? 'check' : t.icon}
                           </span>
-                          <span className="relative z-10">{t.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Specular Edge Presets */}
-                <div className="p-4 flex flex-col gap-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-semibold oneui-text-primary">
-                      Specular Edge Refraction
-                    </span>
-                    <span className="ios-micro-label oneui-text-secondary">
-                      {SPECULAR_PRESET_OPTIONS.find((s) => s.id === settings.specularPreset)?.label}
-                    </span>
-                  </div>
-                  <div className="ios-segment-track p-1 rounded-full grid grid-cols-3 gap-1">
-                    {SPECULAR_PRESET_OPTIONS.map((spec) => {
-                      const active = settings.specularPreset === spec.id;
-                      return (
-                        <button
-                          key={spec.id}
-                          type="button"
-                          onClick={() => updateSpecularPreset(spec.id)}
-                          className={`relative min-h-[36px] px-2 rounded-full text-[12px] font-semibold whitespace-nowrap ${
-                            active ? 'oneui-text-primary' : 'oneui-text-secondary'
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="specular-preset-thumb"
-                              transition={getMotionSpring(
-                                settings.motionEffects,
-                                'lens',
-                                settings.reduceMotion
-                              )}
-                              className="absolute inset-0 rounded-full ios-segment-thumb"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="relative z-10">{spec.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Blur Intensity Slider (0px - 40px) */}
-                <div className="p-4 flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="glass-blur-slider"
-                      className="text-[13px] font-semibold oneui-text-primary"
-                    >
-                      Backdrop Blur Intensity
-                    </label>
-                    <span
-                      className="text-[12px] font-bold tabular-nums"
-                      style={{ color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
-                    >
-                      {settings.glassBlurPx}px
-                    </span>
-                  </div>
-                  <input
-                    id="glass-blur-slider"
-                    type="range"
-                    min={0}
-                    max={40}
-                    step={1}
-                    value={settings.glassBlurPx}
-                    onChange={(e) => updateGlassBlur(Number(e.target.value))}
-                    className="ios-slider w-full"
-                  />
-                  <div className="flex justify-between text-[10px] oneui-text-secondary">
-                    <span>0px Solid</span>
-                    <span>28px iOS Glass</span>
-                    <span>40px Ultra-Frost</span>
-                  </div>
-                </div>
-
-                {/* Surface Opacity Slider (20% - 95%) */}
-                <div className="p-4 flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="glass-opacity-slider"
-                      className="text-[13px] font-semibold oneui-text-primary"
-                    >
-                      Surface Fill Opacity
-                    </label>
-                    <span
-                      className="text-[12px] font-bold tabular-nums"
-                      style={{ color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
-                    >
-                      {settings.glassOpacity}%
-                    </span>
-                  </div>
-                  <input
-                    id="glass-opacity-slider"
-                    type="range"
-                    min={20}
-                    max={95}
-                    step={1}
-                    value={settings.glassOpacity}
-                    onChange={(e) => updateGlassOpacity(Number(e.target.value))}
-                    className="ios-slider w-full"
-                  />
-                  <div className="flex justify-between text-[10px] oneui-text-secondary">
-                    <span>20% Crystal</span>
-                    <span>56% Balanced</span>
-                    <span>95% Satin Solid</span>
-                  </div>
-                </div>
-
-                {/* Surface Finish Style */}
-                <div className="p-4 flex flex-col gap-2.5">
-                  <span className="text-[13px] font-semibold oneui-text-primary">
-                    Glass Material Finish
-                  </span>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {SURFACE_EFFECT_OPTIONS.map((fx) => {
-                      const active = settings.surfaceEffect === fx.id;
-                      return (
-                        <button
-                          key={fx.id}
-                          type="button"
-                          onClick={() => {
-                            updateSurfaceEffect(fx.id);
-                            setPreviewPulseKey((k) => k + 1);
-                          }}
-                          aria-pressed={active}
-                          className={`pebble-spring relative rounded-[14px] p-2.5 text-left border overflow-hidden ${
-                            active
-                              ? 'text-white border-white/30'
-                              : 'oneui-subsurface border-transparent oneui-text-primary'
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="surface-effect-active"
-                              transition={getMotionSpring(
-                                settings.motionEffects,
-                                'lens',
-                                settings.reduceMotion
-                              )}
-                              className="absolute inset-0 rounded-[13px] liquid-cta"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="text-[12px] font-bold block whitespace-nowrap relative z-10">
-                            {fx.label}
-                          </span>
+                          <span>{t.label}</span>
                         </button>
                       );
                     })}
@@ -1449,93 +902,16 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                 </div>
               </section>
 
-              <SectionTitle title="Geometry, Density & Typography" />
+              <SectionTitle title="Display & Accessibility" />
               <section className="ios-glass-card divide-y oneui-divider overflow-hidden">
-                <div className="p-4 flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13px] font-semibold oneui-text-primary">
-                      Card Corner Radius
-                    </span>
-                    <span className="ios-micro-label oneui-text-secondary tabular-nums">
-                      {CARD_RADIUS_OPTIONS.find((c) => c.id === settings.cardStyle)?.px}
+                <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <IosRowIcon icon="text_fields" color="#0A84FF" />
+                    <span className="text-[14px] font-semibold oneui-text-primary">
+                      Text Size
                     </span>
                   </div>
-                  <div className="ios-segment-track p-1 rounded-full grid grid-cols-3 gap-1">
-                    {CARD_RADIUS_OPTIONS.map((cs) => {
-                      const active = settings.cardStyle === cs.id;
-                      const shortLabel =
-                        cs.id === 'balanced' ? 'Standard' : cs.id === 'pillowy' ? 'Plush' : cs.label;
-                      return (
-                        <button
-                          key={cs.id}
-                          type="button"
-                          onClick={() => updateCardStyle(cs.id)}
-                          className={`relative min-h-[38px] px-1.5 sm:px-2 rounded-full text-[11px] font-semibold whitespace-nowrap ${
-                            active ? 'oneui-text-primary' : 'oneui-text-secondary'
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="card-radius-thumb"
-                              transition={getMotionSpring(
-                                settings.motionEffects,
-                                'lens',
-                                settings.reduceMotion
-                              )}
-                              className="absolute inset-0 rounded-full ios-segment-thumb"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="relative z-10 sm:hidden">{shortLabel}</span>
-                          <span className="relative z-10 hidden sm:inline">
-                            {cs.label} ({cs.px})
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
-                  <span className="text-[13px] font-semibold oneui-text-primary">
-                    Card Density
-                  </span>
-                  <div className="ios-segment-track p-1 rounded-full grid grid-cols-3 gap-1">
-                    {CARD_DENSITY_OPTIONS.map((cd) => {
-                      const active = settings.cardDensity === cd.id;
-                      return (
-                        <button
-                          key={cd.id}
-                          type="button"
-                          onClick={() => updateCardDensity(cd.id)}
-                          className={`relative min-h-[34px] px-3 rounded-full text-[11px] font-semibold whitespace-nowrap ${
-                            active ? 'oneui-text-primary' : 'oneui-text-secondary'
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="card-density-thumb"
-                              transition={getMotionSpring(
-                                settings.motionEffects,
-                                'lens',
-                                settings.reduceMotion
-                              )}
-                              className="absolute inset-0 rounded-full ios-segment-thumb"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="relative z-10">{cd.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="p-4 flex items-center justify-between gap-3 flex-wrap">
-                  <span className="text-[13px] font-semibold oneui-text-primary">
-                    Text Scale
-                  </span>
-                  <div className="ios-segment-track p-1 rounded-full grid grid-cols-3 gap-1">
+                  <div className="ios-segment-track p-1 rounded-full grid grid-cols-3 gap-0.5">
                     {FONT_SCALE_OPTIONS.map((fs) => {
                       const active = settings.fontScale === fs.id;
                       return (
@@ -1543,9 +919,14 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                           key={fs.id}
                           type="button"
                           onClick={() => updateFontScale(fs.id)}
-                          className={`relative min-h-[34px] px-3 rounded-full text-[11px] font-semibold whitespace-nowrap ${
+                          className={`relative min-h-[36px] px-3 rounded-full text-[12px] font-semibold whitespace-nowrap ${
                             active ? 'oneui-text-primary' : 'oneui-text-secondary'
                           }`}
+                          style={
+                            active && isMaterial
+                              ? { color: 'var(--md-on-secondary-container)' }
+                              : undefined
+                          }
                         >
                           {active && (
                             <motion.span
@@ -1553,7 +934,8 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                               transition={getMotionSpring(
                                 settings.motionEffects,
                                 'lens',
-                                settings.reduceMotion
+                                settings.reduceMotion,
+                                settings.designTheme
                               )}
                               className="absolute inset-0 rounded-full ios-segment-thumb"
                               aria-hidden="true"
@@ -1565,12 +947,31 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                     })}
                   </div>
                 </div>
+
+                <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <IosRowIcon icon="accessibility_new" color="#8B5CF6" />
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-semibold oneui-text-primary">Reduce Motion</p>
+                      <p className="text-[12px] oneui-text-secondary">
+                        Minimizes animations and transitions
+                      </p>
+                    </div>
+                  </div>
+                  <ToggleSwitch
+                    checked={settings.reduceMotion}
+                    label="Toggle reduce motion"
+                    reduceMotion={settings.reduceMotion}
+                    isMaterial={isMaterial}
+                    onToggle={() => toggleReduceMotion(!settings.reduceMotion)}
+                  />
+                </div>
               </section>
             </div>
 
-            {/* RIGHT COLUMN: Accent Color & Ring Palette, Home Widgets, Accessibility */}
+            {/* RIGHT COLUMN: Accent Color & Today Widgets */}
             <div className="lg:col-span-6 flex flex-col gap-3">
-              <SectionTitle title="Accent Color & Ring Palette" />
+              <SectionTitle title="Accent Color" />
               <section className="ios-glass-card divide-y oneui-divider overflow-hidden">
                 <div className="p-4 flex flex-col gap-3">
                   <div className="grid grid-cols-2 gap-2.5">
@@ -1578,82 +979,75 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                       const active =
                         !settings.customAccentHex && settings.colorPlate === plate.id;
                       return (
-                        <motion.button
+                        <button
                           key={plate.id}
                           type="button"
-                          whileHover={settings.reduceMotion ? undefined : { y: -1 }}
-                          whileTap={settings.reduceMotion ? undefined : { scale: 0.96 }}
                           onClick={() => {
                             updateColorPlate(plate.id);
                             setHexDraft(plate.primary);
-                            setPreviewPulseKey((k) => k + 1);
                           }}
                           aria-pressed={active}
-                          className={`rounded-[16px] px-3 py-2.5 flex items-center gap-2.5 text-left border transition-colors ${
+                          className={`pebble-spring rounded-[16px] px-3 py-2.5 flex items-center gap-2.5 text-left border transition-colors ${
                             active
-                              ? 'border-[var(--accent-primary)] bg-white/10'
+                              ? isMaterial
+                                ? 'border-transparent'
+                                : 'border-[var(--accent-primary)] bg-white/10'
                               : 'oneui-subsurface border-transparent hover:border-white/15'
                           }`}
+                          style={
+                            active && isMaterial
+                              ? { backgroundColor: 'var(--md-secondary-container)' }
+                              : undefined
+                          }
                         >
                           <span
                             aria-hidden="true"
-                            className="w-7 h-7 rounded-full shrink-0 border border-white/40 flex items-center justify-center"
+                            className="w-7 h-7 rounded-full shrink-0 border border-white/30 flex items-center justify-center"
                             style={{
                               background: `linear-gradient(135deg, ${plate.primary}, ${plate.secondary})`,
                             }}
                           >
-                            <AnimatePresence>
-                              {active && (
-                                <motion.span
-                                  key={`check-${plate.id}`}
-                                  initial={settings.reduceMotion ? false : { scale: 0, opacity: 0 }}
-                                  animate={{ scale: 1, opacity: 1 }}
-                                  exit={{ scale: 0, opacity: 0 }}
-                                  transition={getMotionSpring(
-                                    settings.motionEffects,
-                                    'lens',
-                                    settings.reduceMotion
-                                  )}
-                                  className="material-symbols-rounded text-[15px] text-white"
-                                >
-                                  check
-                                </motion.span>
-                              )}
-                            </AnimatePresence>
+                            {active && (
+                              <span className="material-symbols-rounded text-[15px] text-white">
+                                check
+                              </span>
+                            )}
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="text-[12px] font-bold oneui-text-primary block truncate">
                               {plate.name}
                             </span>
-                            <span className="text-[10px] oneui-text-secondary block truncate">
+                            <span className="text-[11px] oneui-text-secondary block truncate">
                               {plate.subtitle}
                             </span>
                           </span>
-                        </motion.button>
+                        </button>
                       );
                     })}
                   </div>
 
-                  {/* Custom Hex Color Picker */}
-                  <div className="pt-2 border-t oneui-divider flex items-center justify-between gap-3 flex-wrap">
+                  {/* Custom Accent Color Picker */}
+                  <div className="pt-2.5 border-t oneui-divider flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <input
-                        type="color"
-                        aria-label="Custom accent color picker"
-                        value={
-                          normalizeHexColor(hexDraft) ?? activeAccent.tokens.primary
-                        }
-                        onChange={(e) => handleHexInputChange(e.target.value)}
-                        className="w-9 h-9 rounded-full cursor-pointer border-0 bg-transparent p-0"
-                      />
+                      <span className="w-9 h-9 rounded-full overflow-hidden shrink-0 relative border border-white/20">
+                        <input
+                          type="color"
+                          aria-label="Custom accent color picker"
+                          value={
+                            normalizeHexColor(hexDraft) ?? activeAccent.tokens.primary
+                          }
+                          onChange={(e) => handleHexInputChange(e.target.value)}
+                          className="absolute -inset-2 w-[calc(100%+16px)] h-[calc(100%+16px)] cursor-pointer border-0 bg-transparent p-0"
+                        />
+                      </span>
                       <div>
-                        <span className="text-[12px] font-semibold oneui-text-primary block">
-                          Custom Hex Accent
+                        <span className="text-[13px] font-semibold oneui-text-primary block">
+                          Custom Color
                         </span>
-                        <span className="text-[10px] oneui-text-secondary block">
+                        <span className="text-[11px] oneui-text-secondary block">
                           {settings.customAccentHex
-                            ? `Active: ${settings.customAccentHex}`
-                            : 'Pick any custom ring & button color'}
+                            ? settings.customAccentHex
+                            : 'Pick any accent hex'}
                         </span>
                       </div>
                     </div>
@@ -1682,47 +1076,41 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                 </div>
               </section>
 
-              <SectionTitle title="Home Dashboard Widgets" />
-              <section className="ios-glass-card p-4 flex flex-col gap-2">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[12px] font-semibold oneui-text-secondary">
-                    Show, hide, or reorder Today widgets
+              <SectionTitle title="Today Widgets" />
+              <section className="ios-glass-card divide-y oneui-divider overflow-hidden">
+                <div className="px-4 py-3 flex items-center justify-between">
+                  <span className="text-[12px] font-medium oneui-text-secondary">
+                    Show, hide, or reorder cards
                   </span>
                   <button
                     type="button"
                     onClick={resetHomeLayout}
-                    className="text-[11px] font-semibold"
+                    className="text-[12px] font-semibold"
                     style={{ color: isLight ? 'var(--accent-primary)' : 'var(--accent-soft)' }}
                   >
-                    Reset Layout
+                    Reset
                   </button>
                 </div>
 
                 {settings.homeCards.map((card, index) => (
-                  <motion.div
-                    layout={!settings.reduceMotion}
-                    transition={getMotionSpring(
-                      settings.motionEffects,
-                      'default',
-                      settings.reduceMotion
-                    )}
+                  <div
                     key={card.id}
-                    className="oneui-subsurface px-3 py-2 flex items-center justify-between gap-2"
+                    className="px-4 py-2.5 flex items-center justify-between gap-2"
                   >
                     <span
-                      className={`text-[12px] font-semibold truncate ${
+                      className={`text-[13px] font-semibold truncate ${
                         card.visible ? 'oneui-text-primary' : 'oneui-text-secondary opacity-60'
                       }`}
                     >
                       {card.label}
                     </span>
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         disabled={index === 0}
                         onClick={() => moveHomeCard(card.id, 'up')}
                         aria-label={`Move ${card.label} up`}
-                        className="w-8 h-8 rounded-full ios-glass-card flex items-center justify-center disabled:opacity-30"
+                        className="w-8 h-8 rounded-full oneui-subsurface flex items-center justify-center disabled:opacity-30"
                       >
                         <span className="material-symbols-rounded text-[16px]">arrow_upward</span>
                       </button>
@@ -1731,179 +1119,22 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                         disabled={index === settings.homeCards.length - 1}
                         onClick={() => moveHomeCard(card.id, 'down')}
                         aria-label={`Move ${card.label} down`}
-                        className="w-8 h-8 rounded-full ios-glass-card flex items-center justify-center disabled:opacity-30"
+                        className="w-8 h-8 rounded-full oneui-subsurface flex items-center justify-center disabled:opacity-30"
                       >
                         <span className="material-symbols-rounded text-[16px]">arrow_downward</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleHomeCard(card.id)}
-                        className={`min-h-[32px] px-3 rounded-full text-[11px] font-semibold ml-1 transition-colors ${
-                          card.visible
-                            ? 'liquid-cta text-white'
-                            : 'ios-glass-card oneui-text-secondary'
-                        }`}
-                      >
-                        {card.visible ? 'Shown' : 'Hidden'}
-                      </button>
+                      <div className="pl-1">
+                        <ToggleSwitch
+                          checked={card.visible}
+                          label={`Toggle ${card.label} widget`}
+                          reduceMotion={settings.reduceMotion}
+                          isMaterial={isMaterial}
+                          onToggle={() => toggleHomeCard(card.id)}
+                        />
+                      </div>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
-              </section>
-
-              <SectionTitle title="Motion & Animation Physics" />
-              <section className="ios-glass-card divide-y oneui-divider overflow-hidden">
-                <div className="p-4 flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13px] font-semibold oneui-text-primary">
-                      Animation Feel Preset
-                    </span>
-                    <span className="ios-micro-label oneui-text-secondary">
-                      {activeMotionPreset === 'custom'
-                        ? 'Custom'
-                        : MOTION_PRESET_OPTIONS.find((m) => m.id === activeMotionPreset)?.label}
-                    </span>
-                  </div>
-                  <div className="ios-segment-track p-1 rounded-full grid grid-cols-3 gap-1">
-                    {MOTION_PRESET_OPTIONS.map((preset) => {
-                      const active = activeMotionPreset === preset.id;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => {
-                            applyMotionPreset(preset.id);
-                            setPreviewPulseKey((k) => k + 1);
-                          }}
-                          className={`relative min-h-[36px] px-2 rounded-full text-[11px] font-semibold whitespace-nowrap ${
-                            active ? 'oneui-text-primary' : 'oneui-text-secondary'
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="motion-preset-thumb"
-                              transition={getMotionSpring(
-                                settings.motionEffects,
-                                'lens',
-                                settings.reduceMotion
-                              )}
-                              className="absolute inset-0 rounded-full ios-segment-thumb"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="relative z-10">{preset.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <IosRowIcon icon="animation" color="#0A84FF" />
-                    <div className="min-w-0">
-                      <p className="text-[14px] font-semibold oneui-text-primary">
-                        Spring Bounce Physics
-                      </p>
-                      <p className="text-[11px] oneui-text-secondary">
-                        Natural iOS overshoot on cards, sheets &amp; indicators
-                      </p>
-                    </div>
-                  </div>
-                  <ToggleSwitch
-                    checked={settings.motionEffects.bounce}
-                    label="Toggle spring bounce physics"
-                    reduceMotion={settings.reduceMotion}
-                    onToggle={() => {
-                      updateMotionEffects({ bounce: !settings.motionEffects.bounce });
-                      setPreviewPulseKey((k) => k + 1);
-                    }}
-                  />
-                </div>
-
-                <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <IosRowIcon icon="swap_horiz" color="#30D158" />
-                    <div className="min-w-0">
-                      <p className="text-[14px] font-semibold oneui-text-primary">
-                        Liquid Dock Lens Glide
-                      </p>
-                      <p className="text-[11px] oneui-text-secondary">
-                        Elastic lens stretch across tab &amp; segment transitions
-                      </p>
-                    </div>
-                  </div>
-                  <ToggleSwitch
-                    checked={settings.motionEffects.stretch}
-                    label="Toggle liquid dock lens glide"
-                    reduceMotion={settings.reduceMotion}
-                    onToggle={() => {
-                      updateMotionEffects({ stretch: !settings.motionEffects.stretch });
-                      setPreviewPulseKey((k) => k + 1);
-                    }}
-                  />
-                </div>
-              </section>
-
-              <SectionTitle title="Canvas & Accessibility" />
-              <section className="ios-glass-card divide-y oneui-divider overflow-hidden">
-                <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <IosRowIcon icon="gradient" color="#0A84FF" />
-                    <div className="min-w-0">
-                      <p className="text-[14px] font-semibold oneui-text-primary">
-                        Ambient Mesh Backdrop
-                      </p>
-                      <p className="text-[11px] oneui-text-secondary">
-                        Organic animated color mesh behind translucent glass
-                      </p>
-                    </div>
-                  </div>
-                  <ToggleSwitch
-                    checked={settings.ambientGlow}
-                    label="Toggle ambient mesh backdrop"
-                    reduceMotion={settings.reduceMotion}
-                    onToggle={() => toggleAmbientGlow(!settings.ambientGlow)}
-                  />
-                </div>
-
-                <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <IosRowIcon icon="accessibility_new" color="#8B5CF6" />
-                    <div className="min-w-0">
-                      <p className="text-[14px] font-semibold oneui-text-primary">Reduce Motion</p>
-                      <p className="text-[11px] oneui-text-secondary">
-                        Disables spring animations, waves, and ambient drift
-                      </p>
-                    </div>
-                  </div>
-                  <ToggleSwitch
-                    checked={settings.reduceMotion}
-                    label="Toggle reduce motion"
-                    reduceMotion={settings.reduceMotion}
-                    onToggle={() => toggleReduceMotion(!settings.reduceMotion)}
-                  />
-                </div>
-
-                <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <IosRowIcon icon="border_outer" color="#FF9F0A" />
-                    <div className="min-w-0">
-                      <p className="text-[14px] font-semibold oneui-text-primary">
-                        High Contrast Borders
-                      </p>
-                      <p className="text-[11px] oneui-text-secondary">
-                        Crisper specular glass rim definitions
-                      </p>
-                    </div>
-                  </div>
-                  <ToggleSwitch
-                    checked={settings.highContrastBorders}
-                    label="Toggle high contrast borders"
-                    reduceMotion={settings.reduceMotion}
-                    onToggle={() => toggleHighContrastBorders(!settings.highContrastBorders)}
-                  />
-                </div>
               </section>
             </div>
           </div>
@@ -1930,6 +1161,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                 color="#0A84FF"
                 options={['km', 'mi'] as const}
                 active={settings.units.distance}
+                isMaterial={isMaterial}
                 onSelect={(u) => updateUnits({ distance: u })}
               />
               <UnitToggleRow
@@ -1938,6 +1170,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                 color="#30D158"
                 options={['kg', 'lb'] as const}
                 active={settings.units.weight}
+                isMaterial={isMaterial}
                 onSelect={(u) => updateUnits({ weight: u })}
               />
               <UnitToggleRow
@@ -1946,6 +1179,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                 color="#38BDF8"
                 options={['ml', 'oz'] as const}
                 active={settings.units.water}
+                isMaterial={isMaterial}
                 onSelect={(u) => updateUnits({ water: u })}
               />
             </section>
@@ -1980,6 +1214,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                     checked={settings.notifications.waterEnabled}
                     label="Toggle water reminder"
                     reduceMotion={settings.reduceMotion}
+                    isMaterial={isMaterial}
                     onToggle={() =>
                       updateNotifications({ waterEnabled: !settings.notifications.waterEnabled })
                     }
@@ -2003,6 +1238,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                   checked={settings.notifications.bedtimeEnabled}
                   label="Toggle bedtime reminder"
                   reduceMotion={settings.reduceMotion}
+                  isMaterial={isMaterial}
                   onToggle={() =>
                     updateNotifications({ bedtimeEnabled: !settings.notifications.bedtimeEnabled })
                   }
@@ -2031,6 +1267,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                   checked={settings.backgroundStepService}
                   label="Toggle background step service"
                   reduceMotion={settings.reduceMotion}
+                  isMaterial={isMaterial}
                   onToggle={() => void toggleBackgroundStepService(!settings.backgroundStepService)}
                 />
               </div>
@@ -2348,6 +1585,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                   checked={autoCheckOnLaunch}
                   label="Toggle auto check for updates"
                   reduceMotion={settings.reduceMotion}
+                  isMaterial={isMaterial}
                   onToggle={() => toggleAutoCheckOnLaunch(!autoCheckOnLaunch)}
                 />
               </div>
@@ -2439,6 +1677,7 @@ function UnitToggleRow<T extends string>({
   color,
   options,
   active,
+  isMaterial,
   onSelect,
 }: {
   label: string;
@@ -2446,6 +1685,7 @@ function UnitToggleRow<T extends string>({
   color: string;
   options: readonly T[];
   active: T;
+  isMaterial: boolean;
   onSelect: (val: T) => void;
 }) {
   return (
@@ -2462,9 +1702,14 @@ function UnitToggleRow<T extends string>({
               key={u}
               type="button"
               onClick={() => onSelect(u)}
-              className={`relative min-h-[34px] px-3.5 rounded-full text-[12px] font-semibold whitespace-nowrap ${
+              className={`relative min-h-[34px] px-3.5 rounded-full text-[12px] font-semibold whitespace-nowrap flex items-center gap-1 ${
                 isSelected ? 'oneui-text-primary' : 'oneui-text-secondary'
               }`}
+              style={
+                isSelected && isMaterial
+                  ? { color: 'var(--md-on-secondary-container)' }
+                  : undefined
+              }
             >
               {isSelected && (
                 <motion.span
@@ -2473,6 +1718,11 @@ function UnitToggleRow<T extends string>({
                   className="absolute inset-0 rounded-full ios-segment-thumb"
                   aria-hidden="true"
                 />
+              )}
+              {isSelected && isMaterial && (
+                <span aria-hidden="true" className="material-symbols-rounded text-[14px] relative z-10">
+                  check
+                </span>
               )}
               <span className="relative z-10">{u}</span>
             </button>
@@ -2487,13 +1737,59 @@ function ToggleSwitch({
   checked,
   label,
   reduceMotion,
+  isMaterial,
   onToggle,
 }: {
   checked: boolean;
   label: string;
   reduceMotion: boolean;
+  isMaterial: boolean;
   onToggle: () => void;
 }) {
+  if (isMaterial) {
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={onToggle}
+        className="w-[52px] h-[32px] rounded-full relative flex items-center shrink-0 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+        style={{
+          backgroundColor: checked ? 'var(--accent-primary)' : 'var(--md-surface-container-highest)',
+          border: checked ? '2px solid transparent' : '2px solid var(--md-outline)',
+        }}
+      >
+        <motion.span
+          animate={{
+            x: checked ? 20 : 4,
+            width: checked ? 24 : 16,
+            height: checked ? 24 : 16,
+          }}
+          transition={
+            reduceMotion
+              ? { duration: 0.01 }
+              : { type: 'spring', stiffness: 520, damping: 32, mass: 0.6 }
+          }
+          className="rounded-full flex items-center justify-center shrink-0"
+          style={{
+            backgroundColor: checked ? '#FFFFFF' : 'var(--md-outline)',
+          }}
+        >
+          {checked && (
+            <span
+              aria-hidden="true"
+              className="material-symbols-rounded text-[15px] font-bold leading-none"
+              style={{ color: 'var(--accent-primary)' }}
+            >
+              check
+            </span>
+          )}
+        </motion.span>
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"

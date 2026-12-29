@@ -122,11 +122,14 @@ function AppRoot() {
           stretchEnabled={settings.motionEffects.stretch}
         />
 
+        <div aria-hidden="true" className="status-bar-scrim" />
+
         <div className="relative z-[1]">
         {quotaExceeded && (
           <div
             role="alert"
-            className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm sticky top-0 z-50 shadow-sm flex items-center justify-between gap-3"
+            className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm sticky z-50 shadow-sm flex items-center justify-between gap-3"
+            style={{ top: 'var(--safe-top)' }}
           >
             <span className="flex-1 text-center">
               Google Maps Platform quota reached. If you are the app owner, visit{' '}

@@ -262,38 +262,41 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                   key={w.type}
                   type="button"
                   onClick={() => startWorkout(w.type)}
-                  className={`pebble-spring h-full rounded-[22px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-2.5 min-h-[140px] justify-center group border transition-colors ${
-                    isLight ? 'hover:bg-white/80' : 'hover:bg-white/[0.09]'
+                  className={`pebble-spring h-full rounded-[22px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-2.5 min-h-[126px] justify-center group border transition-colors ${
+                    isLight ? 'hover:bg-white/80' : 'hover:bg-white/[0.06]'
                   }`}
                   style={
                     settings.designTheme === 'material_design'
                       ? undefined
                       : {
-                          borderColor: `color-mix(in srgb, ${w.color} 24%, transparent)`,
-                          backgroundImage: `radial-gradient(120px circle at 50% 18%, color-mix(in srgb, ${w.color} ${isLight ? '4%' : '6%'}, transparent) 0%, transparent 70%)`,
+                          borderColor: isLight
+                            ? 'rgba(15, 23, 42, 0.08)'
+                            : 'rgba(255, 255, 255, 0.06)',
+                          backgroundImage: isLight
+                            ? undefined
+                            : `linear-gradient(180deg, rgba(255,255,255,0.015) 0%, color-mix(in srgb, ${w.color} 6%, transparent) 100%)`,
                         }
                   }
                 >
                   <span
-                    className="m3-flat-icon icon-badge-surface w-12 h-12 rounded-full flex items-center justify-center shadow-sm"
+                    className="w-11 h-11 rounded-full flex items-center justify-center border"
                     style={{
-                      backgroundColor: w.color,
-                      backgroundImage: `linear-gradient(145deg, ${w.color}, ${w.colorEnd})`,
-                      boxShadow: `inset 0 1px 0 rgba(255,255,255,0.22), 0 6px 14px -8px color-mix(in srgb, ${w.color} 34%, transparent)`,
-                      color: '#ffffff',
+                      backgroundColor: `color-mix(in srgb, ${w.color} 14%, transparent)`,
+                      borderColor: `color-mix(in srgb, ${w.color} 26%, transparent)`,
+                      color: w.color,
                     }}
                   >
                     <span
-                      className="material-symbols-rounded text-[24px]"
+                      className="material-symbols-rounded text-[22px]"
                       style={{
-                        fontVariationSettings: "'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24",
+                        fontVariationSettings: "'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24",
                       }}
                     >
                       {w.icon}
                     </span>
                   </span>
                   <div className="flex flex-col items-center">
-                    <span className="text-[14px] font-bold oneui-text-primary block leading-tight">
+                    <span className="text-[14px] font-semibold oneui-text-primary block leading-tight">
                       {w.label}
                     </span>
                     <span className="text-[11px] oneui-text-secondary leading-tight block mt-1">

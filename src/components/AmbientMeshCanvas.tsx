@@ -11,47 +11,47 @@ interface AmbientMeshCanvasProps {
 
 const TAB_MESH_HUES: Record<AppTab, { primary: string; secondary: string; tertiary: string }> = {
   home: {
-    primary: 'rgba(10, 132, 255, 0.1)',
-    secondary: 'rgba(48, 209, 88, 0.07)',
-    tertiary: 'rgba(90, 200, 250, 0.08)',
+    primary: 'rgba(203, 213, 225, 0.045)',
+    secondary: 'rgba(148, 163, 184, 0.03)',
+    tertiary: 'rgba(100, 116, 139, 0.025)',
   },
   activity: {
-    primary: 'rgba(48, 209, 88, 0.1)',
-    secondary: 'rgba(10, 132, 255, 0.07)',
-    tertiary: 'rgba(255, 159, 10, 0.06)',
+    primary: 'rgba(186, 206, 198, 0.04)',
+    secondary: 'rgba(148, 163, 184, 0.03)',
+    tertiary: 'rgba(100, 116, 139, 0.025)',
   },
   insights: {
-    primary: 'rgba(139, 92, 246, 0.1)',
-    secondary: 'rgba(236, 72, 153, 0.07)',
-    tertiary: 'rgba(56, 189, 248, 0.07)',
+    primary: 'rgba(196, 196, 218, 0.04)',
+    secondary: 'rgba(148, 163, 184, 0.028)',
+    tertiary: 'rgba(100, 116, 139, 0.025)',
   },
   profile: {
-    primary: 'rgba(56, 189, 248, 0.09)',
-    secondary: 'rgba(99, 102, 241, 0.07)',
-    tertiary: 'rgba(148, 163, 184, 0.06)',
+    primary: 'rgba(203, 213, 225, 0.04)',
+    secondary: 'rgba(148, 163, 184, 0.026)',
+    tertiary: 'rgba(100, 116, 139, 0.022)',
   },
 };
 
 const LIGHT_TAB_MESH_HUES: Record<AppTab, { primary: string; secondary: string; tertiary: string }> = {
   home: {
-    primary: 'rgba(56, 189, 248, 0.1)',
-    secondary: 'rgba(129, 140, 248, 0.07)',
-    tertiary: 'rgba(52, 211, 153, 0.06)',
+    primary: 'rgba(255, 255, 255, 0.45)',
+    secondary: 'rgba(203, 213, 225, 0.2)',
+    tertiary: 'rgba(226, 232, 240, 0.18)',
   },
   activity: {
-    primary: 'rgba(52, 211, 153, 0.1)',
-    secondary: 'rgba(56, 189, 248, 0.08)',
-    tertiary: 'rgba(251, 191, 36, 0.06)',
+    primary: 'rgba(255, 255, 255, 0.42)',
+    secondary: 'rgba(203, 213, 225, 0.18)',
+    tertiary: 'rgba(226, 232, 240, 0.16)',
   },
   insights: {
-    primary: 'rgba(167, 139, 250, 0.1)',
-    secondary: 'rgba(244, 114, 182, 0.07)',
-    tertiary: 'rgba(96, 165, 250, 0.07)',
+    primary: 'rgba(255, 255, 255, 0.42)',
+    secondary: 'rgba(203, 213, 225, 0.18)',
+    tertiary: 'rgba(226, 232, 240, 0.16)',
   },
   profile: {
-    primary: 'rgba(96, 165, 250, 0.09)',
-    secondary: 'rgba(192, 132, 252, 0.06)',
-    tertiary: 'rgba(148, 163, 184, 0.07)',
+    primary: 'rgba(255, 255, 255, 0.42)',
+    secondary: 'rgba(203, 213, 225, 0.18)',
+    tertiary: 'rgba(226, 232, 240, 0.16)',
   },
 };
 
@@ -79,19 +79,19 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
     ? 'var(--md-surface)'
     : isSnow
     ? isLight
-      ? 'linear-gradient(180deg, #DCEBFF 0%, #EBF4FF 55%, #F5F9FF 100%)'
+      ? 'linear-gradient(180deg, #E2ECF7 0%, #EEF4FA 55%, #F4F7FB 100%)'
       : isOled
-      ? 'linear-gradient(180deg, #030914 0%, #05101F 100%)'
-      : 'linear-gradient(180deg, #061222 0%, #0B1D33 55%, #071426 100%)'
+      ? 'linear-gradient(180deg, #040811 0%, #060D19 100%)'
+      : 'linear-gradient(180deg, #08121E 0%, #0C1826 55%, #07101B 100%)'
     : isLight
-    ? 'linear-gradient(180deg, #F4F8FF 0%, #E8EFFA 55%, #EFF4FC 100%)'
+    ? 'linear-gradient(180deg, #F5F7FA 0%, #ECEFF4 55%, #F1F4F8 100%)'
     : isOled
-    ? 'linear-gradient(180deg, #030408 0%, #010205 100%)'
+    ? '#000000'
     : timeTint === 'morning'
-    ? 'linear-gradient(180deg, #0B1528 0%, #070D19 60%, #060A14 100%)'
-    : 'linear-gradient(180deg, #091121 0%, #060B16 60%, #050811 100%)';
+    ? 'linear-gradient(180deg, #030505 0%, #000000 58%, #000000 100%)'
+    : '#000000';
 
-  const orbOpacity = isMaterial ? 0 : !enabled ? 0 : isOled ? 0.24 : isLight ? 0.52 : 0.48;
+  const orbOpacity = isMaterial ? 0 : !enabled ? 0 : isOled ? 0.2 : isLight ? 0.65 : 0.26;
 
   return (
     <div
@@ -104,60 +104,60 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
           className="pointer-events-none absolute inset-0"
           style={{
             background: isLight
-              ? 'radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 2.5%, transparent) 0%, transparent 46%)'
-              : 'radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent-primary) 3.5%, transparent) 0%, transparent 48%)',
+              ? 'radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.35) 0%, transparent 50%)'
+              : 'radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.025) 0%, transparent 50%)',
           }}
         />
       ) : isSnow ? (
         <>
           <div
-            className="pointer-events-none absolute -top-[18%] left-[10%] h-[55vw] max-h-[520px] w-[80vw] rounded-full"
+            className="pointer-events-none absolute -top-[18%] left-[12%] h-[50vw] max-h-[480px] w-[76vw] rounded-full"
             style={{
               background: isLight
-                ? 'radial-gradient(circle, rgba(147, 197, 253, 0.18) 0%, rgba(186, 230, 253, 0.07) 46%, transparent 74%)'
-                : 'radial-gradient(circle, rgba(56, 189, 248, 0.11) 0%, rgba(125, 211, 252, 0.04) 46%, transparent 74%)',
+                ? 'radial-gradient(circle, rgba(255, 255, 255, 0.32) 0%, rgba(219, 234, 254, 0.12) 48%, transparent 74%)'
+                : 'radial-gradient(circle, rgba(203, 213, 225, 0.055) 0%, rgba(148, 163, 184, 0.02) 48%, transparent 74%)',
             }}
           />
           <div
-            className="pointer-events-none absolute bottom-[-18%] right-[-8%] h-[48vw] max-h-[440px] w-[62vw] rounded-full"
+            className="pointer-events-none absolute bottom-[-16%] right-[-6%] h-[42vw] max-h-[380px] w-[58vw] rounded-full"
             style={{
               background: isLight
-                ? 'radial-gradient(circle, rgba(191, 219, 254, 0.16) 0%, transparent 70%)'
-                : 'radial-gradient(circle, rgba(147, 197, 253, 0.08) 0%, transparent 72%)',
+                ? 'radial-gradient(circle, rgba(203, 213, 225, 0.16) 0%, transparent 72%)'
+                : 'radial-gradient(circle, rgba(148, 163, 184, 0.03) 0%, transparent 72%)',
             }}
           />
         </>
       ) : enabled ? (
         <>
-          {/* Primary organic atmospheric bloom (multi-stop gradient avoids heavy GPU Gaussian blur) */}
+          {/* Natural low-light overhead key wash */}
           <div
-            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -left-[18%] -top-[12%] h-[62vw] max-h-[540px] w-[62vw] max-w-[540px] rounded-full`}
+            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -left-[16%] -top-[14%] h-[60vw] max-h-[520px] w-[62vw] max-w-[540px] rounded-full`}
             style={{
               opacity: orbOpacity,
               willChange: reduceMotion ? undefined : 'transform',
-              background: `radial-gradient(circle at 42% 42%, ${palette.primary} 0%, color-mix(in srgb, var(--accent-primary) 7%, transparent) 38%, color-mix(in srgb, var(--accent-primary) 2.5%, transparent) 60%, transparent 76%)`,
+              background: `radial-gradient(circle at 42% 42%, ${palette.primary} 0%, transparent 72%)`,
             }}
           />
 
-          {/* Secondary counterweight bloom */}
+          {/* Subtle cool counterweight fill */}
           <div
-            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -right-[14%] top-[22%] h-[54vw] max-h-[480px] w-[54vw] max-w-[480px] rounded-full`}
+            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute -right-[14%] top-[24%] h-[52vw] max-h-[440px] w-[52vw] max-w-[440px] rounded-full`}
             style={{
               opacity: orbOpacity,
               animationDelay: '-6s',
               willChange: reduceMotion ? undefined : 'transform',
-              background: `radial-gradient(circle at 55% 45%, ${palette.secondary} 0%, color-mix(in srgb, var(--accent-secondary) 6%, transparent) 40%, color-mix(in srgb, var(--accent-secondary) 2%, transparent) 62%, transparent 78%)`,
+              background: `radial-gradient(circle at 55% 45%, ${palette.secondary} 0%, transparent 74%)`,
             }}
           />
 
-          {/* Lower horizon bloom so floating glass dock catches subtle depth */}
+          {/* Faint lower horizon gradient so frosted bottom bar reads depth naturally */}
           <div
-            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute bottom-[-16%] left-[18%] h-[48vw] max-h-[420px] w-[66vw] max-w-[620px] rounded-full`}
+            className={`${reduceMotion ? '' : 'ambient-mesh-orb'} absolute bottom-[-16%] left-[18%] h-[44vw] max-h-[380px] w-[64vw] max-w-[600px] rounded-full`}
             style={{
-              opacity: orbOpacity * 0.72,
+              opacity: orbOpacity * 0.65,
               animationDelay: '-11s',
               willChange: reduceMotion ? undefined : 'transform',
-              background: `radial-gradient(circle at 50% 50%, ${palette.tertiary} 0%, color-mix(in srgb, var(--accent-soft) 4.5%, transparent) 44%, transparent 74%)`,
+              background: `radial-gradient(circle at 50% 50%, ${palette.tertiary} 0%, transparent 72%)`,
             }}
           />
         </>
