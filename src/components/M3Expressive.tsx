@@ -1,6 +1,7 @@
-import React, { useEffect, useId, useMemo } from 'react';
-import { motion } from 'motion/react';
+import React, { useEffect, useId, useMemo, useRef } from 'react';
+import { animate, motion, useMotionValue } from 'motion/react';
 import { triggerBackHaptic, triggerSectionHaptic } from '../services/sensors/sensorBridge';
+import { shouldCommitBackSwipe, shouldStartEdgeBackSwipe } from '../utils/backNavigation';
 import { buildScallopPath, buildWavyPath, clampProgress } from '../utils/m3Expressive';
 
 /**
@@ -179,14 +180,125 @@ export function M3ExpressivePage({
   scrollRef?: React.RefObject<HTMLDivElement | null>;
   maxWidthClass?: string;
 }) {
+  const dragX = useMotionValue(0);
+  const swipeStateRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    startTime: number;
+    lastX: number;
+    lastTime: number;
+    lockedHorizontal: boolean;
+  }>({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    startTime: 0,
+    lastX: 0,
+    lastTime: 0,
+    lockedHorizontal: false,
+  });
+
   useEffect(() => {
     void triggerSectionHaptic();
   }, []);
+
+  const finishSwipe = (clientX: number, clientY: number) => {
+    const s = swipeStateRef.current;
+    if (!s.active) return;
+    s.active = false;
+    s.pointerId = null;
+
+    const dx = Math.max(0, clientX - s.startX);
+    const dy = clientY - s.startY;
+    const elapsed = Math.max(1, Date.now() - s.startTime);
+    const recentDt = Math.max(1, Date.now() - s.lastTime);
+    const velocity =
+      recentDt < 120 ? (clientX - s.lastX) / recentDt : dx / elapsed;
+
+    if (s.lockedHorizontal && shouldCommitBackSwipe(dx, dy, velocity)) {
+      void triggerBackHaptic();
+      if (reduceMotion) {
+        dragX.set(0);
+        onBack();
+        return;
+      }
+      const targetW = typeof window !== 'undefined' ? window.innerWidth : 420;
+      void animate(dragX, targetW, {
+        duration: 0.18,
+        ease: [0.32, 0.72, 0, 1],
+      }).then(() => {
+        onBack();
+      });
+    } else if (reduceMotion) {
+      dragX.set(0);
+    } else {
+      void animate(dragX, 0, {
+        type: 'spring',
+        stiffness: 420,
+        damping: 36,
+      });
+    }
+    s.lockedHorizontal = false;
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button > 0) return;
+    if (!shouldStartEdgeBackSwipe(e.clientX)) return;
+    swipeStateRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: Date.now(),
+      lastX: e.clientX,
+      lastTime: Date.now(),
+      lockedHorizontal: false,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = swipeStateRef.current;
+    if (!s.active || s.pointerId !== e.pointerId) return;
+    const dx = e.clientX - s.startX;
+    const dy = e.clientY - s.startY;
+    if (!s.lockedHorizontal) {
+      if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) {
+        s.active = false;
+        s.pointerId = null;
+        return;
+      }
+      if (dx > 10 && dx > Math.abs(dy) * 1.25) {
+        s.lockedHorizontal = true;
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore unsupported pointer capture
+        }
+      } else {
+        return;
+      }
+    }
+    if (!reduceMotion) {
+      dragX.set(Math.max(0, dx));
+    }
+    s.lastX = e.clientX;
+    s.lastTime = Date.now();
+  };
+
+  const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = swipeStateRef.current;
+    if (!s.active || s.pointerId !== e.pointerId) return;
+    finishSwipe(e.clientX, e.clientY);
+  };
 
   return (
     <motion.div
       role="region"
       aria-label={title}
+      data-no-liquid-stretch="true"
       initial={reduceMotion ? false : { x: '100%', opacity: 0.98 }}
       animate={{ x: 0, opacity: 1 }}
       exit={reduceMotion ? { opacity: 0 } : { x: '100%', opacity: 0.98 }}
@@ -195,11 +307,19 @@ export function M3ExpressivePage({
           ? { duration: 0.01 }
           : { type: 'spring', stiffness: 320, damping: 34, mass: 0.82 }
       }
-      style={{
-        boxShadow: '-14px 0 38px rgba(0, 0, 0, 0.34)',
-      }}
-      className="fixed inset-0 z-50 flex flex-col oneui-canvas oneui-text-primary will-change-transform"
+      className="fixed inset-0 z-50 will-change-transform"
     >
+      <motion.div
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUpOrCancel}
+        onPointerCancel={handlePointerUpOrCancel}
+        style={{
+          x: dragX,
+          boxShadow: '-14px 0 38px rgba(0, 0, 0, 0.34)',
+        }}
+        className="w-full h-full flex flex-col oneui-canvas oneui-text-primary will-change-transform"
+      >
       {/* Sticky Material 3 Expressive Top App Bar */}
       <header
         className="shrink-0 w-full border-b oneui-divider sticky top-0 z-20"
@@ -264,6 +384,7 @@ export function M3ExpressivePage({
           {children}
         </div>
       </div>
+      </motion.div>
     </motion.div>
   );
 }

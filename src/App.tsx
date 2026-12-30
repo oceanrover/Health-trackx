@@ -1,5 +1,8 @@
 import React, { Component, useEffect, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { appBackStack, consumeIgnoreNextPopState } from './utils/backNavigation';
 import { AmbientMeshCanvas } from './components/AmbientMeshCanvas';
 import { AppShell } from './components/AppShell';
 import { ConfettiBurst } from './components/ConfettiBurst';
@@ -93,6 +96,38 @@ function AppRoot() {
     const onQuotaExceeded = () => setQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
     return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+  }, []);
+
+  // Unified Android back swipe / hardware back / browser popstate handler
+  useEffect(() => {
+    const handleBack = (allowExitApp: boolean) => {
+      const handled = appBackStack.dispatch();
+      if (!handled && allowExitApp && Capacitor.isNativePlatform()) {
+        void CapApp.exitApp();
+      }
+    };
+
+    const onPopState = () => {
+      if (consumeIgnoreNextPopState()) return;
+      handleBack(false);
+    };
+    window.addEventListener('popstate', onPopState);
+
+    let removeCapListener: (() => void) | null = null;
+    if (Capacitor.isNativePlatform()) {
+      void CapApp.addListener('backButton', () => {
+        handleBack(true);
+      }).then((listener) => {
+        removeCapListener = () => {
+          void listener.remove();
+        };
+      });
+    }
+
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      if (removeCapListener) removeCapListener();
+    };
   }, []);
 
   const autoCheckEnabled = !showSplash && isHydrated && authReady && hasCompletedSetup;

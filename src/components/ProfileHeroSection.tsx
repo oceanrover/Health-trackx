@@ -602,7 +602,7 @@ export const ProfileHeroSection = React.memo(function ProfileHeroSection({
                   Customization
                 </p>
                 <p className="text-[12px] oneui-text-secondary truncate mt-0.5">
-                  Theme, colors, text size &amp; widgets
+                  Theme, colors, text size &amp; haptics
                 </p>
               </div>
             </div>

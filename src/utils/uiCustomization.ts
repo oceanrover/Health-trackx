@@ -298,6 +298,7 @@ export interface AppearancePreferencesSnapshot {
   fontScale: FontScaleMode;
   ambientGlow: boolean;
   reduceMotion: boolean;
+  hapticsEnabled: boolean;
   highContrastBorders: boolean;
   motionEffects: MotionEffectsConfig;
 }
@@ -316,6 +317,7 @@ export const DEFAULT_APPEARANCE_PREFERENCES: AppearancePreferencesSnapshot = {
   fontScale: DEFAULT_FONT_SCALE,
   ambientGlow: true,
   reduceMotion: false,
+  hapticsEnabled: true,
   highContrastBorders: false,
   motionEffects: { ...DEFAULT_MOTION_EFFECTS },
 };

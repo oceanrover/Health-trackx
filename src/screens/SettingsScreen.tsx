@@ -21,6 +21,7 @@ import type {
   ThemeMode,
 } from '../types/health';
 import { CURRENT_RELEASE_HIGHLIGHTS, formatDisplayVersion } from '../utils/appVersion';
+import { BACK_PRIORITY, appBackStack } from '../utils/backNavigation';
 import { calculateBmi, formatWater, formatWeight } from '../utils/healthMath';
 import {
   ACTION_COOLDOWN_MS,
@@ -114,10 +115,8 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
     updateCustomAccentHex,
     updateFontScale,
     toggleReduceMotion,
+    toggleHapticsEnabled,
     resetAppearanceDefaults,
-    toggleHomeCard,
-    moveHomeCard,
-    resetHomeLayout,
     toggleAutoCloudSync,
     updateNotifications,
     toggleBackgroundStepService,
@@ -216,11 +215,15 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
     });
   }, []);
 
-  // Lock background scroll & support Escape key while a full-screen sub-page is open
+  // Lock background scroll & support back swipe/button + Escape key while a full-screen sub-page is open
   useEffect(() => {
     if (!activePage) return undefined;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const unregisterBack = appBackStack.register(BACK_PRIORITY.SETTINGS_SUBPAGE, () => {
+      popPage();
+      return true;
+    });
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         popPage();
@@ -229,6 +232,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
+      unregisterBack();
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [activePage, popPage]);
@@ -402,7 +406,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                       Customization
                     </p>
                     <p className="text-[12px] oneui-text-secondary truncate mt-0.5">
-                      Theme, color mode, accent &amp; widgets
+                      Theme, colors, text size &amp; haptics
                     </p>
                   </div>
                 </div>
@@ -844,7 +848,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
           <M3ExpressivePage
             key="page-customization"
             title="Customization"
-            subtitle="Theme, colors, text size & widgets"
+            subtitle="Theme, colors, text size & haptics"
             onBack={popPage}
             backLabel="Back from Customization"
             reduceMotion={settings.reduceMotion}
@@ -1139,67 +1143,27 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                     onToggle={() => toggleReduceMotion(!settings.reduceMotion)}
                   />
                 </div>
-              </div>
-            </div>
 
-            <div>
-              <div className="flex items-center justify-between px-1.5 pt-2 mb-1.5">
-                <span className="ios-micro-label oneui-text-secondary">Today Widgets</span>
-                <button
-                  type="button"
-                  onClick={resetHomeLayout}
-                  className="text-[12px] font-semibold cursor-pointer"
-                  style={{ color: mint }}
-                >
-                  Reset order
-                </button>
-              </div>
-              <div className="m3e-group">
-                {settings.homeCards.map((card, index) => (
-                  <div
-                    key={card.id}
-                    className="m3e-item m3e-auto-item px-4 py-3 flex items-center justify-between gap-2"
-                  >
-                    <span
-                      className={`text-[13.5px] font-semibold truncate ${
-                        card.visible ? 'oneui-text-primary' : 'oneui-text-secondary opacity-60'
-                      }`}
-                    >
-                      {card.label}
-                    </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        disabled={index === 0}
-                        onClick={() => moveHomeCard(card.id, 'up')}
-                        aria-label={`Move ${card.label} up`}
-                        className="w-8 h-8 rounded-full oneui-subsurface flex items-center justify-center disabled:opacity-30 cursor-pointer"
-                      >
-                        <span className="material-symbols-rounded text-[16px]">arrow_upward</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={index === settings.homeCards.length - 1}
-                        onClick={() => moveHomeCard(card.id, 'down')}
-                        aria-label={`Move ${card.label} down`}
-                        className="w-8 h-8 rounded-full oneui-subsurface flex items-center justify-center disabled:opacity-30 cursor-pointer"
-                      >
-                        <span className="material-symbols-rounded text-[16px]">
-                          arrow_downward
-                        </span>
-                      </button>
-                      <div className="pl-1">
-                        <ToggleSwitch
-                          checked={card.visible}
-                          label={`Toggle ${card.label} widget`}
-                          reduceMotion={settings.reduceMotion}
-                          isMaterial={isMaterial}
-                          onToggle={() => toggleHomeCard(card.id)}
-                        />
-                      </div>
+                <div className="m3e-item m3e-auto-item px-4 py-3.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <IosRowIcon icon="vibration" color={sky} />
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-semibold oneui-text-primary">
+                        Haptic Feedback
+                      </p>
+                      <p className="text-[12px] oneui-text-secondary">
+                        Tactile vibration for taps, back swipe &amp; long press
+                      </p>
                     </div>
                   </div>
-                ))}
+                  <ToggleSwitch
+                    checked={settings.hapticsEnabled}
+                    label="Toggle haptic feedback"
+                    reduceMotion={settings.reduceMotion}
+                    isMaterial={isMaterial}
+                    onToggle={() => toggleHapticsEnabled(!settings.hapticsEnabled)}
+                  />
+                </div>
               </div>
             </div>
           </M3ExpressivePage>

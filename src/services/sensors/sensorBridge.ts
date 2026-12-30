@@ -17,13 +17,17 @@ import {
   type HealthConnectSummaryPayload,
 } from '../../utils/healthConnect';
 import {
+  REORDER_HAPTIC_THROTTLE_MS,
   createHapticGate,
   getHapticSpec,
+  isHapticsEnabled,
+  shouldFireHaptic,
   type HapticKind,
 } from '../../utils/haptics';
 
 export type NativeHealthConnectSummary = HealthConnectSummaryPayload;
 const hapticGate = createHapticGate();
+const reorderHapticGate = createHapticGate(REORDER_HAPTIC_THROTTLE_MS);
 
 interface HardwareSensorsNativePlugin {
   getCapabilities(): Promise<{
@@ -118,12 +122,15 @@ export function getBaseCapabilities(): SensorCapabilities {
 }
 
 export async function triggerHaptic(kind: HapticKind = 'light_tap'): Promise<void> {
-  if (!hapticGate.shouldTrigger(Date.now())) return;
+  const gate = kind === 'reorder_tick' ? reorderHapticGate : hapticGate;
+  if (!shouldFireHaptic(isHapticsEnabled(), gate.shouldTrigger(Date.now()))) return;
   const spec = getHapticSpec(kind);
   try {
     if (Capacitor.isNativePlatform()) {
       if (spec.impact === 'selection') {
         await Haptics.selectionChanged();
+      } else if (spec.impact === 'medium') {
+        await Haptics.impact({ style: ImpactStyle.Medium });
       } else {
         await Haptics.impact({ style: ImpactStyle.Light });
       }
@@ -149,6 +156,14 @@ export async function triggerTabHaptic(): Promise<void> {
 
 export async function triggerBackHaptic(): Promise<void> {
   await triggerHaptic('back');
+}
+
+export async function triggerLongPressHaptic(): Promise<void> {
+  await triggerHaptic('long_press');
+}
+
+export async function triggerReorderTickHaptic(): Promise<void> {
+  await triggerHaptic('reorder_tick');
 }
 
 export async function fetchDeviceSnapshot(): Promise<DeviceBatterySnapshot> {

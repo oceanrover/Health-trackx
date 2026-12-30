@@ -30,6 +30,7 @@ const SKIP_SELECTOR = [
   'select',
   '[contenteditable="true"]',
   '[data-no-liquid-stretch="true"]',
+  '[data-widget-dragging="true"]',
 ].join(', ');
 
 function clamp(value: number, min: number, max: number): number {

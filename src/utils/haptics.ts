@@ -1,11 +1,32 @@
-export type HapticKind = 'section_open' | 'tab_switch' | 'back' | 'light_tap';
+export type HapticKind =
+  | 'section_open'
+  | 'tab_switch'
+  | 'back'
+  | 'light_tap'
+  | 'long_press'
+  | 'reorder_tick';
 
 export interface HapticSpec {
-  impact: 'selection' | 'light';
+  impact: 'selection' | 'light' | 'medium';
   vibrateMs: number;
 }
 
 export const HAPTIC_THROTTLE_MS = 120;
+export const REORDER_HAPTIC_THROTTLE_MS = 65;
+
+let hapticsEnabledState = true;
+
+export function setHapticsEnabled(enabled: boolean): void {
+  hapticsEnabledState = Boolean(enabled);
+}
+
+export function isHapticsEnabled(): boolean {
+  return hapticsEnabledState;
+}
+
+export function shouldFireHaptic(enabled: boolean, gateAllowed: boolean): boolean {
+  return Boolean(enabled) && Boolean(gateAllowed);
+}
 
 export function getHapticSpec(kind: HapticKind): HapticSpec {
   switch (kind) {
@@ -15,6 +36,10 @@ export function getHapticSpec(kind: HapticKind): HapticSpec {
       return { impact: 'selection', vibrateMs: 8 };
     case 'back':
       return { impact: 'light', vibrateMs: 7 };
+    case 'long_press':
+      return { impact: 'medium', vibrateMs: 22 };
+    case 'reorder_tick':
+      return { impact: 'selection', vibrateMs: 9 };
     case 'light_tap':
     default:
       return { impact: 'light', vibrateMs: 10 };

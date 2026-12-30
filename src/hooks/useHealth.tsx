@@ -55,12 +55,16 @@ import {
   stopNativeBackgroundStepService,
   syncLocalReminders,
   triggerBackHaptic,
+  triggerLightHaptic,
   triggerSectionHaptic,
   triggerTabHaptic,
   watchLiveGps,
   writeHealthConnectWater,
   writeHealthConnectWeight,
 } from '../services/sensors/sensorBridge';
+import { setHapticsEnabled } from '../utils/haptics';
+import { BACK_PRIORITY, appBackStack } from '../utils/backNavigation';
+import { reorderHomeCards } from '../utils/homeLayout';
 import { appendRoutePoint, isLiveMapGpsWorkout } from '../utils/activityMap';
 import type {
   AccentTheme,
@@ -239,12 +243,14 @@ interface HealthContextValue {
   updateFontScale: (fontScale: FontScaleMode) => void;
   toggleAmbientGlow: (enabled: boolean) => void;
   toggleReduceMotion: (enabled: boolean) => void;
+  toggleHapticsEnabled: (enabled: boolean) => void;
   toggleHighContrastBorders: (enabled: boolean) => void;
   resetAppearanceDefaults: () => void;
   updateQuickWaterMl: (ml: 150 | 250 | 330 | 500) => void;
   updateWeekStart: (weekStart: 'mon' | 'sun') => void;
   toggleHomeCard: (id: HomeCardId) => void;
   moveHomeCard: (id: HomeCardId, direction: 'up' | 'down') => void;
+  reorderHomeCardsTo: (fromId: HomeCardId, toId: HomeCardId) => void;
   resetHomeLayout: () => void;
   toggleAutoCloudSync: (enabled: boolean) => void;
   updateNotifications: (next: Partial<NotificationSettings>) => void;
@@ -307,6 +313,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   fontScale: DEFAULT_APPEARANCE_PREFERENCES.fontScale,
   ambientGlow: DEFAULT_APPEARANCE_PREFERENCES.ambientGlow,
   reduceMotion: DEFAULT_APPEARANCE_PREFERENCES.reduceMotion,
+  hapticsEnabled: DEFAULT_APPEARANCE_PREFERENCES.hapticsEnabled,
   highContrastBorders: DEFAULT_APPEARANCE_PREFERENCES.highContrastBorders,
   quickWaterMl: 250,
   weekStart: 'mon',
@@ -437,6 +444,23 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       return nextSheet;
     });
   }, []);
+
+  useEffect(() => {
+    if (activeTab === 'home') return undefined;
+    return appBackStack.register(BACK_PRIORITY.NON_HOME_TAB, () => {
+      setActiveTab('home');
+      return true;
+    });
+  }, [activeTab, setActiveTab]);
+
+  useEffect(() => {
+    if (!activeSheet) return undefined;
+    return appBackStack.register(BACK_PRIORITY.DETAIL_SHEET, () => {
+      setActiveSheet(null);
+      return true;
+    });
+  }, [activeSheet, setActiveSheet]);
+
   const [selectedDateKey, setSelectedDateKey] = useState<string>(initialToday);
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [targets, setTargets] = useState<DailyTargets>(DEFAULT_TARGETS);
@@ -567,6 +591,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
             cardDensity: normalizeCardDensity(mergedRaw.cardDensity),
             fontScale: normalizeFontScale(mergedRaw.fontScale),
             reduceMotion: Boolean(mergedRaw.reduceMotion),
+            hapticsEnabled:
+              typeof mergedRaw.hapticsEnabled === 'boolean'
+                ? mergedRaw.hapticsEnabled
+                : DEFAULT_APPEARANCE_PREFERENCES.hapticsEnabled,
             highContrastBorders: Boolean(mergedRaw.highContrastBorders),
             motionEffects: normalizeMotionEffects(mergedRaw.motionEffects),
             units: { ...DEFAULT_SETTINGS.units, ...(saved.settings.units ?? {}) },
@@ -599,6 +627,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
                   ? localMirror.ambientGlow
                   : prev.ambientGlow,
               reduceMotion: Boolean(localMirror.reduceMotion),
+              hapticsEnabled:
+                typeof localMirror.hapticsEnabled === 'boolean'
+                  ? localMirror.hapticsEnabled
+                  : prev.hapticsEnabled,
               highContrastBorders: Boolean(localMirror.highContrastBorders),
               motionEffects: normalizeMotionEffects(localMirror.motionEffects),
             }));
@@ -701,6 +733,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       fontScale: settings.fontScale,
       ambientGlow: settings.ambientGlow,
       reduceMotion: settings.reduceMotion,
+      hapticsEnabled: settings.hapticsEnabled,
       highContrastBorders: settings.highContrastBorders,
       motionEffects: settings.motionEffects,
     });
@@ -768,6 +801,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     root.dataset.ambientGlow = settings.ambientGlow ? 'true' : 'false';
     root.dataset.reduceMotion = settings.reduceMotion ? 'true' : 'false';
     root.dataset.highContrast = settings.highContrastBorders ? 'true' : 'false';
+    setHapticsEnabled(settings.hapticsEnabled);
 
     root.style.setProperty('--accent-primary', tokens.primary);
     root.style.setProperty('--accent-secondary', tokens.secondary);
@@ -1682,11 +1716,20 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     setSettings((prev) => ({ ...prev, reduceMotion: enabled }));
   }, []);
 
+  const toggleHapticsEnabled = useCallback((enabled: boolean) => {
+    setHapticsEnabled(enabled);
+    setSettings((prev) => ({ ...prev, hapticsEnabled: enabled }));
+    if (enabled) {
+      void triggerLightHaptic();
+    }
+  }, []);
+
   const toggleHighContrastBorders = useCallback((enabled: boolean) => {
     setSettings((prev) => ({ ...prev, highContrastBorders: enabled }));
   }, []);
 
   const resetAppearanceDefaults = useCallback(() => {
+    setHapticsEnabled(DEFAULT_APPEARANCE_PREFERENCES.hapticsEnabled);
     setSettings((prev) => ({
       ...prev,
       theme: DEFAULT_APPEARANCE_PREFERENCES.theme,
@@ -1703,6 +1746,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       fontScale: DEFAULT_APPEARANCE_PREFERENCES.fontScale,
       ambientGlow: DEFAULT_APPEARANCE_PREFERENCES.ambientGlow,
       reduceMotion: DEFAULT_APPEARANCE_PREFERENCES.reduceMotion,
+      hapticsEnabled: DEFAULT_APPEARANCE_PREFERENCES.hapticsEnabled,
       highContrastBorders: DEFAULT_APPEARANCE_PREFERENCES.highContrastBorders,
       motionEffects: { ...DEFAULT_APPEARANCE_PREFERENCES.motionEffects },
       homeCards: DEFAULT_HOME_CARDS,
@@ -1736,6 +1780,14 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       const [item] = copy.splice(idx, 1);
       copy.splice(targetIdx, 0, item);
       return { ...prev, homeCards: copy };
+    });
+  }, []);
+
+  const reorderHomeCardsTo = useCallback((fromId: HomeCardId, toId: HomeCardId) => {
+    setSettings((prev) => {
+      const next = reorderHomeCards(prev.homeCards, fromId, toId);
+      if (next === prev.homeCards) return prev;
+      return { ...prev, homeCards: next };
     });
   }, []);
 
@@ -2392,12 +2444,14 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       updateFontScale,
       toggleAmbientGlow,
       toggleReduceMotion,
+      toggleHapticsEnabled,
       toggleHighContrastBorders,
       resetAppearanceDefaults,
       updateQuickWaterMl,
       updateWeekStart,
       toggleHomeCard,
       moveHomeCard,
+      reorderHomeCardsTo,
       resetHomeLayout,
       toggleAutoCloudSync,
       updateNotifications,
@@ -2491,12 +2545,14 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       updateFontScale,
       toggleAmbientGlow,
       toggleReduceMotion,
+      toggleHapticsEnabled,
       toggleHighContrastBorders,
       resetAppearanceDefaults,
       updateQuickWaterMl,
       updateWeekStart,
       toggleHomeCard,
       moveHomeCard,
+      reorderHomeCardsTo,
       resetHomeLayout,
       toggleAutoCloudSync,
       updateNotifications,

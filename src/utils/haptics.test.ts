@@ -4,6 +4,9 @@ import {
   HAPTIC_THROTTLE_MS,
   createHapticGate,
   getHapticSpec,
+  isHapticsEnabled,
+  setHapticsEnabled,
+  shouldFireHaptic,
 } from './haptics';
 
 describe('haptics helpers', () => {
@@ -12,6 +15,8 @@ describe('haptics helpers', () => {
     assert.deepEqual(getHapticSpec('tab_switch'), { impact: 'selection', vibrateMs: 8 });
     assert.deepEqual(getHapticSpec('back'), { impact: 'light', vibrateMs: 7 });
     assert.deepEqual(getHapticSpec('light_tap'), { impact: 'light', vibrateMs: 10 });
+    assert.deepEqual(getHapticSpec('long_press'), { impact: 'medium', vibrateMs: 22 });
+    assert.deepEqual(getHapticSpec('reorder_tick'), { impact: 'selection', vibrateMs: 9 });
   });
 
   it('throttles duplicate haptics inside the same cooldown window', () => {
@@ -23,5 +28,15 @@ describe('haptics helpers', () => {
     assert.equal(gate.shouldTrigger(Number.NaN), false);
     gate.reset();
     assert.equal(gate.shouldTrigger(1130), true);
+  });
+
+  it('respects global haptics enabled/disabled preference', () => {
+    setHapticsEnabled(false);
+    assert.equal(isHapticsEnabled(), false);
+    assert.equal(shouldFireHaptic(isHapticsEnabled(), true), false);
+    setHapticsEnabled(true);
+    assert.equal(isHapticsEnabled(), true);
+    assert.equal(shouldFireHaptic(isHapticsEnabled(), true), true);
+    assert.equal(shouldFireHaptic(isHapticsEnabled(), false), false);
   });
 });

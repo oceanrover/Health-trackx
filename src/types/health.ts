@@ -197,6 +197,7 @@ export interface AppSettings {
   fontScale: FontScaleMode;
   ambientGlow: boolean;
   reduceMotion: boolean;
+  hapticsEnabled: boolean;
   highContrastBorders: boolean;
   quickWaterMl: 150 | 250 | 330 | 500;
   weekStart: 'mon' | 'sun';

@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { triggerBackHaptic, triggerSectionHaptic } from '../services/sensors/sensorBridge';
+import { BACK_PRIORITY, appBackStack } from '../utils/backNavigation';
 import {
   type ApkDownloadProgress,
   type AppReleaseInfo,
@@ -304,6 +305,14 @@ export function AppUpdaterProvider({
     void triggerBackHaptic();
     setSheetOpen(false);
   }, [availableRelease, downloadState]);
+
+  useEffect(() => {
+    if (!sheetOpen || !availableRelease) return undefined;
+    return appBackStack.register(BACK_PRIORITY.UPDATE_SHEET, () => {
+      dismissSheet();
+      return true;
+    });
+  }, [sheetOpen, availableRelease, dismissSheet]);
 
   const startUpdate = useCallback(async () => {
     if (!availableRelease?.apkUrl) {

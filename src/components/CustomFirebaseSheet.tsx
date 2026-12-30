@@ -1,6 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useHealth } from '../hooks/useHealth';
+import { BACK_PRIORITY, appBackStack } from '../utils/backNavigation';
 import {
   CI_DEFAULT_APK_SHA1,
   parseFirebaseConfigInput,
@@ -32,6 +33,14 @@ export function CustomFirebaseSheet({
   } = useHealth();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    return appBackStack.register(BACK_PRIORITY.FIREBASE_SHEET, () => {
+      onClose();
+      return true;
+    });
+  }, [open, onClose]);
   const [configText, setConfigText] = useState('');
   const [webClientId, setWebClientId] = useState('');
   const [databaseId, setDatabaseId] = useState('');

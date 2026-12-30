@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ActivityRouteMap } from '../components/ActivityRouteMap';
 import { useHealth } from '../hooks/useHealth';
 import { triggerBackHaptic, triggerSectionHaptic } from '../services/sensors/sensorBridge';
+import { BACK_PRIORITY, appBackStack } from '../utils/backNavigation';
 import { shouldShowActivityRouteMap } from '../utils/activityMap';
 import { formatDistance, formatPace } from '../utils/healthMath';
 import { isWhitespaceOnly, sanitizeBoundedText } from '../utils/inputSecurity';
@@ -90,6 +91,15 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
   const [indoorFormError, setIndoorFormError] = useState<string | null>(null);
   const [showIndoorForm, setShowIndoorForm] = useState(false);
   const [expandedWorkoutId, setExpandedWorkoutId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!showIndoorForm) return undefined;
+    return appBackStack.register(BACK_PRIORITY.ACTIVITY_INLINE_FORM, () => {
+      void triggerBackHaptic();
+      setShowIndoorForm(false);
+      return true;
+    });
+  }, [showIndoorForm]);
 
   const isLight = effectiveTheme === 'light';
   const recentWorkouts = weekDays.flatMap((d) => d.workouts).slice(0, 12);

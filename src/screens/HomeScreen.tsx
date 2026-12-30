@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { BentoRingHero } from '../components/BentoRingHero';
 import {
   AreaSparkline,
@@ -8,8 +9,19 @@ import {
 } from '../components/BentoSparkVisuals';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 import { useHealth } from '../hooks/useHealth';
+import {
+  triggerBackHaptic,
+  triggerLongPressHaptic,
+  triggerReorderTickHaptic,
+} from '../services/sensors/sensorBridge';
 import type { HomeCardId } from '../types/health';
 import { deriveCaloriesTarget } from '../utils/activityRings';
+import { BACK_PRIORITY, appBackStack } from '../utils/backNavigation';
+import {
+  LONG_PRESS_DELAY_MS,
+  findCardIdAtPoint,
+  isLongPressCanceled,
+} from '../utils/homeLayout';
 import {
   computeHealthIntersections,
   formatDistance,
@@ -50,7 +62,7 @@ function BentoTileHeader({
         </h2>
       </div>
       <span
-        className={`material-symbols-rounded text-[17px] shrink-0 mt-0.5 ${
+        className={`bento-chevron material-symbols-rounded text-[17px] shrink-0 mt-0.5 transition-opacity duration-150 ${
           isLight ? 'text-slate-400' : 'text-white/40'
         }`}
         aria-hidden="true"
@@ -86,9 +98,248 @@ export const HomeScreen = React.memo(function HomeScreen() {
     setActiveTab,
     setActiveSheet,
     selectDate,
+    reorderHomeCardsTo,
+    resetHomeLayout,
   } = useHealth();
 
   const [hcStatusMsg, setHcStatusMsg] = useState<string | null>(null);
+  const [isRearranging, setIsRearranging] = useState(false);
+  const [draggingCardId, setDraggingCardId] = useState<HomeCardId | null>(null);
+
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const clickSuppressTimerRef = useRef<number | null>(null);
+  const suppressClickRef = useRef(false);
+  const isRearrangingRef = useRef(false);
+  const dragSessionRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    cardId: HomeCardId | null;
+    startX: number;
+    startY: number;
+    pointerX: number;
+    pointerY: number;
+    grabOffsetX: number;
+    grabOffsetY: number;
+    lastSwapAt: number;
+  }>({
+    active: false,
+    pointerId: null,
+    cardId: null,
+    startX: 0,
+    startY: 0,
+    pointerX: 0,
+    pointerY: 0,
+    grabOffsetX: 0,
+    grabOffsetY: 0,
+    lastSwapAt: 0,
+  });
+
+  useEffect(() => {
+    isRearrangingRef.current = isRearranging;
+  }, [isRearranging]);
+
+  useEffect(() => {
+    if (!isRearranging) return undefined;
+    return appBackStack.register(BACK_PRIORITY.HOME_REARRANGE, () => {
+      void triggerBackHaptic();
+      setIsRearranging(false);
+      setDraggingCardId(null);
+      return true;
+    });
+  }, [isRearranging]);
+
+  const clearHoldTimer = useCallback(() => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  }, []);
+
+  const applyDraggedCardTransform = useCallback((cardId: HomeCardId, pointerX: number, pointerY: number) => {
+    const grid = gridRef.current;
+    const session = dragSessionRef.current;
+    if (!grid || !session.active || session.cardId !== cardId) return;
+    const el = grid.querySelector(`[data-widget-id="${cardId}"]`) as HTMLElement | null;
+    if (!el) return;
+    const gridRect = grid.getBoundingClientRect();
+    const baseLeft = gridRect.left + el.offsetLeft;
+    const baseTop = gridRect.top + el.offsetTop;
+    const tx = pointerX - session.grabOffsetX - baseLeft;
+    const ty = pointerY - session.grabOffsetY - baseTop;
+    el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(1.04)`;
+  }, []);
+
+  const resetDraggedTransforms = useCallback(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    grid.querySelectorAll('[data-widget-id]').forEach((node) => {
+      (node as HTMLElement).style.transform = '';
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearHoldTimer();
+      if (clickSuppressTimerRef.current !== null) {
+        window.clearTimeout(clickSuppressTimerRef.current);
+      }
+    };
+  }, [clearHoldTimer]);
+
+  const armClickSuppression = useCallback(() => {
+    suppressClickRef.current = true;
+    if (clickSuppressTimerRef.current !== null) {
+      window.clearTimeout(clickSuppressTimerRef.current);
+    }
+    clickSuppressTimerRef.current = window.setTimeout(() => {
+      suppressClickRef.current = false;
+      clickSuppressTimerRef.current = null;
+    }, 320);
+  }, []);
+
+  const handleWidgetPointerDown = useCallback(
+    (cardId: HomeCardId, e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.button > 0) return;
+      clearHoldTimer();
+      const targetRect = e.currentTarget.getBoundingClientRect();
+      const grabOffsetX = e.clientX - targetRect.left;
+      const grabOffsetY = e.clientY - targetRect.top;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const pointerId = e.pointerId;
+
+      dragSessionRef.current = {
+        active: false,
+        pointerId,
+        cardId,
+        startX,
+        startY,
+        pointerX: startX,
+        pointerY: startY,
+        grabOffsetX,
+        grabOffsetY,
+        lastSwapAt: 0,
+      };
+
+      const startDrag = () => {
+        const s = dragSessionRef.current;
+        if (s.pointerId !== pointerId || s.cardId !== cardId) return;
+        s.active = true;
+        setIsRearranging(true);
+        setDraggingCardId(cardId);
+        void triggerLongPressHaptic();
+        applyDraggedCardTransform(cardId, s.pointerX, s.pointerY);
+      };
+
+      const delayMs = isRearrangingRef.current ? 120 : LONG_PRESS_DELAY_MS;
+      holdTimerRef.current = window.setTimeout(() => {
+        holdTimerRef.current = null;
+        startDrag();
+      }, delayMs);
+
+      const onWindowPointerMove = (moveEvt: PointerEvent) => {
+        if (moveEvt.pointerId !== pointerId) return;
+        const s = dragSessionRef.current;
+        s.pointerX = moveEvt.clientX;
+        s.pointerY = moveEvt.clientY;
+
+        if (!s.active) {
+          if (isLongPressCanceled(moveEvt.clientX - startX, moveEvt.clientY - startY)) {
+            clearHoldTimer();
+            cleanup();
+          }
+          return;
+        }
+
+        applyDraggedCardTransform(cardId, moveEvt.clientX, moveEvt.clientY);
+
+        const now = Date.now();
+        if (now - s.lastSwapAt < 110) return;
+        const grid = gridRef.current;
+        if (!grid) return;
+
+        const rects = Array.from(grid.querySelectorAll<HTMLElement>('[data-widget-id]'))
+          .map((el) => {
+            const id = el.dataset.widgetId as HomeCardId | undefined;
+            if (!id || id === cardId) return null;
+            const r = el.getBoundingClientRect();
+            return { id, left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+          })
+          .filter((item): item is NonNullable<typeof item> => item !== null);
+
+        const overId = findCardIdAtPoint(rects, moveEvt.clientX, moveEvt.clientY);
+        if (overId && overId !== cardId) {
+          s.lastSwapAt = now;
+          reorderHomeCardsTo(cardId, overId);
+          void triggerReorderTickHaptic();
+          window.requestAnimationFrame(() => {
+            applyDraggedCardTransform(cardId, s.pointerX, s.pointerY);
+          });
+        }
+      };
+
+      const onWindowTouchMove = (touchEvt: TouchEvent) => {
+        if (dragSessionRef.current.active) {
+          touchEvt.preventDefault();
+        }
+      };
+
+      const cleanup = () => {
+        window.removeEventListener('pointermove', onWindowPointerMove);
+        window.removeEventListener('pointerup', onWindowPointerUp);
+        window.removeEventListener('pointercancel', onWindowPointerUp);
+        window.removeEventListener('touchmove', onWindowTouchMove);
+      };
+
+      const onWindowPointerUp = (upEvt: PointerEvent) => {
+        if (upEvt.pointerId !== pointerId) return;
+        clearHoldTimer();
+        cleanup();
+        const wasActive = dragSessionRef.current.active;
+        dragSessionRef.current = {
+          active: false,
+          pointerId: null,
+          cardId: null,
+          startX: 0,
+          startY: 0,
+          pointerX: 0,
+          pointerY: 0,
+          grabOffsetX: 0,
+          grabOffsetY: 0,
+          lastSwapAt: 0,
+        };
+        if (wasActive) {
+          armClickSuppression();
+          resetDraggedTransforms();
+          setDraggingCardId(null);
+        }
+      };
+
+      window.addEventListener('pointermove', onWindowPointerMove);
+      window.addEventListener('pointerup', onWindowPointerUp);
+      window.addEventListener('pointercancel', onWindowPointerUp);
+      window.addEventListener('touchmove', onWindowTouchMove, { passive: false });
+    },
+    [
+      applyDraggedCardTransform,
+      armClickSuppression,
+      clearHoldTimer,
+      reorderHomeCardsTo,
+      resetDraggedTransforms,
+    ]
+  );
+
+  const handleGridClickCapture = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (suppressClickRef.current || isRearranging) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    [isRearranging]
+  );
+
   const isLight = effectiveTheme === 'light';
 
   const caloriesTarget = deriveCaloriesTarget(targets.steps);
@@ -840,20 +1091,126 @@ export const HomeScreen = React.memo(function HomeScreen() {
         </div>
       )}
 
+      {/* Floating Rearrange Toolbar (appears only after tap-and-hold on a widget) */}
+      <AnimatePresence>
+        {isRearranging && (
+          <motion.div
+            initial={settings.reduceMotion ? false : { opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={settings.reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: settings.reduceMotion ? 0.01 : 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="ios-glass-card rounded-[20px] px-3.5 py-2 flex items-center justify-between gap-2 border"
+            style={{
+              borderColor: 'color-mix(in srgb, var(--accent-primary) 42%, transparent)',
+            }}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className="material-symbols-rounded text-[18px] shrink-0"
+                style={{ color: 'var(--accent-primary)' }}
+                aria-hidden="true"
+              >
+                drag_indicator
+              </span>
+              <span className="text-[12.5px] font-semibold oneui-text-primary truncate">
+                Drag widgets to reorder
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  resetHomeLayout();
+                  void triggerReorderTickHaptic();
+                }}
+                className="m3e-stadium-btn min-h-[32px] px-3 text-[12px] oneui-text-secondary hover:oneui-text-primary cursor-pointer"
+                style={{ backgroundColor: 'var(--m3e-chip-bg)' }}
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  void triggerBackHaptic();
+                  setIsRearranging(false);
+                  setDraggingCardId(null);
+                }}
+                className="m3e-stadium-btn liquid-cta min-h-[32px] px-3.5 text-[12px] font-semibold text-white cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Clean 2x2 Bento Tile Grid on Mobile, Balanced 4-Column Grid on Desktop */}
       <div
-        className="grid grid-cols-2 lg:grid-cols-4 items-stretch"
+        ref={gridRef}
+        onClickCapture={handleGridClickCapture}
+        data-rearranging={isRearranging ? 'true' : undefined}
+        className={`relative grid grid-cols-2 lg:grid-cols-4 items-stretch ${
+          isRearranging ? '[&_.bento-chevron]:opacity-0' : ''
+        }`}
         style={{ gap: 'var(--bento-gap)' }}
       >
-        {visibleCards.map((card, idx) => (
-          <RevealOnScroll
-            key={card.id}
-            delayMs={settings.reduceMotion ? 0 : Math.min(idx * 16, 64)}
-            className={`${getGridSpanClass(card.id)} h-full`}
-          >
-            {renderCard(card.id)}
-          </RevealOnScroll>
-        ))}
+        {visibleCards.map((card, idx) => {
+          const isDragging = draggingCardId === card.id;
+          return (
+            <motion.div
+              key={card.id}
+              layout={!settings.reduceMotion && !isDragging}
+              transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
+              data-widget-id={card.id}
+              data-widget-dragging={isDragging ? 'true' : undefined}
+              data-no-liquid-stretch={isRearranging ? 'true' : undefined}
+              onPointerDown={(e) => handleWidgetPointerDown(card.id, e)}
+              onContextMenu={(e) => {
+                if (isRearranging || draggingCardId !== null) {
+                  e.preventDefault();
+                }
+              }}
+              className={`${getGridSpanClass(card.id)} h-full relative select-none ${
+                isDragging ? 'z-40' : 'z-0'
+              }`}
+              style={{
+                touchAction: isDragging ? 'none' : 'pan-y',
+                cursor: isDragging ? 'grabbing' : isRearranging ? 'grab' : undefined,
+                WebkitUserSelect: 'none',
+                WebkitTouchCallout: 'none',
+              }}
+            >
+              <RevealOnScroll
+                delayMs={settings.reduceMotion ? 0 : Math.min(idx * 16, 64)}
+                className={`h-full transition-[box-shadow,border-radius,opacity] duration-150 ${
+                  isDragging
+                    ? 'rounded-[26px] ring-2 ring-[var(--accent-primary)] shadow-[0_22px_48px_-14px_rgba(0,0,0,0.62)]'
+                    : isRearranging
+                    ? 'rounded-[26px] ring-1 ring-white/20 opacity-95'
+                    : ''
+                }`}
+              >
+                {renderCard(card.id)}
+              </RevealOnScroll>
+              {isRearranging && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3.5 right-3.5 z-20 w-6 h-6 rounded-full flex items-center justify-center shadow-sm"
+                  style={{
+                    backgroundColor: isDragging
+                      ? 'var(--accent-primary)'
+                      : isLight
+                      ? 'rgba(15, 23, 42, 0.72)'
+                      : 'rgba(255, 255, 255, 0.16)',
+                    color: '#FFFFFF',
+                  }}
+                >
+                  <span className="material-symbols-rounded text-[14px]">drag_indicator</span>
+                </span>
+              )}
+            </motion.div>
+          );
+        })}
       </div>
 
       {/* Quiet Customize Footer Action */}
