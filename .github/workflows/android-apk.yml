@@ -3,9 +3,18 @@ name: Build & Upload Android APK
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.gitignore'
+      - '**/*.test.ts'
     tags:
       - 'v*'
   workflow_dispatch:
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 permissions:
   contents: write
@@ -14,6 +23,7 @@ jobs:
   build-apk:
     name: Build Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -40,41 +50,41 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Configure Gradle caching & Maven Central mirror
+      - name: Configure Gradle caching & build cache
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+          cache-read-only: false
 
-      - name: Configure global Maven Central GCS mirror for all Gradle subprojects
+      - name: Ensure Google Maven Central GCS mirror on subproject buildscripts
         run: |
           mkdir -p "$HOME/.gradle/init.d"
           cat <<'EOF' > "$HOME/.gradle/init.d/maven-mirror.gradle"
-          allprojects {
-              buildscript {
-                  repositories {
-                      maven {
-                          name = 'GoogleMavenCentralMirror'
-                          url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
-                      }
-                  }
-              }
-              repositories {
-                  maven {
+          gradle.beforeProject { project ->
+              if (project != project.rootProject) {
+                  project.buildscript.repositories.maven {
                       name = 'GoogleMavenCentralMirror'
-                      url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                      url = 'https://maven-central.storage-download.googleapis.com/maven2/'
                   }
               }
           }
           EOF
 
-      - name: Set up Node.js
+      - name: Set up Node.js with npm cache
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
 
-      - name: Configure Android SDK 35 & Licenses
+      - name: Ensure Android SDK 35 (skip download if preinstalled)
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          if [ -d "$SDK_ROOT/platforms/android-35" ] && [ -d "$SDK_ROOT/build-tools/35.0.0" ] && [ -d "$SDK_ROOT/platform-tools" ]; then
+            echo "Android SDK 35, build-tools 35.0.0, and platform-tools are already installed — skipping sdkmanager."
+            exit 0
+          fi
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -r | head -n 1)"
           if [ -z "$SDKMANAGER" ]; then
             SDKMANAGER="$(command -v sdkmanager || true)"
@@ -89,9 +99,9 @@ jobs:
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
-            npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+            npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
           else
-            npm install --legacy-peer-deps
+            npm install --legacy-peer-deps --no-audit --no-fund
           fi
 
       - name: Apply optional custom Firebase secrets
@@ -177,7 +187,7 @@ jobs:
           GRADLE_SUCCEEDED=false
           for ATTEMPT in 1 2 3; do
             echo "=== Gradle build attempt ${ATTEMPT}/3 (${GRADLE_TASK}) ==="
-            if (cd android && ./gradlew "$GRADLE_TASK" --no-daemon --stacktrace --console=plain \
+            if (cd android && ./gradlew "$GRADLE_TASK" --parallel --build-cache --console=plain \
               -PversionCode="$VERSION_CODE" \
               -PversionName="$APP_VERSION" \
               $GRADLE_EXTRA_ARGS 2>&1 | tee /tmp/gradle-build.log); then
@@ -249,7 +259,7 @@ jobs:
       - name: Upload APK as GitHub Actions Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Aether-Health-APK
+          name: Zestia-Health-APK
           path: release-artifacts/Aether-Health.apk
           retention-days: 30
 
@@ -258,7 +268,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          name: Aether Health ${{ env.RELEASE_TAG }}
+          name: Zestia Health ${{ env.RELEASE_TAG }}
           generate_release_notes: true
           make_latest: true
           files: |
