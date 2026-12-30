@@ -1,5 +1,6 @@
-import React, { useId, useMemo } from 'react';
+import React, { useEffect, useId, useMemo } from 'react';
 import { motion } from 'motion/react';
+import { triggerBackHaptic, triggerSectionHaptic } from '../services/sensors/sensorBridge';
 import { buildScallopPath, buildWavyPath, clampProgress } from '../utils/m3Expressive';
 
 /**
@@ -178,6 +179,10 @@ export function M3ExpressivePage({
   scrollRef?: React.RefObject<HTMLDivElement | null>;
   maxWidthClass?: string;
 }) {
+  useEffect(() => {
+    void triggerSectionHaptic();
+  }, []);
+
   return (
     <motion.div
       role="region"
@@ -210,7 +215,10 @@ export function M3ExpressivePage({
           <div className="flex items-center gap-3 min-w-0">
             <motion.button
               type="button"
-              onClick={onBack}
+              onClick={() => {
+                void triggerBackHaptic();
+                onBack();
+              }}
               aria-label={backLabel}
               whileTap={reduceMotion ? undefined : { scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 460, damping: 24 }}

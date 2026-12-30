@@ -16,8 +16,14 @@ import {
   withTimeout,
   type HealthConnectSummaryPayload,
 } from '../../utils/healthConnect';
+import {
+  createHapticGate,
+  getHapticSpec,
+  type HapticKind,
+} from '../../utils/haptics';
 
 export type NativeHealthConnectSummary = HealthConnectSummaryPayload;
+const hapticGate = createHapticGate();
 
 interface HardwareSensorsNativePlugin {
   getCapabilities(): Promise<{
@@ -111,16 +117,38 @@ export function getBaseCapabilities(): SensorCapabilities {
   };
 }
 
-export async function triggerLightHaptic(): Promise<void> {
+export async function triggerHaptic(kind: HapticKind = 'light_tap'): Promise<void> {
+  if (!hapticGate.shouldTrigger(Date.now())) return;
+  const spec = getHapticSpec(kind);
   try {
     if (Capacitor.isNativePlatform()) {
-      await Haptics.impact({ style: ImpactStyle.Light });
-    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(10);
+      if (spec.impact === 'selection') {
+        await Haptics.selectionChanged();
+      } else {
+        await Haptics.impact({ style: ImpactStyle.Light });
+      }
+    } else if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(spec.vibrateMs);
     }
   } catch {
-    // Ignore on unsupported browsers
+    // Ignore on unsupported browsers or when system haptics are disabled
   }
+}
+
+export async function triggerLightHaptic(): Promise<void> {
+  await triggerHaptic('light_tap');
+}
+
+export async function triggerSectionHaptic(): Promise<void> {
+  await triggerHaptic('section_open');
+}
+
+export async function triggerTabHaptic(): Promise<void> {
+  await triggerHaptic('tab_switch');
+}
+
+export async function triggerBackHaptic(): Promise<void> {
+  await triggerHaptic('back');
 }
 
 export async function fetchDeviceSnapshot(): Promise<DeviceBatterySnapshot> {

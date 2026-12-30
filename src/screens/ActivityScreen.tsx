@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ActivityRouteMap } from '../components/ActivityRouteMap';
 import { useHealth } from '../hooks/useHealth';
+import { triggerBackHaptic, triggerSectionHaptic } from '../services/sensors/sensorBridge';
 import { shouldShowActivityRouteMap } from '../utils/activityMap';
 import { formatDistance, formatPace } from '../utils/healthMath';
 import { isWhitespaceOnly, sanitizeBoundedText } from '../utils/inputSecurity';
@@ -94,6 +95,7 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
   const recentWorkouts = weekDays.flatMap((d) => d.workouts).slice(0, 12);
 
   const handleOpenIndoor = (preset: (typeof INDOOR_WORKOUTS)[number]) => {
+    void triggerSectionHaptic();
     setIndoorType(preset.type);
     setIndoorTitle(preset.defaultTitle);
     setIndoorMins(preset.defaultMins);
@@ -532,7 +534,15 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                 <div key={w.id} className="py-3 first:pt-1 last:pb-1">
                   <button
                     type="button"
-                    onClick={() => setExpandedWorkoutId(isExpanded ? null : w.id)}
+                    onClick={() => {
+                      if (isExpanded) {
+                        void triggerBackHaptic();
+                        setExpandedWorkoutId(null);
+                      } else {
+                        void triggerSectionHaptic();
+                        setExpandedWorkoutId(w.id);
+                      }
+                    }}
                     aria-expanded={isExpanded}
                     className={`pebble-spring w-full flex items-center justify-between gap-3 text-left min-h-[50px] px-2 -mx-2 rounded-[14px] focus-visible:outline-2 focus-visible:outline-[var(--accent-soft)] ${
                       isLight ? 'hover:bg-slate-900/[0.04]' : 'hover:bg-white/[0.045]'

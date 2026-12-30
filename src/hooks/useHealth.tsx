@@ -54,6 +54,9 @@ import {
   startNativeBackgroundStepService,
   stopNativeBackgroundStepService,
   syncLocalReminders,
+  triggerBackHaptic,
+  triggerSectionHaptic,
+  triggerTabHaptic,
   watchLiveGps,
   writeHealthConnectWater,
   writeHealthConnectWeight,
@@ -410,8 +413,30 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
   const [isHydrated, setIsHydrated] = useState(false);
   const [hasCompletedSetup, setHasCompletedSetup] = useState(false);
-  const [activeTab, setActiveTab] = useState<AppTab>('home');
-  const [activeSheet, setActiveSheet] = useState<DetailSheetType>(null);
+  const [activeTab, setActiveTabRaw] = useState<AppTab>('home');
+  const [activeSheet, setActiveSheetRaw] = useState<DetailSheetType>(null);
+
+  const setActiveTab = useCallback((nextTab: AppTab) => {
+    setActiveTabRaw((prev) => {
+      if (prev !== nextTab) {
+        void triggerTabHaptic();
+      }
+      return nextTab;
+    });
+  }, []);
+
+  const setActiveSheet = useCallback((nextSheet: DetailSheetType) => {
+    setActiveSheetRaw((prev) => {
+      if (prev !== nextSheet) {
+        if (nextSheet !== null) {
+          void triggerSectionHaptic();
+        } else {
+          void triggerBackHaptic();
+        }
+      }
+      return nextSheet;
+    });
+  }, []);
   const [selectedDateKey, setSelectedDateKey] = useState<string>(initialToday);
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [targets, setTargets] = useState<DailyTargets>(DEFAULT_TARGETS);
@@ -2207,8 +2232,8 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     setSelectedDateKey(today);
     setHasCompletedSetup(false);
     setGuestModeAccepted(false);
-    setActiveTab('home');
-    setActiveSheet(null);
+    setActiveTabRaw('home');
+    setActiveSheetRaw(null);
   }, []);
 
   // Derived metrics computed strictly from real hardware steps + user profile + real workouts
@@ -2279,7 +2304,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
   const tabNavValue = useMemo<TabNavContextValue>(
     () => ({ activeTab, setActiveTab }),
-    [activeTab]
+    [activeTab, setActiveTab]
   );
 
   const value = useMemo<HealthContextValue>(
@@ -2385,7 +2410,9 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     [
       isHydrated,
       hasCompletedSetup,
+      setActiveTab,
       activeSheet,
+      setActiveSheet,
       selectedDateKey,
       todayDateKey,
       selectDate,

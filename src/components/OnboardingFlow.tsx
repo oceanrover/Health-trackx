@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useHealth } from '../hooks/useHealth';
+import { triggerBackHaptic, triggerSectionHaptic } from '../services/sensors/sensorBridge';
 import type { DailyTargets, GenderOption } from '../types/health';
 import { BrandIcon } from './BrandIcon';
 
@@ -38,6 +39,11 @@ export function OnboardingFlow() {
   const [remindersEnabled, setRemindersEnabled] = useState(false);
 
   const goToStep = (next: 0 | 1 | 2) => {
+    if (next > step) {
+      void triggerSectionHaptic();
+    } else if (next < step) {
+      void triggerBackHaptic();
+    }
     setDirection(next > step ? 1 : -1);
     setStep(next);
   };

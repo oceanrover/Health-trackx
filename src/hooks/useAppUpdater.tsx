@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { triggerBackHaptic, triggerSectionHaptic } from '../services/sensors/sensorBridge';
 import {
   type ApkDownloadProgress,
   type AppReleaseInfo,
@@ -245,6 +246,7 @@ export function AppUpdaterProvider({
   );
 
   const openUpdateSheet = useCallback(() => {
+    void triggerSectionHaptic();
     if (availableRelease) {
       setSheetOpen(true);
     } else {
@@ -299,6 +301,7 @@ export function AppUpdaterProvider({
     if (availableRelease?.versionTag) {
       writeDismissedTag(availableRelease.versionTag);
     }
+    void triggerBackHaptic();
     setSheetOpen(false);
   }, [availableRelease, downloadState]);
 

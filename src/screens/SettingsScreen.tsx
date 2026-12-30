@@ -13,6 +13,7 @@ import {
 import { useAppUpdater } from '../hooks/useAppUpdater';
 import { useHealth } from '../hooks/useHealth';
 import { extractSha1Fingerprint } from '../services/firebase/authErrors';
+import { triggerBackHaptic, triggerSectionHaptic } from '../services/sensors/sensorBridge';
 import { formatBytes, formatRelativeTime } from '../services/updater/appUpdater';
 import type {
   FontScaleMode,
@@ -200,11 +201,19 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
   );
 
   const pushPage = useCallback((page: ProfileSubPage) => {
-    setPageStack((prev) => (prev[prev.length - 1] === page ? prev : [...prev, page]));
+    setPageStack((prev) => {
+      if (prev[prev.length - 1] === page) return prev;
+      void triggerSectionHaptic();
+      return [...prev, page];
+    });
   }, []);
 
   const popPage = useCallback(() => {
-    setPageStack((prev) => prev.slice(0, -1));
+    setPageStack((prev) => {
+      if (prev.length === 0) return prev;
+      void triggerBackHaptic();
+      return prev.slice(0, -1);
+    });
   }, []);
 
   // Lock background scroll & support Escape key while a full-screen sub-page is open
