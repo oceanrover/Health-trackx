@@ -132,358 +132,6 @@
 }
 
 /* ============================================================================
-   Google Material Design 3 (Material You Tonal Elevation & Dynamic Color)
-   ============================================================================ */
-:root[data-design-theme="material_design"] {
-  --md-surface: color-mix(in srgb, var(--accent-primary) 3%, #111318);
-  --md-surface-container-low: color-mix(in srgb, var(--accent-primary) 5%, #171A21);
-  --md-surface-container: color-mix(in srgb, var(--accent-primary) 7%, #1C2028);
-  --md-surface-container-high: color-mix(in srgb, var(--accent-primary) 10%, #232730);
-  --md-surface-container-highest: color-mix(in srgb, var(--accent-primary) 13%, #2B303A);
-  --md-outline: color-mix(in srgb, var(--accent-soft) 24%, rgba(142, 145, 153, 0.5));
-  --md-outline-variant: color-mix(in srgb, var(--accent-soft) 14%, rgba(142, 145, 153, 0.28));
-  --md-secondary-container: color-mix(in srgb, var(--accent-primary) 26%, #202632);
-  --md-on-secondary-container: color-mix(in srgb, var(--accent-soft) 72%, #FFFFFF);
-  --md-primary-container: color-mix(in srgb, var(--accent-primary) 24%, #1A2230);
-  --md-on-primary-container: color-mix(in srgb, var(--accent-soft) 80%, #FFFFFF);
-  --md-on-primary: #FFFFFF;
-  --md-state-hover: color-mix(in srgb, var(--accent-soft) 8%, transparent);
-  --md-state-pressed: color-mix(in srgb, var(--accent-soft) 14%, transparent);
-
-  --bg-canvas: var(--md-surface);
-  --glass-base-rgb: 28, 32, 40;
-  --glass-saturate: 100%;
-  --glass-sheen: none;
-  --glass-sheet-bg: var(--md-surface-container-high);
-  --glass-sticky-bg: var(--md-surface-container-low);
-  --glass-dock-bg: var(--md-surface-container);
-  --glass-segment-bg: transparent;
-  --glass-segment-thumb: none;
-  --border-hairline: var(--md-outline-variant);
-  --border-subtle: var(--md-outline);
-  --card-radius: 20px;
-  --card-radius-hero: 24px;
-  --card-radius-inner: 14px;
-}
-
-:root[data-design-theme="material_design"][data-theme="amoled"] {
-  --md-surface: #040507;
-  --md-surface-container-low: color-mix(in srgb, var(--accent-primary) 4%, #0C0E12);
-  --md-surface-container: color-mix(in srgb, var(--accent-primary) 6%, #13161C);
-  --md-surface-container-high: color-mix(in srgb, var(--accent-primary) 9%, #1A1E26);
-  --md-surface-container-highest: color-mix(in srgb, var(--accent-primary) 12%, #222630);
-  --bg-canvas: #040507;
-  --glass-base-rgb: 19, 22, 28;
-  --glass-sheet-bg: var(--md-surface-container-high);
-  --glass-sticky-bg: #080A0E;
-  --glass-dock-bg: var(--md-surface-container-low);
-}
-
-:root[data-design-theme="material_design"][data-theme="light"] {
-  --md-surface: color-mix(in srgb, var(--accent-primary) 3%, #F6F8FC);
-  --md-surface-container-low: #FFFFFF;
-  --md-surface-container: color-mix(in srgb, var(--accent-primary) 5%, #EFF3FA);
-  --md-surface-container-high: color-mix(in srgb, var(--accent-primary) 8%, #E7EEF8);
-  --md-surface-container-highest: color-mix(in srgb, var(--accent-primary) 11%, #DFE7F4);
-  --md-outline: color-mix(in srgb, var(--accent-primary) 24%, rgba(68, 71, 78, 0.36));
-  --md-outline-variant: color-mix(in srgb, var(--accent-primary) 10%, rgba(68, 71, 78, 0.16));
-  --md-secondary-container: color-mix(in srgb, var(--accent-primary) 17%, #FFFFFF);
-  --md-on-secondary-container: color-mix(in srgb, var(--accent-primary) 82%, #0B192C);
-  --md-primary-container: color-mix(in srgb, var(--accent-primary) 14%, #FFFFFF);
-  --md-on-primary-container: color-mix(in srgb, var(--accent-primary) 86%, #0B192C);
-  --md-on-primary: #FFFFFF;
-  --md-state-hover: color-mix(in srgb, var(--accent-primary) 7%, transparent);
-  --md-state-pressed: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-
-  --bg-canvas: var(--md-surface);
-  --glass-base-rgb: 255, 255, 255;
-  --glass-sheet-bg: var(--md-surface-container-low);
-  --glass-sticky-bg: var(--md-surface-container);
-  --glass-dock-bg: var(--md-surface-container);
-  --glass-segment-bg: transparent;
-  --glass-segment-thumb: none;
-  --text-primary: #1A1C1E;
-  --text-secondary: #535862;
-  --border-hairline: var(--md-outline-variant);
-  --border-subtle: var(--md-outline);
-}
-
-/* Authentic Google Material 3 Typography (Roboto + Google-Sans-like Plus Jakarta Sans) */
-:root[data-design-theme="material_design"] body {
-  font-family: "Roboto", system-ui, -apple-system, sans-serif;
-  letter-spacing: 0.004em;
-}
-
-:root[data-design-theme="material_design"] h1,
-:root[data-design-theme="material_design"] h2,
-:root[data-design-theme="material_design"] h3,
-:root[data-design-theme="material_design"] .ios-display-title {
-  font-family: "Plus Jakarta Sans", "Roboto", system-ui, sans-serif;
-  letter-spacing: -0.015em;
-}
-
-/* Remove all iOS specular blur/mask glints & apply M3 Tonal Elevation Containers */
-:root[data-design-theme="material_design"] .ios-glass-card,
-:root[data-design-theme="material_design"] .oneui-card,
-:root[data-design-theme="material_design"] .ios-glass-interactive,
-:root[data-design-theme="material_design"] .oneui-card-interactive,
-:root[data-design-theme="material_design"] .ios-glass-pill-frame,
-:root[data-design-theme="material_design"] .liquid-sheet,
-:root[data-design-theme="material_design"] .ios-sticky-header {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background-image: none;
-}
-
-:root[data-design-theme="material_design"] .ios-glass-card::before,
-:root[data-design-theme="material_design"] .oneui-card::before,
-:root[data-design-theme="material_design"] .ios-glass-interactive::before,
-:root[data-design-theme="material_design"] .oneui-card-interactive::before,
-:root[data-design-theme="material_design"] .ios-glass-pill-frame::before,
-:root[data-design-theme="material_design"] .liquid-sheet::before,
-:root[data-design-theme="material_design"] .ios-glass-card::after,
-:root[data-design-theme="material_design"] .oneui-card::after,
-:root[data-design-theme="material_design"] .ios-glass-interactive::after,
-:root[data-design-theme="material_design"] .oneui-card-interactive::after {
-  display: none !important;
-}
-
-:root[data-design-theme="material_design"] .funky-aura-card {
-  background-image: none !important;
-}
-
-:root[data-design-theme="material_design"] .ios-glass-card,
-:root[data-design-theme="material_design"] .oneui-card,
-:root[data-design-theme="material_design"] .ios-glass-interactive,
-:root[data-design-theme="material_design"] .oneui-card-interactive {
-  background-color: var(--md-surface-container);
-  border: 1px solid var(--md-outline-variant);
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.14);
-}
-
-:root[data-design-theme="material_design"][data-theme="light"] .ios-glass-card,
-:root[data-design-theme="material_design"][data-theme="light"] .oneui-card,
-:root[data-design-theme="material_design"][data-theme="light"] .ios-glass-interactive,
-:root[data-design-theme="material_design"][data-theme="light"] .oneui-card-interactive {
-  background-color: var(--md-surface-container-low);
-  border: 1px solid var(--md-outline-variant);
-  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
-}
-
-:root[data-design-theme="material_design"] .ios-glass-hero,
-:root[data-design-theme="material_design"] .oneui-card-hero {
-  background-color: var(--md-surface-container-high);
-  border: 1px solid var(--md-outline-variant);
-}
-
-:root[data-design-theme="material_design"][data-theme="light"] .ios-glass-hero,
-:root[data-design-theme="material_design"][data-theme="light"] .oneui-card-hero {
-  background-color: var(--md-surface-container-low);
-  border: 1px solid var(--md-outline-variant);
-  box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.07);
-}
-
-/* M3 Tonal Subsurfaces & Icon Containers */
-:root[data-design-theme="material_design"] .oneui-subsurface {
-  background-color: var(--md-surface-container-highest);
-  border: 1px solid transparent;
-  box-shadow: none;
-}
-
-:root[data-design-theme="material_design"][data-theme="light"] .oneui-subsurface {
-  background-color: var(--md-surface-container);
-  border: 1px solid transparent;
-  box-shadow: none;
-}
-
-/* M3 Flat Tonal Icon Badges (no glossy specular highlight) */
-:root[data-design-theme="material_design"] .icon-badge-surface {
-  background-image: none !important;
-  background-color: var(--md-secondary-container) !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
-
-/* M3 Flat Solid Icon (drops inner glass highlight while keeping semantic fill) */
-:root[data-design-theme="material_design"] .m3-flat-icon {
-  background-image: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-/* M3 Flat Filled Button (no iOS glossy gradient or top glint) */
-:root[data-design-theme="material_design"] .liquid-cta {
-  background: var(--accent-primary);
-  color: var(--md-on-primary);
-  border: 0;
-  box-shadow: none;
-}
-
-@media (hover: hover) {
-  :root[data-design-theme="material_design"] .liquid-cta:hover {
-    box-shadow:
-      0 2px 6px -1px color-mix(in srgb, var(--accent-primary) 38%, transparent),
-      0 1px 2px 0 rgba(0, 0, 0, 0.2);
-    filter: brightness(1.04);
-  }
-}
-
-/* M3 Outlined Segmented Control */
-:root[data-design-theme="material_design"] .ios-segment-track {
-  background-color: transparent;
-  border: 1px solid var(--md-outline);
-}
-
-:root[data-design-theme="material_design"] .ios-segment-thumb {
-  background-image: none;
-  background-color: var(--md-secondary-container);
-  border: 1px solid color-mix(in srgb, var(--accent-primary) 26%, transparent);
-  box-shadow: none;
-}
-
-/* M3 Active Indicator Pill for Navigation Drawer & Calendar */
-:root[data-design-theme="material_design"] .m3-drawer-pill {
-  background-color: var(--md-secondary-container);
-  border: 0;
-  box-shadow: none;
-}
-
-:root[data-design-theme="material_design"] .m3-nav-bar {
-  background-color: color-mix(in srgb, var(--md-surface-container) 84%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(118%);
-  backdrop-filter: blur(20px) saturate(118%);
-  border-top: 1px solid var(--md-outline-variant);
-  box-shadow: 0 -2px 14px -6px rgba(0, 0, 0, 0.22);
-}
-
-:root[data-design-theme="material_design"][data-theme="light"] .m3-nav-bar {
-  background-color: color-mix(in srgb, var(--md-surface-container) 86%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(118%);
-  backdrop-filter: blur(20px) saturate(118%);
-  border-top: 1px solid var(--md-outline-variant);
-  box-shadow: 0 -2px 14px -6px rgba(15, 23, 42, 0.08);
-}
-
-/* M3 Slider Styling */
-:root[data-design-theme="material_design"] .ios-slider {
-  height: 8px;
-  background: var(--md-secondary-container);
-}
-
-:root[data-design-theme="material_design"] .ios-slider::-webkit-slider-thumb {
-  width: 20px;
-  height: 20px;
-  background: var(--accent-primary);
-  border: 2px solid var(--md-surface-container);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-}
-
-:root[data-design-theme="material_design"] .ios-slider::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  background: var(--accent-primary);
-  border: 2px solid var(--md-surface-container);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-}
-
-/* M3 Motion Curves & Subtle State Layer */
-:root[data-design-theme="material_design"] .pebble-spring,
-:root[data-design-theme="material_design"] .ios-glass-interactive,
-:root[data-design-theme="material_design"] .oneui-card-interactive {
-  transition:
-    transform 190ms cubic-bezier(0.2, 0, 0, 1),
-    background-color 180ms cubic-bezier(0.2, 0, 0, 1),
-    box-shadow 200ms cubic-bezier(0.2, 0, 0, 1),
-    border-color 180ms cubic-bezier(0.2, 0, 0, 1),
-    opacity 150ms cubic-bezier(0.2, 0, 0, 1);
-}
-
-@media (hover: hover) {
-  :root[data-design-theme="material_design"] .ios-glass-interactive:hover,
-  :root[data-design-theme="material_design"] .oneui-card-interactive:hover {
-    background-color: var(--md-surface-container-high);
-    transform: translateY(-1px);
-    box-shadow:
-      0 4px 12px -4px rgba(0, 0, 0, 0.28),
-      0 1px 3px 0 rgba(0, 0, 0, 0.14);
-  }
-  :root[data-design-theme="material_design"][data-theme="light"] .ios-glass-interactive:hover,
-  :root[data-design-theme="material_design"][data-theme="light"] .oneui-card-interactive:hover {
-    background-color: var(--md-surface-container);
-    box-shadow:
-      0 4px 12px -4px rgba(15, 23, 42, 0.1),
-      0 1px 3px 0 rgba(15, 23, 42, 0.06);
-  }
-}
-
-:root[data-design-theme="material_design"] .pebble-spring:active,
-:root[data-design-theme="material_design"] .ios-glass-interactive:active,
-:root[data-design-theme="material_design"] .oneui-card-interactive:active,
-:root[data-design-theme="material_design"] [data-liquid-pressed="true"] {
-  transform: scale(0.985);
-}
-
-.md-ripple-clip {
-  position: fixed;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.md-ripple-wave {
-  position: absolute;
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--accent-soft) 36%, transparent) 0%,
-    color-mix(in srgb, var(--accent-primary) 22%, transparent) 64%,
-    transparent 100%
-  );
-  transform: translate(-50%, -50%) scale(0);
-  animation: mdRippleExpand 440ms cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
-  will-change: transform, opacity;
-}
-
-:root[data-design-theme="material_design"][data-theme="light"] .md-ripple-wave {
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--accent-primary) 22%, transparent) 0%,
-    color-mix(in srgb, var(--accent-primary) 12%, transparent) 64%,
-    transparent 100%
-  );
-}
-
-@keyframes mdRippleExpand {
-  0% {
-    transform: translate(-50%, -50%) scale(0.08);
-    opacity: 0.42;
-  }
-  70% {
-    opacity: 0.2;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0;
-  }
-}
-
-@keyframes mdStudioWave {
-  0% {
-    transform: scale(0.75);
-    opacity: 0.52;
-  }
-  100% {
-    transform: scale(1.65);
-    opacity: 0;
-  }
-}
-
-.md-studio-wave {
-  animation: mdStudioWave 760ms cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
-  will-change: transform, opacity;
-}
-
-/* ============================================================================
    Snow Animated Theme (Arctic Frost & Winter Sky)
    ============================================================================ */
 :root[data-design-theme="snow_animated"] {
@@ -621,12 +269,6 @@
     background-color: var(--glass-sticky-bg);
     -webkit-backdrop-filter: blur(24px) saturate(120%);
     backdrop-filter: blur(24px) saturate(120%);
-  }
-
-  :root[data-design-theme="material_design"] .status-bar-scrim {
-    background-color: var(--md-surface-container-low);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 
   button,
@@ -835,41 +477,88 @@
       var(--glass-ambient-shadow);
   }
 
-  /* Floating Dock Pill & Modal Sheet Glass (natural optical frost) */
+  /* Progressive lower-edge background blur fade blended underneath the floating bottom bar (iOS style) */
+  .bottom-nav-blur-scrim {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(116px + env(safe-area-inset-bottom));
+    pointer-events: none;
+    z-index: 30;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--bg-canvas) 82%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 48%, transparent) 42%,
+      color-mix(in srgb, var(--bg-canvas) 14%, transparent) 72%,
+      transparent 100%
+    );
+    -webkit-backdrop-filter: blur(26px) saturate(130%);
+    backdrop-filter: blur(26px) saturate(130%);
+    -webkit-mask-image: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.94) 36%,
+      rgba(0, 0, 0, 0.52) 66%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    mask-image: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.94) 36%,
+      rgba(0, 0, 0, 0.52) 66%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  }
+
+  /* Floating Dock Pill & Modal Sheet Glass (calm low-light smoked glass + blur mixture) */
   .ios-glass-pill-frame {
     position: relative;
     isolation: isolate;
-    background-color: var(--glass-dock-bg);
-    background-image:
-      linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.08) 0%,
-        rgba(255, 255, 255, 0.02) 52%,
-        rgba(255, 255, 255, 0.004) 100%
-      ),
-      var(--glass-sheen);
-    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(132%);
-    backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(132%);
+    background-color: color-mix(in srgb, var(--glass-dock-bg) 82%, transparent);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.035) 0%,
+      rgba(255, 255, 255, 0.01) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(135%);
+    backdrop-filter: blur(calc(var(--glass-blur) + 10px)) saturate(135%);
     transform: translateZ(0);
     box-shadow:
-      inset 0 1px 0 var(--glass-top-refraction),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-      0 16px 38px -14px rgba(0, 0, 0, 0.52);
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 18px 40px -14px rgba(0, 0, 0, 0.7),
+      0 4px 14px -6px rgba(0, 0, 0, 0.38);
+  }
+
+  .ios-glass-pill-frame::before {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.03) 50%,
+      rgba(255, 255, 255, 0.02) 100%
+    );
   }
 
   :root[data-theme="light"] .ios-glass-pill-frame {
-    background-image:
-      linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.48) 0%,
-        rgba(255, 255, 255, 0.18) 56%,
-        rgba(255, 255, 255, 0.08) 100%
-      ),
-      var(--glass-sheen);
+    background-color: rgba(255, 255, 255, 0.66);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.1) 100%
+    );
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.62),
       inset 0 -1px 0 rgba(15, 23, 42, 0.04),
       0 14px 32px -14px rgba(15, 23, 42, 0.14);
+  }
+
+  :root[data-theme="light"] .ios-glass-pill-frame::before {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.7) 0%,
+      rgba(15, 23, 42, 0.08) 100%
+    );
   }
 
   .ios-sticky-header {
@@ -1220,4 +909,86 @@
   :where(.divide-x.oneui-divider > :not([hidden]) ~ :not([hidden])) {
     border-color: var(--border-hairline);
   }
+
+  /* ============================================================================
+     Material 3 Expressive (Android 16 / M3E) Segmented Lists & Tonal Surfaces
+     ============================================================================ */
+  :root {
+    --m3e-surface: rgba(18, 23, 23, 0.92);
+    --m3e-surface-high: rgba(24, 30, 30, 0.95);
+    --m3e-chip-bg: rgba(255, 255, 255, 0.06);
+    --m3e-border: rgba(255, 255, 255, 0.065);
+    --m3e-gap: 3px;
+  }
+
+  :root[data-theme="light"] {
+    --m3e-surface: #FFFFFF;
+    --m3e-surface-high: #F5F7FB;
+    --m3e-chip-bg: rgba(15, 23, 42, 0.055);
+    --m3e-border: rgba(15, 23, 42, 0.075);
+  }
+
+  .m3e-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m3e-gap);
+  }
+
+  .m3e-item {
+    background-color: var(--m3e-surface);
+    border: 1px solid var(--m3e-border);
+    transition: background-color 160ms ease, transform 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  button.m3e-item:hover,
+  a.m3e-item:hover {
+    background-color: var(--m3e-surface-high);
+  }
+
+  button.m3e-item:active,
+  a.m3e-item:active {
+    transform: scale(0.992);
+  }
+
+  .m3e-item-first {
+    border-radius: 24px 24px 8px 8px;
+  }
+
+  .m3e-item-mid {
+    border-radius: 8px;
+  }
+
+  .m3e-item-last {
+    border-radius: 8px 8px 24px 24px;
+  }
+
+  .m3e-item-only {
+    border-radius: 24px;
+  }
+
+  .m3e-group > .m3e-auto-item {
+    border-radius: 8px;
+  }
+  .m3e-group > .m3e-auto-item:first-child {
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+  }
+  .m3e-group > .m3e-auto-item:last-child {
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+  }
+  .m3e-group > .m3e-auto-item:only-child {
+    border-radius: 24px;
+  }
+
+  .m3e-stadium-btn {
+    border-radius: 9999px;
+    min-height: 48px;
+    font-weight: 600;
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms ease, background-color 160ms ease;
+  }
+  .m3e-stadium-btn:active {
+    transform: scale(0.97);
+  }
 }
+

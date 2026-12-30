@@ -237,6 +237,7 @@ export interface DesignThemeOption {
   subtitle: string;
   description: string;
   icon: string;
+  badge?: string;
 }
 
 export const DESIGN_THEME_OPTIONS: DesignThemeOption[] = [
@@ -249,19 +250,12 @@ export const DESIGN_THEME_OPTIONS: DesignThemeOption[] = [
     icon: 'blur_on',
   },
   {
-    id: 'material_design',
-    label: 'Google Material Design',
-    shortLabel: 'Material 3',
-    subtitle: 'Material You Tonal',
-    description: 'Crisp Material Design 3 tonal elevation, ink ripple waves, and emphasized motion',
-    icon: 'layers',
-  },
-  {
     id: 'snow_animated',
     label: 'Snow Animated',
     shortLabel: 'Snow Animated',
-    subtitle: 'Live Winter Drift',
-    description: 'Glacial frost, live falling snow, and bottom bar drift you can shake to clear',
+    subtitle: 'Limited Time · Winter Only',
+    badge: 'Limited Time · Winter Only',
+    description: 'Seasonal winter-only theme with glacial frost, live falling snow, and bottom bar drift you can shake to clear',
     icon: 'ac_unit',
   },
 ];
@@ -461,7 +455,7 @@ export function resolvePlateIdFromAccent(accent: AccentTheme): ColorPlateId {
 }
 
 export function resolveDesignTheme(raw?: unknown): DesignThemeMode {
-  if (raw === 'liquid_glass' || raw === 'material_design' || raw === 'snow_animated') {
+  if (raw === 'liquid_glass' || raw === 'snow_animated') {
     return raw;
   }
   return DEFAULT_DESIGN_THEME;
@@ -553,36 +547,6 @@ export function computeGlassCssTokens(input: {
   const isOled = input.effectiveTheme === 'amoled';
   const contrastMult = input.highContrastBorders ? 1.75 : 1;
   const clampA = (a: number) => Number(Math.min(0.85, a * contrastMult).toFixed(3));
-
-  // Google Material Design 3: crisp solid/tonal elevation containers without glass blur
-  if (designTheme === 'material_design') {
-    const outlineAlpha = isLight
-      ? clampA(0.14)
-      : isOled
-      ? clampA(0.16)
-      : clampA(0.13);
-    const outlineEdge = isLight
-      ? `rgba(68, 71, 78, ${outlineAlpha})`
-      : `rgba(142, 145, 153, ${outlineAlpha})`;
-    return {
-      blurPx: 0,
-      surfaceAlpha: isLight ? 0.98 : isOled ? 0.96 : 0.95,
-      surfaceStrongAlpha: 0.99,
-      subsurfaceAlpha: isLight ? 0.92 : 0.9,
-      edgeTopLeft: outlineEdge,
-      edgeMid: outlineEdge,
-      edgeBottomRight: outlineEdge,
-      topRefraction: isLight ? 'rgba(255, 255, 255, 0.7)' : 'rgba(255, 255, 255, 0.04)',
-      ambientShadow: isLight
-        ? '0 2px 8px -2px rgba(15, 23, 42, 0.08), 0 1px 3px 0 rgba(15, 23, 42, 0.05)'
-        : '0 4px 12px -2px rgba(0, 0, 0, 0.45), 0 1px 4px 0 rgba(0, 0, 0, 0.28)',
-      dockBg: isLight
-        ? 'rgba(240, 244, 249, 0.98)'
-        : isOled
-        ? 'rgba(20, 22, 27, 0.98)'
-        : 'rgba(30, 33, 40, 0.98)',
-    };
-  }
 
   // Subtle adjustments based on surface effect preset while honoring user sliders
   const blurBoost =
@@ -742,15 +706,6 @@ export function getMotionSpring(
   if (reduceMotion) {
     return { duration: 0.01 };
   }
-  if (designTheme === 'material_design') {
-    if (variant === 'lens') {
-      return { duration: 0.2, ease: MATERIAL_EMPHASIZED_EASE };
-    }
-    if (variant === 'sheet') {
-      return { duration: 0.24, ease: MATERIAL_DECELERATE_EASE };
-    }
-    return { duration: 0.18, ease: MATERIAL_DECELERATE_EASE };
-  }
   if (!effects.bounce && !effects.stretch) {
     return { duration: 0.14, ease: [0.22, 1, 0.36, 1] as const };
   }
@@ -760,7 +715,7 @@ export function getMotionSpring(
       : { type: 'spring' as const, stiffness: 580, damping: 36, mass: 0.52 };
   }
   if (variant === 'sheet') {
-    return { type: 'spring' as const, stiffness: 440, damping: 34, mass: 0.7 };
+    return { type: 'spring' as const, stiffness: 360, damping: 34, mass: 0.78 };
   }
   return { type: 'spring' as const, stiffness: 520, damping: 34, mass: 0.62 };
 }
@@ -768,17 +723,14 @@ export function getMotionSpring(
 export function getTabSwitchTransition(
   effects: MotionEffectsConfig,
   reduceMotion = false,
-  designTheme: DesignThemeMode = DEFAULT_DESIGN_THEME
+  _designTheme: DesignThemeMode = DEFAULT_DESIGN_THEME
 ) {
   if (reduceMotion) {
     return { duration: 0.01 };
   }
-  if (designTheme === 'material_design') {
-    return { duration: 0.14, ease: MATERIAL_DECELERATE_EASE };
-  }
   return effects.bounce
-    ? { duration: 0.13, ease: [0.22, 1, 0.36, 1] as const }
-    : { duration: 0.1, ease: [0.22, 1, 0.36, 1] as const };
+    ? { type: 'spring' as const, stiffness: 380, damping: 32, mass: 0.72 }
+    : { duration: 0.18, ease: [0.22, 1, 0.36, 1] as const };
 }
 
 export function getBottomLensMotion(
@@ -794,15 +746,6 @@ export function getBottomLensMotion(
       scaleX: 1,
       scaleY: 1,
       transition: { duration: 0.01 },
-    };
-  }
-  if (designTheme === 'material_design') {
-    return {
-      scaleX: 1,
-      scaleY: 1,
-      transition: isDragging
-        ? { duration: 0.08, ease: MATERIAL_EMPHASIZED_EASE }
-        : { duration: 0.2, ease: MATERIAL_EMPHASIZED_EASE },
     };
   }
   const distanceBoost = Math.min(0.08, Math.max(0, travelSteps - 1) * 0.03);

@@ -203,29 +203,21 @@ test('getSplashDurationMs returns 1250ms for crisp launch and shortened timing f
   assert.equal(getSplashDurationMs(true), 220);
 });
 
-test('resolveDesignTheme and computeGlassCssTokens handle Liquid Glass, Google Material Design, and Snow Animated', () => {
+test('resolveDesignTheme and computeGlassCssTokens handle Liquid Glass and limited-time winter Snow Animated', () => {
   assert.equal(DEFAULT_DESIGN_THEME, 'liquid_glass');
-  assert.equal(DESIGN_THEME_OPTIONS.length, 3);
+  assert.equal(DESIGN_THEME_OPTIONS.length, 2);
   assert.deepEqual(
     DESIGN_THEME_OPTIONS.map((t) => t.id),
-    ['liquid_glass', 'material_design', 'snow_animated']
+    ['liquid_glass', 'snow_animated']
   );
 
-  assert.equal(resolveDesignTheme('material_design'), 'material_design');
+  // Removed ME/material_design theme gracefully falls back to liquid_glass
+  assert.equal(resolveDesignTheme('material_design'), 'liquid_glass');
   assert.equal(resolveDesignTheme('snow_animated'), 'snow_animated');
   assert.equal(resolveDesignTheme('unknown'), 'liquid_glass');
 
-  const materialDark = computeGlassCssTokens({
-    effectiveTheme: 'dark',
-    designTheme: 'material_design',
-    glassBlurPx: 28,
-    glassOpacity: 56,
-    specularPreset: 'liquid_glass',
-    surfaceEffect: 'liquid_glass',
-    highContrastBorders: false,
-  });
-  assert.equal(materialDark.blurPx, 0);
-  assert.ok(materialDark.surfaceAlpha >= 0.94);
+  const snowOpt = DESIGN_THEME_OPTIONS.find((t) => t.id === 'snow_animated');
+  assert.ok(snowOpt?.badge && /winter/i.test(snowOpt.badge) && /limited/i.test(snowOpt.badge));
 
   const snowDark = computeGlassCssTokens({
     effectiveTheme: 'dark',
@@ -240,27 +232,24 @@ test('resolveDesignTheme and computeGlassCssTokens handle Liquid Glass, Google M
   assert.match(snowDark.edgeTopLeft, /^rgba\(218, 240, 255,/);
 });
 
-test('Material Design 3 uses emphasized easing curves without rubber-band lens stretch', () => {
-  const m3Lens = getMotionSpring(DEFAULT_MOTION_EFFECTS, 'lens', false, 'material_design');
-  assert.equal('ease' in m3Lens, true);
-  if ('ease' in m3Lens) {
-    assert.deepEqual(m3Lens.ease, MATERIAL_EMPHASIZED_EASE);
-  }
+test('iOS spring motion curves and reduced-motion safeguards behave cleanly', () => {
+  const sheetSpring = getMotionSpring(DEFAULT_MOTION_EFFECTS, 'sheet', false, 'liquid_glass');
+  assert.equal('type' in sheetSpring && sheetSpring.type, 'spring');
 
-  const m3Bottom = getBottomLensMotion(
+  const activeBottom = getBottomLensMotion(
     { bounce: true, stretch: true, jiggle: false, ripple: false },
     false,
     true,
     2,
     false,
-    'material_design'
+    'liquid_glass'
   );
-  assert.equal(m3Bottom.scaleX, 1);
-  assert.equal(m3Bottom.scaleY, 1);
+  assert.ok(activeBottom.scaleX > 1);
+  assert.ok(activeBottom.scaleY < 1);
 
-  const fastTab = getTabSwitchTransition(DEFAULT_MOTION_EFFECTS, false, 'liquid_glass');
-  assert.ok('duration' in fastTab && fastTab.duration <= 0.15);
-  const reducedTab = getTabSwitchTransition(DEFAULT_MOTION_EFFECTS, true, 'material_design');
+  const springTab = getTabSwitchTransition(DEFAULT_MOTION_EFFECTS, false, 'liquid_glass');
+  assert.equal('type' in springTab && springTab.type, 'spring');
+  const reducedTab = getTabSwitchTransition(DEFAULT_MOTION_EFFECTS, true, 'liquid_glass');
   assert.equal(reducedTab.duration, 0.01);
 });
 

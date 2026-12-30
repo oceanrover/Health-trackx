@@ -12,7 +12,6 @@ import {
   createSnowScatterParticles,
   evaluateMotionShake,
 } from '../utils/snowPhysics';
-import { MATERIAL_EMPHASIZED_EASE } from '../utils/uiCustomization';
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: 'home' },
@@ -261,7 +260,6 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
   const dockX = useMotionValue(0);
 
   const isSnowTheme = settings.designTheme === 'snow_animated';
-  const isMaterialTheme = settings.designTheme === 'material_design';
   const reduceMotion = settings.reduceMotion;
   const motionBounce = settings.motionEffects.bounce;
   const motionStretch = settings.motionEffects.stretch;
@@ -294,13 +292,6 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
         return;
       }
 
-      if (isMaterialTheme) {
-        dockScaleX.set(1);
-        dockScaleY.set(1);
-        dockX.set(0);
-        return;
-      }
-
       if (motionBounce || motionStretch) {
         dockScaleXCtrlRef.current = animate(dockScaleX, [1, 1.012, 0.997, 1], {
           duration: 0.28,
@@ -324,7 +315,7 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
         }
       }
     },
-    [dockScaleX, dockScaleY, dockX, isMaterialTheme, motionBounce, motionStretch, reduceMotion]
+    [dockScaleX, dockScaleY, dockX, motionBounce, motionStretch, reduceMotion]
   );
 
   const animatePillTo = useCallback(
@@ -340,25 +331,6 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
         dockX.set(0);
         dockScaleX.set(1);
         dockScaleY.set(1);
-        return;
-      }
-
-      if (isMaterialTheme) {
-        const m3Boost = Math.min(0.03, Math.max(0, steps - 1) * 0.012);
-        lensXCtrlRef.current = animate(lensIndexMv, targetIdx, {
-          type: 'spring',
-          stiffness: 450,
-          damping: 32,
-          mass: 0.6,
-        });
-        lensScaleXCtrlRef.current = animate(lensScaleX, [1, 1.06 + m3Boost, 0.99, 1], {
-          duration: 0.26,
-          ease: MATERIAL_EMPHASIZED_EASE,
-        });
-        lensScaleYCtrlRef.current = animate(lensScaleY, [1, 0.95, 1.01, 1], {
-          duration: 0.26,
-          ease: MATERIAL_EMPHASIZED_EASE,
-        });
         return;
       }
 
@@ -394,7 +366,6 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
       dockScaleX,
       dockScaleY,
       dockX,
-      isMaterialTheme,
       lensIndexMv,
       lensScaleX,
       lensScaleY,
@@ -477,8 +448,8 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
         isDraggingRef.current = true;
         stopLensAnimations();
         if (!reduceMotion) {
-          lensScaleX.set(isMaterialTheme ? 1.06 : motionStretch ? 1.12 : 1.05);
-          lensScaleY.set(isMaterialTheme ? 0.94 : motionStretch ? 0.9 : 0.95);
+          lensScaleX.set(motionStretch ? 1.12 : 1.05);
+          lensScaleY.set(motionStretch ? 0.9 : 0.95);
         }
         setPreviewIndex(activeIndex);
         try {
@@ -494,7 +465,7 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
       lensIndexMv.set(nextFrac);
 
       // Gentle elastic rubber-band nudge on whole dock when pulling past first/last tab
-      if (!reduceMotion && !isMaterialTheme && trackRectRef.current) {
+      if (!reduceMotion && trackRectRef.current) {
         const { left, width } = trackRectRef.current;
         const right = left + width;
         const overshoot =
@@ -583,16 +554,36 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
 
   const highlightedIndex = previewIndex !== null ? previewIndex : activeIndex;
 
-  if (isMaterialTheme) {
-    return (
+  return (
+    <>
+      {/* Progressive iOS-style background blur fade from bottom viewport edge blending into floating dock */}
+      <div aria-hidden="true" className="bottom-nav-blur-scrim md:hidden" />
+
       <div
-        className="fixed inset-x-0 bottom-0 w-full md:hidden z-40 m3-nav-bar"
-        style={{
-          paddingTop: '6px',
-          paddingBottom: 'max(10px, var(--safe-bottom))',
-        }}
+        className="fixed inset-x-0 flex justify-center px-3.5 md:hidden z-40 pointer-events-none"
+        style={{ bottom: 'calc(max(18px, var(--safe-bottom)) + 8px)' }}
       >
-        <nav aria-label="Primary navigation" className="w-full max-w-[520px] mx-auto px-2 select-none touch-none">
+        <motion.div
+          initial={reduceMotion ? false : { y: 24, opacity: 0, scale: 0.94 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          transition={
+            reduceMotion
+              ? { duration: 0.01 }
+              : { type: 'spring', stiffness: 360, damping: 30, mass: 0.72 }
+          }
+          className="relative w-full max-w-[424px] pointer-events-auto will-change-transform"
+          style={{
+            x: dockX,
+            scaleX: dockScaleX,
+            scaleY: dockScaleY,
+          }}
+        >
+          {isSnowTheme && <SnowCollectionCap reduceMotion={reduceMotion} />}
+
+          <nav
+            aria-label="Primary navigation"
+            className="ios-glass-pill-frame rounded-full p-1.5 select-none touch-none overflow-hidden"
+          >
           <div
             ref={trackRef}
             onPointerDown={handlePointerDown}
@@ -601,7 +592,7 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
             onPointerCancel={(e) => finishGesture(e, true)}
             className="relative grid grid-cols-4 items-center touch-none"
           >
-            {/* Compositor-Driven M3 64×32 Stadium Active Indicator Pill with Bouncy Spring */}
+            {/* Compositor-Driven Sliding Frosted Glass Indicator Pill */}
             <motion.div
               aria-hidden="true"
               style={{
@@ -609,126 +600,26 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
                 scaleX: lensScaleX,
                 scaleY: lensScaleY,
               }}
-              className="absolute top-[4px] left-0 w-1/4 h-[32px] flex items-center justify-center pointer-events-none will-change-transform"
+              className="absolute inset-y-0 left-0 w-1/4 p-0.5 pointer-events-none will-change-transform"
             >
               <div
-                className="w-16 h-8 rounded-full"
+                className="w-full h-full rounded-full"
                 style={{
-                  backgroundColor: 'var(--md-secondary-container)',
+                  backgroundColor:
+                    settings.theme === 'light'
+                      ? 'rgba(15, 23, 42, 0.07)'
+                      : 'rgba(255, 255, 255, 0.075)',
+                  border:
+                    settings.theme === 'light'
+                      ? '1px solid rgba(15, 23, 42, 0.07)'
+                      : '1px solid rgba(255, 255, 255, 0.07)',
+                  boxShadow:
+                    settings.theme === 'light'
+                      ? '0 2px 8px -4px rgba(15, 23, 42, 0.1)'
+                      : 'inset 0 1px 0 rgba(255, 255, 255, 0.06)',
                 }}
               />
             </motion.div>
-
-            {NAV_ITEMS.map((item, idx) => {
-              const isHighlighted = highlightedIndex === idx;
-              const isActivePage = activeTab === item.id;
-              return (
-                <motion.button
-                  key={item.id}
-                  type="button"
-                  aria-current={isActivePage ? 'page' : undefined}
-                  whileTap={reduceMotion ? undefined : { scale: 0.93, y: 1 }}
-                  transition={{ type: 'spring', stiffness: 480, damping: 30 }}
-                  onClick={() => {
-                    if (didSwipeRef.current || performance.now() < suppressClickUntilRef.current) {
-                      return;
-                    }
-                    selectTabWithHaptic(item.id);
-                  }}
-                  className="relative z-10 flex flex-col items-center justify-start pt-[8px] gap-[5px] h-[58px] rounded-2xl transition-colors duration-100 focus-visible:outline-2 focus-visible:outline-[var(--accent-primary)]"
-                >
-                  <motion.span
-                    className="material-symbols-rounded text-[22px] leading-none"
-                    animate={
-                      reduceMotion
-                        ? undefined
-                        : isHighlighted
-                        ? { scale: 1.06, y: -1 }
-                        : { scale: 1, y: 0 }
-                    }
-                    transition={{ type: 'spring', stiffness: 440, damping: 28 }}
-                    style={{
-                      color: isHighlighted
-                        ? 'var(--md-on-secondary-container)'
-                        : 'var(--text-secondary)',
-                      fontVariationSettings: isHighlighted
-                        ? "'FILL' 1, 'wght' 500"
-                        : "'FILL' 0, 'wght' 400",
-                    }}
-                    aria-hidden="true"
-                  >
-                    {item.icon}
-                  </motion.span>
-                  <span
-                    className={`text-[11px] leading-none tracking-[0.01em] whitespace-nowrap ${
-                      isHighlighted ? 'font-bold' : 'font-medium'
-                    }`}
-                    style={{
-                      color: isHighlighted ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    }}
-                  >
-                    {item.label}
-                  </span>
-                </motion.button>
-              );
-            })}
-          </div>
-        </nav>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="fixed inset-x-0 flex justify-center px-3 md:hidden z-40 pointer-events-none"
-      style={{ bottom: 'max(14px, var(--safe-bottom))' }}
-    >
-      <motion.div
-        className="relative w-full max-w-[424px] pointer-events-auto will-change-transform"
-        style={{
-          x: dockX,
-          scaleX: dockScaleX,
-          scaleY: dockScaleY,
-        }}
-      >
-        {isSnowTheme && <SnowCollectionCap reduceMotion={reduceMotion} />}
-
-        <nav
-          aria-label="Primary navigation"
-          className="ios-glass-pill-frame rounded-full p-1.5 select-none touch-none overflow-hidden"
-        >
-        <div
-          ref={trackRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={(e) => finishGesture(e, false)}
-          onPointerCancel={(e) => finishGesture(e, true)}
-          className="relative grid grid-cols-4 items-center touch-none"
-        >
-          {/* Compositor-Driven Sliding Bouncy Glass Indicator Pill */}
-          <motion.div
-            aria-hidden="true"
-            style={{
-              x: lensX,
-              scaleX: lensScaleX,
-              scaleY: lensScaleY,
-            }}
-            className="absolute inset-y-0 left-0 w-1/4 p-0.5 pointer-events-none will-change-transform"
-          >
-            <div
-              className="w-full h-full rounded-full"
-              style={{
-                backgroundColor:
-                  settings.theme === 'light'
-                    ? 'rgba(5, 150, 105, 0.14)'
-                    : 'rgba(102, 218, 142, 0.16)',
-                border:
-                  settings.theme === 'light'
-                    ? '1px solid rgba(5, 150, 105, 0.22)'
-                    : '1px solid rgba(102, 218, 142, 0.24)',
-              }}
-            />
-          </motion.div>
 
           {NAV_ITEMS.map((item, idx) => {
             const isHighlighted = highlightedIndex === idx;
@@ -792,5 +683,6 @@ export const LiquidBottomNav = React.memo(function LiquidBottomNav() {
       </nav>
       </motion.div>
     </div>
+    </>
   );
 });

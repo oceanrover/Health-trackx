@@ -6,7 +6,6 @@ import { ConfettiBurst } from './components/ConfettiBurst';
 import { DetailSheets } from './components/DetailSheets';
 import { GoogleStartupScreen } from './components/GoogleStartupScreen';
 import { LiquidTouchEffects } from './components/LiquidTouchEffects';
-import { MaterialDesignEffects } from './components/MaterialDesignEffects';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { SnowfallCanvas } from './components/SnowfallCanvas';
 import { StartupSplash } from './components/StartupSplash';
@@ -39,7 +38,7 @@ class AppErrorBoundary extends Component<
         <div className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col items-center justify-center p-6 text-center gap-4">
           <div className="liquid-sheet rounded-[32px] p-6 max-w-sm w-full flex flex-col gap-3">
             <h1 className="ios-display-title text-[22px] font-bold oneui-text-primary">
-              Aether Health Recovery
+              Zestia Health Recovery
             </h1>
             <p className="text-[13px] oneui-text-secondary">
               {this.state.message}
@@ -114,11 +113,8 @@ function AppRoot() {
             reduceMotion={settings.reduceMotion}
           />
         )}
-        <MaterialDesignEffects
-          enabled={settings.designTheme === 'material_design' && !settings.reduceMotion}
-        />
         <LiquidTouchEffects
-          enabled={settings.designTheme !== 'material_design' && !settings.reduceMotion}
+          enabled={!settings.reduceMotion}
           stretchEnabled={settings.motionEffects.stretch}
         />
 
@@ -180,39 +176,87 @@ function AppRoot() {
                 <>
                   <AppShell>
                     {visitedTabs.home && (
-                      <div
+                      <motion.div
+                        key="tab-home"
                         className={activeTab === 'home' ? 'block' : 'hidden'}
                         aria-hidden={activeTab !== 'home'}
+                        initial={false}
+                        animate={
+                          activeTab === 'home'
+                            ? { opacity: 1, y: 0, scale: 1 }
+                            : { opacity: 0, y: 12, scale: 0.985 }
+                        }
+                        transition={
+                          settings.reduceMotion
+                            ? { duration: 0.01 }
+                            : { type: 'spring', stiffness: 360, damping: 32, mass: 0.72 }
+                        }
                       >
                         <HomeScreen />
-                      </div>
+                      </motion.div>
                     )}
 
                     {visitedTabs.activity && (
-                      <div
+                      <motion.div
+                        key="tab-activity"
                         className={activeTab === 'activity' ? 'block' : 'hidden'}
                         aria-hidden={activeTab !== 'activity'}
+                        initial={false}
+                        animate={
+                          activeTab === 'activity'
+                            ? { opacity: 1, y: 0, scale: 1 }
+                            : { opacity: 0, y: 12, scale: 0.985 }
+                        }
+                        transition={
+                          settings.reduceMotion
+                            ? { duration: 0.01 }
+                            : { type: 'spring', stiffness: 360, damping: 32, mass: 0.72 }
+                        }
                       >
                         <ActivityScreen />
-                      </div>
+                      </motion.div>
                     )}
 
                     {visitedTabs.insights && (
-                      <div
+                      <motion.div
+                        key="tab-insights"
                         className={activeTab === 'insights' ? 'block' : 'hidden'}
                         aria-hidden={activeTab !== 'insights'}
+                        initial={false}
+                        animate={
+                          activeTab === 'insights'
+                            ? { opacity: 1, y: 0, scale: 1 }
+                            : { opacity: 0, y: 12, scale: 0.985 }
+                        }
+                        transition={
+                          settings.reduceMotion
+                            ? { duration: 0.01 }
+                            : { type: 'spring', stiffness: 360, damping: 32, mass: 0.72 }
+                        }
                       >
                         <InsightsScreen />
-                      </div>
+                      </motion.div>
                     )}
 
                     {visitedTabs.profile && (
-                      <div
+                      <motion.div
+                        key="tab-profile"
                         className={activeTab === 'profile' ? 'block' : 'hidden'}
                         aria-hidden={activeTab !== 'profile'}
+                        initial={false}
+                        animate={
+                          activeTab === 'profile'
+                            ? { opacity: 1, y: 0, scale: 1 }
+                            : { opacity: 0, y: 12, scale: 0.985 }
+                        }
+                        transition={
+                          settings.reduceMotion
+                            ? { duration: 0.01 }
+                            : { type: 'spring', stiffness: 360, damping: 32, mass: 0.72 }
+                        }
                       >
                         <SettingsScreen />
-                      </div>
+                      </motion.div>
                     )}
                   </AppShell>
 

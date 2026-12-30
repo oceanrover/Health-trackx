@@ -134,7 +134,10 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
             hasHealthPermission("android.permission.health.READ_STEPS") ||
             hasHealthPermission("android.permission.health.READ_DISTANCE") ||
             hasHealthPermission("android.permission.health.READ_ACTIVE_CALORIES_BURNED") ||
-            hasHealthPermission("android.permission.health.READ_WEIGHT");
+            hasHealthPermission("android.permission.health.READ_HYDRATION") ||
+            hasHealthPermission("android.permission.health.READ_WEIGHT") ||
+            hasHealthPermission("android.permission.health.WRITE_HYDRATION") ||
+            hasHealthPermission("android.permission.health.WRITE_WEIGHT");
     }
 
     @PluginMethod
@@ -275,8 +278,8 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
 
     @PluginMethod
     public void connectHealthConnect(PluginCall call) {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            try {
                 Intent intent = new Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS");
                 intent.putExtra(Intent.EXTRA_PACKAGE_NAME, getContext().getPackageName());
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -285,10 +288,22 @@ public class HardwareSensorsPlugin extends Plugin implements SensorEventListener
                 res.put("opened", true);
                 call.resolve(res);
                 return;
-            }
+            } catch (Throwable ignored) {}
+        }
+        try {
             Intent hcIntent = new Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS");
             hcIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             getContext().startActivity(hcIntent);
+            JSObject res = new JSObject();
+            res.put("opened", true);
+            call.resolve(res);
+            return;
+        } catch (Throwable ignored) {}
+        try {
+            Intent appIntent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            appIntent.setData(Uri.fromParts("package", getContext().getPackageName(), null));
+            appIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(appIntent);
             JSObject res = new JSObject();
             res.put("opened", true);
             call.resolve(res);

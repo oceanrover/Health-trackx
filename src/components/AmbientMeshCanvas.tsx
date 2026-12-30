@@ -71,13 +71,10 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
 
   const isLight = effectiveTheme === 'light';
   const isOled = effectiveTheme === 'amoled';
-  const isMaterial = designTheme === 'material_design';
   const isSnow = designTheme === 'snow_animated';
   const palette = isLight ? LIGHT_TAB_MESH_HUES[activeTab] : TAB_MESH_HUES[activeTab];
 
-  const baseGradient = isMaterial
-    ? 'var(--md-surface)'
-    : isSnow
+  const baseGradient = isSnow
     ? isLight
       ? 'linear-gradient(180deg, #E2ECF7 0%, #EEF4FA 55%, #F4F7FB 100%)'
       : isOled
@@ -91,7 +88,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
     ? 'linear-gradient(180deg, #030505 0%, #000000 58%, #000000 100%)'
     : '#000000';
 
-  const orbOpacity = isMaterial ? 0 : !enabled ? 0 : isOled ? 0.2 : isLight ? 0.65 : 0.26;
+  const orbOpacity = !enabled ? 0 : isOled ? 0.2 : isLight ? 0.65 : 0.26;
 
   return (
     <div
@@ -99,16 +96,7 @@ export const AmbientMeshCanvas: React.FC<AmbientMeshCanvasProps> = React.memo(({
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       style={{ background: baseGradient }}
     >
-      {isMaterial ? (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background: isLight
-              ? 'radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.35) 0%, transparent 50%)'
-              : 'radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.025) 0%, transparent 50%)',
-          }}
-        />
-      ) : isSnow ? (
+      {isSnow ? (
         <>
           <div
             className="pointer-events-none absolute -top-[18%] left-[12%] h-[50vw] max-h-[480px] w-[76vw] rounded-full"

@@ -136,12 +136,12 @@ export const BentoRingHero = React.memo(function BentoRingHero({
 
   return (
     <motion.section
-      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.975 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={
         reduceMotion
           ? { duration: 0.01 }
-          : { type: 'spring', stiffness: 280, damping: 26, mass: 0.85 }
+          : { type: 'spring', stiffness: 310, damping: 28, mass: 0.8 }
       }
       className="ios-glass-card w-full overflow-hidden transition-[background-image] duration-300"
       style={{

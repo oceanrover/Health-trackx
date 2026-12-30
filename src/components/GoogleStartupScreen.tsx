@@ -53,7 +53,7 @@ export function GoogleStartupScreen() {
         <div className="flex items-center gap-2.5">
           <BrandIcon size={32} className="shrink-0 shadow-sm" />
           <span className="font-display text-[17px] font-bold tracking-tight oneui-text-primary whitespace-nowrap">
-            Aether Health
+            Zestia Health
           </span>
         </div>
         <span className="font-label text-[12px] oneui-text-secondary whitespace-nowrap">

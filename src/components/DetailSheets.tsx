@@ -11,51 +11,18 @@ import {
   generateHealthCsv,
 } from '../utils/healthMath';
 import { isWhitespaceOnly, sanitizeBoundedText } from '../utils/inputSecurity';
-
-const BADGE_CATALOG = [
-  {
-    id: 'steps_first_5k',
-    title: 'First 5,000 Steps',
-    desc: 'Reach 5,000 real hardware steps in a day',
-    icon: 'directions_walk',
-    color: '#25C77A',
-  },
-  {
-    id: 'steps_goal',
-    title: 'Daily Step Goal',
-    desc: 'Complete 100% of your daily step target',
-    icon: 'military_tech',
-    color: '#0381FE',
-  },
-  {
-    id: 'water_goal',
-    title: 'Hydration Master',
-    desc: 'Hit your full daily water goal',
-    icon: 'water_drop',
-    color: '#32B5F9',
-  },
-  {
-    id: 'sleep_goal',
-    title: 'Restorative Night',
-    desc: 'Log sleep meeting your nightly goal',
-    icon: 'bedtime',
-    color: '#8B7CFF',
-  },
-  {
-    id: 'workout_first',
-    title: 'First Session',
-    desc: 'Complete and save a workout session',
-    icon: 'fitness_center',
-    color: '#FF7A45',
-  },
-  {
-    id: 'streak_3',
-    title: '3-Day Active Streak',
-    desc: 'Stay active 3 days in a row',
-    icon: 'local_fire_department',
-    color: '#FACC15',
-  },
-];
+import { BADGE_CATALOG } from '../utils/profileScore';
+import {
+  buildHealthConnectStatus,
+  formatPermissionLabel,
+  formatRelativeSyncTime,
+  totalSyncedRecordCount,
+} from '../utils/healthConnect';
+import {
+  M3ExpressiveBadge,
+  M3ExpressivePage,
+  M3WavyProgress,
+} from './M3Expressive';
 
 const MEAL_PRESETS = [
   { label: 'Protein Shake', kcal: 190, protein: 28 },
@@ -137,6 +104,9 @@ function DetailSheetModal() {
     bestStepsDay,
     streakDays,
     permissionMatrix,
+    sensorCapabilities,
+    healthConnectSnapshot,
+    effectiveTheme,
     logWater,
     logFuel,
     logSleep,
@@ -223,7 +193,7 @@ function DetailSheetModal() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `aether-health-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `zestia-health-report-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -262,49 +232,15 @@ function DetailSheetModal() {
   if (!activeSheet) return null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.16 }}
-      onClick={() => setActiveSheet(null)}
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/72 p-0 md:p-4"
+    <M3ExpressivePage
+      key={`page-${activeSheet}`}
+      title={titleMap[activeSheet]}
+      subtitle={currentDay.fullDateLabel}
+      onBack={() => setActiveSheet(null)}
+      backLabel={`Back from ${titleMap[activeSheet]}`}
+      reduceMotion={settings.reduceMotion}
+      maxWidthClass="max-w-3xl"
     >
-          <motion.div
-            key={`sheet-${activeSheet}`}
-            role="dialog"
-            aria-modal="true"
-            aria-label={titleMap[activeSheet]}
-            initial={{ y: '100%', opacity: 0.7 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: '100%', opacity: 0.6 }}
-            transition={getMotionSpring(settings.motionEffects, 'sheet', settings.reduceMotion)}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[460px] md:max-w-lg max-h-[88vh] overflow-y-auto rounded-t-[36px] md:rounded-[36px] liquid-sheet p-5 md:p-6"
-          >
-            <div
-              className="w-10 h-1 rounded-full bg-[var(--text-secondary)]/30 mx-auto mb-3 md:hidden"
-              aria-hidden="true"
-            />
-
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <div>
-                <p className="font-label text-[11px] oneui-text-secondary">
-                  {currentDay.fullDateLabel}
-                </p>
-                <h2 className="font-headline text-[20px] font-bold oneui-text-primary">
-                  {titleMap[activeSheet]}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveSheet(null)}
-                aria-label="Close detail sheet"
-                className="pebble-spring w-10 h-10 rounded-full oneui-subsurface flex items-center justify-center oneui-text-primary shrink-0"
-              >
-                <span className="material-symbols-rounded text-[20px]">close</span>
-              </button>
-            </div>
 
             {/* 1. STEPS DETAIL SHEET */}
             {activeSheet === 'steps' && (
@@ -982,16 +918,16 @@ function DetailSheetModal() {
             {/* 6. ACHIEVEMENTS SHEET */}
             {activeSheet === 'achievements' && (
               <div className="flex flex-col gap-3.5">
-                <div className="rounded-[20px] oneui-subsurface p-4 flex items-center justify-between">
-                  <div>
+                <div className="rounded-[20px] oneui-subsurface p-4 flex items-center justify-between gap-3">
+                  <div className="shrink-0">
                     <p className="font-label text-[11px] oneui-text-secondary">
                       Active Streak
                     </p>
-                    <p className="font-mono text-[22px] font-bold text-[#FACC15] tabular-nums">
+                    <p className="font-mono text-[22px] font-bold text-[#FACC15] tabular-nums whitespace-nowrap">
                       {streakDays} days
                     </p>
                   </div>
-                  <p className="font-label text-[12px] oneui-text-secondary">
+                  <p className="font-label text-[12px] oneui-text-secondary text-right leading-snug max-w-[58%]">
                     Confetti celebrates each unlocked milestone
                   </p>
                 </div>
@@ -1179,110 +1115,316 @@ function DetailSheetModal() {
               </div>
             )}
 
-            {/* 9. GOOGLE HEALTH CONNECT SHEET */}
-            {activeSheet === 'google_health' && (
-              <div className="flex flex-col gap-4">
-                <div className="rounded-[22px] oneui-subsurface p-4 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-title text-[15px] font-bold oneui-text-primary">
-                      {currentDay.wearableDeviceName || 'Google Health Connect'}
-                    </p>
-                    <p className="font-label text-[11px] oneui-text-secondary mt-0.5">
-                      {currentDay.lastWearableSyncAt
-                        ? `Last synced at ${currentDay.lastWearableSyncAt}`
-                        : 'Reads & writes Android Health Connect records (API 34+)'}
-                    </p>
-                  </div>
-                  <StatusPill status={permissionMatrix.healthConnect} />
-                </div>
+            {/* 9. GOOGLE HEALTH CONNECT PAGE */}
+            {activeSheet === 'google_health' && (() => {
+              const isLight = effectiveTheme === 'light';
+              const mint = isLight ? '#059669' : '#66DA8E';
+              const sky = isLight ? '#0284C7' : '#70C2FF';
+              const amber = isLight ? '#D97706' : '#ECC164';
+              const peach = isLight ? '#C2410C' : '#EC9A6A';
+              const status = buildHealthConnectStatus({
+                isNative: sensorCapabilities.isNative,
+                permissionState: permissionMatrix.healthConnect,
+                syncing: healthConnectSnapshot.syncing,
+                lastError: healthConnectSnapshot.lastError,
+                lastSyncAt:
+                  healthConnectSnapshot.lastSuccessfulSyncAt || currentDay.lastWearableSyncAt,
+                wearableDeviceName:
+                  healthConnectSnapshot.lastSourceName || currentDay.wearableDeviceName,
+              });
+              const toneColor =
+                status.tone === 'mint'
+                  ? mint
+                  : status.tone === 'sky'
+                  ? sky
+                  : status.tone === 'amber'
+                  ? amber
+                  : status.tone === 'peach'
+                  ? peach
+                  : isLight
+                  ? '#475569'
+                  : '#94A3B8';
+              const badgeIcon = healthConnectSnapshot.syncing
+                ? 'sync'
+                : status.kind === 'synced'
+                ? 'verified'
+                : status.kind === 'needs_permission'
+                ? 'admin_panel_settings'
+                : status.kind === 'error'
+                ? 'sync_problem'
+                : 'health_and_safety';
+              const recordTotal = totalSyncedRecordCount(healthConnectSnapshot.lastRecordCounts);
+              const metrics = [
+                {
+                  id: 'steps',
+                  icon: 'directions_walk',
+                  color: mint,
+                  label: 'Steps & Distance',
+                  mode: 'Read',
+                  value: `${currentDay.stepsCount.toLocaleString()} · ${formatDistance(
+                    currentDay.sensorDistanceKm,
+                    settings.units.distance
+                  )}`,
+                  sub: 'Deduped daily totals',
+                },
+                {
+                  id: 'sleep',
+                  icon: 'bedtime',
+                  color: isLight ? '#6D28D9' : '#A7B4F8',
+                  label: 'Sleep Duration',
+                  mode: 'Read',
+                  value:
+                    currentDay.sleepMins > 0
+                      ? formatSleepMinutes(currentDay.sleepMins)
+                      : '--',
+                  sub:
+                    currentDay.sleepSource === 'manual'
+                      ? 'Manual entry kept'
+                      : currentDay.sleepSource === 'health_connect'
+                      ? 'From wearable'
+                      : 'Merged sleep sessions',
+                },
+                {
+                  id: 'hr',
+                  icon: 'favorite',
+                  color: peach,
+                  label: 'Heart Rate',
+                  mode: 'Read',
+                  value: `${currentDay.heartRateBpm ?? '--'} / ${
+                    currentDay.restingHeartRateBpm ?? '--'
+                  } bpm`,
+                  sub: 'Latest & resting (24h)',
+                },
+                {
+                  id: 'vitals',
+                  icon: 'spo2',
+                  color: sky,
+                  label: 'HRV, SpO2 & Burn',
+                  mode: 'Read',
+                  value: `${currentDay.hrvMs != null ? `${currentDay.hrvMs} ms` : '--'} · ${
+                    currentDay.spo2Pct != null ? `${currentDay.spo2Pct}%` : '--'
+                  } · ${
+                    currentDay.hcActiveCaloriesKcal != null
+                      ? `${currentDay.hcActiveCaloriesKcal} kcal`
+                      : '--'
+                  }`,
+                  sub: 'Wearable recovery stats',
+                },
+                {
+                  id: 'hydration',
+                  icon: 'water_drop',
+                  color: sky,
+                  label: 'Hydration',
+                  mode: 'Read & Write',
+                  value: formatWater(currentDay.waterMl, settings.units.water),
+                  sub: 'Two-way water sync',
+                },
+                {
+                  id: 'weight',
+                  icon: 'monitor_weight',
+                  color: amber,
+                  label: 'Body Weight',
+                  mode: 'Read & Write',
+                  value: formatWeight(profile.weightKg, settings.units.weight),
+                  sub: 'Two-way weight sync',
+                },
+              ];
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded-[18px] oneui-subsurface p-3">
-                    <span className="font-label text-[10px] oneui-text-secondary">
-                      Steps &amp; Distance (Read)
-                    </span>
-                    <p className="font-mono text-[15px] font-bold oneui-text-primary tabular-nums mt-0.5">
-                      {currentDay.stepsCount.toLocaleString()} ·{' '}
-                      {formatDistance(currentDay.sensorDistanceKm, settings.units.distance)}
-                    </p>
-                  </div>
-                  <div className="rounded-[18px] oneui-subsurface p-3">
-                    <span className="font-label text-[10px] oneui-text-secondary">
-                      Active Burn (Read)
-                    </span>
-                    <p className="font-mono text-[15px] font-bold oneui-text-primary tabular-nums mt-0.5">
-                      {currentDay.hcActiveCaloriesKcal != null
-                        ? `${currentDay.hcActiveCaloriesKcal} kcal`
-                        : '--'}
-                    </p>
-                  </div>
-                  <div className="rounded-[18px] oneui-subsurface p-3">
-                    <span className="font-label text-[10px] oneui-text-secondary">
-                      Resting &amp; Live HR (Read)
-                    </span>
-                    <p className="font-mono text-[15px] font-bold oneui-text-primary tabular-nums mt-0.5">
-                      {currentDay.restingHeartRateBpm ?? '--'} /{' '}
-                      {currentDay.heartRateBpm ?? '--'} bpm
-                    </p>
-                  </div>
-                  <div className="rounded-[18px] oneui-subsurface p-3">
-                    <span className="font-label text-[10px] oneui-text-secondary">
-                      HRV &amp; SpO2 (Read)
-                    </span>
-                    <p className="font-mono text-[15px] font-bold oneui-text-primary tabular-nums mt-0.5">
-                      {currentDay.hrvMs != null ? `${currentDay.hrvMs} ms` : '--'} ·{' '}
-                      {currentDay.spo2Pct != null ? `${currentDay.spo2Pct}%` : '--'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-[20px] oneui-subsurface p-3.5 text-[12px] oneui-text-secondary font-body leading-relaxed">
-                  Hydration logs and body weight entries automatically write to{' '}
-                  <strong className="oneui-text-primary">HydrationRecord</strong> and{' '}
-                  <strong className="oneui-text-primary">WeightRecord</strong> in Google Health
-                  Connect when write permissions are granted on Android 14+.
-                </div>
-
-                {hcFeedback && (
-                  <p className="font-body text-[12px] oneui-text-secondary text-center">
-                    {hcFeedback}
-                  </p>
-                )}
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const res = await connectHealthConnect();
-                      setHcFeedback(
-                        res.opened
-                          ? 'Health Connect permissions opened.'
-                          : res.error || 'Health Connect requires Android 14+ APK.'
-                      );
+              return (
+                <div className="flex flex-col gap-4">
+                  {/* Status Hero Card */}
+                  <div
+                    className="rounded-[26px] p-4 flex flex-col gap-3 border"
+                    style={{
+                      backgroundColor: 'var(--m3e-surface)',
+                      borderColor: `color-mix(in srgb, ${toneColor} 28%, var(--m3e-border))`,
+                      backgroundImage: isLight
+                        ? undefined
+                        : `linear-gradient(150deg, color-mix(in srgb, ${toneColor} 8%, transparent) 0%, transparent 62%)`,
                     }}
-                    className="pebble-spring min-h-[46px] rounded-full text-white font-label text-[12px] font-semibold bg-[#25C77A]"
                   >
-                    Manage Permissions
-                  </button>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const sync = await syncHealthConnect();
-                      setHcFeedback(
-                        sync.message ||
-                          (sync.connected
-                            ? 'Synced records from Google Health Connect.'
-                            : 'No wearable records available.')
-                      );
-                    }}
-                    className="pebble-spring min-h-[46px] rounded-full text-white font-label text-[12px] font-semibold"
-                    style={{ backgroundColor: 'var(--accent-primary)' }}
-                  >
-                    Sync Records Now
-                  </button>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <M3ExpressiveBadge
+                          icon={badgeIcon}
+                          color={toneColor}
+                          size={52}
+                          filled={!healthConnectSnapshot.syncing}
+                          spin={healthConnectSnapshot.syncing}
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="font-title text-[16px] font-bold oneui-text-primary leading-tight">
+                              {status.headline}
+                            </p>
+                            <span
+                              className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold leading-none whitespace-nowrap"
+                              style={{
+                                backgroundColor: `color-mix(in srgb, ${toneColor} 15%, transparent)`,
+                                color: toneColor,
+                              }}
+                            >
+                              {status.badgeLabel}
+                            </span>
+                          </div>
+                          <p className="font-label text-[12px] oneui-text-secondary mt-1 leading-snug">
+                            {status.description}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {healthConnectSnapshot.syncing && (
+                      <M3WavyProgress indeterminate color={toneColor} height={14} />
+                    )}
+
+                    {(recordTotal > 0 || healthConnectSnapshot.lastSuccessfulSyncAt) && (
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)] text-[11px] oneui-text-secondary font-mono tabular-nums">
+                        <span>
+                          {recordTotal > 0
+                            ? `${recordTotal} records scanned`
+                            : 'Ready to sync'}
+                        </span>
+                        <span>
+                          {formatRelativeSyncTime(
+                            healthConnectSnapshot.lastSuccessfulSyncAt ||
+                              currentDay.lastWearableSyncAt
+                          )}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Two-Way Metrics Segmented Group */}
+                  <div className="flex flex-col gap-1.5">
+                    <span className="ios-micro-label oneui-text-secondary px-1">
+                      Synced Metrics
+                    </span>
+                    <div className="m3e-group">
+                      {metrics.map((m) => (
+                        <div
+                          key={m.id}
+                          className="m3e-item m3e-auto-item px-3.5 py-3 flex items-center justify-between gap-3"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span
+                              className="w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0"
+                              style={{
+                                backgroundColor: `color-mix(in srgb, ${m.color} 14%, transparent)`,
+                                color: m.color,
+                              }}
+                              aria-hidden="true"
+                            >
+                              <span className="material-symbols-rounded text-[19px]">
+                                {m.icon}
+                              </span>
+                            </span>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <p className="text-[13.5px] font-semibold oneui-text-primary truncate">
+                                  {m.label}
+                                </p>
+                                <span className="text-[10px] font-semibold oneui-text-secondary whitespace-nowrap">
+                                  {m.mode}
+                                </span>
+                              </div>
+                              <p className="text-[11px] oneui-text-secondary truncate mt-0.5">
+                                {m.sub}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="font-mono text-[12px] font-semibold oneui-text-primary tabular-nums text-right shrink-0">
+                            {m.value}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Permissions Diagnostics (Android native only when populated) */}
+                  {(healthConnectSnapshot.grantedPermissions.length > 0 ||
+                    healthConnectSnapshot.missingPermissions.length > 0) && (
+                    <div className="rounded-[20px] oneui-subsurface p-3.5 flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="ios-micro-label oneui-text-secondary">
+                          Permission Coverage
+                        </span>
+                        <span className="font-mono text-[11px] font-semibold oneui-text-primary tabular-nums">
+                          {healthConnectSnapshot.grantedPermissions.length} /{' '}
+                          {healthConnectSnapshot.grantedPermissions.length +
+                            healthConnectSnapshot.missingPermissions.length}
+                        </span>
+                      </div>
+                      {healthConnectSnapshot.missingPermissions.length > 0 && (
+                        <p className="text-[11.5px] oneui-text-secondary leading-relaxed">
+                          Missing:{' '}
+                          {healthConnectSnapshot.missingPermissions
+                            .slice(0, 5)
+                            .map(formatPermissionLabel)
+                            .join(', ')}
+                          {healthConnectSnapshot.missingPermissions.length > 5
+                            ? ` +${healthConnectSnapshot.missingPermissions.length - 5} more`
+                            : ''}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Honest Inline Feedback */}
+                  {(hcFeedback || healthConnectSnapshot.message) && (
+                    <p className="font-body text-[12px] oneui-text-secondary text-center px-2">
+                      {hcFeedback || healthConnectSnapshot.message}
+                    </p>
+                  )}
+
+                  {/* Primary Action Buttons */}
+                  {sensorCapabilities.isNative ? (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await connectHealthConnect();
+                          setHcFeedback(
+                            res.opened
+                              ? 'Health Connect permissions opened.'
+                              : res.error || 'Health Connect requires Android 14+ APK.'
+                          );
+                        }}
+                        className="m3e-stadium-btn pebble-spring min-h-[48px] rounded-full oneui-subsurface oneui-text-primary font-label text-[12.5px] font-semibold cursor-pointer"
+                      >
+                        Manage Access
+                      </button>
+                      <button
+                        type="button"
+                        disabled={healthConnectSnapshot.syncing}
+                        onClick={async () => {
+                          const sync = await syncHealthConnect();
+                          setHcFeedback(sync.message || 'Sync finished.');
+                        }}
+                        className="m3e-stadium-btn pebble-spring min-h-[48px] rounded-full font-label text-[12.5px] font-semibold cursor-pointer disabled:opacity-60"
+                        style={{
+                          backgroundColor: mint,
+                          color: isLight ? '#FFFFFF' : '#06140D',
+                        }}
+                      >
+                        {healthConnectSnapshot.syncing ? 'Syncing...' : 'Sync Records Now'}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => void openAppSettings()}
+                        disabled
+                        className="m3e-stadium-btn min-h-[46px] rounded-full oneui-subsurface oneui-text-secondary font-label text-[12.5px] font-semibold opacity-75 cursor-not-allowed"
+                      >
+                        Available in Zestia Health Android APK
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* 10. CUSTOMIZE HOME & APPEARANCE SHEET */}
             {activeSheet === 'customize_home' && (
@@ -1620,7 +1762,6 @@ function DetailSheetModal() {
                 </div>
               </div>
             )}
-          </motion.div>
-        </motion.div>
+    </M3ExpressivePage>
   );
 }

@@ -16,6 +16,10 @@ import {
   formatSleepMinutes,
   formatWater,
 } from '../utils/healthMath';
+import {
+  buildHealthConnectStatus,
+  formatRelativeSyncTime,
+} from '../utils/healthConnect';
 
 function BentoTileHeader({
   icon,
@@ -73,6 +77,8 @@ export const HomeScreen = React.memo(function HomeScreen() {
     liveWorkout,
     streakDays,
     permissionMatrix,
+    sensorCapabilities,
+    healthConnectSnapshot,
     enableMotionSensors,
     connectHealthConnect,
     syncHealthConnect,
@@ -706,7 +712,30 @@ export const HomeScreen = React.memo(function HomeScreen() {
           </button>
         );
 
-      case 'google_health':
+      case 'google_health': {
+        const hcStatus = buildHealthConnectStatus({
+          isNative: sensorCapabilities.isNative,
+          permissionState: permissionMatrix.healthConnect,
+          syncing: healthConnectSnapshot.syncing,
+          lastError: healthConnectSnapshot.lastError,
+          lastSyncAt:
+            healthConnectSnapshot.lastSuccessfulSyncAt || currentDay.lastWearableSyncAt,
+          wearableDeviceName:
+            healthConnectSnapshot.lastSourceName || currentDay.wearableDeviceName,
+        });
+        const hcTileAccent =
+          hcStatus.tone === 'mint'
+            ? mintColor
+            : hcStatus.tone === 'sky'
+            ? skyColor
+            : hcStatus.tone === 'amber'
+            ? amberColor
+            : hcStatus.tone === 'peach'
+            ? peachColor
+            : isLight
+            ? '#64748B'
+            : '#94A3B8';
+
         return (
           <button
             type="button"
@@ -727,34 +756,41 @@ export const HomeScreen = React.memo(function HomeScreen() {
 
             <div className="my-2">
               <p className="text-[25px] sm:text-[28px] font-bold oneui-text-primary leading-none tracking-[-0.03em] truncate">
-                {currentDay.wearableDeviceName
-                  ? 'Synced'
-                  : permissionMatrix.healthConnect === 'granted'
-                  ? 'Ready'
-                  : 'Off'}
+                {healthConnectSnapshot.syncing
+                  ? 'Syncing'
+                  : hcStatus.kind === 'unavailable_web'
+                  ? 'Web'
+                  : hcStatus.kind === 'unavailable_device'
+                  ? 'Off'
+                  : hcStatus.badgeLabel}
               </p>
               <p
-                className="text-[12px] font-semibold mt-2 leading-none"
-                style={{
-                  color:
-                    currentDay.wearableDeviceName || permissionMatrix.healthConnect === 'granted'
-                      ? mintColor
-                      : peachColor,
-                }}
+                className="text-[12px] font-semibold mt-2 leading-none truncate"
+                style={{ color: hcTileAccent }}
               >
-                {currentDay.wearableDeviceName
-                  ? currentDay.wearableDeviceName
-                  : permissionMatrix.healthConnect === 'granted'
-                  ? 'Connected'
-                  : 'Not linked'}
+                {hcStatus.kind === 'synced'
+                  ? currentDay.wearableDeviceName || 'Connected'
+                  : hcStatus.kind === 'unavailable_web'
+                  ? 'Android APK only'
+                  : hcStatus.kind === 'needs_permission'
+                  ? 'Grant permissions'
+                  : hcStatus.kind === 'error'
+                  ? 'Tap to retry'
+                  : 'Ready to sync'}
               </p>
             </div>
 
             <p className="text-[12px] oneui-text-secondary leading-snug truncate">
-              Steps, sleep, heart rate
+              {healthConnectSnapshot.lastSuccessfulSyncAt || currentDay.lastWearableSyncAt
+                ? `Synced ${formatRelativeSyncTime(
+                    healthConnectSnapshot.lastSuccessfulSyncAt ||
+                      currentDay.lastWearableSyncAt
+                  )}`
+                : 'Steps, sleep, heart rate'}
             </p>
           </button>
         );
+      }
     }
   };
 

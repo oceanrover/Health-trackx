@@ -229,7 +229,11 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
             </div>
           </motion.section>
         ) : (
-          <section
+          <motion.section
+            initial={settings.reduceMotion ? false : { opacity: 0, y: 14, scale: 0.975 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ type: 'spring', stiffness: 340, damping: 30, mass: 0.74 }}
             className="ios-glass-card ios-glass-hero funky-aura-card"
             style={{
               padding: 'var(--card-padding)',
@@ -265,18 +269,14 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                   className={`pebble-spring h-full rounded-[22px] oneui-subsurface p-3.5 flex flex-col items-center text-center gap-2.5 min-h-[126px] justify-center group border transition-colors ${
                     isLight ? 'hover:bg-white/80' : 'hover:bg-white/[0.06]'
                   }`}
-                  style={
-                    settings.designTheme === 'material_design'
+                  style={{
+                    borderColor: isLight
+                      ? 'rgba(15, 23, 42, 0.08)'
+                      : 'rgba(255, 255, 255, 0.06)',
+                    backgroundImage: isLight
                       ? undefined
-                      : {
-                          borderColor: isLight
-                            ? 'rgba(15, 23, 42, 0.08)'
-                            : 'rgba(255, 255, 255, 0.06)',
-                          backgroundImage: isLight
-                            ? undefined
-                            : `linear-gradient(180deg, rgba(255,255,255,0.015) 0%, color-mix(in srgb, ${w.color} 6%, transparent) 100%)`,
-                        }
-                  }
+                      : `linear-gradient(180deg, rgba(255,255,255,0.015) 0%, color-mix(in srgb, ${w.color} 6%, transparent) 100%)`,
+                  }}
                 >
                   <span
                     className="w-11 h-11 rounded-full flex items-center justify-center border"
@@ -423,7 +423,7 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
                 </div>
               </form>
             )}
-          </section>
+          </motion.section>
         )}
 
         <AnimatePresence initial={false}>
@@ -449,7 +449,15 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
       </div>
 
       {/* Workout History Column */}
-      <section
+      <motion.section
+        initial={settings.reduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true, amount: 'some' }}
+        transition={
+          settings.reduceMotion
+            ? { duration: 0.01 }
+            : { type: 'spring', stiffness: 320, damping: 30, mass: 0.76, delay: 0.08 }
+        }
         className="lg:col-span-5 ios-glass-card flex flex-col"
         style={{ padding: 'var(--card-padding)' }}
       >
@@ -656,7 +664,7 @@ export const ActivityScreen = React.memo(function ActivityScreen() {
             </div>
           </div>
         )}
-      </section>
+      </motion.section>
     </div>
   );
 });

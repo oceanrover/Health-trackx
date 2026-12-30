@@ -9,6 +9,13 @@ import React, {
 } from 'react';
 import { type User } from 'firebase/auth';
 import {
+  createInitialHealthConnectSnapshot,
+  formatSourceAppName,
+  mergeHealthConnectDay,
+  sanitizeHealthConnectWeight,
+  type HealthConnectSyncSnapshot,
+} from '../utils/healthConnect';
+import {
   applyCustomFirebaseConfig,
   consumeGoogleRedirectResult,
   fetchCloudSnapshot,
@@ -182,8 +189,13 @@ interface HealthContextValue {
   signOutAccount: () => Promise<void>;
   syncNowToCloud: () => Promise<{ ok: boolean; error?: string }>;
   enableMotionSensors: () => Promise<SensorPermissionState>;
+  healthConnectSnapshot: HealthConnectSyncSnapshot;
   connectHealthConnect: () => Promise<{ opened: boolean; error?: string }>;
-  syncHealthConnect: () => Promise<{ connected: boolean; message?: string }>;
+  syncHealthConnect: () => Promise<{
+    connected: boolean;
+    message?: string;
+    updatedMetrics?: string[];
+  }>;
   refreshDeviceAndPermissions: () => Promise<void>;
   openAppSettings: () => Promise<void>;
   toggleBackgroundStepService: (enabled: boolean) => Promise<void>;
@@ -434,6 +446,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     healthConnect: 'unavailable',
     backgroundServiceRunning: false,
   });
+  const [healthConnectSnapshot, setHealthConnectSnapshot] =
+    useState<HealthConnectSyncSnapshot>(() => createInitialHealthConnectSnapshot());
+  const healthConnectSyncInFlightRef = useRef(false);
+  const pendingHcPermissionReturnRef = useRef(false);
 
   const [liveWorkout, setLiveWorkout] = useState<LiveWorkoutSession | null>(null);
   const [undoToast, setUndoToast] = useState<UndoToastItem | null>(null);
@@ -486,9 +502,17 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
           setGuestModeAccepted(true);
         }
         if (saved.profile) {
+          const hydratedName =
+            saved.profile.name?.trim() === 'Aether Member'
+              ? 'Zestia Member'
+              : saved.profile.name || DEFAULT_PROFILE.name;
+          const hydratedMeta = computeInitials(hydratedName);
           setProfile({
             ...DEFAULT_PROFILE,
             ...saved.profile,
+            name: hydratedName,
+            firstName: hydratedMeta.firstName,
+            initials: hydratedMeta.initials,
             photoDataUrl: sanitizeImageSrc(saved.profile.photoDataUrl),
           });
         }
@@ -754,11 +778,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     if (metaTheme) {
       metaTheme.setAttribute(
         'content',
-        designTheme === 'material_design'
-          ? effectiveTheme === 'light'
-            ? '#F4F7FC'
-            : '#111318'
-          : designTheme === 'snow_animated'
+        designTheme === 'snow_animated'
           ? effectiveTheme === 'light'
             ? '#DCEBFF'
             : '#061222'
@@ -1038,75 +1058,124 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const syncHealthConnect = useCallback(async () => {
-    const summary = await readHealthConnectVitals();
-    const key = getTodayDateKey();
-    if (summary.connected) {
-      setDays((prev) => {
-        const existing = prev[key] ?? createEmptyDay(new Date());
-        const nextSteps =
-          typeof summary.stepsCount === 'number'
-            ? Math.max(existing.stepsCount, summary.stepsCount)
-            : existing.stepsCount;
-        const nextSleep =
-          typeof summary.sleepMins === 'number' && summary.sleepMins > existing.sleepMins
-            ? summary.sleepMins
-            : existing.sleepMins;
-        const nextDistanceKm =
-          typeof summary.distanceKm === 'number'
-            ? Math.max(existing.sensorDistanceKm, summary.distanceKm)
-            : existing.sensorDistanceKm;
-        return {
-          ...prev,
-          [key]: {
-            ...existing,
-            stepsCount: nextSteps,
-            sensorDistanceKm: nextDistanceKm,
-            sleepMins: nextSleep,
-            sleepSource:
-              typeof summary.sleepMins === 'number' ? 'health_connect' : existing.sleepSource,
-            heartRateBpm:
-              typeof summary.heartRateBpm === 'number'
-                ? summary.heartRateBpm
-                : existing.heartRateBpm,
-            restingHeartRateBpm:
-              typeof summary.restingHeartRateBpm === 'number'
-                ? summary.restingHeartRateBpm
-                : existing.restingHeartRateBpm ?? null,
-            hrvMs: typeof summary.hrvMs === 'number' ? summary.hrvMs : existing.hrvMs,
-            spo2Pct: typeof summary.spo2Pct === 'number' ? summary.spo2Pct : existing.spo2Pct,
-            hcActiveCaloriesKcal:
-              typeof summary.activeCaloriesKcal === 'number'
-                ? summary.activeCaloriesKcal
-                : existing.hcActiveCaloriesKcal ?? null,
-            wearableDeviceName: summary.sourcePackage || 'Google Health Connect',
-            lastWearableSyncAt: new Date().toLocaleTimeString('en-US', {
-              hour: 'numeric',
-              minute: '2-digit',
-            }),
-          },
-        };
+    if (healthConnectSyncInFlightRef.current) {
+      return {
+        connected: Boolean(healthConnectSnapshot.lastSuccessfulSyncAt),
+        message: 'Sync already in progress...',
+      };
+    }
+
+    healthConnectSyncInFlightRef.current = true;
+    const attemptIso = new Date().toISOString();
+    setHealthConnectSnapshot((prev) => ({
+      ...prev,
+      syncing: true,
+      lastSyncAttemptAt: attemptIso,
+      lastError: null,
+    }));
+
+    try {
+      const summary = await readHealthConnectVitals();
+      const key = getTodayDateKey();
+      let updatedMetrics: string[] = [];
+
+      if (summary.connected) {
+        setDays((prev) => {
+          const existing = prev[key] ?? createEmptyDay(new Date());
+          const merged = mergeHealthConnectDay(existing, summary, new Date());
+          updatedMetrics = merged.updatedMetrics;
+          return {
+            ...prev,
+            [key]: merged.nextDay,
+          };
+        });
+
+        const safeWeight = sanitizeHealthConnectWeight(summary.weightKg);
+        if (safeWeight !== null) {
+          setProfile((prev) =>
+            Math.abs(prev.weightKg - safeWeight) >= 0.2
+              ? { ...prev, weightKg: safeWeight }
+              : prev
+          );
+          updatedMetrics.push('Weight');
+        }
+      }
+
+      const sourceName = summary.connected
+        ? formatSourceAppName(summary.sourcePackage, summary.sourceAppName)
+        : null;
+      const syncErr =
+        summary.errors && summary.errors.length > 0 ? summary.errors[0] : null;
+      const statusMessage =
+        summary.message ||
+        (summary.connected
+          ? updatedMetrics.length > 0
+            ? `Updated ${updatedMetrics.join(', ')} from ${sourceName}.`
+            : `Synced with ${sourceName}. Everything is up to date.`
+          : summary.available
+          ? 'No recent Health Connect records found for today.'
+          : 'Requires Android APK with Google Health Connect.');
+
+      setHealthConnectSnapshot({
+        syncing: false,
+        lastSyncAttemptAt: attemptIso,
+        lastSuccessfulSyncAt: summary.connected ? attemptIso : null,
+        lastError: syncErr,
+        lastSourceName: sourceName,
+        lastRecordCounts: summary.recordCounts ?? {},
+        grantedPermissions: summary.grantedPermissions ?? [],
+        missingPermissions: summary.missingPermissions ?? [],
+        lastUpdatedMetrics: updatedMetrics,
+        message: statusMessage,
       });
 
-      if (typeof summary.weightKg === 'number' && summary.weightKg >= 25 && summary.weightKg <= 280) {
-        const rounded = Math.round(summary.weightKg * 10) / 10;
-        setProfile((prev) =>
-          Math.abs(prev.weightKg - rounded) >= 0.2 ? { ...prev, weightKg: rounded } : prev
-        );
-      }
+      await refreshDeviceAndPermissions();
+      return {
+        connected: summary.connected,
+        message: statusMessage,
+        updatedMetrics,
+      };
+    } catch (err) {
+      const errMsg =
+        err instanceof Error ? err.message : 'Unable to sync with Health Connect.';
+      setHealthConnectSnapshot((prev) => ({
+        ...prev,
+        syncing: false,
+        lastError: errMsg,
+        message: errMsg,
+      }));
+      await refreshDeviceAndPermissions();
+      return { connected: false, message: errMsg };
+    } finally {
+      healthConnectSyncInFlightRef.current = false;
     }
-    await refreshDeviceAndPermissions();
-    return { connected: summary.connected, message: summary.message };
-  }, [refreshDeviceAndPermissions]);
+  }, [healthConnectSnapshot.lastSuccessfulSyncAt, refreshDeviceAndPermissions]);
 
   const connectHealthConnect = useCallback(async () => {
     const res = await openHealthConnectPermissions();
     if (res.opened) {
+      pendingHcPermissionReturnRef.current = true;
       window.setTimeout(() => {
+        void refreshDeviceAndPermissions();
         void syncHealthConnect();
-      }, 1200);
+      }, 1500);
     }
     return res;
-  }, [syncHealthConnect]);
+  }, [refreshDeviceAndPermissions, syncHealthConnect]);
+
+  // Auto-refresh permissions and sync Health Connect when returning from Android Settings.
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState !== 'visible') return;
+      void refreshDeviceAndPermissions();
+      if (pendingHcPermissionReturnRef.current) {
+        pendingHcPermissionReturnRef.current = false;
+        void syncHealthConnect();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [refreshDeviceAndPermissions, syncHealthConnect]);
 
   const openAppSettings = useCallback(async () => {
     await openAndroidAppSettings();
@@ -2072,7 +2141,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     try {
       const parsed = JSON.parse(raw) as Partial<PersistedHealthData>;
       if (!parsed || typeof parsed !== 'object' || !parsed.days) {
-        return { ok: false, error: 'Invalid Aether Health backup file.' };
+        return { ok: false, error: 'Invalid Zestia Health backup file.' };
       }
       if (parsed.profile) {
         const cleanName = sanitizeBoundedText(parsed.profile.name, 36) || DEFAULT_PROFILE.name;
@@ -2262,6 +2331,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       signOutAccount,
       syncNowToCloud,
       enableMotionSensors,
+      healthConnectSnapshot,
       connectHealthConnect,
       syncHealthConnect,
       refreshDeviceAndPermissions,
@@ -2358,6 +2428,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       signOutAccount,
       syncNowToCloud,
       enableMotionSensors,
+      healthConnectSnapshot,
       connectHealthConnect,
       syncHealthConnect,
       refreshDeviceAndPermissions,

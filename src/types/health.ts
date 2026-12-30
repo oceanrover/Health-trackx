@@ -31,7 +31,7 @@ export type SensorPermissionState =
 
 export type ThemeMode = 'dark' | 'amoled' | 'light' | 'auto';
 export type ResolvedThemeMode = 'dark' | 'amoled' | 'light';
-export type DesignThemeMode = 'liquid_glass' | 'material_design' | 'snow_animated';
+export type DesignThemeMode = 'liquid_glass' | 'snow_animated';
 export type AccentTheme = 'blue' | 'green' | 'purple' | 'coral' | 'teal' | 'amber';
 export type ColorPlateId =
   | 'ocean_sky'

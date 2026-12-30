@@ -11,6 +11,7 @@ import {
   GENERIC_SERVICE_ERROR,
   isWhitespaceOnly,
 } from '../utils/inputSecurity';
+import { M3ExpressivePage } from './M3Expressive';
 
 interface CustomFirebaseSheetProps {
   open: boolean;
@@ -137,40 +138,14 @@ export function CustomFirebaseSheet({
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/72 p-0 md:p-4"
-          onClick={onClose}
+        <M3ExpressivePage
+          key="firebase-setup-page"
+          title="Firebase Cloud Setup"
+          subtitle={`Active project: ${activeFirebaseSummary.projectId} (${activeFirebaseSummary.isCustom ? 'Custom' : 'Default'})`}
+          onBack={onClose}
+          backLabel="Close Firebase setup"
+          maxWidthClass="max-w-2xl"
         >
-          <motion.div
-            initial={{ y: 40, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 40, opacity: 0 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[480px] max-h-[88vh] overflow-y-auto rounded-t-[36px] md:rounded-[36px] liquid-sheet p-5 pb-7 flex flex-col gap-4"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="font-headline text-[18px] font-bold oneui-text-primary">
-                  Firebase Android &amp; Cloud Setup
-                </h2>
-                <p className="font-label text-[11px] oneui-text-secondary mt-0.5">
-                  Active project: <span className="font-mono">{activeFirebaseSummary.projectId}</span>{' '}
-                  ({activeFirebaseSummary.isCustom ? 'Custom' : 'AI Studio default'})
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close Firebase setup"
-                className="w-9 h-9 rounded-full oneui-subsurface flex items-center justify-center shrink-0"
-              >
-                <span className="material-symbols-rounded text-[19px]">close</span>
-              </button>
-            </div>
 
             {/* APK Package & SHA-1 block */}
             <div className="rounded-[18px] oneui-subsurface p-3.5 flex flex-col gap-2 min-w-0">
@@ -352,8 +327,7 @@ export function CustomFirebaseSheet({
                 </button>
               )}
             </div>
-          </motion.div>
-        </motion.div>
+        </M3ExpressivePage>
       )}
     </AnimatePresence>
   );

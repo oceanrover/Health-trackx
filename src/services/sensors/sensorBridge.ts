@@ -12,22 +12,12 @@ import type {
   StepSource,
 } from '../../types/health';
 
-export interface NativeHealthConnectSummary {
-  available: boolean;
-  permissionGranted?: boolean;
-  connected: boolean;
-  heartRateBpm?: number;
-  restingHeartRateBpm?: number;
-  hrvMs?: number;
-  spo2Pct?: number;
-  sleepMins?: number;
-  stepsCount?: number;
-  distanceKm?: number;
-  activeCaloriesKcal?: number;
-  weightKg?: number;
-  sourcePackage?: string;
-  message?: string;
-}
+import {
+  withTimeout,
+  type HealthConnectSummaryPayload,
+} from '../../utils/healthConnect';
+
+export type NativeHealthConnectSummary = HealthConnectSummaryPayload;
 
 interface HardwareSensorsNativePlugin {
   getCapabilities(): Promise<{
@@ -57,8 +47,8 @@ interface HardwareSensorsNativePlugin {
   openAppSettings(): Promise<void>;
   connectHealthConnect(): Promise<{ opened: boolean; error?: string }>;
   readHealthConnectSummary(): Promise<NativeHealthConnectSummary>;
-  writeHealthConnectHydration(opts: { ml: number }): Promise<{ written: boolean }>;
-  writeHealthConnectWeight(opts: { weightKg: number }): Promise<{ written: boolean }>;
+  writeHealthConnectHydration(opts: { ml: number }): Promise<{ written: boolean; error?: string }>;
+  writeHealthConnectWeight(opts: { weightKg: number }): Promise<{ written: boolean; error?: string }>;
   addListener(
     eventName: 'stepUpdate',
     listenerFunc: (data: { stepsToday: number; source: StepSource; hourlySteps?: string }) => void
@@ -223,7 +213,18 @@ export async function openHealthConnectPermissions(): Promise<{ opened: boolean;
   if (!Capacitor.isNativePlatform()) {
     return { opened: false, error: 'Health Connect is only available on Android devices.' };
   }
-  return HardwareSensorsNative.connectHealthConnect();
+  try {
+    return await withTimeout(
+      HardwareSensorsNative.connectHealthConnect(),
+      6000,
+      'Could not open Health Connect permissions.'
+    );
+  } catch (err) {
+    return {
+      opened: false,
+      error: err instanceof Error ? err.message : 'Unable to open Health Connect.',
+    };
+  }
 }
 
 export async function readHealthConnectVitals(): Promise<NativeHealthConnectSummary> {
@@ -234,13 +235,30 @@ export async function readHealthConnectVitals(): Promise<NativeHealthConnectSumm
       message: 'Requires Android APK with Google Health Connect & a connected wearable.',
     };
   }
-  return HardwareSensorsNative.readHealthConnectSummary();
+  try {
+    return await withTimeout(
+      HardwareSensorsNative.readHealthConnectSummary(),
+      8000,
+      'Health Connect sync timed out. Please try again.'
+    );
+  } catch (err) {
+    return {
+      available: true,
+      connected: false,
+      errors: [err instanceof Error ? err.message : 'Sync failed'],
+      message: err instanceof Error ? err.message : 'Unable to read Health Connect records.',
+    };
+  }
 }
 
 export async function writeHealthConnectWater(ml: number): Promise<boolean> {
-  if (!Capacitor.isNativePlatform()) return false;
+  if (!Capacitor.isNativePlatform() || !Number.isFinite(ml) || ml <= 0) return false;
   try {
-    const res = await HardwareSensorsNative.writeHealthConnectHydration({ ml });
+    const res = await withTimeout(
+      HardwareSensorsNative.writeHealthConnectHydration({ ml: Math.round(ml) }),
+      5000,
+      'Hydration write timed out'
+    );
     return Boolean(res.written);
   } catch {
     return false;
@@ -248,9 +266,15 @@ export async function writeHealthConnectWater(ml: number): Promise<boolean> {
 }
 
 export async function writeHealthConnectWeight(weightKg: number): Promise<boolean> {
-  if (!Capacitor.isNativePlatform()) return false;
+  if (!Capacitor.isNativePlatform() || !Number.isFinite(weightKg) || weightKg < 25 || weightKg > 280) {
+    return false;
+  }
   try {
-    const res = await HardwareSensorsNative.writeHealthConnectWeight({ weightKg });
+    const res = await withTimeout(
+      HardwareSensorsNative.writeHealthConnectWeight({ weightKg: Math.round(weightKg * 10) / 10 }),
+      5000,
+      'Weight write timed out'
+    );
     return Boolean(res.written);
   } catch {
     return false;

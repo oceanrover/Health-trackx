@@ -426,13 +426,13 @@ export async function syncUserAccountToCloud(
   if (!user.emailVerified) return;
   const userPath = `users/${user.uid}`;
   const docRef = doc(db, 'users', user.uid);
-  const displayName = (profile.name || user.displayName || 'Aether Member')
+  const displayName = (profile.name || user.displayName || 'Zestia Member')
     .trim()
     .slice(0, 60);
 
   const safePayload = {
     uid: user.uid,
-    displayName: displayName || 'Aether Member',
+    displayName: displayName || 'Zestia Member',
     ...(user.email ? { email: user.email.slice(0, 120) } : {}),
     heightCm: Math.min(250, Math.max(100, Math.round(profile.heightCm || 172))),
     weightKg: Math.min(300, Math.max(25, Number((profile.weightKg || 68).toFixed(1)))),
@@ -574,7 +574,7 @@ export interface FeedbackSubmissionInput {
   rating: number;
   message: string;
   appVersion: string;
-  designTheme: 'liquid_glass' | 'material_design' | 'snow_animated';
+  designTheme: 'liquid_glass' | 'snow_animated';
 }
 
 export async function saveFeedbackToCloud(
