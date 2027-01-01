@@ -116,6 +116,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
     updateFontScale,
     toggleReduceMotion,
     toggleHapticsEnabled,
+    toggleNewYear2027Effects,
     resetAppearanceDefaults,
     toggleAutoCloudSync,
     updateNotifications,
@@ -276,7 +277,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `zestia-health-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `aether-health-backup-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -701,7 +702,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                         onChange={(e) => updateProfile({ name: e.target.value })}
                         onBlur={(e) => {
                           if (!e.target.value.trim()) {
-                            updateProfile({ name: 'Zestia Member' });
+                            updateProfile({ name: 'Aether Member' });
                           }
                         }}
                         maxLength={36}
@@ -1164,6 +1165,30 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                     onToggle={() => toggleHapticsEnabled(!settings.hapticsEnabled)}
                   />
                 </div>
+
+                <div className="m3e-item m3e-auto-item px-4 py-3.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <IosRowIcon
+                      icon="celebration"
+                      color={isLight ? '#D97706' : '#F5D08A'}
+                    />
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-semibold oneui-text-primary">
+                        New Year 2027 Effects
+                      </p>
+                      <p className="text-[12px] oneui-text-secondary">
+                        Champagne fireworks, sparkles &amp; countdown banner
+                      </p>
+                    </div>
+                  </div>
+                  <ToggleSwitch
+                    checked={settings.newYear2027Effects}
+                    label="Toggle New Year 2027 effects"
+                    reduceMotion={settings.reduceMotion}
+                    isMaterial={isMaterial}
+                    onToggle={() => toggleNewYear2027Effects(!settings.newYear2027Effects)}
+                  />
+                </div>
               </div>
             </div>
           </M3ExpressivePage>
@@ -1518,7 +1543,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                 </span>
 
                 <h2 className="ios-display-title text-[28px] sm:text-[32px] font-bold oneui-text-primary tabular-nums tracking-[-0.03em] leading-tight mt-1">
-                  Zestia Health
+                  Aether Health
                 </h2>
                 <p className="font-mono text-[13px] oneui-text-secondary tabular-nums">
                   {formatDisplayVersion(currentVersion, currentBuild)} · Checked {lastCheckedLabel}

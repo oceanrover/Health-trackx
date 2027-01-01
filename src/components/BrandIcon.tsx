@@ -8,7 +8,7 @@ interface BrandIconProps {
 }
 
 /**
- * Minimalist Zestia Health emblem:
+ * Minimalist Aether Health emblem:
  * deep matte slate surface, calm blue-to-mint open vitality ring,
  * and a crisp rounded pulse line centered inside.
  */

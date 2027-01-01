@@ -184,7 +184,7 @@ export function UpdateBottomSheet() {
                     Allow &ldquo;Install unknown apps&rdquo;
                   </p>
                   <p className="text-[12px] oneui-text-secondary leading-relaxed mt-1">
-                    The package is downloaded. Allow Zestia Health to launch the Android installer in Settings.
+                    The package is downloaded. Allow Aether Health to launch the Android installer in Settings.
                   </p>
                 </div>
               </div>

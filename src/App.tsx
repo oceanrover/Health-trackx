@@ -9,6 +9,7 @@ import { ConfettiBurst } from './components/ConfettiBurst';
 import { DetailSheets } from './components/DetailSheets';
 import { GoogleStartupScreen } from './components/GoogleStartupScreen';
 import { LiquidTouchEffects } from './components/LiquidTouchEffects';
+import { NewYear2027Canvas } from './components/NewYear2027Canvas';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { SnowfallCanvas } from './components/SnowfallCanvas';
 import { StartupSplash } from './components/StartupSplash';
@@ -41,7 +42,7 @@ class AppErrorBoundary extends Component<
         <div className="min-h-screen w-full oneui-canvas oneui-text-primary flex flex-col items-center justify-center p-6 text-center gap-4">
           <div className="liquid-sheet rounded-[32px] p-6 max-w-sm w-full flex flex-col gap-3">
             <h1 className="ios-display-title text-[22px] font-bold oneui-text-primary">
-              Zestia Health Recovery
+              Aether Health Recovery
             </h1>
             <p className="text-[13px] oneui-text-secondary">
               {this.state.message}
@@ -144,6 +145,12 @@ function AppRoot() {
         />
         {settings.designTheme === 'snow_animated' && (
           <SnowfallCanvas
+            effectiveTheme={effectiveTheme}
+            reduceMotion={settings.reduceMotion}
+          />
+        )}
+        {settings.newYear2027Effects && (
+          <NewYear2027Canvas
             effectiveTheme={effectiveTheme}
             reduceMotion={settings.reduceMotion}
           />

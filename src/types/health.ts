@@ -198,6 +198,7 @@ export interface AppSettings {
   ambientGlow: boolean;
   reduceMotion: boolean;
   hapticsEnabled: boolean;
+  newYear2027Effects: boolean;
   highContrastBorders: boolean;
   quickWaterMl: 150 | 250 | 330 | 500;
   weekStart: 'mon' | 'sun';

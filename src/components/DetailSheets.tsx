@@ -193,7 +193,7 @@ function DetailSheetModal() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `zestia-health-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `aether-health-report-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1418,7 +1418,7 @@ function DetailSheetModal() {
                         disabled
                         className="m3e-stadium-btn min-h-[46px] rounded-full oneui-subsurface oneui-text-secondary font-label text-[12.5px] font-semibold opacity-75 cursor-not-allowed"
                       >
-                        Available in Zestia Health Android APK
+                        Available in Aether Health Android APK
                       </button>
                     </div>
                   )}

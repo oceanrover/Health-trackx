@@ -284,7 +284,7 @@ export function buildHealthConnectStatus(input: {
       badgeLabel: 'Web preview',
       tone: 'muted',
       description:
-        'Google Health Connect runs on Android 14+ devices. Install the Zestia Health APK on your phone to sync steps, sleep, heart rate, hydration, and weight.',
+        'Google Health Connect runs on Android 14+ devices. Install the Aether Health APK on your phone to sync steps, sleep, heart rate, hydration, and weight.',
       primaryAction: 'none',
     };
   }
@@ -319,7 +319,7 @@ export function buildHealthConnectStatus(input: {
       badgeLabel: 'Setup',
       tone: 'peach',
       description:
-        'Grant read & write access in Health Connect so Zestia Health can pull wearable vitals and save water and weight logs.',
+        'Grant read & write access in Health Connect so Aether Health can pull wearable vitals and save water and weight logs.',
       primaryAction: 'connect',
     };
   }

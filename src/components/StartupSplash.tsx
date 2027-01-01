@@ -9,7 +9,7 @@ interface StartupSplashProps {
   reduceMotion?: boolean;
 }
 
-const BRAND_LETTERS = 'Zestia'.split('');
+const BRAND_LETTERS = 'Aether'.split('');
 
 export function StartupSplash({
   onComplete,
@@ -64,7 +64,7 @@ export function StartupSplash({
       style={{ background: canvasBg }}
       className="fixed inset-0 z-50 overflow-hidden flex flex-col items-center justify-center px-6 select-none cursor-pointer"
       role="status"
-      aria-label="Starting Zestia Health"
+      aria-label="Starting Aether Health"
     >
       {/* Dynamic Dual Glass Aura Orbs */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">

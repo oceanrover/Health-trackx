@@ -299,6 +299,7 @@ export interface AppearancePreferencesSnapshot {
   ambientGlow: boolean;
   reduceMotion: boolean;
   hapticsEnabled: boolean;
+  newYear2027Effects: boolean;
   highContrastBorders: boolean;
   motionEffects: MotionEffectsConfig;
 }
@@ -318,6 +319,7 @@ export const DEFAULT_APPEARANCE_PREFERENCES: AppearancePreferencesSnapshot = {
   ambientGlow: true,
   reduceMotion: false,
   hapticsEnabled: true,
+  newYear2027Effects: true,
   highContrastBorders: false,
   motionEffects: { ...DEFAULT_MOTION_EFFECTS },
 };

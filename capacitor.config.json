@@ -1,6 +1,6 @@
 {
   "appId": "com.aetherhealth.app",
-  "appName": "Zestia Health",
+  "appName": "Aether Health",
   "webDir": "dist",
   "backgroundColor": "#000000",
   "android": {

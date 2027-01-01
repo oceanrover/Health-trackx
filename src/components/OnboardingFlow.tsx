@@ -70,7 +70,7 @@ export function OnboardingFlow() {
     };
     completeSetup(
       {
-        name: name.trim() || 'Zestia Member',
+        name: name.trim() || 'Aether Member',
         gender,
         heightCm,
         weightKg,
@@ -94,7 +94,7 @@ export function OnboardingFlow() {
         <div className="flex items-center gap-2">
           <BrandIcon size={28} className="shrink-0" />
           <span className="font-display text-[17px] font-bold tracking-tight oneui-text-primary whitespace-nowrap">
-            Zestia Health
+            Aether Health
           </span>
         </div>
 

@@ -97,7 +97,7 @@ export function consumeIgnoreNextPopState(): boolean {
 export function pushBackHistorySentinel(): void {
   if (typeof window === 'undefined' || !window.history) return;
   try {
-    window.history.pushState({ zestiaBackSentinel: true, ts: Date.now() }, '');
+    window.history.pushState({ aetherBackSentinel: true, ts: Date.now() }, '');
   } catch {
     // Ignore restricted history contexts
   }
@@ -106,7 +106,7 @@ export function pushBackHistorySentinel(): void {
 export function popBackHistorySentinelSilently(): void {
   if (typeof window === 'undefined' || !window.history) return;
   try {
-    if (window.history.state && window.history.state.zestiaBackSentinel) {
+    if (window.history.state && window.history.state.aetherBackSentinel) {
       ignoreNextPopState = true;
       window.history.back();
     }

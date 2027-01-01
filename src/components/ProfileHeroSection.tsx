@@ -100,7 +100,7 @@ export const ProfileHeroSection = React.memo(function ProfileHeroSection({
         <div className="flex items-center gap-2 min-w-0 md:invisible">
           <BrandIcon size={28} rounded="squircle" className="shrink-0" />
           <span className="text-[13px] font-semibold oneui-text-secondary tracking-[-0.01em] whitespace-nowrap">
-            Zestia Health
+            Aether Health
           </span>
         </div>
 
@@ -706,7 +706,7 @@ export const ProfileHeroSection = React.memo(function ProfileHeroSection({
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-[16px] font-bold oneui-text-primary leading-tight">
-                    Zestia Health
+                    Aether Health
                   </span>
                   <span
                     className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold leading-none whitespace-nowrap"

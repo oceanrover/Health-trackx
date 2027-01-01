@@ -7,6 +7,7 @@ import {
   HatchedProgressBar,
   PillBarHistory,
 } from '../components/BentoSparkVisuals';
+import { NewYear2027Banner } from '../components/NewYear2027Banner';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 import { useHealth } from '../hooks/useHealth';
 import {
@@ -103,8 +104,15 @@ export const HomeScreen = React.memo(function HomeScreen() {
   } = useHealth();
 
   const [hcStatusMsg, setHcStatusMsg] = useState<string | null>(null);
+  const [newYearDismissed, setNewYearDismissed] = useState(false);
   const [isRearranging, setIsRearranging] = useState(false);
   const [draggingCardId, setDraggingCardId] = useState<HomeCardId | null>(null);
+
+  useEffect(() => {
+    if (!settings.newYear2027Effects) {
+      setNewYearDismissed(false);
+    }
+  }, [settings.newYear2027Effects]);
 
   const gridRef = useRef<HTMLDivElement | null>(null);
   const holdTimerRef = useRef<number | null>(null);
@@ -1047,6 +1055,18 @@ export const HomeScreen = React.memo(function HomeScreen() {
 
   return (
     <div className="flex flex-col" style={{ gap: 'var(--bento-gap)' }}>
+      {/* Seasonal New Year 2027 Celebration Banner */}
+      <AnimatePresence>
+        {settings.newYear2027Effects && !newYearDismissed && (
+          <NewYear2027Banner
+            key="new-year-2027-banner"
+            isLight={isLight}
+            reduceMotion={settings.reduceMotion}
+            onDismiss={() => setNewYearDismissed(true)}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Animated Concentric Ring Stats Hero */}
       <BentoRingHero
         stepsCount={currentDay.stepsCount}

@@ -60,7 +60,7 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
               <BrandIcon size={40} className="shrink-0 shadow-md" />
               <div className="min-w-0">
                 <h2 className="ios-display-title text-[17px] font-bold oneui-text-primary leading-tight whitespace-nowrap">
-                  Zestia Health
+                  Aether Health
                 </h2>
                 <p className="text-[11px] font-medium oneui-text-secondary whitespace-nowrap mt-0.5">
                   Personal Wellness
@@ -182,7 +182,7 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
             <div className="flex items-center justify-between gap-3 h-[58px] py-1">
               <div className="min-w-0 flex flex-col justify-center">
                 <h1 className="ios-display-title font-bold oneui-text-primary leading-none truncate text-[22px] sm:text-[24px] md:text-[26px] tracking-[-0.025em]">
-                  {activeTab === 'home' ? 'Zestia Health' : pageTitle}
+                  {activeTab === 'home' ? 'Aether Health' : pageTitle}
                 </h1>
               </div>
 

@@ -67,7 +67,7 @@ public final class HealthConnectBridge {
 
     // Shared daemon executor prevents leaking thread pools across syncs.
     private static final ExecutorService HC_EXECUTOR = Executors.newFixedThreadPool(4, runnable -> {
-        Thread thread = new Thread(runnable, "zestia-hc-worker");
+        Thread thread = new Thread(runnable, "aether-hc-worker");
         thread.setDaemon(true);
         return thread;
     });

@@ -244,6 +244,7 @@ interface HealthContextValue {
   toggleAmbientGlow: (enabled: boolean) => void;
   toggleReduceMotion: (enabled: boolean) => void;
   toggleHapticsEnabled: (enabled: boolean) => void;
+  toggleNewYear2027Effects: (enabled: boolean) => void;
   toggleHighContrastBorders: (enabled: boolean) => void;
   resetAppearanceDefaults: () => void;
   updateQuickWaterMl: (ml: 150 | 250 | 330 | 500) => void;
@@ -314,6 +315,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   ambientGlow: DEFAULT_APPEARANCE_PREFERENCES.ambientGlow,
   reduceMotion: DEFAULT_APPEARANCE_PREFERENCES.reduceMotion,
   hapticsEnabled: DEFAULT_APPEARANCE_PREFERENCES.hapticsEnabled,
+  newYear2027Effects: DEFAULT_APPEARANCE_PREFERENCES.newYear2027Effects,
   highContrastBorders: DEFAULT_APPEARANCE_PREFERENCES.highContrastBorders,
   quickWaterMl: 250,
   weekStart: 'mon',
@@ -552,8 +554,8 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         }
         if (saved.profile) {
           const hydratedName =
-            saved.profile.name?.trim() === 'Aether Member'
-              ? 'Zestia Member'
+            saved.profile.name?.trim() === 'Zestia Member'
+              ? 'Aether Member'
               : saved.profile.name || DEFAULT_PROFILE.name;
           const hydratedMeta = computeInitials(hydratedName);
           setProfile({
@@ -595,6 +597,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
               typeof mergedRaw.hapticsEnabled === 'boolean'
                 ? mergedRaw.hapticsEnabled
                 : DEFAULT_APPEARANCE_PREFERENCES.hapticsEnabled,
+            newYear2027Effects:
+              typeof mergedRaw.newYear2027Effects === 'boolean'
+                ? mergedRaw.newYear2027Effects
+                : DEFAULT_APPEARANCE_PREFERENCES.newYear2027Effects,
             highContrastBorders: Boolean(mergedRaw.highContrastBorders),
             motionEffects: normalizeMotionEffects(mergedRaw.motionEffects),
             units: { ...DEFAULT_SETTINGS.units, ...(saved.settings.units ?? {}) },
@@ -631,6 +637,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
                 typeof localMirror.hapticsEnabled === 'boolean'
                   ? localMirror.hapticsEnabled
                   : prev.hapticsEnabled,
+              newYear2027Effects:
+                typeof localMirror.newYear2027Effects === 'boolean'
+                  ? localMirror.newYear2027Effects
+                  : prev.newYear2027Effects,
               highContrastBorders: Boolean(localMirror.highContrastBorders),
               motionEffects: normalizeMotionEffects(localMirror.motionEffects),
             }));
@@ -734,6 +744,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       ambientGlow: settings.ambientGlow,
       reduceMotion: settings.reduceMotion,
       hapticsEnabled: settings.hapticsEnabled,
+      newYear2027Effects: settings.newYear2027Effects,
       highContrastBorders: settings.highContrastBorders,
       motionEffects: settings.motionEffects,
     });
@@ -1724,6 +1735,11 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const toggleNewYear2027Effects = useCallback((enabled: boolean) => {
+    setSettings((prev) => ({ ...prev, newYear2027Effects: enabled }));
+    void triggerLightHaptic();
+  }, []);
+
   const toggleHighContrastBorders = useCallback((enabled: boolean) => {
     setSettings((prev) => ({ ...prev, highContrastBorders: enabled }));
   }, []);
@@ -1747,6 +1763,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       ambientGlow: DEFAULT_APPEARANCE_PREFERENCES.ambientGlow,
       reduceMotion: DEFAULT_APPEARANCE_PREFERENCES.reduceMotion,
       hapticsEnabled: DEFAULT_APPEARANCE_PREFERENCES.hapticsEnabled,
+      newYear2027Effects: DEFAULT_APPEARANCE_PREFERENCES.newYear2027Effects,
       highContrastBorders: DEFAULT_APPEARANCE_PREFERENCES.highContrastBorders,
       motionEffects: { ...DEFAULT_APPEARANCE_PREFERENCES.motionEffects },
       homeCards: DEFAULT_HOME_CARDS,
@@ -2218,7 +2235,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     try {
       const parsed = JSON.parse(raw) as Partial<PersistedHealthData>;
       if (!parsed || typeof parsed !== 'object' || !parsed.days) {
-        return { ok: false, error: 'Invalid Zestia Health backup file.' };
+        return { ok: false, error: 'Invalid Aether Health backup file.' };
       }
       if (parsed.profile) {
         const cleanName = sanitizeBoundedText(parsed.profile.name, 36) || DEFAULT_PROFILE.name;
@@ -2445,6 +2462,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       toggleAmbientGlow,
       toggleReduceMotion,
       toggleHapticsEnabled,
+      toggleNewYear2027Effects,
       toggleHighContrastBorders,
       resetAppearanceDefaults,
       updateQuickWaterMl,
@@ -2546,6 +2564,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       toggleAmbientGlow,
       toggleReduceMotion,
       toggleHapticsEnabled,
+      toggleNewYear2027Effects,
       toggleHighContrastBorders,
       resetAppearanceDefaults,
       updateQuickWaterMl,
